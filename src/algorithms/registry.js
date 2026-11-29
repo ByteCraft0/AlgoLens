@@ -1,0 +1,264 @@
+/**
+ * @file registry.js
+ * Central Algorithm & Data Structure Registry for AlgoLens.
+ * Clearly separates available implemented adapters from planned educational modules.
+ */
+
+import { engineDemoAdapter } from './arrays/engineDemoAdapter.js';
+
+/**
+ * Module Status
+ * @readonly
+ * @enum {string}
+ */
+export const ModuleStatus = {
+  AVAILABLE: 'available',
+  PLANNED: 'planned',
+  IN_PROGRESS: 'in_progress',
+};
+
+/**
+ * Topic registry definitions.
+ */
+export const CATEGORIES = [
+  {
+    id: 'fundamentals',
+    name: 'Fundamentals',
+    icon: 'Layers',
+    items: [
+      {
+        id: 'arrays',
+        name: 'Arrays',
+        path: '/workspace/arrays',
+        status: ModuleStatus.AVAILABLE,
+        adapterId: 'array-engine-demo',
+        description: 'Fixed-size sequential memory structures, random access O(1), and visual operations.',
+        availableAlgorithms: ['array-engine-demo'],
+        plannedAlgorithms: ['Prefix Sums', 'Two Pointers', 'Sliding Window'],
+      },
+      {
+        id: 'strings',
+        name: 'Strings',
+        path: '/workspace/strings',
+        status: ModuleStatus.PLANNED,
+        description: 'Character arrays, immutability, pattern matching, and string manipulation algorithms.',
+        availableAlgorithms: [],
+        plannedAlgorithms: ['Pattern Matching', 'KMP Algorithm', 'Rabin-Karp'],
+      },
+      {
+        id: 'searching',
+        name: 'Searching',
+        path: '/workspace/searching',
+        status: ModuleStatus.PLANNED,
+        description: 'Linear search, binary search, and interval division techniques across ordered sequences.',
+        availableAlgorithms: [],
+        plannedAlgorithms: ['Linear Search', 'Binary Search', 'Ternary Search'],
+      },
+      {
+        id: 'sorting',
+        name: 'Sorting',
+        path: '/workspace/sorting',
+        status: ModuleStatus.PLANNED,
+        description: 'Comparison-based and distribution-based sorting algorithms and stability analysis.',
+        availableAlgorithms: [],
+        plannedAlgorithms: ['Bubble Sort', 'Selection Sort', 'Insertion Sort', 'Merge Sort', 'Quick Sort', 'Heap Sort'],
+      },
+    ],
+  },
+  {
+    id: 'linear',
+    name: 'Linear Data Structures',
+    icon: 'ListOrdered',
+    items: [
+      {
+        id: 'linked-lists',
+        name: 'Linked Lists',
+        path: '/workspace/linked-lists',
+        status: ModuleStatus.PLANNED,
+        description: 'Node-pointer based sequential structures: Singly, Doubly, and Circular Linked Lists.',
+        availableAlgorithms: [],
+        plannedAlgorithms: ['Singly Linked List', 'Doubly Linked List', 'Fast & Slow Pointers', 'Cycle Detection'],
+      },
+      {
+        id: 'stacks',
+        name: 'Stacks',
+        path: '/workspace/stacks',
+        status: ModuleStatus.PLANNED,
+        description: 'LIFO (Last In First Out) structures, function call tracking, and expression parsing.',
+        availableAlgorithms: [],
+        plannedAlgorithms: ['Array Stack', 'Linked Stack', 'Monotonic Stack', 'Parentheses Validation'],
+      },
+      {
+        id: 'queues',
+        name: 'Queues',
+        path: '/workspace/queues',
+        status: ModuleStatus.PLANNED,
+        description: 'FIFO (First In First Out) buffers, circular queues, deques, and priority queues.',
+        availableAlgorithms: [],
+        plannedAlgorithms: ['Circular Queue', 'Double-Ended Queue (Deque)', 'Priority Queue'],
+      },
+    ],
+  },
+  {
+    id: 'non-linear',
+    name: 'Non-Linear Data Structures',
+    icon: 'GitFork',
+    items: [
+      {
+        id: 'trees',
+        name: 'Trees',
+        path: '/workspace/trees',
+        status: ModuleStatus.PLANNED,
+        description: 'Hierarchical node graphs: Binary Search Trees, AVL Trees, and Traversals.',
+        availableAlgorithms: [],
+        plannedAlgorithms: ['BST Insertion & Deletion', 'In-Order Traversal', 'Pre-Order Traversal', 'Post-Order Traversal', 'AVL Balancing'],
+      },
+      {
+        id: 'graphs',
+        name: 'Graphs',
+        path: '/workspace/graphs',
+        status: ModuleStatus.PLANNED,
+        description: 'Vertices and edges: Adjacency representations, BFS, DFS, and shortest paths.',
+        availableAlgorithms: [],
+        plannedAlgorithms: ['Breadth-First Search (BFS)', 'Depth-First Search (DFS)', "Dijkstra's Algorithm", "Prim's MST"],
+      },
+      {
+        id: 'hashing',
+        name: 'Hashing',
+        path: '/workspace/hashing',
+        status: ModuleStatus.PLANNED,
+        description: 'Hash functions, hash tables, collision resolution via chaining and open addressing.',
+        availableAlgorithms: [],
+        plannedAlgorithms: ['Separate Chaining', 'Linear Probing', 'Quadratic Probing'],
+      },
+    ],
+  },
+  {
+    id: 'advanced',
+    name: 'Advanced Algorithms',
+    icon: 'Cpu',
+    items: [
+      {
+        id: 'recursion',
+        name: 'Recursion',
+        path: '/workspace/recursion',
+        status: ModuleStatus.PLANNED,
+        description: 'Base cases, recursive transitions, call stack frames, and tree branches.',
+        availableAlgorithms: [],
+        plannedAlgorithms: ['Call Stack Visualizer', 'Factorial', 'Fibonacci Tree'],
+      },
+      {
+        id: 'backtracking',
+        name: 'Backtracking',
+        path: '/workspace/backtracking',
+        status: ModuleStatus.PLANNED,
+        description: 'Systematic state-space tree traversal, constraint checking, and pruning.',
+        availableAlgorithms: [],
+        plannedAlgorithms: ['N-Queens Problem', 'Maze Solver', 'Sudoku Solver'],
+      },
+      {
+        id: 'greedy',
+        name: 'Greedy Algorithms',
+        path: '/workspace/greedy',
+        status: ModuleStatus.PLANNED,
+        description: 'Locally optimal choices aiming for global optimums.',
+        availableAlgorithms: [],
+        plannedAlgorithms: ['Activity Selection', 'Huffman Coding', 'Fractional Knapsack'],
+      },
+      {
+        id: 'dp',
+        name: 'Dynamic Programming',
+        path: '/workspace/dp',
+        status: ModuleStatus.PLANNED,
+        description: 'Overlapping subproblems, optimal substructure, memoization, and tabulation tables.',
+        availableAlgorithms: [],
+        plannedAlgorithms: ['0/1 Knapsack', 'Longest Common Subsequence', 'Coin Change'],
+      },
+    ],
+  },
+];
+
+/**
+ * Map of all registered adapter implementations.
+ */
+export const ADAPTER_REGISTRY = {
+  [engineDemoAdapter.id]: engineDemoAdapter,
+};
+
+/**
+ * Retrieve an adapter by id.
+ * @param {string} id
+ * @returns {import('../engine/types.js').AlgorithmAdapter|null}
+ */
+export function getAdapterById(id) {
+  return ADAPTER_REGISTRY[id] || null;
+}
+
+/**
+ * Get all available (implemented) adapters.
+ */
+export function getAvailableAdapters() {
+  return Object.values(ADAPTER_REGISTRY);
+}
+
+/**
+ * Global search across all categories, modules, and planned topics.
+ * @param {string} query
+ */
+export function searchRegistry(query) {
+  if (!query || typeof query !== 'string') return [];
+  const q = query.toLowerCase().trim();
+
+  const results = [];
+
+  for (const cat of CATEGORIES) {
+    for (const item of cat.items) {
+      const matchName = item.name.toLowerCase().includes(q);
+      const matchDesc = item.description.toLowerCase().includes(q);
+      const matchPlanned = item.plannedAlgorithms.some((alg) => alg.toLowerCase().includes(q));
+
+      if (matchName || matchDesc || matchPlanned) {
+        results.push({
+          ...item,
+          categoryName: cat.name,
+        });
+      }
+    }
+  }
+
+  // Also match static resources
+  const resources = [
+    {
+      id: 'roadmap',
+      name: 'Learning Roadmap',
+      path: '/roadmap',
+      categoryName: 'Resources',
+      status: ModuleStatus.AVAILABLE,
+      description: 'Structured computer science curriculum roadmap and progress tracker.',
+    },
+    {
+      id: 'complexity',
+      name: 'Complexity Reference',
+      path: '/complexity',
+      categoryName: 'Resources',
+      status: ModuleStatus.AVAILABLE,
+      description: 'Comprehensive guide to Big O, Big Omega, Big Theta, and growth rates.',
+    },
+    {
+      id: 'about',
+      name: 'About AlgoLens',
+      path: '/about',
+      categoryName: 'Resources',
+      status: ModuleStatus.AVAILABLE,
+      description: 'Project mission, architectural principles, and educational philosophy.',
+    },
+  ];
+
+  for (const res of resources) {
+    if (res.name.toLowerCase().includes(q) || res.description.toLowerCase().includes(q)) {
+      results.push(res);
+    }
+  }
+
+  return results;
+}

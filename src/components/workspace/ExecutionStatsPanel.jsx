@@ -1,0 +1,134 @@
+import { Activity, Info, GitCompare, RefreshCw, Eye, Edit3 } from 'lucide-react';
+
+export function ExecutionStatsPanel({
+  stats = { comparisons: 0, swaps: 0, reads: 0, writes: 0 },
+  complexity = {},
+  currentStep = 0,
+  totalSteps = 0,
+}) {
+  const { comparisons = 0, swaps = 0, reads = 0, writes = 0 } = stats || {};
+  const { time = {}, space = {}, explanation = '' } = complexity || {};
+
+  return (
+    <div className="bg-[#161B22] dark:bg-[#161B22] light:bg-[#FFFFFF] border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] rounded-xl p-4 shadow-xs space-y-4">
+      {/* Panel Header */}
+      <div className="flex items-center justify-between border-b border-[#30363D]/40 pb-2.5">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] flex items-center space-x-2">
+          <Activity className="w-4 h-4 text-indigo-400" />
+          <span>Execution Statistics</span>
+        </h3>
+        <span className="text-[11px] font-mono text-[#8B949E]">
+          Step {Math.max(0, currentStep + 1)} / {Math.max(1, totalSteps)}
+        </span>
+      </div>
+
+      {/* Measured Operation Counters */}
+      <div>
+        <div className="text-[11px] font-semibold text-[#8B949E] uppercase tracking-wider mb-2">
+          Measured Discrete Operations
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {/* Comparisons */}
+          <div className="bg-[#1C2128] dark:bg-[#1C2128] light:bg-[#F6F8FA] border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] rounded-lg p-2.5">
+            <div className="flex items-center justify-between text-[#8B949E] text-[10px] mb-1">
+              <span>Comparisons</span>
+              <GitCompare className="w-3.5 h-3.5 text-amber-400" />
+            </div>
+            <div className="text-lg font-bold font-mono text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
+              {comparisons}
+            </div>
+          </div>
+
+          {/* Swaps */}
+          <div className="bg-[#1C2128] dark:bg-[#1C2128] light:bg-[#F6F8FA] border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] rounded-lg p-2.5">
+            <div className="flex items-center justify-between text-[#8B949E] text-[10px] mb-1">
+              <span>Swaps</span>
+              <RefreshCw className="w-3.5 h-3.5 text-pink-400" />
+            </div>
+            <div className="text-lg font-bold font-mono text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
+              {swaps}
+            </div>
+          </div>
+
+          {/* Reads */}
+          <div className="bg-[#1C2128] dark:bg-[#1C2128] light:bg-[#F6F8FA] border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] rounded-lg p-2.5">
+            <div className="flex items-center justify-between text-[#8B949E] text-[10px] mb-1">
+              <span>Reads</span>
+              <Eye className="w-3.5 h-3.5 text-indigo-400" />
+            </div>
+            <div className="text-lg font-bold font-mono text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
+              {reads}
+            </div>
+          </div>
+
+          {/* Writes */}
+          <div className="bg-[#1C2128] dark:bg-[#1C2128] light:bg-[#F6F8FA] border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] rounded-lg p-2.5">
+            <div className="flex items-center justify-between text-[#8B949E] text-[10px] mb-1">
+              <span>Writes</span>
+              <Edit3 className="w-3.5 h-3.5 text-cyan-400" />
+            </div>
+            <div className="text-lg font-bold font-mono text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
+              {writes}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Asymptotic Complexity (Theoretical vs Measured) */}
+      <div className="border-t border-[#30363D]/40 pt-3">
+        <div className="text-[11px] font-semibold text-[#8B949E] uppercase tracking-wider mb-2 flex items-center justify-between">
+          <span>Theoretical Asymptotic Complexity</span>
+          <span className="text-[10px] font-normal normal-case text-indigo-400">
+            Independent of hardware speed
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <div className="p-2 rounded-lg bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D]">
+            <div className="text-[10px] text-[#8B949E]">Best Time (Ω)</div>
+            <div className="font-mono font-bold text-emerald-400 text-sm mt-0.5">
+              {time?.best || '—'}
+            </div>
+          </div>
+
+          <div className="p-2 rounded-lg bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D]">
+            <div className="text-[10px] text-[#8B949E]">Average Time (Θ)</div>
+            <div className="font-mono font-bold text-amber-400 text-sm mt-0.5">
+              {time?.average || '—'}
+            </div>
+          </div>
+
+          <div className="p-2 rounded-lg bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D]">
+            <div className="text-[10px] text-[#8B949E]">Worst Time (O)</div>
+            <div className="font-mono font-bold text-rose-400 text-sm mt-0.5">
+              {time?.worst || '—'}
+            </div>
+          </div>
+
+          <div className="p-2 rounded-lg bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D]">
+            <div className="text-[10px] text-[#8B949E]">Auxiliary Space</div>
+            <div className="font-mono font-bold text-cyan-400 text-sm mt-0.5">
+              {space?.auxiliary || '—'}
+            </div>
+          </div>
+        </div>
+
+        {explanation && (
+          <p className="mt-2.5 text-[11px] text-[#8B949E] leading-relaxed">
+            {explanation}
+          </p>
+        )}
+      </div>
+
+      {/* Educational Notice */}
+      <div className="p-2.5 rounded-lg bg-indigo-500/5 border border-indigo-500/15 text-[11px] text-[#8B949E] flex items-start space-x-2">
+        <Info className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
+        <span>
+          <strong>Educational Distinction:</strong> Operation counts above count actual discrete
+          comparisons and memory modifications. Animation pace or wall-clock duration is strictly
+          for visual comprehension and is not a benchmark of machine execution time.
+        </span>
+      </div>
+    </div>
+  );
+}

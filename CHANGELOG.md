@@ -1,0 +1,61 @@
+# Changelog
+
+All notable changes to **AlgoLens** are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+---
+
+## [0.1.1] - Phase 00.1 Security, Dependency Hardening & Baseline Stabilization - 2026-11-30
+
+### Security
+- **Zero Vulnerabilities Achieved:** Resolved all 8 security advisories reported by `npm audit` (2 critical, 1 high, 5 moderate):
+  - **Tinypool Prototype Pollution RCE (GHSA-5gmw-xhrv-c9v3, GHSA-85c8-ppgw-ccpr - Critical):** Resolved by upgrading test framework to `vitest@4.1.12`, which removed vulnerable `tinypool` dependencies.
+  - **Vitest Mocker Path Traversal / Code Injection (GHSA-82fw-gwwq-j7x9, GHSA-qxg6-89mg-rqv8 - Moderate):** Resolved by upgrading `@vitest/mocker` to `4.1.12`.
+  - **Vite Path Traversal / Command Injection & esbuild (GHSA-587h-7wmj-h5pm, GHSA-67mh-4wv8-2f99 - High/Moderate):** Resolved by eliminating transitive `vite@5` sub-trees and aligning with root `vite@6.4.6` and `esbuild@0.25.12`.
+  - **React Router Open Redirect & Constructor Injection (GHSA-wrjc-x8rr-h8h6, GHSA-337j-9hxr-rhxg - Moderate):** Upgraded `react-router-dom` to `7.18.7`.
+
+### Changed & Hardened
+- **Monaco Editor Offline Bundling:** Installed `monaco-editor@0.52.2` and configured `@monaco-editor/react` via `loader.config({ monaco })` in `SourceCodePanel.jsx`. The application now loads all Monaco syntax, tokens, and codicon fonts locally from bundled chunks without external CDN requests.
+- **Test Coverage Infrastructure:** Added `@vitest/coverage-v8@4.1.12` and configured `v8` provider in `vite.config.js`. Full coverage reports text, JSON, and HTML.
+- **Test Output Cleanup:** Captured intentional `console.warn` occurrences in `src/tests/storage.test.js` during corrupt storage recovery tests, preventing misleading error traces in terminal output while preserving visibility for actual application failures.
+- **Server Hardening:** Configured `vite.config.js` with secure localhost-only defaults (`host: 'localhost'`, `cors: false`) for both development and preview servers.
+- **CI Workflow Hardening:** Integrated automated security verification (`npm audit --omit=dev`) and code coverage checks (`npm run test:coverage`) into `.github/workflows/ci.yml`.
+
+---
+
+## [0.1.0] - Phase 00 Foundation - 2026-11-30
+
+### Added
+- **Core Architecture:**
+  - Standalone React 18 + Vite 6 + Tailwind CSS application structure.
+  - Framework-independent deterministic visualization engine (`src/engine/VisualizationEngine.js`).
+  - Immutable execution frame contract and validator (`src/engine/frameValidator.js`).
+  - Custom React lifecycle hook (`useVisualizationEngine`) with keyboard shortcuts (Space, ArrowLeft, ArrowRight, R).
+  - Versioned local storage management (`src/services/storageService.js`) with automated JSON corruption recovery.
+
+- **Design System — Developer Dark:**
+  - Developer Dark theme tokens and Clean Light alternative mode.
+  - Interface typography (Inter) and code typography (JetBrains Mono) with local fallbacks.
+  - Accessible non-color state differentiation (geometric indicator glyphs: ●, ?, ⇄, ✓).
+  - Reduced-motion support responding to OS preference and user setting.
+
+- **Visualization Engine & Canvas:**
+  - Responsive SVG array visualizer supporting positive, zero, and negative values.
+  - Interactive playback controller supporting Play, Pause, Restart, Previous Step, Next Step, Timeline Scrubbing, and dynamic speed adjustments (0.25x, 0.5x, 1x, 1.5x, 2x, 4x).
+  - Array Operations Engine Demonstration adapter verifying engine mechanics without prematurely implementing full production algorithms.
+
+- **UI & Workspace Architecture:**
+  - Application shell with sticky header, brand logo, theme toggle, settings dialog, and GitHub link.
+  - Collapsible sidebar organizing 14 curriculum topics across 5 categories.
+  - Global Search Modal (Command Palette) triggered by Ctrl+K / Cmd+K.
+  - Multi-language read-only Source Code Panel with lazy-loaded Monaco Editor and fallback `<pre><code>`.
+  - Execution Statistics Panel distinguishing measured machine operations from theoretical Big O/Omega/Theta bounds.
+  - Overview Dashboard, Learning Roadmap with genuine progress tracking, Complexity Reference with SVG curve charts, Learning Progress page, and About page.
+  - Standardized Coming-Soon pages for planned modules to ensure zero dead links.
+
+- **Testing & Continuous Integration:**
+  - Automated test suite with 43 tests in Vitest and React Testing Library covering engine, playback, storage corruption recovery, visualizer canvas, and routing.
+  - GitHub Actions CI workflow (`.github/workflows/ci.yml`) testing across Node 20.x and 22.x.
+  - Comprehensive documentation: `ARCHITECTURE.md`, `VISUALIZATION_ENGINE.md`, `ALGORITHM_INTEGRATION_GUIDE.md`, `DESIGN_SYSTEM.md`, and `PHASE_00_REPORT.md`.

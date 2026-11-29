@@ -1,0 +1,217 @@
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { ThemeProvider } from './context/ThemeContext.jsx';
+import { SettingsProvider } from './context/SettingsContext.jsx';
+import { AppShell } from './components/layout/AppShell.jsx';
+
+import { OverviewPage } from './pages/OverviewPage.jsx';
+import { RoadmapPage } from './pages/RoadmapPage.jsx';
+import { ComplexityPage } from './pages/ComplexityPage.jsx';
+import { ProgressPage } from './pages/ProgressPage.jsx';
+import { AboutPage } from './pages/AboutPage.jsx';
+import { PlannedModulePage } from './pages/PlannedModulePage.jsx';
+
+import { AlgorithmWorkspace } from './components/workspace/AlgorithmWorkspace.jsx';
+import { engineDemoAdapter } from './algorithms/arrays/engineDemoAdapter.js';
+
+export function App() {
+  return (
+    <ThemeProvider>
+      <SettingsProvider>
+        <HashRouter>
+          <Routes>
+            <Route element={<AppShell />}>
+              {/* Workspace Root & Overview */}
+              <Route path="/" element={<OverviewPage />} />
+              <Route path="/roadmap" element={<RoadmapPage />} />
+
+              {/* Fundamentals */}
+              <Route
+                path="/workspace/arrays"
+                element={<AlgorithmWorkspace adapter={engineDemoAdapter} />}
+              />
+              <Route
+                path="/workspace/strings"
+                element={
+                  <PlannedModulePage
+                    category="Fundamentals"
+                    title="Strings & Sequence Matching"
+                    description="String immutability, two-pointer string manipulation, anagram verification, and substring matching."
+                    plannedAlgorithms={['Pattern Matching', 'KMP Algorithm', 'Rabin-Karp', 'Longest Palindrome']}
+                    targetPhase="Phase 02: Sequences & Searching"
+                  />
+                }
+              />
+              <Route
+                path="/workspace/searching"
+                element={
+                  <PlannedModulePage
+                    category="Fundamentals"
+                    title="Searching Algorithms"
+                    description="Linear scan, interval division, binary search on sorted sequences, and ternary search."
+                    plannedAlgorithms={['Linear Search', 'Binary Search', 'Ternary Search', 'Jump Search']}
+                    targetPhase="Phase 02: Sequences & Searching"
+                  />
+                }
+              />
+              <Route
+                path="/workspace/sorting"
+                element={
+                  <PlannedModulePage
+                    category="Fundamentals"
+                    title="Sorting Algorithms"
+                    description="Comparison-based and distribution-based sorting algorithms, stability, and inversion analysis."
+                    plannedAlgorithms={[
+                      'Bubble Sort',
+                      'Selection Sort',
+                      'Insertion Sort',
+                      'Merge Sort',
+                      'Quick Sort',
+                      'Heap Sort',
+                    ]}
+                    targetPhase="Phase 01: Sorting Foundations"
+                  />
+                }
+              />
+
+              {/* Linear Data Structures */}
+              <Route
+                path="/workspace/linked-lists"
+                element={
+                  <PlannedModulePage
+                    category="Linear Data Structures"
+                    title="Linked Lists"
+                    description="Dynamic node pointer references: Singly linked lists, doubly linked lists, and circular variations."
+                    plannedAlgorithms={['Singly Linked List', 'Doubly Linked List', 'Cycle Detection', 'List Reversal']}
+                    targetPhase="Phase 03: Pointer-Based Structures"
+                  />
+                }
+              />
+              <Route
+                path="/workspace/stacks"
+                element={
+                  <PlannedModulePage
+                    category="Linear Data Structures"
+                    title="Stacks (LIFO)"
+                    description="Last-In First-Out mechanics, call frame simulation, postfix expression evaluation, and monotonic stacks."
+                    plannedAlgorithms={['Array Stack', 'Linked Stack', 'Balanced Parentheses', 'Monotonic Stack']}
+                    targetPhase="Phase 03: Pointer-Based Structures"
+                  />
+                }
+              />
+              <Route
+                path="/workspace/queues"
+                element={
+                  <PlannedModulePage
+                    category="Linear Data Structures"
+                    title="Queues (FIFO)"
+                    description="First-In First-Out buffer mechanics, circular array queues, double-ended queues (deques), and priority queues."
+                    plannedAlgorithms={['Circular Queue', 'Deque', 'Priority Queue Buffer']}
+                    targetPhase="Phase 03: Pointer-Based Structures"
+                  />
+                }
+              />
+
+              {/* Non-Linear Data Structures */}
+              <Route
+                path="/workspace/trees"
+                element={
+                  <PlannedModulePage
+                    category="Non-Linear Data Structures"
+                    title="Trees & Hierarchical Graphs"
+                    description="Binary trees, Binary Search Trees (BST), tree traversals (In-order, Pre-order, Post-order), and balanced AVL rotations."
+                    plannedAlgorithms={['BST Operations', 'In-Order Traversal', 'Level-Order BFS', 'AVL Balancing']}
+                    targetPhase="Phase 04: Trees & Hierarchies"
+                  />
+                }
+              />
+              <Route
+                path="/workspace/graphs"
+                element={
+                  <PlannedModulePage
+                    category="Non-Linear Data Structures"
+                    title="Graphs & Network Topologies"
+                    description="Adjacency representations, Breadth-First Search (BFS), Depth-First Search (DFS), and shortest path algorithms."
+                    plannedAlgorithms={['BFS Traversal', 'DFS Traversal', "Dijkstra's Algorithm", "Kruskal's MST"]}
+                    targetPhase="Phase 05: Graphs & Networks"
+                  />
+                }
+              />
+              <Route
+                path="/workspace/hashing"
+                element={
+                  <PlannedModulePage
+                    category="Non-Linear Data Structures"
+                    title="Hashing & Hash Tables"
+                    description="Hash functions, load factor distribution, collision resolution via separate chaining and open addressing."
+                    plannedAlgorithms={['Separate Chaining', 'Linear Probing', 'Quadratic Probing']}
+                    targetPhase="Phase 04: Trees & Hierarchies"
+                  />
+                }
+              />
+
+              {/* Advanced Algorithms */}
+              <Route
+                path="/workspace/recursion"
+                element={
+                  <PlannedModulePage
+                    category="Advanced Algorithms"
+                    title="Recursion & Call Stack Dynamics"
+                    description="Call stack execution, stack frame activation records, base case termination, and recursion trees."
+                    plannedAlgorithms={['Call Stack Visualizer', 'Tower of Hanoi', 'Recursive Tree']}
+                    targetPhase="Phase 06: Advanced Paradigms"
+                  />
+                }
+              />
+              <Route
+                path="/workspace/backtracking"
+                element={
+                  <PlannedModulePage
+                    category="Advanced Algorithms"
+                    title="Backtracking & Constraint Satisfaction"
+                    description="Systematic exploration of state space trees with intelligent pruning and rollbacks."
+                    plannedAlgorithms={['N-Queens Problem', 'Sudoku Solver', 'Maze Pathfinding']}
+                    targetPhase="Phase 06: Advanced Paradigms"
+                  />
+                }
+              />
+              <Route
+                path="/workspace/greedy"
+                element={
+                  <PlannedModulePage
+                    category="Advanced Algorithms"
+                    title="Greedy Algorithms"
+                    description="Making locally optimal choices at each stage to discover global optimum solutions."
+                    plannedAlgorithms={['Fractional Knapsack', 'Huffman Coding', 'Activity Selection']}
+                    targetPhase="Phase 06: Advanced Paradigms"
+                  />
+                }
+              />
+              <Route
+                path="/workspace/dp"
+                element={
+                  <PlannedModulePage
+                    category="Advanced Algorithms"
+                    title="Dynamic Programming"
+                    description="Overlapping subproblems, optimal substructure, memoization caches, and bottom-up tabulation matrices."
+                    plannedAlgorithms={['0/1 Knapsack', 'Longest Common Subsequence', 'Coin Change Table']}
+                    targetPhase="Phase 06: Advanced Paradigms"
+                  />
+                }
+              />
+
+              {/* Educational Resources */}
+              <Route path="/complexity" element={<ComplexityPage />} />
+              <Route path="/progress" element={<ProgressPage />} />
+              <Route path="/about" element={<AboutPage />} />
+
+              {/* Catch-all fallback */}
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Route>
+          </Routes>
+        </HashRouter>
+      </SettingsProvider>
+    </ThemeProvider>
+  );
+}
+
+export default App;

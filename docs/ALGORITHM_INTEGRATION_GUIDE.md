@@ -1,0 +1,203 @@
+# AlgoLens Algorithm Integration Guide
+
+This guide is designed for computer science students and contributors who want to implement and integrate a new algorithm into AlgoLens.
+
+You do **not** need to touch React components, SVG rendering code, or CSS animations. You only implement an **Algorithm Adapter** that adheres to the contract defined in `src/engine/types.js`.
+
+---
+
+## 1. The Algorithm Adapter Interface
+
+Every algorithm adapter is a plain JavaScript object with the following fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | `string` | Unique URL-friendly slug (e.g. `'bubble-sort'`). |
+| `name` | `string` | Human-readable title (e.g. `'Bubble Sort'`). |
+| `category` | `string` | Category name (`'Sorting'`, `'Searching'`, `'Fundamentals'`, etc.). |
+| `dataStructureType` | `string` | Target visualizer (`'array'`, `'tree'`, `'linked-list'`). |
+| `description` | `string` | Concise overview of how the algorithm functions. |
+| `defaultInput` | `any` | Default demonstration input (e.g. `[64, 34, 25, 12, 22, 11, 90]`). |
+| `validateInput` | `(input) => { isValid, error, sanitizedInput }` | Sanitizes and validates user input. |
+| `generateInitialState` | `(input) => any` | Returns initial visual snapshot. |
+| `generateFrames` | `(input) => ExecutionFrame[]` | Generates deterministic frame sequence. |
+| `complexity` | `ComplexityMetadata` | Best, Average, Worst time & Auxiliary space. |
+| `code` | `Record<string, string>` | Implementations in JavaScript, Python, C++, C, Java. |
+
+---
+
+## 2. Phase 01 Preview: How a Student Will Integrate Bubble Sort
+
+During Phase 01 (Sorting Foundations), a student will create `src/algorithms/sorting/bubbleSortAdapter.js`.
+
+Here is the blueprint showing how the generator loop captures execution frames:
+
+```javascript
+import { OperationType } from '../../engine/types.js';
+
+export const bubbleSortAdapter = {
+  id: 'bubble-sort',
+  name: 'Bubble Sort',
+  category: 'Sorting',
+  dataStructureType: 'array',
+  description: 'Repeatedly steps through the list, compares adjacent elements and swaps them if they are in the wrong order.',
+  defaultInput: [64, 34, 25, 12, 22, 11, 90],
+
+  validateInput(input) {
+    if (!Array.isArray(input) || input.length < 2) {
+      return { isValid: false, error: 'Input must have at least 2 numbers.' };
+    }
+    return { isValid: true, sanitizedInput: input.map(Number) };
+  },
+
+  generateInitialState(input) {
+    return [...input];
+  },
+
+  generateFrames(input) {
+    const arr = [...input];
+    const frames = [];
+    const finalized = [];
+    let comparisons = 0;
+    let swaps = 0;
+    let reads = 0;
+    let writes = 0;
+
+    // 1. Initial State Frame
+    frames.push({
+      stepIndex: 0,
+      operationType: OperationType.INIT,
+      state: [...arr],
+      activeIds: [],
+      comparisonIds: [],
+      modifiedIds: [],
+      finalizedIds: [],
+      explanation: 'Bubble Sort initialized with input array.',
+      codeLine: 1,
+      stats: { comparisons, swaps, reads, writes },
+    });
+
+    const n = arr.length;
+    for (let i = 0; i < n - 1; i++) {
+      let swapped = false;
+
+      for (let j = 0; j < n - i - 1; j++) {
+        // 2. Comparison Step
+        comparisons += 1;
+        reads += 2;
+        const condition = arr[j] > arr[j + 1];
+
+        frames.push({
+          stepIndex: frames.length,
+          operationType: OperationType.COMPARE,
+          state: [...arr],
+          activeIds: [],
+          comparisonIds: [j, j + 1],
+          modifiedIds: [],
+          finalizedIds: [...finalized],
+          explanation: `Comparing arr[${j}] (${arr[j]}) and arr[${j + 1}] (${arr[j + 1]}). Swap needed: ${condition}.`,
+          codeLine: 4,
+          stats: { comparisons, swaps, reads, writes },
+        });
+
+        // 3. Swap Step (if out of order)
+        if (condition) {
+          swaps += 1;
+          writes += 2;
+          const temp = arr[j];
+          arr[j] = arr[j + 1];
+          arr[j + 1] = temp;
+          swapped = true;
+
+          frames.push({
+            stepIndex: frames.length,
+            operationType: OperationType.SWAP,
+            state: [...arr],
+            activeIds: [],
+            comparisonIds: [],
+            modifiedIds: [j, j + 1],
+            finalizedIds: [...finalized],
+            explanation: `Swapped ${arr[j + 1]} and ${arr[j]} into correct relative order.`,
+            codeLine: 6,
+            stats: { comparisons, swaps, reads, writes },
+          });
+        }
+      }
+
+      // Mark the largest element bubbled to the end as finalized
+      finalized.push(n - i - 1);
+
+      // Early termination optimization if no swaps occurred in pass
+      if (!swapped) break;
+    }
+
+    // Mark remaining elements finalized
+    for (let k = 0; k < n; k++) {
+      if (!finalized.includes(k)) finalized.push(k);
+    }
+
+    // Final Completion Frame
+    frames.push({
+      stepIndex: frames.length,
+      operationType: OperationType.COMPLETE,
+      state: [...arr],
+      activeIds: [],
+      comparisonIds: [],
+      modifiedIds: [],
+      finalizedIds: [...finalized],
+      explanation: 'Array is completely sorted.',
+      codeLine: 10,
+      stats: { comparisons, swaps, reads, writes },
+    });
+
+    return frames;
+  },
+
+  complexity: {
+    time: { best: 'O(n)', average: 'O(n²)', worst: 'O(n²)' },
+    space: { auxiliary: 'O(1)' },
+    explanation: 'Best-case occurs when the array is already sorted, requiring only one linear pass. Worst-case requires n*(n-1)/2 comparisons when reverse-sorted.',
+  },
+
+  code: {
+    javascript: `function bubbleSort(arr) { ... }`,
+    python: `def bubble_sort(arr): ...`,
+    cpp: `void bubbleSort(std::vector<int>& arr) { ... }`,
+    c: `void bubbleSort(int arr[], int n) { ... }`,
+    java: `public static void bubbleSort(int[] arr) { ... }`,
+  },
+};
+```
+
+---
+
+## 3. Registering the Adapter
+
+Once the adapter file is created:
+1. Open `src/algorithms/registry.js`.
+2. Import `bubbleSortAdapter`.
+3. Add it to `ADAPTER_REGISTRY`:
+   ```javascript
+   export const ADAPTER_REGISTRY = {
+     [engineDemoAdapter.id]: engineDemoAdapter,
+     [bubbleSortAdapter.id]: bubbleSortAdapter,
+   };
+   ```
+4. Update the Sorting category in `CATEGORIES`:
+   ```javascript
+   {
+     id: 'sorting',
+     name: 'Sorting',
+     status: ModuleStatus.AVAILABLE,
+     availableAlgorithms: ['bubble-sort'],
+   }
+   ```
+5. In `src/App.jsx`, replace the planned route placeholder with the workspace component:
+   ```javascript
+   <Route
+     path="/workspace/sorting"
+     element={<AlgorithmWorkspace adapter={bubbleSortAdapter} />}
+   />
+   ```
+
+No changes to canvas renderers, playback controllers, or application shells are required!

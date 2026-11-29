@@ -1,0 +1,154 @@
+# AlgoLens System Architecture — Phase 00 Foundation
+
+**Tagline:** Visualize. Understand. Implement.
+
+## 1. Architectural Philosophy
+
+AlgoLens is designed as a standalone, open-source educational learning environment for computer science students. Unlike superficial sorting animations, AlgoLens decouples pure algorithmic execution from browser rendering, providing deterministic execution playback, multi-language code inspection, and theoretical vs. measured complexity analysis.
+
+### Core Architectural Principles
+1. **Zero Backend Requirement:** 100% client-side web application. Runs entirely within modern browsers without external databases, paid APIs, user authentication, or telemetry.
+2. **Deterministic Frame Architecture:** Algorithmic execution produces an immutable list of execution frames upfront. The playback controller operates as a pure state scrubber over these historical frames.
+3. **Framework Independence:** The core visualization engine is written in pure JavaScript ES modules, completely isolated from React components, DOM elements, or CSS animation engines.
+4. **Hybrid Educational Model:** Application infrastructure, visualization canvas, and UI shell are AI-assisted, while individual data structures and algorithms are implemented and understood directly by human students across subsequent milestones.
+5. **Static Hosting Compatibility:** Fully compatible with GitHub Pages and static web servers using relative routing and hash-based navigation.
+
+---
+
+## 2. System Layer Diagram
+
+```
++--------------------------------------------------------------------------+
+|                              Presentation Layer                          |
+|  +--------------------+ +---------------------+ +----------------------+ |
+|  | Header & Search    | | Collapsible Sidebar | | Settings Modal       | |
+|  +--------------------+ +---------------------+ +----------------------+ |
+|  +--------------------------------------------------------------------+  |
+|  |                 AlgorithmWorkspace Component                       |  |
+|  |  +-------------------+ +-------------------+ +-------------------+ |  |
+|  |  | Array Visualizer  | | Lazy Monaco Code  | | Statistics Panel  | |  |
+|  |  | (SVG Canvas)      | | (Multi-Language)  | | (Measured & Asymp)| |  |
+|  |  +-------------------+ +-------------------+ +-------------------+ |  |
+|  |  +---------------------------------------------------------------+ |  |
+|  |  |             Playback Controls & Timeline Scrubber             | |  |
+|  |  +---------------------------------------------------------------+ |  |
+|  +--------------------------------------------------------------------+  |
++--------------------------------------------------------------------------+
+                                     |
+                                     v
++--------------------------------------------------------------------------+
+|                          State & Context Layer                           |
+|  +-------------------+ +--------------------+ +-----------------------+  |
+|  |   ThemeContext    | |  SettingsContext   | | useVisualizationEngine|  |
+|  | (Dark/Light/Sys)  | | (Speeds & Labels)  | | (React Lifecycle Hook)|  |
+|  +-------------------+ +--------------------+ +-----------------------+  |
++--------------------------------------------------------------------------+
+                                     |
+                                     v
++--------------------------------------------------------------------------+
+|                       Visualization Engine Core                          |
+|  +--------------------------------------------------------------------+  |
+|  | VisualizationEngine Class (Pure JS Event Emitter)                  |  |
+|  | - Step Index & Bounds Clamping     - Dynamic Speed Recalculation   |  |
+|  | - Play / Pause / Restart Scrubber  - Timer & Memory Cleanup        |  |
+|  +--------------------------------------------------------------------+  |
+|  +--------------------------------------------------------------------+  |
+|  | Frame Validator & Immutability Sanitizer                           |  |
+|  | - Recursive deepFreeze()           - Malformed Frame Fallback      |  |
+|  | - Bound Enforcement (5000 frames)  - Input Sanitization            |  |
+|  +--------------------------------------------------------------------+  |
++--------------------------------------------------------------------------+
+                                     |
+                                     v
++--------------------------------------------------------------------------+
+|                          Algorithm Adapters                              |
+|  +--------------------------------------------------------------------+  |
+|  | Algorithm Registry (Curriculum Schema & Topic Index)               |  |
+|  | - Available: Array Operations Engine Demonstration                 |  |
+|  | - Planned: Sorting, Searching, Lists, Trees, Graphs, DP            |  |
+|  +--------------------------------------------------------------------+  |
++--------------------------------------------------------------------------+
+                                     |
+                                     v
++--------------------------------------------------------------------------+
+|                       Local Storage Persistence                          |
+|  +--------------------------------------------------------------------+  |
+|  | Storage Service (Versioned Schema v1 + Automated JSON Recovery)   |  |
+|  +--------------------------------------------------------------------+  |
++--------------------------------------------------------------------------+
+```
+
+---
+
+## 3. Directory Structure
+
+```
+AlgoLens/
+├── .github/
+│   └── workflows/
+│       └── ci.yml                 # Automated CI: lint, test, build
+├── docs/
+│   ├── ARCHITECTURE.md            # System architecture reference
+│   ├── VISUALIZATION_ENGINE.md    # Engine contract and state mechanics
+│   ├── ALGORITHM_INTEGRATION_GUIDE.md # Student implementation tutorial
+│   ├── DESIGN_SYSTEM.md           # Developer Dark design system specification
+│   └── PHASE_00_REPORT.md         # Comprehensive milestone deliverable report
+├── implementations/               # Human-led algorithm source folders
+│   ├── c/                         # C implementations with memory management
+│   ├── cpp/                       # Modern C++ standard implementations
+│   ├── javascript/                # Pure ES modules implementations
+│   ├── python/                    # Python implementations with type hints
+│   └── java/                      # Standard Java OOP implementations
+├── public/                        # Static assets and icons
+├── src/
+│   ├── algorithms/
+│   │   ├── arrays/                # Phase 00 Engine Demonstration Adapter
+│   │   ├── sorting/               # Future sorting adapters
+│   │   ├── searching/             # Future searching adapters
+│   │   ├── linkedLists/           # Future pointer-based data structures
+│   │   ├── stacks/                # Future LIFO adapters
+│   │   ├── queues/                # Future FIFO adapters
+│   │   ├── trees/                 # Future tree adapters
+│   │   ├── graphs/                # Future graph adapters
+│   │   └── registry.js            # Central algorithm registry & catalog
+│   ├── components/
+│   │   ├── controls/              # PlaybackControls, scrubbers, speed dials
+│   │   ├── layout/                # AppShell, Header, Sidebar, SearchModal, SettingsModal
+│   │   └── workspace/             # AlgorithmWorkspace, SourceCodePanel, StatsPanel, InputConfig
+│   ├── context/                   # ThemeContext, SettingsContext
+│   ├── engine/                    # Framework-agnostic visualization engine
+│   │   ├── frameValidator.js      # Frame sanitization, immutability, bounds
+│   │   ├── types.js               # JSDoc contracts and OperationType enums
+│   │   └── VisualizationEngine.js # Core playback controller class
+│   ├── hooks/
+│   │   └── useVisualizationEngine.js # React hook binding engine to UI
+│   ├── pages/                     # Overview, Roadmap, Complexity, Progress, About, PlannedModule
+│   ├── services/                  # storageService with corruption fallback
+│   ├── styles/                    # Tailwind entry and Developer Dark tokens
+│   ├── tests/                     # Vitest and React Testing Library suites
+│   ├── visualizers/               # ArrayVisualizer (responsive SVG renderer)
+│   ├── App.jsx                    # Root routing and layout
+│   └── main.jsx                   # React entry point
+├── package.json
+├── vite.config.js
+├── tailwind.config.js
+└── README.md
+```
+
+---
+
+## 4. Key Subsystems
+
+### 4.1. Visualization Engine
+The visualization engine is completely agnostic of React. When an algorithm adapter is loaded:
+1. `validateInput(input)` validates element count (2–20), data types, and numerical bounds.
+2. `generateFrames(input)` executes the algorithm logic synchronously in memory and captures an immutable snapshot (`ExecutionFrame`) at every key step.
+3. `validateFrames()` verifies and deep-freezes every frame so historical steps cannot be accidentally mutated by rendering code.
+4. The `VisualizationEngine` playback loop emits state events to subscribers on each tick.
+5. Pausing, scrubbing, or resetting cancels pending timeouts immediately, preventing stale timers or race conditions.
+
+### 4.2. Developer Dark Design System
+Inspired by professional IDEs (VS Code, JetBrains), AlgoLens avoids distracting neon effects and excessive animations. It uses accessible contrast tokens, distinctive geometric indicator glyphs beyond color alone (ensuring accessibility for color-blind learners), and full support for reduced-motion accessibility preferences.
+
+### 4.3. Resilient Local Storage
+All user settings, genuine learning progress, and recent activity logs are saved to `localStorage` under versioned keys (`algolens_settings_v1`, `algolens_progress_v1`, `algolens_activity_v1`). If corrupt data is injected or parsing fails, safe fallback defaults are automatically restored without crashing the UI.

@@ -1,0 +1,71 @@
+# AlgoLens Master Learning Roadmap
+
+**Tagline:** Visualize. Understand. Implement.
+
+This document outlines the phased milestone roadmap for AlgoLens from foundational infrastructure to advanced algorithmic paradigms.
+
+---
+
+## Progress Overview
+
+| Phase | Description | Focus Area | Status |
+|---|---|---|---|
+| **Phase 00** | **Project Foundation, UI Architecture & Visualization Engine** | Core Infrastructure | **COMPLETED** |
+| Phase 01 | Sorting Foundations | Comparison-based sorting & stability | Planned |
+| Phase 02 | Sequences & Searching | Searching, two-pointers, sliding window | Planned |
+| Phase 03 | Pointer-Based Structures | Linked lists, stacks, queues | Planned |
+| Phase 04 | Trees & Hierarchical Structures | BST, AVL trees, traversals, hashing | Planned |
+| Phase 05 | Graphs & Network Algorithms | BFS, DFS, Dijkstra, MST | Planned |
+| Phase 06 | Advanced Algorithmic Paradigms | Recursion, backtracking, greedy, DP | Planned |
+
+---
+
+## Detailed Phase Breakdown
+
+### Phase 00 — Project Foundation, UI Architecture & Visualization Engine (Completed)
+- Standalone React + Vite + Tailwind CSS repository.
+- Framework-independent deterministic visualization engine.
+- Developer Dark design system with accessible contrast tokens and geometric symbols.
+- Responsive SVG array visualizer supporting positive, zero, and negative values.
+- Multi-language source code panel (C, C++, JS, Python, Java) loaded via lazy Monaco Editor.
+- Overview dashboard, learning roadmap preview, complexity reference with SVG growth chart.
+- Versioned local storage with automatic corruption recovery.
+- Automated test suite (43 tests passing) and GitHub Actions CI workflow.
+
+### Phase 01 — Sorting Foundations
+- Bubble Sort, Selection Sort, and Insertion Sort algorithm adapters.
+- Human-led implementations in C, C++, JavaScript, Python, and Java in `implementations/`.
+- Inversion count tracking and sorting stability visualizer.
+- Divide-and-Conquer Sorting: Merge Sort and Quick Sort (Lomuto vs. Hoare partitioning).
+
+### Phase 02 — Sequences & Searching
+- Linear Search vs. Binary Search visualizer with `low`, `mid`, `high` pointer markers.
+- Two-Pointer techniques: Pair with Target Sum, Container With Most Water.
+- Sliding Window visualizer: Fixed-size and dynamic-size window mechanics.
+- String algorithms: Pattern matching and palindrome verification.
+
+### Phase 03 — Pointer-Based Data Structures
+- Responsive SVG Node-and-Pointer Visualizer Canvas.
+- Singly Linked List and Doubly Linked List node insertion, deletion, and reversal.
+- Fast & Slow Pointer cycle detection (Floyd's Tortoise and Hare algorithm).
+- Stack LIFO call frame visualizer and Monotonic Stack.
+- Queue FIFO buffer and Circular Queue visualizer.
+
+### Phase 04 — Trees & Hierarchical Structures
+- Hierarchical SVG Tree Canvas with dynamic branch layout.
+- Binary Search Tree (BST) insertion, search, and deletion (handling two-child node replacement).
+- Tree Traversals: In-Order, Pre-Order, Post-Order, and Level-Order (BFS).
+- Balanced Trees: AVL Tree balance factors and left/right single/double rotations.
+- Hashing: Separate Chaining and Open Addressing collision handling visualizers.
+
+### Phase 05 — Graphs & Network Algorithms
+- Interactive Graph Visualizer (Adjacency Matrix & Adjacency List).
+- Breadth-First Search (BFS) and Depth-First Search (DFS) with visited node tracking.
+- Single-Source Shortest Path: Dijkstra's Algorithm with priority queue tracking.
+- Minimum Spanning Trees (MST): Kruskal's Algorithm (Disjoint Set Union) and Prim's Algorithm.
+
+### Phase 06 — Advanced Algorithmic Paradigms
+- Recursion Tree & Call Stack Frame Visualizer.
+- Backtracking: N-Queens state-space pruning and Maze pathfinding.
+- Greedy Algorithms: Fractional Knapsack and Huffman Coding tree builder.
+- Dynamic Programming Matrix Visualizer: 0/1 Knapsack table and Longest Common Subsequence (LCS).
