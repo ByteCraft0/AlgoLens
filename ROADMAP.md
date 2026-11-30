@@ -11,7 +11,8 @@ This document outlines the phased milestone roadmap for AlgoLens from foundation
 | Phase | Description | Focus Area | Status |
 |---|---|---|---|
 | **Phase 00** | **Project Foundation, UI Architecture & Visualization Engine** | Core Infrastructure | **COMPLETED** |
-| Phase 01 | Sorting Foundations | Comparison-based sorting & stability | Planned |
+| **Phase 00.1** | **Security Hardening, Dependency Stabilization & Offline Monaco** | Zero Vulnerability Hardening | **COMPLETED** |
+| **Phase 01** | **Sorting Foundations** | Comparison-based sorting & stability | **IN PROGRESS** (Phase 01.1 Completed) |
 | Phase 02 | Sequences & Searching | Searching, two-pointers, sliding window | Planned |
 | Phase 03 | Pointer-Based Structures | Linked lists, stacks, queues | Planned |
 | Phase 04 | Trees & Hierarchical Structures | BST, AVL trees, traversals, hashing | Planned |

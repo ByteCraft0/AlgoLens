@@ -8,7 +8,7 @@ An interactive educational platform designed to help computer science students u
 
 [![CI](https://github.com/algolens/algolens/actions/workflows/ci.yml/badge.svg)](https://github.com/algolens/algolens/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-indigo.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-43%20passed-emerald.svg)](docs/PHASE_00_REPORT.md)
+[![Tests](https://img.shields.io/badge/Tests-72%20passed-emerald.svg)](docs/PHASE_01_1_BUBBLE_SORT_REPORT.md)
 [![Vite](https://img.shields.io/badge/Vite-6.0-purple.svg)](https://vitejs.dev)
 [![React](https://img.shields.io/badge/React-18.3-blue.svg)](https://react.dev)
 
@@ -30,9 +30,15 @@ AlgoLens is built from first principles to be more than a simple sorting visuali
 
 ## Current Development Milestone
 
-**Phase 00: Project Foundation, UI Architecture & Visualization Engine** (Completed & Verified)
+**Phase 01.1: Bubble Sort Implementation & Visualization** (Completed & Verified)
 
-During Phase 00, the foundational architecture, design tokens, deterministic execution engine, responsive SVG array visualizer, and curriculum roadmap were constructed. In accordance with Phase 00 boundaries, complete sorting and graph algorithms are not prematurely implemented; a deterministic Array Operations Engine Demonstration is available to verify the execution harness.
+AlgoLens has successfully delivered its first production algorithmic module:
+- **Human-Led C Reference:** Preserves `implementations/c/bubble_sort.c` verbatim, verified with MinGW GCC 6.3.0 compiler (`-Wall -Wextra -Wpedantic`).
+- **Deterministic Visualization Adapter:** Full execution frame generation (`COMPARE`, `SWAP`, `FINALIZE`, `COMPLETE`), tracking exact discrete comparisons, swaps, reads, writes, and passes.
+- **Early Termination Optimization:** Verified $O(n)$ best-case performance on pre-sorted arrays via `swapped` boolean flag.
+- **Multi-Language Presentation:** Locally bundled Monaco Editor displaying identical line-by-line algorithm logic across C, JavaScript, Python, C++, and Java.
+- **Rich Educational Analysis:** Integrated deep-dive section covering definitions, step-by-step mechanics, algorithm stability, in-place $O(1)$ memory, and trade-offs.
+- **Full Quality Baseline:** 68/68 automated tests passing, 0 ESLint warnings, 0 `npm audit` vulnerabilities, and successful production build.
 
 ---
 

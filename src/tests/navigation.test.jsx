@@ -8,7 +8,7 @@ describe('Application Shell & Route Navigation', () => {
     render(<App />);
 
     expect(screen.getByRole('heading', { name: /Visualize\. Understand\. Implement\./i })).toBeInTheDocument();
-    expect(screen.getByText(/Phase 00: Architecture & Engine Verification/i)).toBeInTheDocument();
+    expect(screen.getByText(/Phase 01\.1: Bubble Sort & Engine Verification/i)).toBeInTheDocument();
   });
 
   it('navigates to Roadmap page', async () => {
@@ -27,14 +27,23 @@ describe('Application Shell & Route Navigation', () => {
     expect(screen.getByText(/Phase 00 Demonstration/i)).toBeInTheDocument();
   });
 
-  it('navigates to Planned Modules (e.g. Sorting) and displays coming soon notice without dead links', async () => {
+  it('navigates to Sorting Workspace (Bubble Sort)', async () => {
     window.location.hash = '#/workspace/sorting';
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: 'Sorting Algorithms' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Bubble Sort' })).toBeInTheDocument();
+    expect(screen.getByText(/Sorting • Comparison Sorts/i)).toBeInTheDocument();
+    expect(screen.getByText(/Educational Analysis & Concept Deep Dive: Bubble Sort/i)).toBeInTheDocument();
+  });
+
+  it('navigates to Planned Modules (e.g. Searching) and displays coming soon notice without dead links', async () => {
+    window.location.hash = '#/workspace/searching';
+    render(<App />);
+
+    expect(screen.getByRole('heading', { name: 'Searching Algorithms' })).toBeInTheDocument();
     expect(screen.getByText(/Educational Module In Planned Curriculum/i)).toBeInTheDocument();
-    expect(screen.getByText('Bubble Sort')).toBeInTheDocument();
-    expect(screen.getByText('Quick Sort')).toBeInTheDocument();
+    expect(screen.getByText('Linear Search')).toBeInTheDocument();
+    expect(screen.getByText('Binary Search')).toBeInTheDocument();
   });
 
   it('navigates to Complexity Reference page', async () => {

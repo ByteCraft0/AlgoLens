@@ -36,6 +36,12 @@ export function SourceCodePanel({
   const currentCode = codeMap[selectedLanguage] || '// No implementation available for this language.';
   const lines = currentCode.split('\n');
 
+  // Resolve active line dynamically for the selected language if an object map is provided
+  const resolvedActiveLine =
+    typeof activeLine === 'object' && activeLine !== null
+      ? activeLine[selectedLanguage] || activeLine.javascript || activeLine.c || null
+      : activeLine;
+
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(currentCode);
@@ -146,7 +152,7 @@ export function SourceCodePanel({
                 <div className="p-4 font-mono text-xs overflow-auto h-full space-y-1">
                   {lines.map((line, idx) => {
                     const lineNum = idx + 1;
-                    const isHighlight = activeLine === lineNum;
+                    const isHighlight = resolvedActiveLine === lineNum;
                     return (
                       <div
                         key={lineNum}
@@ -175,7 +181,7 @@ export function SourceCodePanel({
           <span>Local Bundled Monaco</span>
         </span>
         <span className="font-mono text-[10px]">
-          {activeLine ? `Active Line: ${activeLine}` : 'Execution idle'}
+          {resolvedActiveLine ? `Active Line: ${resolvedActiveLine}` : 'Execution idle'}
         </span>
       </div>
     </div>

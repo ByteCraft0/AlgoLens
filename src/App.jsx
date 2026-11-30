@@ -12,6 +12,7 @@ import { PlannedModulePage } from './pages/PlannedModulePage.jsx';
 
 import { AlgorithmWorkspace } from './components/workspace/AlgorithmWorkspace.jsx';
 import { engineDemoAdapter } from './algorithms/arrays/engineDemoAdapter.js';
+import { bubbleSortAdapter } from './algorithms/sorting/bubbleSortAdapter.js';
 
 export function App() {
   return (
@@ -55,22 +56,7 @@ export function App() {
               />
               <Route
                 path="/workspace/sorting"
-                element={
-                  <PlannedModulePage
-                    category="Fundamentals"
-                    title="Sorting Algorithms"
-                    description="Comparison-based and distribution-based sorting algorithms, stability, and inversion analysis."
-                    plannedAlgorithms={[
-                      'Bubble Sort',
-                      'Selection Sort',
-                      'Insertion Sort',
-                      'Merge Sort',
-                      'Quick Sort',
-                      'Heap Sort',
-                    ]}
-                    targetPhase="Phase 01: Sorting Foundations"
-                  />
-                }
+                element={<AlgorithmWorkspace adapter={bubbleSortAdapter} />}
               />
 
               {/* Linear Data Structures */}

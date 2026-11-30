@@ -5,6 +5,7 @@ import { ArrayVisualizer } from '../../visualizers/ArrayVisualizer.jsx';
 import { SourceCodePanel } from './SourceCodePanel.jsx';
 import { ExecutionStatsPanel } from './ExecutionStatsPanel.jsx';
 import { InputConfigPanel } from './InputConfigPanel.jsx';
+import { EducationalDetailsPanel } from './EducationalDetailsPanel.jsx';
 import { recordStoredActivity } from '../../services/storageService.js';
 import { AlertCircle, Info, Sparkles, Terminal } from 'lucide-react';
 
@@ -115,6 +116,8 @@ export function AlgorithmWorkspace({ adapter }) {
         currentInput={state?.input || adapter.defaultInput}
         onApplyInput={(newInput) => setInput(newInput)}
         disabled={state?.isPlaying}
+        presets={adapter.presets}
+        supportsOrder={adapter.supportsOrder}
       />
 
       {/* Current Step Explanation Banner */}
@@ -227,7 +230,7 @@ export function AlgorithmWorkspace({ adapter }) {
         >
           <SourceCodePanel
             codeMap={adapter.code}
-            activeLine={currentFrame?.codeLine}
+            activeLine={currentFrame?.metadata?.codeLines || currentFrame?.codeLine}
             isDemonstration={adapter.isDemonstration}
           />
         </div>
@@ -246,6 +249,15 @@ export function AlgorithmWorkspace({ adapter }) {
           />
         </div>
       </div>
+
+      {/* Educational Concept Analysis & Walkthrough Panel */}
+      {adapter.educationalDetails && (
+        <EducationalDetailsPanel
+          educationalDetails={adapter.educationalDetails}
+          complexity={adapter.complexity}
+          name={adapter.name}
+        />
+      )}
     </div>
   );
 }

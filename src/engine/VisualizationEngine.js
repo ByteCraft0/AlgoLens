@@ -45,6 +45,7 @@ export class VisualizationEngine {
    */
   subscribe(listener) {
     if (typeof listener !== 'function') return () => {};
+    this._isDestroyed = false;
     this._listeners.add(listener);
     // Immediately emit current state
     listener(this.getState());
@@ -98,6 +99,7 @@ export class VisualizationEngine {
    * @returns {{ success: boolean, error?: string }}
    */
   loadAdapter(adapter, customInput = null) {
+    this._isDestroyed = false;
     this.pause();
 
     const validation = validateAdapter(adapter);
@@ -182,8 +184,8 @@ export class VisualizationEngine {
 
     this._timerId = setTimeout(() => {
       if (!this.isPlaying || this._isDestroyed) return;
-      this.nextStep();
-      if (this.isPlaying && !this.isCompleted) {
+      const advanced = this.nextStep(true);
+      if (advanced && this.isPlaying && !this.isCompleted) {
         this._scheduleNext();
       }
     }, this._getStepInterval());
@@ -193,8 +195,9 @@ export class VisualizationEngine {
    * Start playback.
    */
   play() {
-    if (this._isDestroyed) return;
+    this._isDestroyed = false;
     if (this.frames.length === 0) return;
+    if (this.isPlaying) return;
 
     // If already at end, restart from beginning
     if (this.currentStepIndex >= this.frames.length - 1) {
@@ -232,9 +235,13 @@ export class VisualizationEngine {
 
   /**
    * Move one step forward.
+   * @param {boolean} [fromAuto=false] Whether called by internal playback scheduler
    * @returns {boolean} True if advanced, false if at end
    */
-  nextStep() {
+  nextStep(fromAuto = false) {
+    if (!fromAuto) {
+      this.pause();
+    }
     this._clearTimer();
     if (this.currentStepIndex < this.frames.length - 1) {
       this.currentStepIndex += 1;
@@ -319,5 +326,13 @@ export class VisualizationEngine {
     this._clearTimer();
     this.isPlaying = false;
     this._listeners.clear();
+  }
+
+  /**
+   * Whether this engine instance has been destroyed.
+   * @type {boolean}
+   */
+  get isDestroyed() {
+    return this._isDestroyed;
   }
 }
