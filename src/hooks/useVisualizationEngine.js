@@ -13,8 +13,6 @@ export function useVisualizationEngine(adapter, initialInput = null, options = {
   const { initialSpeed = PlaybackSpeed.NORMAL, enableKeyboard = true } = options;
 
   const engineRef = useRef(null);
-  const [engineState, setEngineState] = useState(null);
-  const [loadError, setLoadError] = useState(null);
 
   // Initialize engine once
   if (!engineRef.current) {
@@ -23,22 +21,28 @@ export function useVisualizationEngine(adapter, initialInput = null, options = {
     });
   }
 
-  // Subscribe to engine state
+  const [engineState, setEngineState] = useState(() => engineRef.current?.getState() || null);
+  const [loadError, setLoadError] = useState(null);
+
+  // Subscribe to engine state and clean up on unmount
   useEffect(() => {
     const engine = engineRef.current;
+    if (!engine) return;
+
     const unsubscribe = engine.subscribe((state) => {
       setEngineState(state);
     });
 
     return () => {
       unsubscribe();
+      engine.destroy();
     };
   }, []);
 
   // Handle adapter / input loading and cleanup on unmount
   useEffect(() => {
     const engine = engineRef.current;
-    if (adapter) {
+    if (adapter && engine) {
       const result = engine.loadAdapter(adapter, initialInput);
       if (!result.success) {
         setLoadError(result.error || 'Failed to load algorithm adapter.');
@@ -48,17 +52,16 @@ export function useVisualizationEngine(adapter, initialInput = null, options = {
     }
 
     return () => {
-      engine.pause();
+      engine?.pause();
     };
   }, [adapter, initialInput]);
 
-  // Clean up completely on unmount of the hook host
+  // Sync external speed option changes if provided
   useEffect(() => {
-    const engine = engineRef.current;
-    return () => {
-      engine.destroy();
-    };
-  }, []);
+    if (engineRef.current && initialSpeed && engineRef.current.speed !== initialSpeed) {
+      engineRef.current.setSpeed(initialSpeed);
+    }
+  }, [initialSpeed]);
 
   // Keyboard shortcut listener
   useEffect(() => {

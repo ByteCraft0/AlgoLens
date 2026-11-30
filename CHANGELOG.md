@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.2.0] - Phase 01.1 Bubble Sort Implementation & Visualization - 2026-11-30
+
+### Added
+- **Human-Led C Reference Integration:**
+  - Preserved `implementations/c/bubble_sort.c` verbatim matching standard C99/C11 conventions.
+  - Verified compilation with MinGW GCC 6.3.0 (`-std=c99 -Wall -Wextra -Wpedantic`) with zero warnings and verified execution on standard reference array `{64, 34, 25, 12, 22, 11, 90}`.
+  - Documented C implementation, bounds safety, and compiler invocation in `implementations/c/README.md`.
+- **Bubble Sort Visualization Adapter (`src/algorithms/sorting/bubbleSortAdapter.js`):**
+  - Full adherence to the AlgoLens `AlgorithmAdapter` and `ExecutionFrame` contracts.
+  - Deterministic step-by-step frame generation (`INIT`, `COMPARE`, `SWAP`, `FINALIZE`, `COMPLETE`).
+  - Strict input immutability: original input arrays remain untouched.
+  - Input validation supporting array of numbers, comma-separated numeric strings, or configuration objects up to 50 elements with values in range `[-999, 999]`.
+  - Safe handling of edge cases: empty arrays (`[]`), single elements (`[x]`), duplicates, negative values, and zero.
+  - Early termination optimization via boolean `swapped` flag, achieving $O(n)$ best-case execution on pre-sorted arrays.
+  - Additional descending sort visualizer toggle (`asc` vs. `desc`).
+- **Interactive Workspace & Educational Features:**
+  - Registered `bubbleSortAdapter` in central `ADAPTER_REGISTRY` and activated `/workspace/sorting` workspace route.
+  - Added interactive input presets: `C Reference (Default)`, `Already Sorted (Best Case)`, `Reverse Sorted (Worst Case)`, `With Duplicates`, `With Negatives`, and `Random (8)`.
+  - Added `EducationalDetailsPanel.jsx` rendering comprehensive conceptual breakdown: algorithm definition, step-by-step execution mechanics, stability, in-place $O(1)$ memory analysis, and comparative trade-offs with future algorithms (Merge Sort, Quick Sort).
+  - Enhanced `ExecutionStatsPanel.jsx` with real-time pass count tracking and finalized elements counter.
+  - Enhanced `SourceCodePanel.jsx` with language-specific line mapping for C, JavaScript, Python, C++, and Java.
+- **Testing & Quality Assurance:**
+  - Added comprehensive test suite `src/tests/bubbleSort.test.js` (24 new unit and integration tests).
+  - Updated `src/tests/navigation.test.jsx` to verify sorting workspace routing.
+  - Total automated test count expanded from 43 to 68 tests across 6 test files, all passing.
+  - Maintained 0 ESLint warnings, 0 `npm audit` vulnerabilities, and clean production build.
+
+---
+
 ## [0.1.1] - Phase 00.1 Security, Dependency Hardening & Baseline Stabilization - 2026-11-30
 
 ### Security

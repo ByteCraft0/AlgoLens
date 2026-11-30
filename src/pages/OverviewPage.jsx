@@ -36,7 +36,7 @@ export function OverviewPage() {
         <div className="max-w-3xl space-y-4">
           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs font-mono">
             <span className="w-2 h-2 rounded-full bg-indigo-400 animate-pulse" />
-            <span>Phase 00: Architecture & Engine Verification</span>
+            <span>Phase 01.1: Bubble Sort & Engine Verification</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
@@ -78,11 +78,11 @@ export function OverviewPage() {
             <Sparkles className="w-4 h-4 text-amber-400" />
           </div>
           <div className="text-xl font-bold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
-            Phase 00 Foundation
+            Phase 01.1 Sorting Foundations
           </div>
           <p className="text-xs text-[#8B949E] leading-relaxed">
-            Core visualization engine, determinism harness, UI architecture, and SVG visualizer are
-            operational. Production algorithms will be integrated in subsequent phases.
+            Bubble Sort is fully implemented with human-written C reference integration, early termination,
+            and multi-language presentation. Subsequent modules are scheduled for upcoming phases.
           </p>
         </div>
 
@@ -131,6 +131,26 @@ export function OverviewPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Link
+            to="/workspace/sorting"
+            className="group block p-5 rounded-xl bg-[#161B22] dark:bg-[#161B22] light:bg-white border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] hover:border-indigo-500/60 shadow-xs transition-colors"
+          >
+            <div className="flex items-start justify-between">
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded text-[10px] font-mono bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+                  <span>Phase 01 Implemented</span>
+                </div>
+                <h3 className="text-sm font-semibold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] group-hover:text-indigo-400 transition-colors">
+                  Bubble Sort Algorithm & Visualization
+                </h3>
+                <p className="text-xs text-[#8B949E] line-clamp-2">
+                  Human-written C reference integration, step-by-step adjacent comparison, early termination optimization, and multi-language presentation.
+                </p>
+              </div>
+              <ArrowRight className="w-5 h-5 text-[#8B949E] group-hover:text-indigo-400 transition-colors shrink-0 ml-3 mt-1" />
+            </div>
+          </Link>
+
           <Link
             to="/workspace/arrays"
             className="group block p-5 rounded-xl bg-[#161B22] dark:bg-[#161B22] light:bg-white border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] hover:border-indigo-500/60 shadow-xs transition-colors"
@@ -185,7 +205,7 @@ export function OverviewPage() {
                     <span className="text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
                       {item.name}
                     </span>
-                    {item.id === 'arrays' ? (
+                    {item.id === 'arrays' || item.id === 'sorting' ? (
                       <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-1 rounded">
                         Available
                       </span>

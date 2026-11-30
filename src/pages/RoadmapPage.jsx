@@ -49,9 +49,9 @@ const ROADMAP_TOPICS = [
     title: '5. Sorting Algorithms',
     category: 'Fundamentals',
     description: 'Comparison and non-comparison sorting: Bubble, Selection, Insertion, Merge, Quick.',
-    defaultStatus: 'planned',
+    defaultStatus: 'available',
     link: '/workspace/sorting',
-    actionText: 'View Planned Topic',
+    actionText: 'Open Sorting Workspace',
   },
   {
     id: 'linked-lists',

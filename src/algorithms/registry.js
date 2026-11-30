@@ -5,6 +5,7 @@
  */
 
 import { engineDemoAdapter } from './arrays/engineDemoAdapter.js';
+import { bubbleSortAdapter } from './sorting/bubbleSortAdapter.js';
 
 /**
  * Module Status
@@ -58,10 +59,11 @@ export const CATEGORIES = [
         id: 'sorting',
         name: 'Sorting',
         path: '/workspace/sorting',
-        status: ModuleStatus.PLANNED,
+        status: ModuleStatus.AVAILABLE,
+        adapterId: 'bubble-sort',
         description: 'Comparison-based and distribution-based sorting algorithms and stability analysis.',
-        availableAlgorithms: [],
-        plannedAlgorithms: ['Bubble Sort', 'Selection Sort', 'Insertion Sort', 'Merge Sort', 'Quick Sort', 'Heap Sort'],
+        availableAlgorithms: ['bubble-sort'],
+        plannedAlgorithms: ['Selection Sort', 'Insertion Sort', 'Merge Sort', 'Quick Sort', 'Heap Sort'],
       },
     ],
   },
@@ -183,6 +185,7 @@ export const CATEGORIES = [
  */
 export const ADAPTER_REGISTRY = {
   [engineDemoAdapter.id]: engineDemoAdapter,
+  [bubbleSortAdapter.id]: bubbleSortAdapter,
 };
 
 /**
@@ -215,9 +218,14 @@ export function searchRegistry(query) {
     for (const item of cat.items) {
       const matchName = item.name.toLowerCase().includes(q);
       const matchDesc = item.description.toLowerCase().includes(q);
-      const matchPlanned = item.plannedAlgorithms.some((alg) => alg.toLowerCase().includes(q));
+      const matchAvailable = (item.availableAlgorithms || []).some((alg) => {
+        const adapter = ADAPTER_REGISTRY[alg];
+        const algName = adapter ? adapter.name : alg;
+        return alg.toLowerCase().includes(q) || algName.toLowerCase().includes(q);
+      });
+      const matchPlanned = (item.plannedAlgorithms || []).some((alg) => alg.toLowerCase().includes(q));
 
-      if (matchName || matchDesc || matchPlanned) {
+      if (matchName || matchDesc || matchAvailable || matchPlanned) {
         results.push({
           ...item,
           categoryName: cat.name,

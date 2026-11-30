@@ -1,4 +1,4 @@
-import { Activity, Info, GitCompare, RefreshCw, Eye, Edit3 } from 'lucide-react';
+import { Activity, Info, GitCompare, RefreshCw, Eye, Edit3, Layers, CheckCircle2 } from 'lucide-react';
 
 export function ExecutionStatsPanel({
   stats = { comparisons: 0, swaps: 0, reads: 0, writes: 0 },
@@ -6,7 +6,7 @@ export function ExecutionStatsPanel({
   currentStep = 0,
   totalSteps = 0,
 }) {
-  const { comparisons = 0, swaps = 0, reads = 0, writes = 0 } = stats || {};
+  const { comparisons = 0, swaps = 0, reads = 0, writes = 0, custom } = stats || {};
   const { time = {}, space = {}, explanation = '' } = complexity || {};
 
   return (
@@ -72,6 +72,34 @@ export function ExecutionStatsPanel({
             </div>
           </div>
         </div>
+
+        {/* Algorithm-Specific Metrics (e.g. Passes, Inversions, Sorted Count) */}
+        {custom && (custom.passes !== undefined || custom.sortedCount !== undefined) && (
+          <div className="grid grid-cols-2 gap-2 mt-2">
+            {custom.passes !== undefined && (
+              <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                <div className="flex items-center space-x-1.5 text-[11px] text-[#8B949E]">
+                  <Layers className="w-3.5 h-3.5 text-cyan-400" />
+                  <span>Passes Completed</span>
+                </div>
+                <div className="font-mono font-bold text-xs text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
+                  {custom.passes}
+                </div>
+              </div>
+            )}
+            {custom.sortedCount !== undefined && (
+              <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                <div className="flex items-center space-x-1.5 text-[11px] text-[#8B949E]">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Finalized In-Place</span>
+                </div>
+                <div className="font-mono font-bold text-xs text-emerald-400">
+                  {custom.sortedCount}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Asymptotic Complexity (Theoretical vs Measured) */}

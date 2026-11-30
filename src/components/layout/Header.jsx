@@ -49,7 +49,7 @@ export function Header({
               Algo<span className="text-indigo-400">Lens</span>
             </span>
             <span className="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-              v0.1.0 Phase 00
+              v0.2.0 Phase 01.1
             </span>
           </div>
         </a>

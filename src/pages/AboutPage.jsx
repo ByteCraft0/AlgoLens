@@ -70,16 +70,17 @@ export function AboutPage() {
         </div>
       </div>
 
-      {/* Phase 00 Verification Notice */}
+      {/* Milestone & Curriculum Status */}
       <div className="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/20 text-xs text-[#8B949E] space-y-2">
         <div className="font-semibold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] flex items-center space-x-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <span>Phase 00 Scope Integrity</span>
+          <span>Milestone Status — v0.2.0 (Phase 01.1)</span>
         </div>
         <p className="leading-relaxed">
-          Phase 00 strictly provides the application shell, design tokens, deterministic execution
-          engine, array visualizer canvas, and documentation. No production sorting or graph
-          algorithms have been implemented prematurely.
+          AlgoLens is currently at Phase 01.1 (Sorting Foundations). The application provides the verified
+          core architecture, design system, deterministic visualization engine, and the production-ready
+          Bubble Sort algorithm module based directly upon human-written C reference code. Subsequent sorting
+          and data structure modules will be integrated incrementally in upcoming milestones.
         </p>
       </div>
     </div>
