@@ -155,6 +155,8 @@ deterministic, educational, and mathematically accurate.
 - [Report an Issue](https://github.com/ByteCraft0/AlgoLens/issues)
 
 
+
 ## License
 
-Recommended under the [MIT License](LICENSE). Copyright details will be finalized upon official publication.
+AlgoLens is open-source software distributed under the
+[MIT License](LICENSE).
