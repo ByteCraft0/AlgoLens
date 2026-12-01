@@ -54,8 +54,8 @@ AlgoLens has successfully delivered Selection Sort as its second production algo
 ### Installation
 ```bash
 # Clone the repository
-git clone https://github.com/algolens/algolens.git
-cd algolens
+git clone https://github.com/ByteCraft0/AlgoLens.git
+cd AlgoLens
 
 # Install dependencies
 npm install
