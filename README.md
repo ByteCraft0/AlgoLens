@@ -19,7 +19,7 @@ An interactive educational platform designed to help computer science students u
 
 ## Overview
 
-AlgoLens is built from first principles to be more than a simple sorting visualizer. It provides a comprehensive computer science learning environment covering the complete undergraduate DSA curriculum:
+AlgoLens is built from first principles to be more than a simple sorting visualizer. It aims to provide a comprehensive computer science learning environment covering the undergraduate DSA curriculum through an incremental, phase-based development roadmap:
 
 - **Deterministic Visualization Engine:** Algorithmic execution is completely decoupled from rendering. Immutable historical execution frames guarantee seamless forward and backward timeline scrubbing.
 - **Developer Dark Design System:** IDE-inspired aesthetic with accessible high-contrast color tokens, dual-encoding geometric symbols (for color-blind accessibility), and reduced-motion support.
