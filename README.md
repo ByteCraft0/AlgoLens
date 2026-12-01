@@ -106,13 +106,54 @@ See the complete roadmap in [ROADMAP.md](ROADMAP.md).
 
 ---
 
+
 ## Contributing
 
-AlgoLens follows a **hybrid development model**: application infrastructure is AI-assisted, while data structures and algorithmic implementations are human-led.
+AlgoLens welcomes meaningful contributions from students,
+developers, and open-source enthusiasts.
 
-To implement an algorithm adapter for an upcoming phase, please read [ALGORITHM_INTEGRATION_GUIDE.md](docs/ALGORITHM_INTEGRATION_GUIDE.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+The project follows a **hybrid development model**:
+application infrastructure is AI-assisted, while data
+structures and algorithmic implementations are human-led.
 
----
+### Ways to Contribute
+
+- Report bugs and unexpected visualization behavior.
+- Suggest new algorithms and educational features.
+- Improve documentation and accessibility.
+- Add deterministic regression tests.
+- Improve algorithm explanations and complexity analysis.
+
+### Contribution Workflow
+
+1. Fork or clone the repository.
+2. Create a dedicated feature or fix branch.
+3. Implement and document your changes.
+4. Run the required quality checks.
+5. Submit a pull request with a clear description.
+
+### Quality Checks
+
+Before submitting a pull request, run:
+
+```bash
+npm run lint
+npm run test
+npm run build
+```
+
+Algorithm implementations must remain readable,
+deterministic, educational, and mathematically accurate.
+
+### Developer Resources
+
+- [Contribution Guidelines](CONTRIBUTING.md)
+- [Algorithm Integration Guide](docs/ALGORITHM_INTEGRATION_GUIDE.md)
+- [Architecture Documentation](docs/ARCHITECTURE.md)
+- [Visualization Engine](docs/VISUALIZATION_ENGINE.md)
+- [Project Roadmap](ROADMAP.md)
+- [Report an Issue](https://github.com/ByteCraft0/AlgoLens/issues)
+
 
 ## License
 
