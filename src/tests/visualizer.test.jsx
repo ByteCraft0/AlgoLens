@@ -74,7 +74,8 @@ describe('ArrayVisualizer (SVG Canvas)', () => {
   it('renders visualization legend with key elements', () => {
     renderWithSettings(<ArrayVisualizer state={[10, 20]} />);
     expect(screen.getByText('Unsorted')).toBeInTheDocument();
-    expect(screen.getByText('Inspected')).toBeInTheDocument();
+    expect(screen.getByText(/Inspected/i)).toBeInTheDocument();
+    expect(screen.getByText(/Candidate/i)).toBeInTheDocument();
     expect(screen.getByText('Comparing')).toBeInTheDocument();
     expect(screen.getByText('Swap / Modify')).toBeInTheDocument();
     expect(screen.getByText('Finalized')).toBeInTheDocument();

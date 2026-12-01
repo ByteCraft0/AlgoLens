@@ -73,8 +73,8 @@ export function ExecutionStatsPanel({
           </div>
         </div>
 
-        {/* Algorithm-Specific Metrics (e.g. Passes, Inversions, Sorted Count) */}
-        {custom && (custom.passes !== undefined || custom.sortedCount !== undefined) && (
+        {/* Algorithm-Specific Metrics (e.g. Passes, Inversions, Sorted Count, Candidate Updates) */}
+        {custom && (custom.passes !== undefined || custom.sortedCount !== undefined || custom.candidateUpdates !== undefined) && (
           <div className="grid grid-cols-2 gap-2 mt-2">
             {custom.passes !== undefined && (
               <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
@@ -95,6 +95,28 @@ export function ExecutionStatsPanel({
                 </div>
                 <div className="font-mono font-bold text-xs text-emerald-400">
                   {custom.sortedCount}
+                </div>
+              </div>
+            )}
+            {custom.candidateUpdates !== undefined && (
+              <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                <div className="flex items-center space-x-1.5 text-[11px] text-[#8B949E]">
+                  <Activity className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Candidate Updates</span>
+                </div>
+                <div className="font-mono font-bold text-xs text-amber-400">
+                  {custom.candidateUpdates}
+                </div>
+              </div>
+            )}
+            {custom.unsortedCount !== undefined && (
+              <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                <div className="flex items-center space-x-1.5 text-[11px] text-[#8B949E]">
+                  <Activity className="w-3.5 h-3.5 text-indigo-400" />
+                  <span>Remaining Unsorted</span>
+                </div>
+                <div className="font-mono font-bold text-xs text-indigo-400">
+                  {custom.unsortedCount}
                 </div>
               </div>
             )}

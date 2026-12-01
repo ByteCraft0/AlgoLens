@@ -26,6 +26,30 @@ This directory houses human-led C implementations of foundational data structure
   ```
   Verified with MinGW GCC 6.3.0 with zero compiler warnings and zero memory leaks.
 
+### 2. Selection Sort (`selection_sort.c`)
+- **File:** `implementations/c/selection_sort.c`
+- **Standard:** ISO C99 / C11
+- **Key Features:**
+  - In-place selection-based sorting.
+  - Systematically scans unsorted suffix `[i+1 .. n-1]` to identify the index of the minimum element (`min_idx`).
+  - Self-swap avoidance optimization: conditional swap executed only when `min_idx != i`.
+  - Deterministic comparison count: strictly $n(n - 1) / 2$ for all array permutations of length $n$.
+  - Minimal memory writes: at most $n - 1$ swaps across execution (beneficial in EEPROM/flash memory).
+  - Unstable sorting order: long-distance swaps can invert the relative order of duplicate elements.
+- **Reference Array:** `int arr[] = {64, 25, 12, 22, 11};`
+- **Metrics Verified on Reference Array:**
+  - Sorted output: `11 12 22 25 64`
+  - Comparisons: 10
+  - Swaps: 3
+  - Completed passes: 4
+  - Candidate updates: 5
+- **Compilation & Verification:**
+  ```bash
+  gcc -std=c99 -Wall -Wextra -Wpedantic implementations/c/selection_sort.c -o selection_sort
+  ./selection_sort
+  ```
+  Verified with MinGW GCC 6.3.0 with zero compiler warnings and clean execution.
+
 ---
 
 ## Guidelines for Contributors

@@ -7,6 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.3.0] - Phase 01.2 Selection Sort Implementation & Visualization - 2026-12-01
+
+### Added
+- **Human-Led C Reference Integration:**
+  - Preserved `implementations/c/selection_sort.c` verbatim matching standard C99 conventions (`selectionSort(int arr[], int n)`, variables `i`, `j`, `min_idx`, `temp`).
+  - Verified compilation with MinGW GCC 6.3.0 (`-std=c99 -Wall -Wextra -Wpedantic`) with zero warnings and verified execution on standard reference array `{64, 25, 12, 22, 11}`.
+  - Documented C implementation, step-by-step dry run, self-swap optimization, and compiler instructions in `implementations/c/README.md`.
+- **Selection Sort Visualization Adapter (`src/algorithms/sorting/selectionSortAdapter.js`):**
+  - Full adherence to the AlgoLens `AlgorithmAdapter` and `ExecutionFrame` contracts.
+  - Deterministic step-by-step frame generation (`INIT`, `COMPARE`, `HIGHLIGHT` candidate updates, `SWAP`, `FINALIZE`, `COMPLETE`).
+  - Real-time candidate minimum/maximum tracking (`candidateIds`) with distinct cyan bar styling (`#22D3EE`) and star badge (`★`).
+  - Self-swap avoidance: no memory write or swap increment when `min_idx == i`.
+  - Strict input immutability: original input arrays remain untouched.
+  - Input validation supporting array of numbers, comma-separated numeric strings, or configuration objects up to 50 elements with values in range `[-999, 999]`.
+  - Safe handling of edge cases: empty arrays (`[]`), single elements (`[x]`), duplicates, negative values, and zero.
+  - Additional descending sort visualizer toggle (`asc` vs. `desc`).
+- **Multi-Algorithm Workspace Navigation:**
+  - Added module switching tabs in `AlgorithmWorkspace.jsx` allowing seamless switching between Bubble Sort and Selection Sort without route disruption.
+  - Added direct sub-routes `/workspace/sorting/bubble-sort` and `/workspace/sorting/selection-sort`.
+  - Updated `OverviewPage.jsx` featuring both available sorting algorithms.
+  - Updated `Sidebar.jsx` with active "Available" badges for sorting modules.
+- **Rich Educational Analysis:**
+  - Added `EducationalDetailsPanel.jsx` deep dive with invariant definition, pseudocode, dry run walkthrough table, advantages, limitations, and use cases.
+  - Documented stability analysis with counterexample demonstration ($[2_A, 2_B, 1] \rightarrow [1, 2_B, 2_A]$).
+- **Testing & Quality Assurance:**
+  - Added dedicated test suite `src/tests/selectionSort.test.js` (29 comprehensive tests).
+  - Total automated test count expanded to 121 tests across 8 test suites, all passing.
+  - Maintained 0 ESLint warnings, 0 `npm audit` vulnerabilities, and clean production build.
+
+### Fixed & Hardened
+- **Monaco Editor Sourcemap Warning:** Added Vite pre-transform loader plugin stripping dangling `marked.umd.js.map` sourcemap comment.
+- **JSDOM Test Mocks:** Polyfilled `<canvas>` 2d context and `ResizeObserver` in `src/tests/setup.js`, eliminating JSDOM Monaco rendering warnings during test execution.
+- **Destroyed Engine Playback Guard:** Hardened `play()` in `VisualizationEngine.js` to prevent stale destroyed engine references from resuming playback.
+- **Bubble Sort Duplicate Metric Verification:** Confirmed 21 comparisons, 13 swaps, and 6 passes matching original C reference and array inversion count.
+
+---
+
 ## [0.2.0] - Phase 01.1 Bubble Sort Implementation & Visualization - 2026-11-30
 
 ### Added

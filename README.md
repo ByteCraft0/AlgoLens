@@ -8,7 +8,7 @@ An interactive educational platform designed to help computer science students u
 
 [![CI](https://github.com/algolens/algolens/actions/workflows/ci.yml/badge.svg)](https://github.com/algolens/algolens/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-indigo.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-72%20passed-emerald.svg)](docs/PHASE_01_1_BUBBLE_SORT_REPORT.md)
+[![Tests](https://img.shields.io/badge/Tests-121%20passed-emerald.svg)](docs/PHASE_01_2_SELECTION_SORT_REPORT.md)
 [![Vite](https://img.shields.io/badge/Vite-6.0-purple.svg)](https://vitejs.dev)
 [![React](https://img.shields.io/badge/React-18.3-blue.svg)](https://react.dev)
 
@@ -22,7 +22,7 @@ AlgoLens is built from first principles to be more than a simple sorting visuali
 
 - **Deterministic Visualization Engine:** Algorithmic execution is completely decoupled from rendering. Immutable historical execution frames guarantee seamless forward and backward timeline scrubbing.
 - **Developer Dark Design System:** IDE-inspired aesthetic with accessible high-contrast color tokens, dual-encoding geometric symbols (for color-blind accessibility), and reduced-motion support.
-- **Multi-Language Source Code:** Inspect implementations across **JavaScript, Python, C++, C, and Java** side-by-side with lazy-loaded Monaco Editor presentation.
+- **Multi-Language Source Code:** Inspect implementations across **JavaScript, Python, C++, C, and Java** side-by-side with locally bundled Monaco Editor presentation.
 - **Theoretical vs. Measured Complexity:** Clearly distinguishes measured machine operations (comparisons, memory swaps, reads, writes) from theoretical Big O asymptotic bounds.
 - **Zero Backend & Offline-Ready:** 100% client-side web application. Runs entirely within the browser without external databases, user accounts, paid APIs, or telemetry.
 
@@ -30,15 +30,17 @@ AlgoLens is built from first principles to be more than a simple sorting visuali
 
 ## Current Development Milestone
 
-**Phase 01.1: Bubble Sort Implementation & Visualization** (Completed & Verified)
+**Phase 01.2: Selection Sort Implementation & Visualization** (Completed & Verified — Version 0.3.0)
 
-AlgoLens has successfully delivered its first production algorithmic module:
-- **Human-Led C Reference:** Preserves `implementations/c/bubble_sort.c` verbatim, verified with MinGW GCC 6.3.0 compiler (`-Wall -Wextra -Wpedantic`).
-- **Deterministic Visualization Adapter:** Full execution frame generation (`COMPARE`, `SWAP`, `FINALIZE`, `COMPLETE`), tracking exact discrete comparisons, swaps, reads, writes, and passes.
-- **Early Termination Optimization:** Verified $O(n)$ best-case performance on pre-sorted arrays via `swapped` boolean flag.
+AlgoLens has successfully delivered Selection Sort as its second production algorithmic module:
+- **Human-Led C Reference:** Preserves `implementations/c/selection_sort.c` verbatim, compiled and verified with MinGW GCC 6.3.0 (`-std=c99 -Wall -Wextra -Wpedantic`).
+- **Deterministic Visualization Adapter:** Full execution frame generation (`INIT`, `COMPARE`, `HIGHLIGHT` candidate updates, `SWAP`, `FINALIZE`, `COMPLETE`), tracking exact discrete comparisons, swaps, reads, writes, and passes.
+- **Candidate Tracking & Visual Distinction:** Cyan bar styling (`#22D3EE`) with star badge (`★`) distinguishing candidate minimums/maximums from standard comparisons (`amber ?`) and swaps (`pink ⇄`).
+- **Self-Swap Avoidance:** When `min_idx == i`, the algorithm avoids redundant memory writes, verified by automated invariants ($swaps \le n - 1$).
+- **Strict Invariant Verification:** Mathematical proof and deterministic regression testing confirming comparisons strictly equal $n(n - 1) / 2$ for all input distributions.
+- **Instability Demonstration:** Counterexample verification ($[2_A, 2_B, 1] \rightarrow [1, 2_B, 2_A]$) illustrating the non-stable nature of Selection Sort's long-distance swaps.
 - **Multi-Language Presentation:** Locally bundled Monaco Editor displaying identical line-by-line algorithm logic across C, JavaScript, Python, C++, and Java.
-- **Rich Educational Analysis:** Integrated deep-dive section covering definitions, step-by-step mechanics, algorithm stability, in-place $O(1)$ memory, and trade-offs.
-- **Full Quality Baseline:** 68/68 automated tests passing, 0 ESLint warnings, 0 `npm audit` vulnerabilities, and successful production build.
+- **Full Quality Baseline:** 121/121 automated tests passing across 8 test suites, 0 ESLint warnings, 0 `npm audit` vulnerabilities, and fast production build.
 
 ---
 

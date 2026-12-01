@@ -13,6 +13,7 @@ import { PlannedModulePage } from './pages/PlannedModulePage.jsx';
 import { AlgorithmWorkspace } from './components/workspace/AlgorithmWorkspace.jsx';
 import { engineDemoAdapter } from './algorithms/arrays/engineDemoAdapter.js';
 import { bubbleSortAdapter } from './algorithms/sorting/bubbleSortAdapter.js';
+import { selectionSortAdapter } from './algorithms/sorting/selectionSortAdapter.js';
 
 export function App() {
   return (
@@ -57,6 +58,14 @@ export function App() {
               <Route
                 path="/workspace/sorting"
                 element={<AlgorithmWorkspace adapter={bubbleSortAdapter} />}
+              />
+              <Route
+                path="/workspace/sorting/bubble-sort"
+                element={<AlgorithmWorkspace adapter={bubbleSortAdapter} />}
+              />
+              <Route
+                path="/workspace/sorting/selection-sort"
+                element={<AlgorithmWorkspace adapter={selectionSortAdapter} />}
               />
 
               {/* Linear Data Structures */}

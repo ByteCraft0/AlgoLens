@@ -14,8 +14,8 @@ export function useVisualizationEngine(adapter, initialInput = null, options = {
 
   const engineRef = useRef(null);
 
-  // Initialize engine once
-  if (!engineRef.current) {
+  // Initialize engine once or recreate if destroyed
+  if (!engineRef.current || engineRef.current.isDestroyed) {
     engineRef.current = new VisualizationEngine({
       initialSpeed,
     });
@@ -26,6 +26,11 @@ export function useVisualizationEngine(adapter, initialInput = null, options = {
 
   // Subscribe to engine state and clean up on unmount
   useEffect(() => {
+    // If engine was destroyed (e.g. React StrictMode simulated unmount), instantiate a fresh engine
+    if (!engineRef.current || engineRef.current.isDestroyed) {
+      engineRef.current = new VisualizationEngine();
+    }
+
     const engine = engineRef.current;
     if (!engine) return;
 

@@ -6,6 +6,7 @@
 
 import { engineDemoAdapter } from './arrays/engineDemoAdapter.js';
 import { bubbleSortAdapter } from './sorting/bubbleSortAdapter.js';
+import { selectionSortAdapter } from './sorting/selectionSortAdapter.js';
 
 /**
  * Module Status
@@ -62,8 +63,8 @@ export const CATEGORIES = [
         status: ModuleStatus.AVAILABLE,
         adapterId: 'bubble-sort',
         description: 'Comparison-based and distribution-based sorting algorithms and stability analysis.',
-        availableAlgorithms: ['bubble-sort'],
-        plannedAlgorithms: ['Selection Sort', 'Insertion Sort', 'Merge Sort', 'Quick Sort', 'Heap Sort'],
+        availableAlgorithms: ['bubble-sort', 'selection-sort'],
+        plannedAlgorithms: ['Insertion Sort', 'Merge Sort', 'Quick Sort', 'Heap Sort'],
       },
     ],
   },
@@ -186,6 +187,7 @@ export const CATEGORIES = [
 export const ADAPTER_REGISTRY = {
   [engineDemoAdapter.id]: engineDemoAdapter,
   [bubbleSortAdapter.id]: bubbleSortAdapter,
+  [selectionSortAdapter.id]: selectionSortAdapter,
 };
 
 /**
@@ -214,6 +216,25 @@ export function searchRegistry(query) {
 
   const results = [];
 
+  // Match individual available algorithms directly
+  for (const adapter of Object.values(ADAPTER_REGISTRY)) {
+    if (adapter.isDemonstration) continue;
+    const matchName = adapter.name.toLowerCase().includes(q);
+    const matchDesc = adapter.description.toLowerCase().includes(q);
+    const matchCategory = adapter.category.toLowerCase().includes(q);
+
+    if (matchName || matchDesc || matchCategory) {
+      results.push({
+        id: adapter.id,
+        name: adapter.name,
+        path: `/workspace/sorting/${adapter.id}`,
+        categoryName: `${adapter.category} Algorithms`,
+        status: ModuleStatus.AVAILABLE,
+        description: adapter.description,
+      });
+    }
+  }
+
   for (const cat of CATEGORIES) {
     for (const item of cat.items) {
       const matchName = item.name.toLowerCase().includes(q);
@@ -226,10 +247,13 @@ export function searchRegistry(query) {
       const matchPlanned = (item.plannedAlgorithms || []).some((alg) => alg.toLowerCase().includes(q));
 
       if (matchName || matchDesc || matchAvailable || matchPlanned) {
-        results.push({
-          ...item,
-          categoryName: cat.name,
-        });
+        // Only add topic module if not already covered by exact algorithm match
+        if (!results.some((r) => r.path === item.path)) {
+          results.push({
+            ...item,
+            categoryName: cat.name,
+          });
+        }
       }
     }
   }
