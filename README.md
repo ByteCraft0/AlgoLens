@@ -6,7 +6,8 @@
 
 An interactive educational platform designed to help computer science students understand data structures and algorithms through deterministic step-by-step visualizations, readable multi-language source code, and rigorous complexity analysis.
 
-[![CI](https://github.com/algolens/algolens/actions/workflows/ci.yml/badge.svg)](https://github.com/algolens/algolens/actions)
+
+[![CI](https://github.com/ByteCraft0/AlgoLens/actions/workflows/ci.yml/badge.svg)](https://github.com/ByteCraft0/AlgoLens/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-indigo.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/Tests-121%20passed-emerald.svg)](docs/PHASE_01_2_SELECTION_SORT_REPORT.md)
 [![Vite](https://img.shields.io/badge/Vite-6.0-purple.svg)](https://vitejs.dev)
@@ -18,7 +19,7 @@ An interactive educational platform designed to help computer science students u
 
 ## Overview
 
-AlgoLens is built from first principles to be more than a simple sorting visualizer. It provides a comprehensive computer science learning environment covering the complete undergraduate DSA curriculum:
+AlgoLens is built from first principles to be more than a simple sorting visualizer. It aims to provide a comprehensive computer science learning environment covering the undergraduate DSA curriculum through an incremental, phase-based development roadmap:
 
 - **Deterministic Visualization Engine:** Algorithmic execution is completely decoupled from rendering. Immutable historical execution frames guarantee seamless forward and backward timeline scrubbing.
 - **Developer Dark Design System:** IDE-inspired aesthetic with accessible high-contrast color tokens, dual-encoding geometric symbols (for color-blind accessibility), and reduced-motion support.
@@ -105,14 +106,57 @@ See the complete roadmap in [ROADMAP.md](ROADMAP.md).
 
 ---
 
+
 ## Contributing
 
-AlgoLens follows a **hybrid development model**: application infrastructure is AI-assisted, while data structures and algorithmic implementations are human-led.
+AlgoLens welcomes meaningful contributions from students,
+developers, and open-source enthusiasts.
 
-To implement an algorithm adapter for an upcoming phase, please read [ALGORITHM_INTEGRATION_GUIDE.md](docs/ALGORITHM_INTEGRATION_GUIDE.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+The project follows a **hybrid development model**:
+application infrastructure is AI-assisted, while data
+structures and algorithmic implementations are human-led.
 
----
+### Ways to Contribute
+
+- Report bugs and unexpected visualization behavior.
+- Suggest new algorithms and educational features.
+- Improve documentation and accessibility.
+- Add deterministic regression tests.
+- Improve algorithm explanations and complexity analysis.
+
+### Contribution Workflow
+
+1. Fork or clone the repository.
+2. Create a dedicated feature or fix branch.
+3. Implement and document your changes.
+4. Run the required quality checks.
+5. Submit a pull request with a clear description.
+
+### Quality Checks
+
+Before submitting a pull request, run:
+
+```bash
+npm run lint
+npm run test
+npm run build
+```
+
+Algorithm implementations must remain readable,
+deterministic, educational, and mathematically accurate.
+
+### Developer Resources
+
+- [Contribution Guidelines](CONTRIBUTING.md)
+- [Algorithm Integration Guide](docs/ALGORITHM_INTEGRATION_GUIDE.md)
+- [Architecture Documentation](docs/ARCHITECTURE.md)
+- [Visualization Engine](docs/VISUALIZATION_ENGINE.md)
+- [Project Roadmap](ROADMAP.md)
+- [Report an Issue](https://github.com/ByteCraft0/AlgoLens/issues)
+
+
 
 ## License
 
-Recommended under the [MIT License](LICENSE). Copyright details will be finalized upon official publication.
+AlgoLens is open-source software distributed under the
+[MIT License](LICENSE).
