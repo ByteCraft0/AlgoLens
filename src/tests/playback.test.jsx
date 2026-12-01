@@ -5,6 +5,7 @@ import { VisualizationEngine } from '../engine/VisualizationEngine.js';
 import { useVisualizationEngine } from '../hooks/useVisualizationEngine.js';
 import { PlaybackControls } from '../components/controls/PlaybackControls.jsx';
 import { bubbleSortAdapter } from '../algorithms/sorting/bubbleSortAdapter.js';
+import { selectionSortAdapter } from '../algorithms/sorting/selectionSortAdapter.js';
 
 describe('Playback Engine & Controls Integration', () => {
   beforeEach(() => {
@@ -195,6 +196,22 @@ describe('Playback Engine & Controls Integration', () => {
       expect(engine.currentStepIndex).toBe(1);
 
       engine.destroy();
+    });
+
+    it('prevents playback from restarting through a stale reference after destruction', () => {
+      const engine = new VisualizationEngine({ baseInterval: 200 });
+      engine.loadAdapter(bubbleSortAdapter, [3, 2, 1]);
+      engine.destroy();
+
+      expect(engine.isDestroyed).toBe(true);
+      // Attempting to invoke play on a destroyed engine must do nothing
+      engine.play();
+      expect(engine.isPlaying).toBe(false);
+
+      act(() => {
+        vi.advanceTimersByTime(600);
+      });
+      expect(engine.currentStepIndex).toBe(0);
     });
   });
 
@@ -444,6 +461,120 @@ describe('Playback Engine & Controls Integration', () => {
           vi.advanceTimersByTime(2000);
         });
       }).not.toThrow();
+    });
+
+    it('ensures destroyed engine references cannot restart playback or be revived via play(), subscribe(), or loadAdapter()', () => {
+      const engine = new VisualizationEngine({ baseInterval: 200 });
+      engine.loadAdapter(bubbleSortAdapter, [5, 1, 4]);
+
+      // Destroy the engine
+      engine.destroy();
+      expect(engine.isDestroyed).toBe(true);
+
+      // 1. play() must not start playback
+      engine.play();
+      expect(engine.isPlaying).toBe(false);
+
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+      expect(engine.currentStepIndex).toBe(0);
+
+      // 2. subscribe() must not attach listeners or revive engine
+      const listener = vi.fn();
+      engine.subscribe(listener);
+      expect(engine.isDestroyed).toBe(true);
+      expect(listener).not.toHaveBeenCalled();
+
+      // Attempting play after subscribe must still be blocked
+      engine.play();
+      expect(engine.isPlaying).toBe(false);
+
+      // 3. loadAdapter() must return failure and not revive engine
+      const result = engine.loadAdapter(selectionSortAdapter, [3, 2, 1]);
+      expect(result.success).toBe(false);
+      expect(result.error).toMatch(/destroyed/i);
+      expect(engine.isDestroyed).toBe(true);
+
+      // togglePlay(), nextStep(), restart() must all be blocked
+      engine.togglePlay();
+      expect(engine.isPlaying).toBe(false);
+      expect(engine.nextStep()).toBe(false);
+      expect(engine.prevStep()).toBe(false);
+    });
+
+    it('switches algorithms cleanly during active playback without timer leakage', () => {
+      const { rerender } = render(
+        <TestWorkspace adapter={bubbleSortAdapter} initialInput={[5, 1, 4]} />
+      );
+
+      // Start active playback on Bubble Sort
+      act(() => {
+        fireEvent.click(screen.getByRole('button', { name: /start playback/i }));
+      });
+      expect(screen.getByTestId('is-playing').textContent).toBe('PLAYING');
+
+      // Advance timer 1 step (baseInterval = 800ms)
+      act(() => {
+        vi.advanceTimersByTime(800);
+      });
+      expect(screen.getByTestId('current-step').textContent).toBe('1');
+
+      // Now switch algorithm to Selection Sort while playing
+      rerender(
+        <TestWorkspace adapter={selectionSortAdapter} initialInput={[64, 25, 12]} />
+      );
+
+      // Playback must be paused immediately on switch
+      expect(screen.getByTestId('is-playing').textContent).toBe('PAUSED');
+      expect(screen.getByTestId('current-step').textContent).toBe('0');
+
+      // Advancing time should not fire stale Bubble Sort step advancement
+      act(() => {
+        vi.advanceTimersByTime(1600);
+      });
+      expect(screen.getByTestId('current-step').textContent).toBe('0');
+
+      // Legitimate play on Selection Sort starts from step 0
+      act(() => {
+        fireEvent.click(screen.getByRole('button', { name: /start playback/i }));
+      });
+      expect(screen.getByTestId('is-playing').textContent).toBe('PLAYING');
+
+      act(() => {
+        vi.advanceTimersByTime(800);
+      });
+      expect(screen.getByTestId('current-step').textContent).toBe('1');
+    });
+
+    it('preserves full playback functionality under React StrictMode double-mounting', () => {
+      render(
+        <React.StrictMode>
+          <TestWorkspace adapter={selectionSortAdapter} initialInput={[64, 25, 12, 22, 11]} />
+        </React.StrictMode>
+      );
+
+      // Verify initialized at step 0
+      expect(screen.getByTestId('current-step').textContent).toBe('0');
+      expect(screen.getByTestId('is-playing').textContent).toBe('PAUSED');
+
+      // Play under StrictMode
+      act(() => {
+        fireEvent.click(screen.getByRole('button', { name: /start playback/i }));
+      });
+      expect(screen.getByTestId('is-playing').textContent).toBe('PLAYING');
+
+      act(() => {
+        vi.advanceTimersByTime(800);
+      });
+      expect(screen.getByTestId('current-step').textContent).toBe('1');
+
+      // Pause
+      act(() => {
+        fireEvent.click(screen.getByRole('button', { name: /pause playback/i }));
+      });
+      expect(screen.getByTestId('is-playing').textContent).toBe('PAUSED');
+      expect(screen.getByTestId('current-step').textContent).toBe('1');
     });
   });
 });

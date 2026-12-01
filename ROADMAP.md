@@ -12,7 +12,7 @@ This document outlines the phased milestone roadmap for AlgoLens from foundation
 |---|---|---|---|
 | **Phase 00** | **Project Foundation, UI Architecture & Visualization Engine** | Core Infrastructure | **COMPLETED** |
 | **Phase 00.1** | **Security Hardening, Dependency Stabilization & Offline Monaco** | Zero Vulnerability Hardening | **COMPLETED** |
-| **Phase 01** | **Sorting Foundations** | Comparison-based sorting & stability | **IN PROGRESS** (Phase 01.1 Completed) |
+| **Phase 01** | **Sorting Foundations** | Comparison-based sorting & stability | **IN PROGRESS** (Phase 01.1 & 01.2 Completed) |
 | Phase 02 | Sequences & Searching | Searching, two-pointers, sliding window | Planned |
 | Phase 03 | Pointer-Based Structures | Linked lists, stacks, queues | Planned |
 | Phase 04 | Trees & Hierarchical Structures | BST, AVL trees, traversals, hashing | Planned |
@@ -33,11 +33,15 @@ This document outlines the phased milestone roadmap for AlgoLens from foundation
 - Versioned local storage with automatic corruption recovery.
 - Automated test suite (43 tests passing) and GitHub Actions CI workflow.
 
-### Phase 01 — Sorting Foundations
-- Bubble Sort, Selection Sort, and Insertion Sort algorithm adapters.
-- Human-led implementations in C, C++, JavaScript, Python, and Java in `implementations/`.
-- Inversion count tracking and sorting stability visualizer.
-- Divide-and-Conquer Sorting: Merge Sort and Quick Sort (Lomuto vs. Hoare partitioning).
+### Phase 01 — Sorting Foundations (In Progress)
+- **Phase 01.1 — Bubble Sort Implementation & Visualization (Completed - v0.2.0):**
+  - Human-written C reference, early termination optimization, deterministic frame engine, inversion count invariant.
+- **Phase 01.2 — Selection Sort Implementation & Visualization (Completed - v0.3.0):**
+  - Human-written C reference verbatim, candidate tracking with distinct cyan styling and star symbol, self-swap avoidance, $n(n - 1) / 2$ comparison invariant, instability demonstration counterexample, and multi-algorithm workspace switching tabs.
+- **Phase 01.3 — Insertion Sort Implementation & Visualization (Planned):**
+  - Insertion Sort algorithm adapter, sorted prefix insertion mechanics, shift operations vs. swaps, adaptive behavior on nearly-sorted data.
+- **Phase 01.4 — Divide-and-Conquer Sorting (Planned):**
+  - Merge Sort and Quick Sort (Lomuto vs. Hoare partitioning).
 
 ### Phase 02 — Sequences & Searching
 - Linear Search vs. Binary Search visualizer with `low`, `mid`, `high` pointer markers.

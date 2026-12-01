@@ -92,6 +92,7 @@ export function Sidebar({ isOpen, onClose }) {
                   <div className="space-y-0.5 mt-0.5">
                     {cat.items.map((item) => {
                       const isDemo = item.id === 'arrays';
+                      const isAvailable = item.status === 'available' || (item.availableAlgorithms && item.availableAlgorithms.length > 0);
                       return (
                         <NavLink
                           key={item.id}
@@ -101,8 +102,12 @@ export function Sidebar({ isOpen, onClose }) {
                         >
                           <span className="truncate">{item.name}</span>
                           {isDemo ? (
-                            <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                            <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-mono bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
                               Demo
+                            </span>
+                          ) : isAvailable ? (
+                            <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                              Available
                             </span>
                           ) : (
                             <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-mono bg-[#1C2128] dark:bg-[#1C2128] light:bg-[#E1E4E8] text-[#8B949E] border border-[#30363D]">

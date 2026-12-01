@@ -43,6 +43,7 @@ export function sanitizeFrame(frame, expectedIndex) {
       comparisonIds: [],
       modifiedIds: [],
       finalizedIds: [],
+      candidateIds: [],
       explanation: 'Empty or malformed execution frame recovered safely.',
       codeLine: null,
       stats: { comparisons: 0, swaps: 0, reads: 0, writes: 0 },
@@ -58,6 +59,7 @@ export function sanitizeFrame(frame, expectedIndex) {
     comparisonIds: Array.isArray(frame.comparisonIds) ? [...frame.comparisonIds] : [],
     modifiedIds: Array.isArray(frame.modifiedIds) ? [...frame.modifiedIds] : [],
     finalizedIds: Array.isArray(frame.finalizedIds) ? [...frame.finalizedIds] : [],
+    candidateIds: Array.isArray(frame.candidateIds) ? [...frame.candidateIds] : [],
     explanation: typeof frame.explanation === 'string' ? frame.explanation : 'Step executed.',
     codeLine: typeof frame.codeLine === 'number' ? frame.codeLine : null,
     stats: {
@@ -90,6 +92,7 @@ export function validateFrames(rawFrames) {
         comparisonIds: [],
         modifiedIds: [],
         finalizedIds: [],
+        candidateIds: [],
         explanation: 'Initial idle state (no frames provided).',
         codeLine: 1,
         stats: { comparisons: 0, swaps: 0, reads: 0, writes: 0 },

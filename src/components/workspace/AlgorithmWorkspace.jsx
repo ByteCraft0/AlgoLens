@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useVisualizationEngine } from '../../hooks/useVisualizationEngine.js';
 import { PlaybackControls } from '../controls/PlaybackControls.jsx';
 import { ArrayVisualizer } from '../../visualizers/ArrayVisualizer.jsx';
@@ -57,6 +58,7 @@ export function AlgorithmWorkspace({ adapter }) {
       case 'read':
         return 'bg-indigo-400/15 text-indigo-400 border-indigo-400/30';
       case 'write':
+      case 'candidate':
         return 'bg-cyan-400/15 text-cyan-400 border-cyan-400/30';
       case 'finalize':
       case 'complete':
@@ -82,6 +84,32 @@ export function AlgorithmWorkspace({ adapter }) {
               </span>
             )}
           </div>
+
+          {adapter.category === 'Sorting' && (
+            <div className="flex items-center space-x-1.5 bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] p-1 rounded-lg border border-[#30363D]">
+              <span className="text-[11px] text-[#8B949E] px-2 hidden sm:inline">Module:</span>
+              <Link
+                to="/workspace/sorting/bubble-sort"
+                className={`px-3 py-1 rounded-md text-xs font-mono font-medium transition-colors ${
+                  adapter.id === 'bubble-sort'
+                    ? 'bg-indigo-600 text-white font-bold shadow-xs'
+                    : 'text-[#8B949E] hover:text-[#E6EDF3] dark:hover:text-[#E6EDF3] light:hover:text-[#1F2328] hover:bg-[#1C2128]'
+                }`}
+              >
+                Bubble Sort
+              </Link>
+              <Link
+                to="/workspace/sorting/selection-sort"
+                className={`px-3 py-1 rounded-md text-xs font-mono font-medium transition-colors ${
+                  adapter.id === 'selection-sort'
+                    ? 'bg-indigo-600 text-white font-bold shadow-xs'
+                    : 'text-[#8B949E] hover:text-[#E6EDF3] dark:hover:text-[#E6EDF3] light:hover:text-[#1F2328] hover:bg-[#1C2128]'
+                }`}
+              >
+                Selection Sort
+              </Link>
+            </div>
+          )}
         </div>
 
         <h1 className="text-2xl font-bold tracking-tight text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
@@ -209,6 +237,7 @@ export function AlgorithmWorkspace({ adapter }) {
             comparisonIds={currentFrame?.comparisonIds || []}
             modifiedIds={currentFrame?.modifiedIds || []}
             finalizedIds={currentFrame?.finalizedIds || []}
+            candidateIds={currentFrame?.candidateIds || []}
           />
 
           {/* Desktop stats placement under visualizer */}

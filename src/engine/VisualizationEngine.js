@@ -44,8 +44,8 @@ export class VisualizationEngine {
    * @returns {() => void} Unsubscribe function
    */
   subscribe(listener) {
+    if (this._isDestroyed) return () => {};
     if (typeof listener !== 'function') return () => {};
-    this._isDestroyed = false;
     this._listeners.add(listener);
     // Immediately emit current state
     listener(this.getState());
@@ -99,7 +99,10 @@ export class VisualizationEngine {
    * @returns {{ success: boolean, error?: string }}
    */
   loadAdapter(adapter, customInput = null) {
-    this._isDestroyed = false;
+    if (this._isDestroyed) {
+      return { success: false, error: 'Cannot load adapter on a destroyed engine.' };
+    }
+    this._sessionId = (this._sessionId || 0) + 1;
     this.pause();
 
     const validation = validateAdapter(adapter);
@@ -182,10 +185,11 @@ export class VisualizationEngine {
       return;
     }
 
+    const currentSession = this._sessionId;
     this._timerId = setTimeout(() => {
-      if (!this.isPlaying || this._isDestroyed) return;
+      if (!this.isPlaying || this._isDestroyed || this._sessionId !== currentSession) return;
       const advanced = this.nextStep(true);
-      if (advanced && this.isPlaying && !this.isCompleted) {
+      if (advanced && this.isPlaying && !this.isCompleted && this._sessionId === currentSession) {
         this._scheduleNext();
       }
     }, this._getStepInterval());
@@ -195,7 +199,7 @@ export class VisualizationEngine {
    * Start playback.
    */
   play() {
-    this._isDestroyed = false;
+    if (this._isDestroyed) return;
     if (this.frames.length === 0) return;
     if (this.isPlaying) return;
 
@@ -226,6 +230,7 @@ export class VisualizationEngine {
    * Toggle between play and pause.
    */
   togglePlay() {
+    if (this._isDestroyed) return;
     if (this.isPlaying) {
       this.pause();
     } else {
@@ -239,6 +244,7 @@ export class VisualizationEngine {
    * @returns {boolean} True if advanced, false if at end
    */
   nextStep(fromAuto = false) {
+    if (this._isDestroyed) return false;
     if (!fromAuto) {
       this.pause();
     }
@@ -264,6 +270,7 @@ export class VisualizationEngine {
    * @returns {boolean} True if stepped back, false if already at beginning
    */
   prevStep() {
+    if (this._isDestroyed) return false;
     this.pause();
     if (this.currentStepIndex > 0) {
       this.currentStepIndex -= 1;
@@ -279,6 +286,7 @@ export class VisualizationEngine {
    * @param {number} targetIndex
    */
   goToStep(targetIndex) {
+    if (this._isDestroyed) return;
     this.pause();
     if (this.frames.length === 0) return;
     const clamped = Math.max(0, Math.min(Math.round(targetIndex), this.frames.length - 1));
@@ -293,6 +301,7 @@ export class VisualizationEngine {
    * Restart visualization back to step 0.
    */
   restart() {
+    if (this._isDestroyed) return;
     this.pause();
     this.currentStepIndex = 0;
     this.isCompleted = this.frames.length <= 1;
@@ -305,6 +314,7 @@ export class VisualizationEngine {
    * @param {number} newSpeed
    */
   setSpeed(newSpeed) {
+    if (this._isDestroyed) return;
     if (!ALLOWED_SPEEDS.includes(newSpeed)) {
       console.warn(`[AlgoLens Engine] Unsupported speed: ${newSpeed}. Allowed: ${ALLOWED_SPEEDS.join(', ')}`);
       return;
@@ -323,6 +333,7 @@ export class VisualizationEngine {
    */
   destroy() {
     this._isDestroyed = true;
+    this._sessionId = (this._sessionId || 0) + 1;
     this._clearTimer();
     this.isPlaying = false;
     this._listeners.clear();

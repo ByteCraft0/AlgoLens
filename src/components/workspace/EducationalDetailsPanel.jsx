@@ -8,6 +8,10 @@ import {
   Scale,
   GitCompare,
   Layers,
+  Code,
+  AlertTriangle,
+  Lightbulb,
+  FileText,
 } from 'lucide-react';
 
 export function EducationalDetailsPanel({ educationalDetails, complexity, name }) {
@@ -20,6 +24,13 @@ export function EducationalDetailsPanel({ educationalDetails, complexity, name }
     howItWorks = [],
     properties = [],
     comparisonWithOthers = '',
+    invariant = '',
+    stability = null,
+    pseudocode = '',
+    dryRunTable = null,
+    advantages = [],
+    limitations = [],
+    useCases = [],
   } = educationalDetails;
 
   return (
@@ -119,7 +130,9 @@ export function EducationalDetailsPanel({ educationalDetails, complexity, name }
                   <div className="font-mono font-bold text-emerald-400 text-sm mt-0.5">
                     {complexity.time?.best || 'O(n)'}
                   </div>
-                  <div className="text-[9px] text-[#8B949E] mt-0.5">Pre-sorted input</div>
+                  <div className="text-[9px] text-[#8B949E] mt-0.5">
+                    {complexity.time?.bestNote || 'Pre-sorted input'}
+                  </div>
                 </div>
 
                 <div className="p-2.5 rounded-lg bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D]">
@@ -127,7 +140,9 @@ export function EducationalDetailsPanel({ educationalDetails, complexity, name }
                   <div className="font-mono font-bold text-amber-400 text-sm mt-0.5">
                     {complexity.time?.average || 'O(n²)'}
                   </div>
-                  <div className="text-[9px] text-[#8B949E] mt-0.5">Random distribution</div>
+                  <div className="text-[9px] text-[#8B949E] mt-0.5">
+                    {complexity.time?.averageNote || 'Random distribution'}
+                  </div>
                 </div>
 
                 <div className="p-2.5 rounded-lg bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D]">
@@ -135,7 +150,9 @@ export function EducationalDetailsPanel({ educationalDetails, complexity, name }
                   <div className="font-mono font-bold text-rose-400 text-sm mt-0.5">
                     {complexity.time?.worst || 'O(n²)'}
                   </div>
-                  <div className="text-[9px] text-[#8B949E] mt-0.5">Reverse sorted</div>
+                  <div className="text-[9px] text-[#8B949E] mt-0.5">
+                    {complexity.time?.worstNote || 'Reverse sorted'}
+                  </div>
                 </div>
 
                 <div className="p-2.5 rounded-lg bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D]">
@@ -143,9 +160,132 @@ export function EducationalDetailsPanel({ educationalDetails, complexity, name }
                   <div className="font-mono font-bold text-cyan-400 text-sm mt-0.5">
                     {complexity.space?.auxiliary || 'O(1)'}
                   </div>
-                  <div className="text-[9px] text-[#8B949E] mt-0.5">In-place swapping</div>
+                  <div className="text-[9px] text-[#8B949E] mt-0.5">
+                    {complexity.space?.auxiliaryNote || 'In-place swapping'}
+                  </div>
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* Algorithm Invariants */}
+          {invariant && (
+            <div className="p-3.5 rounded-lg bg-emerald-500/5 border border-emerald-500/20 text-xs space-y-1.5">
+              <div className="flex items-center space-x-1.5 font-semibold text-emerald-400">
+                <ShieldCheck className="w-4 h-4 shrink-0" />
+                <span>Loop Invariant & Mathematical Proof</span>
+              </div>
+              <p className="text-[11px] text-[#8B949E] leading-relaxed">
+                {invariant}
+              </p>
+            </div>
+          )}
+
+          {/* Stability Analysis */}
+          {stability && (
+            <div className="p-3.5 rounded-lg bg-amber-500/5 border border-amber-500/20 text-xs space-y-2">
+              <div className="flex items-center space-x-1.5 font-semibold text-amber-400">
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+                <span>Algorithm Stability: {stability.isStable ? 'Stable' : 'Not Stable'}</span>
+              </div>
+              <p className="text-[11px] text-[#8B949E] leading-relaxed">
+                {stability.explanation}
+              </p>
+              {stability.counterexample && (
+                <div className="p-2 rounded bg-[#0D1117] border border-[#30363D] font-mono text-[11px] text-[#E6EDF3]">
+                  <strong>Demonstration:</strong> {stability.counterexample}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Educational Pseudocode */}
+          {pseudocode && (
+            <div className="space-y-2">
+              <h3 className="text-xs font-semibold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] flex items-center space-x-2">
+                <Code className="w-3.5 h-3.5 text-indigo-400" />
+                <span>Standard Educational Pseudocode</span>
+              </h3>
+              <pre className="p-3 rounded-lg bg-[#0D1117] border border-[#30363D] font-mono text-xs text-[#E6EDF3] overflow-x-auto leading-relaxed">
+                {pseudocode}
+              </pre>
+            </div>
+          )}
+
+          {/* Dry Run Walkthrough Table */}
+          {dryRunTable && (
+            <div className="space-y-2">
+              <h3 className="text-xs font-semibold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] flex items-center space-x-2">
+                <FileText className="w-3.5 h-3.5 text-cyan-400" />
+                <span>Dry-Run Execution Trace ({dryRunTable.title || 'Step-by-Step'})</span>
+              </h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs font-mono border-collapse border border-[#30363D]">
+                  <thead>
+                    <tr className="bg-[#1C2128] text-[#8B949E]">
+                      {(dryRunTable.headers || []).map((h, i) => (
+                        <th key={i} className="p-2 border border-[#30363D] font-semibold">{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(dryRunTable.rows || []).map((row, rIdx) => (
+                      <tr key={rIdx} className="hover:bg-[#161B22] border-t border-[#30363D]">
+                        {row.map((cell, cIdx) => (
+                          <td key={cIdx} className="p-2 border border-[#30363D] text-[#E6EDF3]">{cell}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* Advantages & Limitations */}
+          {(advantages.length > 0 || limitations.length > 0) && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {advantages.length > 0 && (
+                <div className="p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/20 space-y-1.5">
+                  <div className="flex items-center space-x-1.5 font-semibold text-xs text-emerald-400">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Advantages</span>
+                  </div>
+                  <ul className="list-disc pl-4 space-y-1 text-[11px] text-[#8B949E]">
+                    {advantages.map((adv, idx) => (
+                      <li key={idx}>{adv}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {limitations.length > 0 && (
+                <div className="p-3 rounded-lg bg-rose-500/5 border border-rose-500/20 space-y-1.5">
+                  <div className="flex items-center space-x-1.5 font-semibold text-xs text-rose-400">
+                    <AlertTriangle className="w-3.5 h-3.5" />
+                    <span>Limitations</span>
+                  </div>
+                  <ul className="list-disc pl-4 space-y-1 text-[11px] text-[#8B949E]">
+                    {limitations.map((lim, idx) => (
+                      <li key={idx}>{lim}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Appropriate Use Cases */}
+          {useCases.length > 0 && (
+            <div className="p-3.5 rounded-lg bg-indigo-500/5 border border-indigo-500/20 text-xs space-y-1.5">
+              <div className="flex items-center space-x-1.5 font-semibold text-indigo-400">
+                <Lightbulb className="w-3.5 h-3.5 shrink-0" />
+                <span>When to Use ({name})</span>
+              </div>
+              <ul className="list-disc pl-4 space-y-1 text-[11px] text-[#8B949E]">
+                {useCases.map((uc, idx) => (
+                  <li key={idx}>{uc}</li>
+                ))}
+              </ul>
             </div>
           )}
 

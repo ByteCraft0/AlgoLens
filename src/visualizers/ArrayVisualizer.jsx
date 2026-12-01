@@ -12,6 +12,7 @@ export function ArrayVisualizer({
   comparisonIds = [],
   modifiedIds = [],
   finalizedIds = [],
+  candidateIds = [],
 }) {
   const { settings } = useSettings();
   const showLabels = settings.showLabels !== false;
@@ -102,6 +103,7 @@ export function ArrayVisualizer({
             const isModified = modifiedIds.includes(idx);
             const isActive = activeIds.includes(idx);
             const isFinalized = finalizedIds.includes(idx);
+            const isCandidate = candidateIds.includes(idx);
 
             // Calculate height relative to zero baseline
             let barH = 0;
@@ -135,6 +137,10 @@ export function ArrayVisualizer({
               strokeColor = '#EC4899';
               strokeDash = '2 2';
               accessibilityBadge = '⇄';
+            } else if (isCandidate) {
+              fillColor = '#22D3EE'; // Candidate cyan
+              strokeColor = '#06B6D4';
+              accessibilityBadge = '★';
             } else if (isComparison) {
               fillColor = '#FBBF24'; // Comparison amber
               strokeColor = '#D97706';
@@ -231,7 +237,14 @@ export function ArrayVisualizer({
             <span className="w-3.5 h-3.5 rounded-sm bg-indigo-500 border border-indigo-400 flex items-center justify-center text-[8px] font-bold text-white">
               ●
             </span>
-            <span className="text-[#8B949E] text-[11px]">Inspected</span>
+            <span className="text-[#8B949E] text-[11px]">Inspected / Slot</span>
+          </div>
+
+          <div className="flex items-center space-x-1.5">
+            <span className="w-3.5 h-3.5 rounded-sm bg-cyan-400 border border-cyan-500 flex items-center justify-center text-[8px] font-bold text-black">
+              ★
+            </span>
+            <span className="text-[#8B949E] text-[11px]">Candidate (Min/Max)</span>
           </div>
 
           <div className="flex items-center space-x-1.5">

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import App from '../App.jsx';
 
 describe('Application Shell & Route Navigation', () => {
@@ -8,7 +8,7 @@ describe('Application Shell & Route Navigation', () => {
     render(<App />);
 
     expect(screen.getByRole('heading', { name: /Visualize\. Understand\. Implement\./i })).toBeInTheDocument();
-    expect(screen.getByText(/Phase 01\.1: Bubble Sort & Engine Verification/i)).toBeInTheDocument();
+    expect(screen.getByText(/Phase 01\.2: Selection Sort/i)).toBeInTheDocument();
   });
 
   it('navigates to Roadmap page', async () => {
@@ -23,17 +23,35 @@ describe('Application Shell & Route Navigation', () => {
     window.location.hash = '#/workspace/arrays';
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: /Engine Demonstration: Array Operations/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Engine Demonstration: Array Operations/i })).toBeInTheDocument();
     expect(screen.getByText(/Phase 00 Demonstration/i)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByText(/Loading code presentation engine/i)).not.toBeInTheDocument();
+    });
   });
 
   it('navigates to Sorting Workspace (Bubble Sort)', async () => {
-    window.location.hash = '#/workspace/sorting';
+    window.location.hash = '#/workspace/sorting/bubble-sort';
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: 'Bubble Sort' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Bubble Sort' })).toBeInTheDocument();
     expect(screen.getByText(/Sorting • Comparison Sorts/i)).toBeInTheDocument();
     expect(screen.getByText(/Educational Analysis & Concept Deep Dive: Bubble Sort/i)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByText(/Loading code presentation engine/i)).not.toBeInTheDocument();
+    });
+  });
+
+  it('navigates to Sorting Workspace (Selection Sort)', async () => {
+    window.location.hash = '#/workspace/sorting/selection-sort';
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: 'Selection Sort' })).toBeInTheDocument();
+    expect(screen.getByText(/Sorting • Comparison Sorts/i)).toBeInTheDocument();
+    expect(screen.getByText(/Educational Analysis & Concept Deep Dive: Selection Sort/i)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByText(/Loading code presentation engine/i)).not.toBeInTheDocument();
+    });
   });
 
   it('navigates to Planned Modules (e.g. Searching) and displays coming soon notice without dead links', async () => {

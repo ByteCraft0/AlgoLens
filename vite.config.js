@@ -1,8 +1,44 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import fs from 'node:fs';
+
+/**
+ * Strips missing upstream sourcemap reference from Monaco Editor's vendored marked.js.
+ *
+ * Upstream Issue:
+ * monaco-editor bundles a pre-built UMD version of marked.js (at monaco-editor/esm/vs/base/common/marked/marked.js)
+ * that contains a trailing '//# sourceMappingURL=marked.umd.js.map' comment. However, Microsoft's npm package
+ * distribution does not include marked.umd.js.map. When Vite transforms modules, it attempts to load the missing map,
+ * emitting a warning: "Sourcemap for .../marked.js points to missing source files".
+ *
+ * Scope & Safety:
+ * - Strictly scoped: Only intercepts requests containing 'monaco-editor' and ending with 'marked.js'.
+ * - Safe: Does not modify files on disk in node_modules; performs in-memory string replacement of the single comment.
+ * - Targeted: Returns null for all other modules, leaving global sourcemap generation and debugging 100% unaffected.
+ * - Offline-safe: Preserves offline Monaco bundling and production builds.
+ *
+ * Removal Conditions:
+ * Remove this plugin when upstream monaco-editor either drops the dangling sourcemap directive or ships marked.umd.js.map.
+ */
+function monacoSourceMapPlugin() {
+  return {
+    name: 'monaco-sourcemap-fix',
+    enforce: 'pre',
+    load(id) {
+      if (id.includes('monaco-editor') && id.endsWith('marked.js')) {
+        const code = fs.readFileSync(id, 'utf-8');
+        return {
+          code: code.replace(/\/\/# sourceMappingURL=marked\.umd\.js\.map/, ''),
+          map: { mappings: '' },
+        };
+      }
+      return null;
+    },
+  };
+}
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [monacoSourceMapPlugin(), react()],
   base: process.env.VITE_BASE_PATH || './',
   server: {
     host: 'localhost',
