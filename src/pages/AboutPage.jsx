@@ -74,12 +74,12 @@ export function AboutPage() {
       <div className="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/20 text-xs text-[#8B949E] space-y-2">
         <div className="font-semibold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] flex items-center space-x-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <span>Milestone Status — v0.3.0 (Phase 01.2)</span>
+          <span>Milestone Status — v0.4.0 (Phase 01.3)</span>
         </div>
         <p className="leading-relaxed">
-          AlgoLens is currently at Phase 01.2 (Selection Sort Implementation & Multi-Algorithm Workspaces).
+          AlgoLens is currently at Phase 01.3 (Insertion Sort Implementation &amp; Visualization).
           The application provides the verified core architecture, design system, deterministic visualization engine,
-          and production-ready modules for both Bubble Sort and Selection Sort based directly upon human-written
+          and production-ready modules for Bubble Sort, Selection Sort, and Insertion Sort based directly upon human-authored
           C reference code. Subsequent sorting and data structure modules will be integrated incrementally in upcoming milestones.
         </p>
       </div>

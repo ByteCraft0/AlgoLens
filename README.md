@@ -9,7 +9,7 @@ An interactive educational platform designed to help computer science students u
 
 [![CI](https://github.com/ByteCraft0/AlgoLens/actions/workflows/ci.yml/badge.svg)](https://github.com/ByteCraft0/AlgoLens/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-indigo.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-121%20passed-emerald.svg)](docs/PHASE_01_2_SELECTION_SORT_REPORT.md)
+[![Tests](https://img.shields.io/badge/Tests-149%20passed-emerald.svg)](docs/PHASE_01_3_INSERTION_SORT_REPORT.md)
 [![Vite](https://img.shields.io/badge/Vite-6.0-purple.svg)](https://vitejs.dev)
 [![React](https://img.shields.io/badge/React-18.3-blue.svg)](https://react.dev)
 
@@ -31,17 +31,16 @@ AlgoLens is built from first principles to be more than a simple sorting visuali
 
 ## Current Development Milestone
 
-**Phase 01.2: Selection Sort Implementation & Visualization** (Completed & Verified — Version 0.3.0)
+**Phase 01.3: Insertion Sort Implementation & Visualization** (Implementation Complete — Pending Manual Acceptance — Version 0.4.0)
 
-AlgoLens has successfully delivered Selection Sort as its second production algorithmic module:
-- **Human-Led C Reference:** Preserves `implementations/c/selection_sort.c` verbatim, compiled and verified with MinGW GCC 6.3.0 (`-std=c99 -Wall -Wextra -Wpedantic`).
-- **Deterministic Visualization Adapter:** Full execution frame generation (`INIT`, `COMPARE`, `HIGHLIGHT` candidate updates, `SWAP`, `FINALIZE`, `COMPLETE`), tracking exact discrete comparisons, swaps, reads, writes, and passes.
-- **Candidate Tracking & Visual Distinction:** Cyan bar styling (`#22D3EE`) with star badge (`★`) distinguishing candidate minimums/maximums from standard comparisons (`amber ?`) and swaps (`pink ⇄`).
-- **Self-Swap Avoidance:** When `min_idx == i`, the algorithm avoids redundant memory writes, verified by automated invariants ($swaps \le n - 1$).
-- **Strict Invariant Verification:** Mathematical proof and deterministic regression testing confirming comparisons strictly equal $n(n - 1) / 2$ for all input distributions.
-- **Instability Demonstration:** Counterexample verification ($[2_A, 2_B, 1] \rightarrow [1, 2_B, 2_A]$) illustrating the non-stable nature of Selection Sort's long-distance swaps.
-- **Multi-Language Presentation:** Locally bundled Monaco Editor displaying identical line-by-line algorithm logic across C, JavaScript, Python, C++, and Java.
-- **Full Quality Baseline:** 121/121 automated tests passing across 8 test suites, 0 ESLint warnings, 0 `npm audit` vulnerabilities, and fast production build.
+AlgoLens has implemented Insertion Sort as its third production algorithmic module:
+- **Human-Led C Reference:** Preserves `implementations/c/insertion_sort.c` verbatim, compiled and verified with `-std=c99 -Wall -Wextra -Wpedantic` (output: `Sorted array: 5 6 11 12 13`).
+- **Deterministic Visualization Adapter:** Full execution frame generation (`INIT`, `READ` key extraction, `COMPARE`, `SHIFT`, `INSERT`, `FINALIZE`, `COMPLETE`), tracking exact element comparisons, shifts, reads, writes, passes, and key insertions while maintaining `swaps = 0`.
+- **Temporary Key & Logical Hole Representation:** Extracts `key` into a visible temporary-storage indicator (`KEY`) and renders the vacated slot as a dashed logical hole (`◌ HOLE`), avoiding misleading duplicate bars during rightward element shifts.
+- **Mathematical Invariant Verification:** Confirms $O(n)$ best-case ($n - 1$ comparisons, $0$ shifts), $O(n^2)$ worst-case ($n(n-1)/2$ comparisons and shifts), `shifts == inversionCount(A)`, and `writes == shifts + passes` for $n \ge 1$.
+- **Identity-Aware Stability Demonstration:** Proves stability via distinguishable duplicate identities ($[4_A, 2_A, 4_B, 1, 2_B] \rightarrow [1, 2_A, 2_B, 4_A, 4_B]$) preserved through shifts and insertion.
+- **Multi-Language Presentation:** Locally bundled Monaco Editor displaying identical key-extraction and shifting logic across C, C++, JavaScript, Python, and Java with active line synchronization.
+- **Full Quality Baseline:** 149/149 automated tests passing across 9 test suites, 0 ESLint warnings/errors, 0 `npm audit` vulnerabilities, and clean production build.
 
 ---
 

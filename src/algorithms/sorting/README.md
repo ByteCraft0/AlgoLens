@@ -1,5 +1,10 @@
 # Sorting Algorithm Adapters
 
-This directory will house sorting algorithm adapters (Bubble Sort, Selection Sort, Insertion Sort, Merge Sort, Quick Sort, Heap Sort) in subsequent phases.
+Implemented sorting algorithm adapters:
+- `bubbleSortAdapter.js` (Phase 01.1)
+- `selectionSortAdapter.js` (Phase 01.2)
+- `insertionSortAdapter.js` (Phase 01.3)
 
-Each adapter will adhere to the AlgoLens `AlgorithmAdapter` specification defined in `src/engine/types.js`.
+Planned adapters: Merge Sort, Quick Sort, Heap Sort.
+
+Each adapter adheres to the AlgoLens `AlgorithmAdapter` specification defined in `src/engine/types.js`.

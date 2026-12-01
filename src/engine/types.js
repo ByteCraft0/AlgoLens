@@ -14,6 +14,7 @@ export const OperationType = {
   WRITE: 'write',
   COMPARE: 'compare',
   SWAP: 'swap',
+  SHIFT: 'shift',
   HIGHLIGHT: 'highlight',
   PIVOT: 'pivot',
   TRAVERSE: 'traverse',

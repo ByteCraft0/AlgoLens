@@ -80,4 +80,79 @@ describe('ArrayVisualizer (SVG Canvas)', () => {
     expect(screen.getByText('Swap / Modify')).toBeInTheDocument();
     expect(screen.getByText('Finalized')).toBeInTheDocument();
   });
+
+  it('renders Insertion Sort temporary key storage, dashed logical hole, and shifted elements cleanly', () => {
+    const metadata = {
+      elementTags: ['', 'A', 'B', 'A', 'B'],
+      insertion: {
+        keyValue: 2,
+        keyTag: 'B',
+        keyOriginIndex: 4,
+        compareIndex: 2,
+        insertionIndex: 3,
+        holeIndex: 3,
+        sortedPrefixEnd: 3,
+        shiftedFromIndex: 3,
+        shiftedToIndex: 4,
+        phase: 'shift',
+      },
+    };
+
+    renderWithSettings(
+      <ArrayVisualizer
+        state={[1, 2, 4, 4, 4]}
+        modifiedIds={[4]}
+        finalizedIds={[0, 1, 2, 3]}
+        operationType="shift"
+        metadata={metadata}
+      />
+    );
+
+    expect(screen.getByTestId('insertion-temp-storage')).toBeInTheDocument();
+    expect(screen.getByTestId('extracted-key-value')).toHaveTextContent('2B');
+    expect(screen.getByTestId('logical-hole-badge')).toHaveTextContent('Hole: [3]');
+    expect(screen.getByTestId('hole-slot-3')).toBeInTheDocument();
+    expect(screen.getByText('HOLE')).toBeInTheDocument();
+    expect(screen.getByText('Shifted Right')).toBeInTheDocument();
+    expect(screen.getByText('Logical Hole')).toBeInTheDocument();
+    // Duplicate numeric value 4 at hole index 3 is NOT duplicated as a solid bar; shifted bar at [4] has tag
+    expect(screen.getByTestId('identity-tag-4')).toHaveTextContent('B');
+  });
+
+  it('renders negative values with logical hole and respects reduced-motion preference', () => {
+    localStorage.setItem(
+      'algolens_settings_v1',
+      JSON.stringify({
+        reducedMotion: true,
+        showLabels: true,
+        showIndices: true,
+      })
+    );
+
+    renderWithSettings(
+      <ArrayVisualizer
+        state={[-10, -5, 12]}
+        finalizedIds={[0]}
+        operationType="read"
+        metadata={{
+          insertion: {
+            keyValue: -5,
+            keyTag: '',
+            keyOriginIndex: 1,
+            compareIndex: null,
+            insertionIndex: 1,
+            holeIndex: 1,
+            sortedPrefixEnd: 0,
+            phase: 'extract',
+          },
+        }}
+      />
+    );
+
+    expect(document.documentElement.classList.contains('reduced-motion')).toBe(true);
+    expect(screen.getByTestId('hole-slot-1')).toBeInTheDocument();
+    expect(screen.getByTestId('extracted-key-value')).toHaveTextContent('-5');
+    localStorage.removeItem('algolens_settings_v1');
+    document.documentElement.classList.remove('reduced-motion');
+  });
 });

@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.4.0] - Phase 01.3 Insertion Sort Implementation & Visualization - 2026-12-01
+
+### Added
+- **Human-Led C Reference Integration:**
+  - Preserved `implementations/c/insertion_sort.c` verbatim matching ISO C99 conventions (`insertionSort(int arr[], int n)`, variables `i`, `key`, `j`).
+  - Compiled with `gcc -std=c99 -Wall -Wextra -Wpedantic` with zero compiler warnings and verified execution (`Sorted array: 5 6 11 12 13`).
+  - Documented C reference and verified metrics in `implementations/c/README.md`.
+- **Insertion Sort Visualization Adapter (`src/algorithms/sorting/insertionSortAdapter.js`):**
+  - Full adherence to `AlgorithmAdapter` and `ExecutionFrame` contracts (`INIT`, `READ` key extraction, `COMPARE`, `SHIFT`, `INSERT`, `FINALIZE`, `COMPLETE`).
+  - Added `OperationType.SHIFT` (`'shift'`) to `src/engine/types.js` so rightward shifts are never modeled as swaps (`swaps = 0` invariant).
+  - Exact metrics for `[12, 11, 13, 5, 6]`: 9 comparisons, 7 shifts, 11 array writes, 4 passes, 4 key insertions, 0 swaps.
+  - Explicit visual state tracking (`keyValue`, `keyOriginIndex`, `compareIndex`, `insertionIndex`, `holeIndex`, `sortedPrefixEnd`) in every frame for exact backward stepping and timeline scrubbing.
+  - Identity-aware stability tracking (`originIndices`, `elementTags`, and `sortWithIdentityTags` helper) verifying `[4A, 2A, 4B, 1, 2B] -> [1, 2A, 2B, 4A, 4B]`.
+  - Support for ascending and descending order, empty arrays, single-element arrays, duplicates, negative values, and custom inputs up to 50 elements (`[-999, 999]`).
+- **Visualization & Workspace Enhancements:**
+  - Updated `ArrayVisualizer.jsx` with a compact Temporary Storage (`key`) indicator bar, dashed Logical Hole (`◌ HOLE`) slot rendering (avoiding duplicate bars during shifting), sorted-prefix boundary line, smooth rightward shift / key insertion animations (respecting `reducedMotion`), and duplicate identity tags.
+  - Updated `ExecutionStatsPanel.jsx` to render Element Shifts and Key Insertions counters.
+  - Added Insertion Sort tab and `/workspace/sorting/insertion-sort` route in `App.jsx`, `AlgorithmWorkspace.jsx`, `registry.js`, `OverviewPage.jsx`, `RoadmapPage.jsx`, `AboutPage.jsx`, `ComplexityPage.jsx`, `Header.jsx`, and `Sidebar.jsx`.
+  - Enhanced `SourceCodePanel.jsx` with guarded Monaco Editor active-line decoration highlighting.
+- **Testing & Quality Assurance:**
+  - Added `src/tests/insertionSort.test.js` (24 unit & invariant tests) and expanded `navigation.test.jsx`, `visualizer.test.jsx`, and `playback.test.jsx`.
+  - Total automated test suite expanded from 121 to 149 passing tests across 9 test files.
+  - Maintained 0 ESLint warnings/errors, 0 `npm audit` vulnerabilities, and clean production Vite build.
+
+---
+
 ## [0.3.0] - Phase 01.2 Selection Sort Implementation & Visualization - 2026-12-01
 
 ### Added

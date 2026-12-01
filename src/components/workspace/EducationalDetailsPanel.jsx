@@ -183,9 +183,23 @@ export function EducationalDetailsPanel({ educationalDetails, complexity, name }
 
           {/* Stability Analysis */}
           {stability && (
-            <div className="p-3.5 rounded-lg bg-amber-500/5 border border-amber-500/20 text-xs space-y-2">
-              <div className="flex items-center space-x-1.5 font-semibold text-amber-400">
-                <AlertTriangle className="w-4 h-4 shrink-0" />
+            <div
+              className={`p-3.5 rounded-lg text-xs space-y-2 border ${
+                stability.isStable
+                  ? 'bg-emerald-500/5 border-emerald-500/20'
+                  : 'bg-amber-500/5 border-amber-500/20'
+              }`}
+            >
+              <div
+                className={`flex items-center space-x-1.5 font-semibold ${
+                  stability.isStable ? 'text-emerald-400' : 'text-amber-400'
+                }`}
+              >
+                {stability.isStable ? (
+                  <ShieldCheck className="w-4 h-4 shrink-0" />
+                ) : (
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                )}
                 <span>Algorithm Stability: {stability.isStable ? 'Stable' : 'Not Stable'}</span>
               </div>
               <p className="text-[11px] text-[#8B949E] leading-relaxed">

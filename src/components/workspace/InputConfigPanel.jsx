@@ -94,7 +94,7 @@ export function InputConfigPanel({
     } else {
       const parts = inputValue.split(',').map((s) => s.trim()).filter(Boolean);
       const parsed = parts.map(Number);
-      if (parsed.length >= 2 && !parsed.some(Number.isNaN)) {
+      if (parsed.length >= 1 && !parsed.some(Number.isNaN)) {
         const payload = newOrder === 'desc' ? { array: parsed, order: 'desc' } : parsed;
         onApplyInput(payload);
       }
