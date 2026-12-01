@@ -6,7 +6,8 @@
 
 An interactive educational platform designed to help computer science students understand data structures and algorithms through deterministic step-by-step visualizations, readable multi-language source code, and rigorous complexity analysis.
 
-[![CI](https://github.com/algolens/algolens/actions/workflows/ci.yml/badge.svg)](https://github.com/algolens/algolens/actions)
+
+[![CI](https://github.com/ByteCraft0/AlgoLens/actions/workflows/ci.yml/badge.svg)](https://github.com/ByteCraft0/AlgoLens/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-indigo.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/Tests-121%20passed-emerald.svg)](docs/PHASE_01_2_SELECTION_SORT_REPORT.md)
 [![Vite](https://img.shields.io/badge/Vite-6.0-purple.svg)](https://vitejs.dev)
