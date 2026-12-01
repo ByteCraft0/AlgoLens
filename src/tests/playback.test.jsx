@@ -6,6 +6,7 @@ import { useVisualizationEngine } from '../hooks/useVisualizationEngine.js';
 import { PlaybackControls } from '../components/controls/PlaybackControls.jsx';
 import { bubbleSortAdapter } from '../algorithms/sorting/bubbleSortAdapter.js';
 import { selectionSortAdapter } from '../algorithms/sorting/selectionSortAdapter.js';
+import { insertionSortAdapter } from '../algorithms/sorting/insertionSortAdapter.js';
 
 describe('Playback Engine & Controls Integration', () => {
   beforeEach(() => {
@@ -575,6 +576,69 @@ describe('Playback Engine & Controls Integration', () => {
       });
       expect(screen.getByTestId('is-playing').textContent).toBe('PAUSED');
       expect(screen.getByTestId('current-step').textContent).toBe('1');
+    });
+
+    it('supports Insertion Sort scrubbing, restart clearing temporary key, rapid navigation, and StrictMode playback', () => {
+      const engine = new VisualizationEngine({ baseInterval: 200 });
+      engine.loadAdapter(insertionSortAdapter, [12, 11, 13, 5, 6]);
+
+      // Scrub directly to a shift frame (step 3: shift 12 -> [1], hole -> 0, key=11)
+      engine.goToStep(3);
+      let state = engine.getState();
+      expect(state.currentFrame.operationType).toBe('shift');
+      expect(state.currentFrame.metadata.insertion.keyValue).toBe(11);
+      expect(state.currentFrame.metadata.insertion.holeIndex).toBe(0);
+
+      // Step forward to insert, then backward to shift: restores key and logical hole
+      engine.nextStep();
+      expect(engine.getState().currentFrame.operationType).toBe('insert');
+      expect(engine.getState().currentFrame.metadata.insertion.holeIndex).toBeNull();
+
+      engine.prevStep();
+      expect(engine.getState().currentFrame.operationType).toBe('shift');
+      expect(engine.getState().currentFrame.metadata.insertion.keyValue).toBe(11);
+      expect(engine.getState().currentFrame.metadata.insertion.holeIndex).toBe(0);
+
+      // Rapid navigation burst
+      engine.nextStep();
+      engine.nextStep();
+      engine.prevStep();
+      engine.goToStep(state.totalSteps - 1);
+      expect(engine.getState().isCompleted).toBe(true);
+      expect(engine.getState().currentFrame.state).toEqual([5, 6, 11, 12, 13]);
+
+      // Restart clears temporary key state and returns to step 0
+      engine.restart();
+      state = engine.getState();
+      expect(state.stepIndex).toBe(0);
+      expect(state.isCompleted).toBe(false);
+      expect(state.currentFrame.metadata.insertion.keyValue).toBeNull();
+      expect(state.currentFrame.metadata.insertion.holeIndex).toBeNull();
+      engine.destroy();
+
+      // StrictMode playback & algorithm switch cancellation
+      const { rerender } = render(
+        <React.StrictMode>
+          <TestWorkspace adapter={insertionSortAdapter} initialInput={[12, 11, 13, 5, 6]} />
+        </React.StrictMode>
+      );
+      act(() => {
+        fireEvent.click(screen.getByRole('button', { name: /start playback/i }));
+      });
+      expect(screen.getByTestId('is-playing').textContent).toBe('PLAYING');
+
+      act(() => {
+        vi.advanceTimersByTime(800);
+      });
+      expect(screen.getByTestId('current-step').textContent).toBe('1');
+
+      rerender(
+        <React.StrictMode>
+          <TestWorkspace adapter={bubbleSortAdapter} initialInput={[5, 1, 4]} />
+        </React.StrictMode>
+      );
+      expect(screen.getByTestId('is-playing').textContent).toBe('PAUSED');
+      expect(screen.getByTestId('current-step').textContent).toBe('0');
     });
   });
 });

@@ -23,7 +23,7 @@ const COMPLEXITY_CLASSES = [
     name: 'Linear Time',
     color: '#818CF8', // Indigo
     description: 'Execution time grows in direct 1:1 proportion to input size n.',
-    examples: 'Linear search, traversing an array or linked list, string reversal.',
+    examples: 'Linear search, traversing an array or linked list, Insertion Sort (best-case sorted input).',
     growth: 'Straight diagonal line. Scalable for most realistic datasets.',
   },
   {

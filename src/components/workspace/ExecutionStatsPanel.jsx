@@ -73,8 +73,13 @@ export function ExecutionStatsPanel({
           </div>
         </div>
 
-        {/* Algorithm-Specific Metrics (e.g. Passes, Inversions, Sorted Count, Candidate Updates) */}
-        {custom && (custom.passes !== undefined || custom.sortedCount !== undefined || custom.candidateUpdates !== undefined) && (
+        {/* Algorithm-Specific Metrics (e.g. Passes, Shifts, Key Insertions, Sorted Count, Candidate Updates) */}
+        {custom &&
+          (custom.passes !== undefined ||
+            custom.sortedCount !== undefined ||
+            custom.candidateUpdates !== undefined ||
+            custom.shifts !== undefined ||
+            custom.keyInsertions !== undefined) && (
           <div className="grid grid-cols-2 gap-2 mt-2">
             {custom.passes !== undefined && (
               <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
@@ -87,11 +92,33 @@ export function ExecutionStatsPanel({
                 </div>
               </div>
             )}
+            {custom.shifts !== undefined && (
+              <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                <div className="flex items-center space-x-1.5 text-[11px] text-[#8B949E]">
+                  <RefreshCw className="w-3.5 h-3.5 text-pink-400" />
+                  <span>Element Shifts</span>
+                </div>
+                <div className="font-mono font-bold text-xs text-pink-400">
+                  {custom.shifts}
+                </div>
+              </div>
+            )}
+            {custom.keyInsertions !== undefined && (
+              <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                <div className="flex items-center space-x-1.5 text-[11px] text-[#8B949E]">
+                  <Edit3 className="w-3.5 h-3.5 text-cyan-400" />
+                  <span>Key Insertions</span>
+                </div>
+                <div className="font-mono font-bold text-xs text-cyan-400">
+                  {custom.keyInsertions}
+                </div>
+              </div>
+            )}
             {custom.sortedCount !== undefined && (
               <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
                 <div className="flex items-center space-x-1.5 text-[11px] text-[#8B949E]">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Finalized In-Place</span>
+                  <span>{custom.shifts !== undefined ? 'Sorted Prefix' : 'Finalized In-Place'}</span>
                 </div>
                 <div className="font-mono font-bold text-xs text-emerald-400">
                   {custom.sortedCount}

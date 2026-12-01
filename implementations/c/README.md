@@ -50,6 +50,30 @@ This directory houses human-led C implementations of foundational data structure
   ```
   Verified with MinGW GCC 6.3.0 with zero compiler warnings and clean execution.
 
+### 3. Insertion Sort (`insertion_sort.c`)
+- **File:** `implementations/c/insertion_sort.c`
+- **Standard:** ISO C99 / C11
+- **Key Features:**
+  - In-place, adaptive, and stable sorting building a sorted prefix from left to right.
+  - Extracts `key = arr[i]` into a temporary scalar variable, shifts elements `arr[j] > key` one position rightward (`arr[j + 1] = arr[j]`), and writes `arr[j + 1] = key` on every outer-loop pass.
+  - Strict greater-than comparison (`arr[j] > key`) preserves relative ordering of equal keys.
+  - Zero swaps: shifts perform single-element moves rather than 3-assignment swaps.
+  - Adaptive $O(n)$ best case on sorted arrays; $O(n^2)$ worst case on reverse-sorted arrays; $O(1)$ auxiliary space.
+- **Reference Array:** `int arr[] = {12, 11, 13, 5, 6};`
+- **Metrics Verified on Reference Array:**
+  - Sorted output: `5 6 11 12 13`
+  - Comparisons: 9
+  - Shifts: 7
+  - Array writes: 11 (7 shifts + 4 key insertions)
+  - Completed passes: 4
+  - Swaps: 0
+- **Compilation & Verification:**
+  ```bash
+  gcc -std=c99 -Wall -Wextra -Wpedantic implementations/c/insertion_sort.c -o insertion_sort
+  ./insertion_sort
+  ```
+  Verified with zero compiler warnings and clean execution (`Sorted array: 5 6 11 12 13`).
+
 ---
 
 ## Guidelines for Contributors

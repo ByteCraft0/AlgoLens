@@ -18,7 +18,7 @@ An `ExecutionFrame` is an immutable, comprehensive snapshot representing the dat
 /**
  * @typedef {Object} ExecutionFrame
  * @property {number} stepIndex - Zero-based index of this step.
- * @property {string} operationType - Operation category ('init' | 'read' | 'compare' | 'swap' | 'highlight' | 'finalize' | 'complete').
+ * @property {string} operationType - Operation category ('init' | 'read' | 'write' | 'compare' | 'swap' | 'shift' | 'insert' | 'highlight' | 'finalize' | 'complete').
  * @property {any} state - Immutable snapshot of the data structure (e.g. array of numbers, tree node graph).
  * @property {Array<string|number>} activeIds - Identifiers of elements actively inspected.
  * @property {Array<string|number>} comparisonIds - Identifiers of elements being compared.

@@ -8,7 +8,7 @@ describe('Application Shell & Route Navigation', () => {
     render(<App />);
 
     expect(screen.getByRole('heading', { name: /Visualize\. Understand\. Implement\./i })).toBeInTheDocument();
-    expect(screen.getByText(/Phase 01\.2: Selection Sort/i)).toBeInTheDocument();
+    expect(screen.getByText(/Phase 01\.3: Insertion Sort/i)).toBeInTheDocument();
   });
 
   it('navigates to Roadmap page', async () => {
@@ -49,6 +49,19 @@ describe('Application Shell & Route Navigation', () => {
     expect(await screen.findByRole('heading', { name: 'Selection Sort' })).toBeInTheDocument();
     expect(screen.getByText(/Sorting • Comparison Sorts/i)).toBeInTheDocument();
     expect(screen.getByText(/Educational Analysis & Concept Deep Dive: Selection Sort/i)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByText(/Loading code presentation engine/i)).not.toBeInTheDocument();
+    });
+  });
+
+  it('navigates to Sorting Workspace (Insertion Sort)', async () => {
+    window.location.hash = '#/workspace/sorting/insertion-sort';
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: 'Insertion Sort' })).toBeInTheDocument();
+    expect(screen.getByText(/Sorting • Comparison Sorts/i)).toBeInTheDocument();
+    expect(screen.getByTestId('insertion-temp-storage')).toBeInTheDocument();
+    expect(screen.getByText(/Educational Analysis & Concept Deep Dive: Insertion Sort/i)).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.queryByText(/Loading code presentation engine/i)).not.toBeInTheDocument();
     });

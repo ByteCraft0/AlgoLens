@@ -1,4 +1,4 @@
-import { useState, lazy, Suspense } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { Copy, Check, Maximize2, Minimize2 } from 'lucide-react';
 import { loader } from '@monaco-editor/react';
 import * as monaco from 'monaco-editor/esm/vs/editor/editor.api';
@@ -32,6 +32,9 @@ export function SourceCodePanel({
 
   const [copied, setCopied] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  const editorRef = useRef(null);
+  const monacoRef = useRef(null);
+  const decorationsRef = useRef([]);
 
   const currentCode = codeMap[selectedLanguage] || '// No implementation available for this language.';
   const lines = currentCode.split('\n');
@@ -41,6 +44,34 @@ export function SourceCodePanel({
     typeof activeLine === 'object' && activeLine !== null
       ? activeLine[selectedLanguage] || activeLine.javascript || activeLine.c || null
       : activeLine;
+
+  const handleEditorMount = (editor, monacoInstance) => {
+    editorRef.current = editor;
+    monacoRef.current = monacoInstance;
+  };
+
+  useEffect(() => {
+    const editor = editorRef.current;
+    const monacoInstance = monacoRef.current;
+    if (!editor || !monacoInstance || typeof editor.deltaDecorations !== 'function') return;
+
+    if (resolvedActiveLine && resolvedActiveLine > 0) {
+      decorationsRef.current = editor.deltaDecorations(decorationsRef.current, [
+        {
+          range: new monacoInstance.Range(resolvedActiveLine, 1, resolvedActiveLine, 1),
+          options: {
+            isWholeLine: true,
+            className: 'monaco-active-line-highlight',
+          },
+        },
+      ]);
+      if (typeof editor.revealLineInCenterIfOutsideViewport === 'function') {
+        editor.revealLineInCenterIfOutsideViewport(resolvedActiveLine);
+      }
+    } else {
+      decorationsRef.current = editor.deltaDecorations(decorationsRef.current, []);
+    }
+  }, [resolvedActiveLine, selectedLanguage, currentCode]);
 
   const handleCopy = async () => {
     try {
@@ -133,6 +164,7 @@ export function SourceCodePanel({
               language={LANGUAGE_CONFIG[selectedLanguage]?.monacoLang || 'javascript'}
               value={currentCode}
               theme={isDark ? 'vs-dark' : 'light'}
+              onMount={handleEditorMount}
               options={{
                 readOnly: true,
                 domReadOnly: true,

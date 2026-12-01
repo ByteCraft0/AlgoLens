@@ -4,7 +4,8 @@ import { AlertCircle } from 'lucide-react';
 
 /**
  * Reusable SVG Array Visualizer Component.
- * Supports positive, zero, and negative values, dynamic scaling, accessible state indicators, and legend.
+ * Supports positive, zero, and negative values, dynamic scaling, accessible state indicators,
+ * Insertion Sort temporary key / logical hole visualization, and legend.
  */
 export function ArrayVisualizer({
   state = [],
@@ -13,32 +14,38 @@ export function ArrayVisualizer({
   modifiedIds = [],
   finalizedIds = [],
   candidateIds = [],
+  operationType = null,
+  metadata = null,
 }) {
   const { settings } = useSettings();
   const showLabels = settings.showLabels !== false;
   const showIndices = settings.showIndices !== false;
 
   const array = useMemo(() => (Array.isArray(state) ? state : []), [state]);
+  const insertion = metadata?.insertion || null;
+  const elementTags = Array.isArray(metadata?.elementTags) ? metadata.elementTags : null;
 
   // Determine scaling bounds
   const { minVal, maxVal, maxAbs, zeroRatio } = useMemo(() => {
     if (array.length === 0) {
       return { minVal: 0, maxVal: 0, maxAbs: 1, zeroRatio: 0.5 };
     }
-    const min = Math.min(0, ...array);
-    const max = Math.max(0, ...array);
+    const keyNum =
+      insertion && typeof insertion.keyValue === 'number' ? [insertion.keyValue] : [];
+    const min = Math.min(0, ...array, ...keyNum);
+    const max = Math.max(0, ...array, ...keyNum);
     const abs = Math.max(1, Math.abs(min), Math.abs(max));
-    const range = (max - min) || 1;
+    const range = max - min || 1;
     const zeroYRatio = max / range; // 0 position relative to top (1.0 = at bottom, 0.5 = middle)
     return { minVal: min, maxVal: max, maxAbs: abs, zeroRatio: zeroYRatio };
-  }, [array]);
+  }, [array, insertion]);
 
   // Canvas Dimensions
   const svgWidth = 800;
   const svgHeight = 360;
   const paddingX = 40;
-  const paddingTop = 40;
-  const paddingBottom = 50;
+  const paddingTop = 44;
+  const paddingBottom = 54;
   const plotHeight = svgHeight - paddingTop - paddingBottom;
   const plotWidth = svgWidth - paddingX * 2;
 
@@ -66,8 +73,103 @@ export function ArrayVisualizer({
   const barWidth = Math.max(14, Math.min(60, availableWidthPerBar * 0.75));
   const barGap = availableWidthPerBar - barWidth;
 
+  const hasActiveKey =
+    insertion &&
+    insertion.keyValue !== null &&
+    insertion.keyValue !== undefined &&
+    insertion.phase !== 'pass-complete' &&
+    insertion.phase !== 'complete';
+
+  const computeBarBox = (val, minHeight = 3) => {
+    let barH = 0;
+    let barY = zeroY;
+    if (val > 0) {
+      barH = Math.max(minHeight, (val / maxAbs) * (zeroY - paddingTop));
+      barY = zeroY - barH;
+    } else if (val < 0) {
+      barH = Math.max(minHeight, (Math.abs(val) / maxAbs) * (paddingTop + plotHeight - zeroY));
+      barY = zeroY;
+    } else {
+      barH = minHeight;
+      barY = zeroY - minHeight / 2;
+    }
+    return { barH, barY };
+  };
+
   return (
     <div className="w-full bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] rounded-xl overflow-hidden shadow-xs flex flex-col">
+      {/* Temporary Key Storage Bar (Insertion Sort) */}
+      {insertion && (
+        <div
+          data-testid="insertion-temp-storage"
+          className="border-b border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] bg-[#161B22] dark:bg-[#161B22] light:bg-[#FFFFFF] px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8B949E]">
+              Temporary Storage (key):
+            </span>
+            {hasActiveKey ? (
+              <div
+                className={`inline-flex items-center space-x-2 px-2.5 py-1 rounded-lg border font-mono ${
+                  insertion.phase === 'compare'
+                    ? 'bg-amber-400/10 border-amber-400/40 text-amber-300'
+                    : insertion.phase === 'insert'
+                    ? 'bg-emerald-400/10 border-emerald-400/40 text-emerald-300'
+                    : 'bg-cyan-400/10 border-cyan-400/40 text-cyan-300'
+                }`}
+              >
+                <span className="px-1.5 py-0.5 rounded bg-cyan-400 text-black text-[10px] font-bold">
+                  KEY
+                </span>
+                <span className="font-bold text-sm" data-testid="extracted-key-value">
+                  {insertion.keyValue}
+                  {insertion.keyTag || ''}
+                </span>
+                <span className="text-[11px] text-[#8B949E]">
+                  from [{insertion.keyOriginIndex}]
+                </span>
+              </div>
+            ) : (
+              <span
+                data-testid="extracted-key-empty"
+                className="px-2.5 py-1 rounded-lg bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] font-mono text-[11px] text-[#8B949E]"
+              >
+                Empty (no active key)
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+            {hasActiveKey && insertion.holeIndex !== null && insertion.holeIndex !== undefined && (
+              <span
+                data-testid="logical-hole-badge"
+                className="px-2 py-0.5 rounded bg-cyan-500/10 border border-dashed border-cyan-400/50 text-cyan-300"
+              >
+                Hole: [{insertion.holeIndex}]
+              </span>
+            )}
+            {hasActiveKey &&
+              insertion.insertionIndex !== null &&
+              insertion.insertionIndex !== undefined && (
+                <span
+                  data-testid="insertion-pos-badge"
+                  className="px-2 py-0.5 rounded bg-indigo-500/10 border border-indigo-400/30 text-indigo-300"
+                >
+                  Insert Pos: [{insertion.insertionIndex}]
+                </span>
+              )}
+            {insertion.sortedPrefixEnd >= 0 && (
+              <span
+                data-testid="sorted-prefix-badge"
+                className="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400"
+              >
+                Sorted Prefix: [0..{insertion.sortedPrefixEnd}]
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* SVG Canvas */}
       <div className="relative w-full overflow-x-auto py-2 flex justify-center items-center">
         <svg
@@ -96,63 +198,164 @@ export function ArrayVisualizer({
             </text>
           )}
 
+          {/* Sorted-Prefix Boundary Marker (Insertion Sort) */}
+          {insertion &&
+            insertion.sortedPrefixEnd >= 0 &&
+            insertion.sortedPrefixEnd < n - 1 &&
+            insertion.phase !== 'complete' && (
+              <g data-testid="sorted-prefix-boundary">
+                <line
+                  x1={paddingX + (insertion.sortedPrefixEnd + 1) * availableWidthPerBar}
+                  y1={paddingTop - 22}
+                  x2={paddingX + (insertion.sortedPrefixEnd + 1) * availableWidthPerBar}
+                  y2={svgHeight - paddingBottom + 10}
+                  stroke="#10B981"
+                  strokeWidth="1.5"
+                  strokeDasharray="4 3"
+                  strokeOpacity="0.65"
+                />
+                <text
+                  x={paddingX + (insertion.sortedPrefixEnd + 1) * availableWidthPerBar - 4}
+                  y={paddingTop - 26}
+                  textAnchor="end"
+                  className="text-[9px] font-mono fill-emerald-400"
+                >
+                  Sorted Prefix
+                </text>
+              </g>
+            )}
+
           {/* Render Bars */}
           {array.map((val, idx) => {
             const x = paddingX + idx * availableWidthPerBar + barGap / 2;
-            const isComparison = comparisonIds.includes(idx);
-            const isModified = modifiedIds.includes(idx);
+            const isHole = insertion && insertion.holeIndex === idx;
+            const isShiftedDest =
+              insertion && operationType === 'shift' && insertion.shiftedToIndex === idx;
+            const isInsertedBar =
+              insertion && operationType === 'insert' && insertion.insertedIndex === idx;
+            const isCompareTarget =
+              insertion && insertion.phase === 'compare' && insertion.compareIndex === idx;
+
+            const isComparison = isCompareTarget || comparisonIds.includes(idx);
+            const isModified = isShiftedDest || modifiedIds.includes(idx);
             const isActive = activeIds.includes(idx);
             const isFinalized = finalizedIds.includes(idx);
             const isCandidate = candidateIds.includes(idx);
+            const tag = elementTags && elementTags[idx] ? elementTags[idx] : '';
+
+            // Render Logical Hole (avoids misleading duplicate bar during key extraction/shifting)
+            if (isHole) {
+              const holeVal =
+                typeof insertion.keyValue === 'number' ? insertion.keyValue : val;
+              const { barH, barY } = computeBarBox(holeVal, 24);
+              const badgeY = holeVal >= 0 ? barY - 18 : barY + barH + 18;
+              const labelY = holeVal >= 0 ? barY - 32 : barY + barH + 36;
+
+              return (
+                <g key={`bar-${idx}`} data-testid={`hole-slot-${idx}`}>
+                  <rect
+                    x={x}
+                    y={barY}
+                    width={barWidth}
+                    height={barH}
+                    rx="4"
+                    ry="4"
+                    fill="#22D3EE"
+                    fillOpacity="0.06"
+                    stroke="#22D3EE"
+                    strokeWidth="2"
+                    strokeDasharray="5 4"
+                  />
+                  <circle
+                    cx={x + barWidth / 2}
+                    cy={badgeY}
+                    r="9"
+                    fill="#0D1117"
+                    stroke="#22D3EE"
+                    strokeWidth="1.5"
+                    strokeDasharray="3 2"
+                  />
+                  <text
+                    x={x + barWidth / 2}
+                    y={badgeY + 3.5}
+                    textAnchor="middle"
+                    className="text-[10px] font-bold fill-cyan-400"
+                  >
+                    ◌
+                  </text>
+                  {showLabels && (
+                    <text
+                      x={x + barWidth / 2}
+                      y={labelY}
+                      textAnchor="middle"
+                      className="text-[9px] font-mono font-semibold fill-cyan-400"
+                    >
+                      HOLE
+                    </text>
+                  )}
+                  {showIndices && (
+                    <text
+                      x={x + barWidth / 2}
+                      y={svgHeight - 14}
+                      textAnchor="middle"
+                      className="text-[10px] font-mono fill-cyan-400"
+                    >
+                      [{idx}]
+                    </text>
+                  )}
+                </g>
+              );
+            }
 
             // Calculate height relative to zero baseline
-            let barH = 0;
-            let barY = zeroY;
-
-            if (val > 0) {
-              barH = (val / maxAbs) * (zeroY - paddingTop);
-              barY = zeroY - barH;
-            } else if (val < 0) {
-              barH = (Math.abs(val) / maxAbs) * (paddingTop + plotHeight - zeroY);
-              barY = zeroY;
-            } else {
-              // Value is 0: render small sliver
-              barH = 3;
-              barY = zeroY - 1.5;
-            }
+            const { barH, barY } = computeBarBox(val, 3);
 
             // Determine styling & accessible badge
             let fillColor = '#1C2128'; // dark surface default
             let strokeColor = '#30363D';
-            let strokeWidth = '1.5';
+            const strokeWidth = '1.5';
             let strokeDash = 'none';
             let accessibilityBadge = null;
 
-            if (isFinalized) {
-              fillColor = '#34D399'; // Success green
-              strokeColor = '#10B981';
-              accessibilityBadge = '✓';
+            if (isInsertedBar) {
+              fillColor = '#22D3EE'; // Inserted key cyan
+              strokeColor = '#06B6D4';
+              accessibilityBadge = '↓';
             } else if (isModified) {
-              fillColor = '#F472B6'; // Swap pink
+              fillColor = '#F472B6'; // Shift / Swap pink
               strokeColor = '#EC4899';
               strokeDash = '2 2';
-              accessibilityBadge = '⇄';
-            } else if (isCandidate) {
-              fillColor = '#22D3EE'; // Candidate cyan
-              strokeColor = '#06B6D4';
-              accessibilityBadge = '★';
+              accessibilityBadge = isShiftedDest ? '→' : '⇄';
             } else if (isComparison) {
               fillColor = '#FBBF24'; // Comparison amber
               strokeColor = '#D97706';
               accessibilityBadge = '?';
+            } else if (isCandidate) {
+              fillColor = '#22D3EE'; // Candidate cyan
+              strokeColor = '#06B6D4';
+              accessibilityBadge = '★';
+            } else if (isFinalized) {
+              fillColor = '#34D399'; // Success / Sorted prefix emerald
+              strokeColor = '#10B981';
+              accessibilityBadge = '✓';
             } else if (isActive) {
               fillColor = '#818CF8'; // Active indigo
               strokeColor = '#6366F1';
               accessibilityBadge = '●';
             }
 
+            const motionClass = isShiftedDest
+              ? 'algolens-shift-right'
+              : isInsertedBar
+              ? 'algolens-key-insert'
+              : 'transition-all duration-300';
+
+            const motionStyle = isShiftedDest
+              ? { '--shift-dx': `${-availableWidthPerBar}px` }
+              : undefined;
+
             return (
-              <g key={`bar-${idx}`} className="transition-all duration-300">
+              <g key={`bar-${idx}`} className={motionClass} style={motionStyle}>
                 {/* Bar Rectangle */}
                 <rect
                   x={x}
@@ -206,6 +409,19 @@ export function ArrayVisualizer({
                   </text>
                 )}
 
+                {/* Duplicate Stability Identity Tag */}
+                {tag && (
+                  <text
+                    x={x + barWidth / 2}
+                    y={svgHeight - 28}
+                    textAnchor="middle"
+                    data-testid={`identity-tag-${idx}`}
+                    className="text-[9px] font-mono font-bold fill-cyan-400"
+                  >
+                    {tag}
+                  </text>
+                )}
+
                 {/* Array Index Label */}
                 {showIndices && (
                   <g>
@@ -227,47 +443,91 @@ export function ArrayVisualizer({
 
       {/* Accessible Legend */}
       <div className="border-t border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] bg-[#161B22] dark:bg-[#161B22] light:bg-[#FFFFFF] px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex items-center space-x-1.5">
-            <span className="w-3.5 h-3.5 rounded-sm bg-[#1C2128] border border-[#30363D] inline-block" />
-            <span className="text-[#8B949E] text-[11px]">Unsorted</span>
-          </div>
+        {insertion ? (
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-[#1C2128] border border-[#30363D] inline-block" />
+              <span className="text-[#8B949E] text-[11px]">Unsorted</span>
+            </div>
 
-          <div className="flex items-center space-x-1.5">
-            <span className="w-3.5 h-3.5 rounded-sm bg-indigo-500 border border-indigo-400 flex items-center justify-center text-[8px] font-bold text-white">
-              ●
-            </span>
-            <span className="text-[#8B949E] text-[11px]">Inspected / Slot</span>
-          </div>
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-emerald-400 border border-emerald-500 flex items-center justify-center text-[8px] font-bold text-black">
+                ✓
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Sorted Prefix</span>
+            </div>
 
-          <div className="flex items-center space-x-1.5">
-            <span className="w-3.5 h-3.5 rounded-sm bg-cyan-400 border border-cyan-500 flex items-center justify-center text-[8px] font-bold text-black">
-              ★
-            </span>
-            <span className="text-[#8B949E] text-[11px]">Candidate (Min/Max)</span>
-          </div>
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-cyan-400 border border-cyan-500 flex items-center justify-center text-[8px] font-bold text-black">
+                ↓
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Key / Inserted</span>
+            </div>
 
-          <div className="flex items-center space-x-1.5">
-            <span className="w-3.5 h-3.5 rounded-sm bg-amber-400 border border-amber-500 flex items-center justify-center text-[8px] font-bold text-black">
-              ?
-            </span>
-            <span className="text-[#8B949E] text-[11px]">Comparing</span>
-          </div>
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-amber-400 border border-amber-500 flex items-center justify-center text-[8px] font-bold text-black">
+                ?
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Comparing</span>
+            </div>
 
-          <div className="flex items-center space-x-1.5">
-            <span className="w-3.5 h-3.5 rounded-sm bg-pink-400 border border-pink-500 flex items-center justify-center text-[8px] font-bold text-black">
-              ⇄
-            </span>
-            <span className="text-[#8B949E] text-[11px]">Swap / Modify</span>
-          </div>
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-pink-400 border border-pink-500 flex items-center justify-center text-[8px] font-bold text-black">
+                →
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Shifted Right</span>
+            </div>
 
-          <div className="flex items-center space-x-1.5">
-            <span className="w-3.5 h-3.5 rounded-sm bg-emerald-400 border border-emerald-500 flex items-center justify-center text-[8px] font-bold text-black">
-              ✓
-            </span>
-            <span className="text-[#8B949E] text-[11px]">Finalized</span>
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-cyan-400/10 border border-dashed border-cyan-400 flex items-center justify-center text-[8px] font-bold text-cyan-400">
+                ◌
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Logical Hole</span>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-[#1C2128] border border-[#30363D] inline-block" />
+              <span className="text-[#8B949E] text-[11px]">Unsorted</span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-indigo-500 border border-indigo-400 flex items-center justify-center text-[8px] font-bold text-white">
+                ●
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Inspected / Slot</span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-cyan-400 border border-cyan-500 flex items-center justify-center text-[8px] font-bold text-black">
+                ★
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Candidate (Min/Max)</span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-amber-400 border border-amber-500 flex items-center justify-center text-[8px] font-bold text-black">
+                ?
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Comparing</span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-pink-400 border border-pink-500 flex items-center justify-center text-[8px] font-bold text-black">
+                ⇄
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Swap / Modify</span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-emerald-400 border border-emerald-500 flex items-center justify-center text-[8px] font-bold text-black">
+                ✓
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Finalized</span>
+            </div>
+          </div>
+        )}
 
         <div className="text-[10px] text-[#8B949E] font-mono">
           Size: {array.length} | Range: [{minVal}, {maxVal}]

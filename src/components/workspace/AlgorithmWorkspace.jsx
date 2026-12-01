@@ -53,11 +53,13 @@ export function AlgorithmWorkspace({ adapter }) {
       case 'compare':
         return 'bg-amber-400/15 text-amber-400 border-amber-400/30';
       case 'swap':
+      case 'shift':
         return 'bg-pink-400/15 text-pink-400 border-pink-400/30';
       case 'highlight':
       case 'read':
         return 'bg-indigo-400/15 text-indigo-400 border-indigo-400/30';
       case 'write':
+      case 'insert':
       case 'candidate':
         return 'bg-cyan-400/15 text-cyan-400 border-cyan-400/30';
       case 'finalize':
@@ -86,7 +88,7 @@ export function AlgorithmWorkspace({ adapter }) {
           </div>
 
           {adapter.category === 'Sorting' && (
-            <div className="flex items-center space-x-1.5 bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] p-1 rounded-lg border border-[#30363D]">
+            <div className="flex flex-wrap items-center gap-1 bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] p-1 rounded-lg border border-[#30363D]">
               <span className="text-[11px] text-[#8B949E] px-2 hidden sm:inline">Module:</span>
               <Link
                 to="/workspace/sorting/bubble-sort"
@@ -107,6 +109,16 @@ export function AlgorithmWorkspace({ adapter }) {
                 }`}
               >
                 Selection Sort
+              </Link>
+              <Link
+                to="/workspace/sorting/insertion-sort"
+                className={`px-3 py-1 rounded-md text-xs font-mono font-medium transition-colors ${
+                  adapter.id === 'insertion-sort'
+                    ? 'bg-indigo-600 text-white font-bold shadow-xs'
+                    : 'text-[#8B949E] hover:text-[#E6EDF3] dark:hover:text-[#E6EDF3] light:hover:text-[#1F2328] hover:bg-[#1C2128]'
+                }`}
+              >
+                Insertion Sort
               </Link>
             </div>
           )}
@@ -238,6 +250,8 @@ export function AlgorithmWorkspace({ adapter }) {
             modifiedIds={currentFrame?.modifiedIds || []}
             finalizedIds={currentFrame?.finalizedIds || []}
             candidateIds={currentFrame?.candidateIds || []}
+            operationType={currentFrame?.operationType || null}
+            metadata={currentFrame?.metadata || null}
           />
 
           {/* Desktop stats placement under visualizer */}
