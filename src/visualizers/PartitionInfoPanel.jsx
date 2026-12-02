@@ -31,6 +31,7 @@ export function PartitionInfoPanel({ partition = null }) {
   } = partition;
 
   const isHoare = scheme === 'hoare';
+  const isThreeWay = scheme === 'three-way';
   const hasActiveRange = low !== null && low !== undefined && high !== null && high !== undefined;
   const satisfiedText = order === 'desc' ? '≥ pivot' : '≤ pivot';
   const unsatisfiedText = order === 'desc' ? '< pivot' : '> pivot';
@@ -84,7 +85,12 @@ export function PartitionInfoPanel({ partition = null }) {
   };
 
   const badge = getStageBadge(stage);
-  const schemeTitle = scheme === 'hoare' ? 'Hoare Partition State' : 'Lomuto Partition State';
+  const schemeTitle =
+    scheme === 'hoare'
+      ? 'Hoare Partition State'
+      : scheme === 'three-way'
+        ? 'Three-Way (Dutch Flag) Partition State'
+        : 'Lomuto Partition State';
 
   return (
     <div
@@ -127,7 +133,13 @@ export function PartitionInfoPanel({ partition = null }) {
           {/* Pivot */}
           <div className="p-2 rounded-lg bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] space-y-0.5">
             <div className="text-[10px] font-sans text-[#8B949E] flex items-center justify-between">
-              <span>{isHoare ? 'Stored Pivot (First)' : 'Pivot (Last Elem)'}</span>
+              <span>
+                {isHoare
+                  ? 'Stored Pivot (First)'
+                  : isThreeWay
+                    ? 'Pivot (First Elem)'
+                    : 'Pivot (Last Elem)'}
+              </span>
               <Target className="w-3 h-3 text-purple-400" />
             </div>
             <div className="font-bold text-purple-300" data-testid="partition-pivot-value">
@@ -147,42 +159,62 @@ export function PartitionInfoPanel({ partition = null }) {
           {/* Pointer i */}
           <div className="p-2 rounded-lg bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] space-y-0.5">
             <div className="text-[10px] font-sans text-[#8B949E]">
-              {isHoare ? 'Left Pointer i (→)' : 'Boundary Pointer i'}
+              {isThreeWay
+                ? 'Three-Way lt / i'
+                : isHoare
+                  ? 'Left Pointer i (→)'
+                  : 'Boundary Pointer i'}
             </div>
             <div className="font-bold text-cyan-300" data-testid="partition-pointer-i">
-              {i !== null && i !== undefined ? `i = ${i}` : '—'}
+              {isThreeWay
+                ? `lt=${partition.lt ?? '—'}, i=${i ?? '—'}`
+                : i !== null && i !== undefined
+                  ? `i = ${i}`
+                  : '—'}
             </div>
             <div className="text-[10px] text-[#8B949E]">
-              {i !== null && i !== undefined
-                ? isHoare
-                  ? i < low
-                    ? `outside (low-1)`
-                    : `scanning → from [${low}]`
-                  : i < low
-                    ? `[${low}..${i}] empty`
-                    : `[${low}..${i}] (${satisfiedText})`
-                : 'Not initialized'}
+              {isThreeWay
+                ? `< piv: [${low}..${(partition.lt ?? low) - 1}]`
+                : i !== null && i !== undefined
+                  ? isHoare
+                    ? i < low
+                      ? 'outside (low-1)'
+                      : `scanning → from [${low}]`
+                    : i < low
+                      ? `[${low}..${i}] empty`
+                      : `[${low}..${i}] (${satisfiedText})`
+                  : 'Not initialized'}
             </div>
           </div>
 
           {/* Pointer j */}
           <div className="p-2 rounded-lg bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] space-y-0.5">
             <div className="text-[10px] font-sans text-[#8B949E]">
-              {isHoare ? 'Right Pointer j (←)' : 'Scan Pointer j'}
+              {isThreeWay
+                ? 'Three-Way gt Boundary'
+                : isHoare
+                  ? 'Right Pointer j (←)'
+                  : 'Scan Pointer j'}
             </div>
             <div className="font-bold text-amber-300" data-testid="partition-pointer-j">
-              {j !== null && j !== undefined ? `j = ${j}` : '—'}
+              {isThreeWay
+                ? `gt = ${partition.gt ?? '—'}`
+                : j !== null && j !== undefined
+                  ? `j = ${j}`
+                  : '—'}
             </div>
             <div className="text-[10px] text-[#8B949E]">
-              {j !== null && j !== undefined
-                ? isHoare
-                  ? j > high
-                    ? 'outside (high+1)'
-                    : `← scanning from [${high}]`
-                  : j >= high
-                    ? 'Scan complete'
-                    : `Scanning [${j}..${high - 1}]`
-                : 'Not started'}
+              {isThreeWay
+                ? `> piv: [${(partition.gt ?? high) + 1}..${high}]`
+                : j !== null && j !== undefined
+                  ? isHoare
+                    ? j > high
+                      ? 'outside (high+1)'
+                      : `← scanning from [${high}]`
+                    : j >= high
+                      ? 'Scan complete'
+                      : `Scanning [${j}..${high - 1}]`
+                  : 'Not started'}
             </div>
           </div>
 
@@ -329,6 +361,21 @@ export function PartitionInfoPanel({ partition = null }) {
             </span>
             <span className="px-2 py-0.5 rounded bg-[#1C2128] border border-[#30363D] text-[#8B949E]">
               j = split boundary (not finalized pivot)
+            </span>
+          </div>
+        ) : isThreeWay ? (
+          <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono">
+            <span className="px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30 text-cyan-300">
+              [low..lt-1]: {order === 'desc' ? '> pivot' : '< pivot'}
+            </span>
+            <span className="px-2 py-0.5 rounded bg-purple-500/10 border border-purple-500/30 text-purple-300">
+              [lt..i-1]: == pivot
+            </span>
+            <span className="px-2 py-0.5 rounded bg-[#1C2128] border border-[#30363D] text-[#8B949E]">
+              [i..gt]: Unprocessed
+            </span>
+            <span className="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300">
+              [gt+1..high]: {order === 'desc' ? '< pivot' : '> pivot'}
             </span>
           </div>
         ) : (

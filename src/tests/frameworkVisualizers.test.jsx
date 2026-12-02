@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { SettingsProvider } from '../context/SettingsContext.jsx';
@@ -220,20 +220,18 @@ describe('Phase 01.F Framework Visualization Primitives (Synthetic Test Fixtures
     expect(screen.getByText(/negative values are not supported/i)).toBeInTheDocument();
   });
 
-  it('renders PlannedSortingPage cleanly for planned algorithms with disabled execution controls', () => {
+  it('renders PlannedModulePage cleanly for non-sorting planned modules and fallback sorting routes', () => {
     render(
-      <MemoryRouter initialEntries={['/workspace/sorting/shell-sort']}>
+      <MemoryRouter initialEntries={['/workspace/sorting/experimental-sort']}>
         <Routes>
           <Route path="/workspace/sorting/:algorithmId" element={<PlannedSortingPage />} />
         </Routes>
       </MemoryRouter>
     );
 
-    const page = screen.getByTestId('planned-sorting-page');
-    expect(within(page).getByRole('heading', { name: 'Shell Sort' })).toBeInTheDocument();
-    expect(within(page).getByTestId('planned-status-badge')).toHaveTextContent('Planned');
-    expect(within(page).getByRole('button', { name: /start playback \(disabled\)/i })).toBeDisabled();
-    expect(within(page).getByText('Array Visualizer (Gap Group Highlighting)')).toBeInTheDocument();
-    expect(within(page).getByText('comparison-based')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Planned Sorting Algorithm' })).toBeInTheDocument();
+    expect(screen.getByText(/Phase 01: Sorting Milestones/i)).toBeInTheDocument();
+    expect(screen.getByText(/Educational Module In Planned Curriculum/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /launch active engine demonstration/i })).toBeInTheDocument();
   });
 });

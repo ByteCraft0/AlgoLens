@@ -9,8 +9,8 @@ An interactive educational platform designed to help computer science students u
 
 [![CI](https://github.com/ByteCraft0/AlgoLens/actions/workflows/ci.yml/badge.svg)](https://github.com/ByteCraft0/AlgoLens/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-indigo.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-208%20passed-emerald.svg)](docs/PHASE_01_4_3_QUICK_SORT_HOARE_REPORT.md)
-[![Vite](https://img.shields.io/badge/Vite-6.0-purple.svg)](https://vitejs.dev)
+[![Tests](https://img.shields.io/badge/Tests-313%20passed-emerald.svg)](docs/PHASE_01_COMPLETE_SORTING_REPORT.md)
+[![Vite](https://img.shields.io/badge/Vite-6.4-purple.svg)](https://vitejs.dev)
 [![React](https://img.shields.io/badge/React-18.3-blue.svg)](https://react.dev)
 
 </div>
@@ -21,9 +21,11 @@ An interactive educational platform designed to help computer science students u
 
 AlgoLens is built from first principles to be more than a simple sorting visualizer. It aims to provide a comprehensive computer science learning environment covering the undergraduate DSA curriculum through an incremental, phase-based development roadmap:
 
+- **25 Complete Sorting Visualizers:** Full Phase 01 sorting curriculum spanning comparison, non-comparison, distribution, sorting network, tree-based, and hybrid paradigms (`Bubble`, `Selection`, `Insertion`, `Merge`, `Quick Lomuto`, `Quick Hoare`, `Heap`, `Shell`, `Counting`, `Radix`, `Bucket`, `Cocktail Shaker`, `Comb`, `Gnome`, `Cycle`, `Pigeonhole`, `TimSort`, `IntroSort`, `Three-Way Quick`, `Randomized Quick`, `Bitonic`, `Odd-Even`, `Pancake`, `Strand`, and `Tree Sort`).
+- **Sorting Explorer & Comparison Lab:** Filter all 25 algorithms interactively (`/workspace/sorting/explorer`) or run side-by-side operation counts and synchronized step playback on shared datasets (`/workspace/sorting/compare`).
 - **Deterministic Visualization Engine:** Algorithmic execution is completely decoupled from rendering. Immutable historical execution frames guarantee seamless forward and backward timeline scrubbing.
 - **Developer Dark Design System:** IDE-inspired aesthetic with accessible high-contrast color tokens, dual-encoding geometric symbols (for color-blind accessibility), and reduced-motion support.
-- **Multi-Language Source Code:** Inspect implementations across **JavaScript, Python, C++, C, and Java** side-by-side with locally bundled Monaco Editor presentation.
+- **Multi-Language Source Code:** Inspect implementations across **C, C++, JavaScript, Python, and Java** (125 implementations across 25 algorithms) with locally bundled Monaco Editor presentation.
 - **Theoretical vs. Measured Complexity:** Clearly distinguishes measured machine operations (comparisons, memory swaps, reads, writes) from theoretical Big O asymptotic bounds.
 - **Zero Backend & Offline-Ready:** 100% client-side web application. Runs entirely within the browser without external databases, user accounts, paid APIs, or telemetry.
 
@@ -31,13 +33,12 @@ AlgoLens is built from first principles to be more than a simple sorting visuali
 
 ## Current Development Milestone
 
-**Phase 01.5: Heap Sort & Synchronized Binary Heap Visualization** (Implementation Complete — Pending Manual Acceptance — Version 0.8.0)
+**Phase 01.COMPLETE: Complete Sorting Curriculum, Explorer & Comparison Laboratory** (Version 1.0.0)
 
-AlgoLens integrates Heap Sort atop the Phase 01.F unified sorting framework:
-- **Canonical C Reference:** Preserves `implementations/c/heap_sort.c` verbatim (SHA-256 verified), compiled with `-std=c99 -Wall -Wextra -Werror -pedantic` (output: `Sorted array: 3 9 10 27 38 43 82`).
-- **Two-Stage Execution & Recursive Heapify:** Stage A builds a complete binary max-heap bottom-up (`i = n/2 - 1` down to `0`); Stage B extracts root `arr[0]` to the sorted suffix and shrinks the heap boundary with recursive `heapify(arr, i, 0)`; ascending max-heap follows canonical C (`>`), with an explicit min-heap (`<`) descending educational variant.
-- **Synchronized Array & Binary Heap View:** Simultaneously synchronizes `ArrayVisualizer` (`Bars` / `Cells` + shrinking heap boundary divider), `TreeHeapVisualizer` (bidirectional element-node selection, candidate/comparison/swap states), and `CallStackPanel` (separating `heapify` recursion depth from total stack depth).
-- **Exact Reference Metrics & Instability:** Default input `[38, 27, 43, 3, 9, 82, 10]` executes 19 element comparisons, 15 swaps (9 heapify + 6 extraction; 15 distinct / 0 self), 68 array reads, 30 array writes, 18 `heapify()` calls (9 top-level + 9 recursive), peak 3 active `heapify` frames (zero-based recursion depth 2), and 0 auxiliary array allocations (`O(log n)` call stack). Demonstrates instability on `[2A, 2B, 1] → [1, 2B, 2A]`.
+AlgoLens completes all 25 sorting algorithms cleanly atop the Phase 01.F unified framework:
+- **Canonical C99 Provenance:** Preserves all 7 foundational human/milestone `.c` references (`bubble_sort.c`, `selection_sort.c`, `insertion_sort.c`, `merge_sort.c`, `quick_sort_lomuto.c`, `quick_sort_hoare.c`, `heap_sort.c`) byte-for-byte with verified SHA-256 digests, paired with 18 AI-authored Phase 01.COMPLETE C99 implementations strictly compiled with `gcc -std=c99 -Wall -Wextra -Werror -pedantic`.
+- **Specialized Visualizers:** Synchronized `ArrayVisualizer` (`Bars` / `Cells`, gap groups, prefix-reversal brackets, partition boundaries), `TreeHeapVisualizer` (Binary Max/Min-Heap and Tree Sort BST), `AuxiliaryArraysPanel` (`L`/`R`, frequency, prefix-sum, strand/run buffers), `BucketVisualizer` (Bucket scatter, Radix digit buckets, Pigeonholes), `SortingNetworkVisualizer` (Bitonic & Odd-Even comparator stages), `RecursionTreeVisualizer`, `CallStackPanel`, and `PartitionInfoPanel` (Lomuto / Hoare / Three-Way DNF).
+- **Lean Lazy-Loaded Bundle:** Keeps the 7 foundational adapters eager while code-splitting the 18 additional adapters, Explorer, and Comparison Lab into lightweight on-demand Vite chunks (`468.24 kB` / `102.98 kB` gzip main bundle).
 
 ---
 

@@ -103,17 +103,41 @@ export function assertFrameContract(rawFrames, initialInput, options = {}) {
  * @param {import('../../engine/types.js').AlgorithmAdapter} adapter
  */
 export function assertStandardSortingEdgeCases(adapter) {
-  const cases = [
-    [],
-    [42],
-    [7, 7, 7, 7],
-    [1, 2, 3, 4, 5],
-    [5, 4, 3, 2, 1],
-    [-12, 0, 15, -12, 8, -3],
-    generateSeededArray(15, { seed: 4242, min: -40, max: 60 }),
-  ];
+  const c = adapter.inputConstraints || {};
+  const minVal = typeof c.minValue === 'number' ? c.minValue : c.allowNegative === false ? 0 : -40;
+  const maxVal = typeof c.maxValue === 'number' ? c.maxValue : 60;
+  const clampVal = (v) => Math.max(minVal, Math.min(maxVal, v));
 
-  for (const sample of cases) {
+  const baseCases = c.requirePowerOfTwo
+    ? [
+        [],
+        [clampVal(42)],
+        [clampVal(7), clampVal(7), clampVal(7), clampVal(7)],
+        [clampVal(1), clampVal(2), clampVal(3), clampVal(4)],
+        [clampVal(5), clampVal(4), clampVal(3), clampVal(2)],
+        generateSeededArray(Math.min(8, c.maxSize || 8), {
+          seed: 4242,
+          min: minVal,
+          max: maxVal,
+        }),
+      ]
+    : [
+        [],
+        [clampVal(42)],
+        [clampVal(7), clampVal(7), clampVal(7), clampVal(7)],
+        [clampVal(1), clampVal(2), clampVal(3), clampVal(4), clampVal(5)],
+        [clampVal(5), clampVal(4), clampVal(3), clampVal(2), clampVal(1)],
+        ...(c.allowNegative === false
+          ? [[0, 12, 5, 12, 8, 3]]
+          : [[clampVal(-12), clampVal(0), clampVal(15), clampVal(-12), clampVal(8), clampVal(-3)]]),
+        generateSeededArray(Math.min(15, c.maxSize || 15), {
+          seed: 4242,
+          min: minVal,
+          max: maxVal,
+        }),
+      ];
+
+  for (const sample of baseCases) {
     const check = adapter.validateInput(sample);
     expect(check.isValid, `Expected valid input [${sample.join(', ')}]: ${check.error}`).toBe(true);
     const frames = adapter.generateFrames(sample);
@@ -124,7 +148,11 @@ export function assertStandardSortingEdgeCases(adapter) {
   }
 
   if (adapter.supportsOrder) {
-    const descSample = [12, -5, 40, 12, 0, 27];
+    const descSample = c.requirePowerOfTwo
+      ? [clampVal(12), clampVal(5), clampVal(40), clampVal(27)]
+      : c.allowNegative === false
+        ? [12, 5, 40, 12, 0, 27]
+        : [clampVal(12), clampVal(-5), clampVal(40), clampVal(12), clampVal(0), clampVal(27)];
     const descFrames = adapter.generateFrames(descSample, { order: 'desc' });
     assertFrameContract(descFrames, descSample, {
       order: 'desc',
@@ -134,17 +162,21 @@ export function assertStandardSortingEdgeCases(adapter) {
 }
 
 /**
- * Verifies that max input n = 50 generates bounded execution within MAX_EXECUTION_FRAMES.
+ * Verifies that max supported input size generates bounded execution within MAX_EXECUTION_FRAMES.
  * @param {import('../../engine/types.js').AlgorithmAdapter} adapter
  */
 export function assertBoundedExecutionAtMaxSize(adapter) {
-  const input50 = generateSeededArray(50, { seed: 9001, min: 1, max: 500 });
-  const check = adapter.validateInput(input50);
-  expect(check.isValid).toBe(true);
+  const c = adapter.inputConstraints || {};
+  const maxN = typeof c.maxSize === 'number' ? Math.min(50, c.maxSize) : 50;
+  const minVal = typeof c.minValue === 'number' ? c.minValue : c.allowNegative === false ? 0 : 1;
+  const maxVal = typeof c.maxValue === 'number' ? Math.min(500, c.maxValue) : 500;
+  const inputMax = generateSeededArray(maxN, { seed: 9001, min: minVal, max: maxVal });
+  const check = adapter.validateInput(inputMax);
+  expect(check.isValid, `${adapter.id} rejected max sample n=${maxN}: ${check.error}`).toBe(true);
 
-  const frames = adapter.generateFrames(input50);
+  const frames = adapter.generateFrames(inputMax);
   expect(frames.length).toBeLessThanOrEqual(MAX_EXECUTION_FRAMES);
-  assertFrameContract(frames, input50, {
+  assertFrameContract(frames, inputMax, {
     order: 'asc',
     skipPermutationCheckOnIntermediate: true,
   });

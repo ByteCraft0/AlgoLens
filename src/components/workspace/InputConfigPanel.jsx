@@ -36,7 +36,9 @@ export function InputConfigPanel({
   const [gapSequence, setGapSequence] = useState(
     inputConstraints?.gapSequences?.[0] || 'shell'
   );
-  const [radixBase, setRadixBase] = useState(inputConstraints?.radixBases?.[0] || 10);
+  const [radixBase, setRadixBase] = useState(
+    inputConstraints?.radixBases?.includes(10) ? 10 : (inputConstraints?.radixBases?.[0] || 10)
+  );
   const [bucketCount, setBucketCount] = useState(5);
   const [randomSeed, setRandomSeed] = useState(42);
 
@@ -138,7 +140,12 @@ export function InputConfigPanel({
       const parts = inputValue.split(',').map((s) => s.trim()).filter(Boolean);
       const parsed = parts.map(Number);
       if (parsed.length >= 1 && !parsed.some(Number.isNaN)) {
-        const payload = newOrder === 'desc' ? { array: parsed, order: 'desc' } : parsed;
+        const extras = buildConfigExtras();
+        const hasExtras = Object.keys(extras).length > 0;
+        const payload =
+          newOrder === 'desc' || hasExtras
+            ? { array: parsed, order: newOrder, ...extras }
+            : parsed;
         onApplyInput(payload);
       }
     }
@@ -151,7 +158,9 @@ export function InputConfigPanel({
           <Sliders className="w-4 h-4 text-indigo-400" />
           <span>Input Configuration</span>
         </h3>
-        <span className="text-[11px] text-[#8B949E]">Custom Array (2–50 items)</span>
+        <span className="text-[11px] text-[#8B949E]">
+          Custom Array ({resolvedMinUi}–{resolvedMax} items{inputConstraints?.requirePowerOfTwo ? ', 2^k' : ''})
+        </span>
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2">

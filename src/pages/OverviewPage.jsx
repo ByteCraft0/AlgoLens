@@ -10,8 +10,10 @@ import {
   Play,
   Activity,
   Compass,
+  GitCompare,
 } from 'lucide-react';
-import { CATEGORIES, getAvailableAdapters } from '../algorithms/registry.js';
+import { CATEGORIES } from '../algorithms/registry.js';
+import { getAvailableSortingEntries } from '../algorithms/sorting/sortingCatalogue.js';
 import { getStoredProgress, getStoredActivity } from '../services/storageService.js';
 
 export function OverviewPage() {
@@ -27,16 +29,16 @@ export function OverviewPage() {
     (t) => t.status === 'completed'
   ).length;
 
-  const availableAdapters = getAvailableAdapters();
+  const availableSortingCount = getAvailableSortingEntries().length;
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-10">
       {/* Hero Section */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#161B22] to-[#1C2128] dark:from-[#161B22] dark:to-[#1C2128] light:from-white light:to-[#F0F2F5] border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] p-6 sm:p-10 shadow-sm">
         <div className="max-w-3xl space-y-4">
-          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs font-mono">
-            <span className="w-2 h-2 rounded-full bg-indigo-400 animate-pulse" />
-            <span>Phase 01.5: Heap Sort (Max-Heap &amp; Recursive Heapify)</span>
+          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-mono">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span>Phase 01.COMPLETE: Complete Sorting Curriculum ({availableSortingCount} / 25 Algorithms)</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
@@ -51,11 +53,19 @@ export function OverviewPage() {
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
-              to="/workspace/sorting/heap-sort"
+              to="/workspace/sorting/explorer"
               className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs sm:text-sm shadow-md transition-colors"
             >
               <Play className="w-4 h-4 fill-white" />
-              <span>Launch Heap Sort</span>
+              <span>Explore All {availableSortingCount} Sorting Algorithms</span>
+            </Link>
+
+            <Link
+              to="/workspace/sorting/compare"
+              className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/35 text-emerald-300 font-medium text-xs sm:text-sm transition-colors"
+            >
+              <GitCompare className="w-4 h-4" />
+              <span>Open Comparison Lab</span>
             </Link>
 
             <Link
@@ -78,11 +88,11 @@ export function OverviewPage() {
             <Sparkles className="w-4 h-4 text-amber-400" />
           </div>
           <div className="text-xl font-bold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
-            Phase 01.5 Heap Sort (v0.8.0)
+            Phase 01.COMPLETE (v1.0.0)
           </div>
           <p className="text-xs text-[#8B949E] leading-relaxed">
-            Bubble, Selection, Insertion, Merge, Quick Sort (Lomuto &amp; Hoare), and Heap Sort are implemented with canonical C references,
-            synchronized array &amp; tree views, and recursive call stack execution.
+            All {availableSortingCount} sorting algorithms are implemented across C, C++, JavaScript,
+            Python, and Java with synchronized visualizers, recursion trees, buckets, networks, and Comparison Lab.
           </p>
         </div>
 
@@ -111,10 +121,10 @@ export function OverviewPage() {
             <Activity className="w-4 h-4 text-indigo-400" />
           </div>
           <div className="text-2xl font-bold font-mono text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
-            {availableAdapters.length} Available
+            {availableSortingCount + 1} Available
           </div>
           <p className="text-xs text-[#8B949E] leading-relaxed">
-            7 production algorithms (Bubble, Selection, Insertion, Merge, Quick Sort Lomuto &amp; Hoare, and Heap Sort) and 1 verification harness ready for execution.
+            All {availableSortingCount} production sorting visualizers (comparison, distribution, network, tree, and hybrid) plus the Array Engine verification harness.
           </p>
         </div>
       </div>
@@ -126,10 +136,48 @@ export function OverviewPage() {
             <Layers className="w-4 h-4 text-indigo-400" />
             <span>Available Visualization Workspaces</span>
           </h2>
-          <span className="text-xs text-emerald-400 font-mono">Phase 01.5 Verified</span>
+          <span className="text-xs text-emerald-400 font-mono">Phase 01.COMPLETE Verified (25/25)</span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <Link
+            to="/workspace/sorting/explorer"
+            className="group block p-5 rounded-xl bg-[#161B22] dark:bg-[#161B22] light:bg-white border border-emerald-500/40 hover:border-emerald-400 shadow-xs transition-colors"
+          >
+            <div className="flex items-start justify-between">
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  <span>Phase 01.COMPLETE • All {availableSortingCount}</span>
+                </div>
+                <h3 className="text-sm font-semibold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] group-hover:text-emerald-400 transition-colors">
+                  Sorting Algorithm Explorer
+                </h3>
+                <p className="text-xs text-[#8B949E] line-clamp-2">
+                  Filter and launch all 25 implemented sorting algorithms: TimSort, IntroSort, Radix, Counting, Bucket, Shell, Bitonic, Tree Sort, and classics.
+                </p>
+              </div>
+              <ArrowRight className="w-5 h-5 text-[#8B949E] group-hover:text-emerald-400 transition-colors shrink-0 ml-3 mt-1" />
+            </div>
+          </Link>
+          <Link
+            to="/workspace/sorting/compare"
+            className="group block p-5 rounded-xl bg-[#161B22] dark:bg-[#161B22] light:bg-white border border-indigo-500/40 hover:border-indigo-400 shadow-xs transition-colors"
+          >
+            <div className="flex items-start justify-between">
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded text-[10px] font-mono bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                  <span>Interactive Comparison Lab</span>
+                </div>
+                <h3 className="text-sm font-semibold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] group-hover:text-indigo-400 transition-colors">
+                  Side-by-Side Comparison Laboratory
+                </h3>
+                <p className="text-xs text-[#8B949E] line-clamp-2">
+                  Benchmark any subset of the 25 sorting algorithms on identical inputs with exact comparison, swap, write, and synchronized playback views.
+                </p>
+              </div>
+              <ArrowRight className="w-5 h-5 text-[#8B949E] group-hover:text-indigo-400 transition-colors shrink-0 ml-3 mt-1" />
+            </div>
+          </Link>
           <Link
             to="/workspace/sorting/heap-sort"
             className="group block p-5 rounded-xl bg-[#161B22] dark:bg-[#161B22] light:bg-white border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] hover:border-indigo-500/60 shadow-xs transition-colors"

@@ -12,7 +12,7 @@ This document outlines the phased milestone roadmap for AlgoLens from foundation
 |---|---|---|---|
 | **Phase 00** | **Project Foundation, UI Architecture & Visualization Engine** | Core Infrastructure | **COMPLETED** |
 | **Phase 00.1** | **Security Hardening, Dependency Stabilization & Offline Monaco** | Zero Vulnerability Hardening | **COMPLETED** |
-| **Phase 01** | **Sorting Foundations** | Comparison, distribution, hybrid, tree/heap & network sorting architecture | **IN PROGRESS** (Phase 01.1–01.5 Completed; 18 Sorting Algorithms Planned) |
+| **Phase 01** | **Sorting Foundations (25 / 25 Algorithms)** | Comparison, distribution, hybrid, tree/heap & network sorting architecture | **COMPLETED** (v1.0.0 — All 25 Sorting Algorithms Implemented) |
 | Phase 02 | Sequences & Searching | Searching, two-pointers, sliding window | Planned |
 | Phase 03 | Pointer-Based Structures | Linked lists, stacks, queues | Planned |
 | Phase 04 | Trees & Hierarchical Structures | BST, AVL trees, traversals, hashing | Planned |
@@ -33,7 +33,7 @@ This document outlines the phased milestone roadmap for AlgoLens from foundation
 - Versioned local storage with automatic corruption recovery.
 - Automated test suite (43 tests passing) and GitHub Actions CI workflow.
 
-### Phase 01 — Sorting Foundations (In Progress)
+### Phase 01 — Sorting Foundations (Completed — v1.0.0)
 - **Phase 01.1 — Bubble Sort Implementation & Visualization (Completed - v0.2.0):**
   - Human-written C reference, early termination optimization, deterministic frame engine, inversion count invariant.
 - **Phase 01.2 — Selection Sort Implementation & Visualization (Completed - v0.3.0):**
@@ -50,12 +50,12 @@ This document outlines the phased milestone roadmap for AlgoLens from foundation
 - **Phase 01.F — Unified Sorting Framework & Extensibility Architecture (Completed - v0.7.0):**
   - Unified capability-driven sorting contract (`types.js`, `sortingContract.js`, `frameValidator.js`, `identityUtils.js`, `SORTING_ADAPTER_TEMPLATE.js`).
   - Reusable visualizers (`TreeHeapVisualizer`, `BucketVisualizer`, `SortingNetworkVisualizer`, extended `ArrayVisualizer` with cell view/gap groups/prefix reversal brackets, extended `AuxiliaryArraysPanel` for generic buffers) + capability-aware `ExecutionStatsPanel` & `InputConfigPanel`.
-  - Expanded 25-algorithm sorting catalogue (6 published + 19 planned across Essential & Educational tiers) with read-only `PlannedSortingPage` previews, `comparisonLab.js` foundation, and shared contract test helpers.
 - **Phase 01.5 — Heap Sort (Completed - v0.8.0):**
   - Canonical C reference verbatim (`implementations/c/heap_sort.c`), bottom-up max-heap construction, shrinking extraction loop, synchronized `TreeHeapVisualizer` & `ArrayVisualizer` selection, recursive `heapify()` call stack tracking, min-heap descending educational variant, instability proof ($[2_A, 2_B, 1] \rightarrow [1, 2_B, 2_A]$), and multi-language line synchronization.
-  - **Planned Future Sorting Milestones (Canonical C Not Yet Authored):**
-    - *Essential (4):* Shell Sort, Counting Sort, Radix Sort, Bucket Sort.
-    - *Additional Educational (14):* Cocktail Shaker Sort, Comb Sort, Gnome Sort, Cycle Sort, Pigeonhole Sort, TimSort, IntroSort, Three-Way Quick Sort, Randomized Quick Sort, Bitonic Sort, Odd-Even Sort, Pancake Sort, Strand Sort, Tree Sort.
+- **Phase 01.COMPLETE — Full 25-Algorithm Sorting Suite, Explorer & Comparison Lab (Completed - v1.0.0):**
+  - Preserved all 7 foundational canonical `.c` files byte-for-byte and authored & strictly compiled (`-std=c99 -Wall -Wextra -Werror -pedantic`) the remaining 18 canonical C99 sorting implementations across Essential (4) and Educational (14) tiers: Shell Sort, Counting Sort, Radix Sort, Bucket Sort, Cocktail Shaker Sort, Comb Sort, Gnome Sort, Cycle Sort, Pigeonhole Sort, TimSort (educational variant), IntroSort (real Heap Sort fallback + Insertion cleanup), Three-Way Quick Sort (Dutch National Flag), Randomized Quick Sort (seeded deterministic Mulberry32), Bitonic Sort, Odd-Even Sort, Pancake Sort, Strand Sort, and Tree Sort.
+  - Integrated all 25 algorithms into `lazySortingLoader.js` (keeping initial bundle lean), added `SortingExplorerPage.jsx` (`/workspace/sorting/explorer`) with multi-tag search/filtering, and upgraded `SortingComparisonPage.jsx` (`/workspace/sorting/compare`) with multi-algorithm benchmarking, domain-incompatibility explanations, and synchronized side-by-side playback.
+  - Zero planned sorting placeholders remain; Phases 02–06 remain queued on the roadmap.
 
 ### Phase 02 — Sequences & Searching
 - Linear Search vs. Binary Search visualizer with `low`, `mid`, `high` pointer markers.

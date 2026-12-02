@@ -9,6 +9,15 @@ const FRAMEWORK_CUSTOM_KEYS = [
   'gapPasses',
   'prefixReversals',
   'networkStages',
+  'cycleRotations',
+  'frequencyUpdates',
+  'prefixSumUpdates',
+  'treeInsertions',
+  'treeTraversals',
+  'naturalRuns',
+  'mergeOperations',
+  'fallbackActivations',
+  'insertionRanges',
 ];
 
 export function ExecutionStatsPanel({

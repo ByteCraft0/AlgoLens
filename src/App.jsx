@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { SettingsProvider } from './context/SettingsContext.jsx';
@@ -9,9 +10,9 @@ import { ComplexityPage } from './pages/ComplexityPage.jsx';
 import { ProgressPage } from './pages/ProgressPage.jsx';
 import { AboutPage } from './pages/AboutPage.jsx';
 import { PlannedModulePage } from './pages/PlannedModulePage.jsx';
-import { PlannedSortingPage } from './pages/PlannedSortingPage.jsx';
 
 import { AlgorithmWorkspace } from './components/workspace/AlgorithmWorkspace.jsx';
+import { LazySortingWorkspace } from './components/workspace/LazySortingWorkspace.jsx';
 import { engineDemoAdapter } from './algorithms/arrays/engineDemoAdapter.js';
 import { bubbleSortAdapter } from './algorithms/sorting/bubbleSortAdapter.js';
 import { selectionSortAdapter } from './algorithms/sorting/selectionSortAdapter.js';
@@ -20,6 +21,13 @@ import { mergeSortAdapter } from './algorithms/sorting/mergeSortAdapter.js';
 import { quickSortLomutoAdapter } from './algorithms/sorting/quickSortLomutoAdapter.js';
 import { quickSortHoareAdapter } from './algorithms/sorting/quickSortHoareAdapter.js';
 import { heapSortAdapter } from './algorithms/sorting/heapSortAdapter.js';
+
+const SortingExplorerPage = lazy(() =>
+  import('./pages/SortingExplorerPage.jsx').then((m) => ({ default: m.SortingExplorerPage }))
+);
+const SortingComparisonPage = lazy(() =>
+  import('./pages/SortingComparisonPage.jsx').then((m) => ({ default: m.SortingComparisonPage }))
+);
 
 export function App() {
   return (
@@ -94,8 +102,24 @@ export function App() {
                 element={<AlgorithmWorkspace adapter={heapSortAdapter} />}
               />
               <Route
+                path="/workspace/sorting/explorer"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Sorting Explorer...</div>}>
+                    <SortingExplorerPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/sorting/compare"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Comparison Laboratory...</div>}>
+                    <SortingComparisonPage />
+                  </Suspense>
+                }
+              />
+              <Route
                 path="/workspace/sorting/:algorithmId"
-                element={<PlannedSortingPage />}
+                element={<LazySortingWorkspace />}
               />
 
               {/* Linear Data Structures */}

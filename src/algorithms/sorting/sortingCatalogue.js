@@ -1,12 +1,12 @@
 /**
  * @file sortingCatalogue.js
- * Comprehensive Sorting Algorithm Catalogue for AlgoLens (Phase 01.F Unified Framework).
+ * Complete Sorting Algorithm Catalogue for AlgoLens (Phase 01.COMPLETE — v1.0.0).
  *
- * Clearly distinguishes:
- * - 6 Available (Human-Authored C + Implemented Adapter) sorting algorithms
- * - 19 Planned sorting algorithms (5 Essential + 14 Educational) prepared at metadata/infrastructure level only
- *
- * No planned algorithm generates frames, fake metrics, or generated C implementations.
+ * All 25 sorting algorithms are implemented and executable:
+ * - 7 foundational algorithms (Bubble, Selection, Insertion, Merge, Quick Lomuto, Quick Hoare, Heap)
+ *   preserving their human/milestone canonical C implementations byte-for-byte.
+ * - 18 additional sorting algorithms authored and integrated during Phase 01.COMPLETE.
+ * - 0 remaining planned sorting algorithms.
  */
 
 import { SortingCategoryTag } from '../../engine/types.js';
@@ -23,12 +23,11 @@ export const SortingTier = Object.freeze({
 });
 
 /**
- * Metadata-only catalogue descriptors for all 6 available and 19 planned sorting algorithms.
- * Available entries link via `id` to real adapters in ADAPTER_REGISTRY.
- * Planned entries explicitly set `isImplemented: false` and `status: 'planned'`.
+ * Catalogue descriptors for all 25 implemented sorting algorithms.
+ * Baseline 7 adapters are registered eagerly; the remaining 18 load dynamically via lazySortingLoader.js.
  */
 export const SORTING_CATALOGUE = Object.freeze([
-  // --- 6 Available (Implemented) Sorting Algorithms ---
+  // --- 7 Foundational Published Sorting Algorithms ---
   {
     id: 'bubble-sort',
     slug: 'bubble-sort',
@@ -333,14 +332,14 @@ export const SORTING_CATALOGUE = Object.freeze([
     canonicalCStatus: 'implementations/c/heap_sort.c (Published)',
   },
 
-  // --- 4 Planned Essential Sorting Algorithms ---
+  // --- 4 Essential Sorting Algorithms (Implemented Phase 01.COMPLETE) ---
   {
     id: 'shell-sort',
     slug: 'shell-sort',
     name: 'Shell Sort',
-    status: SortingImplementationStatus.PLANNED,
-    isImplemented: false,
-    tier: SortingTier.ESSENTIAL,
+    status: SortingImplementationStatus.AVAILABLE,
+    isImplemented: true,
+    tier: SortingTier.IMPLEMENTED,
     primaryCategory: 'Gap Insertion Sorts',
     categoryTags: [
       SortingCategoryTag.COMPARISON_BASED,
@@ -348,21 +347,21 @@ export const SORTING_CATALOGUE = Object.freeze([
       SortingCategoryTag.IN_PLACE,
     ],
     description:
-      'Generalizes Insertion Sort by sorting h-interleaved subsequences across shrinking gap sequences until h = 1 finishes cleanly on a nearly ordered array.',
+      'Generalizes Insertion Sort by sorting h-interleaved subsequences across shrinking gap sequences (Shell n/2, Knuth, or Ciura) until h = 1 finishes cleanly on a nearly ordered array.',
     expectedCapabilities: {
       arrayView: true,
       cellViewToggle: true,
       orderToggle: true,
     },
-    expectedPanels: ['Array Visualizer (Gap Group Highlighting)', 'Execution Stats'],
+    expectedPanels: ['Array Visualizer (Gap Group Highlighting)', 'Execution Stats', 'Multi-Language Code'],
     inputConstraints: {
       minSize: 0,
       maxSize: 50,
       allowNegative: true,
       integersOnly: true,
       supportsGapSequence: true,
-      gapSequences: ['shell', 'hibbard', 'knuth'],
-      restrictionNote: 'Supports configurable gap schedules (Shell n/2, Hibbard, Knuth) on up to 50 elements.',
+      gapSequences: ['shell', 'knuth', 'ciura'],
+      restrictionNote: 'Supports configurable gap schedules (Shell n/2, Knuth, Ciura) on up to 50 elements.',
     },
     complexity: {
       best: 'O(n log n)',
@@ -373,37 +372,37 @@ export const SORTING_CATALOGUE = Object.freeze([
       inPlace: true,
     },
     prerequisites: ['Insertion Sort', 'h-Sorted Subsequence Invariant', 'Gap Schedules'],
-    canonicalCStatus: 'Pending human-authored C implementation (implementations/c/shell_sort.c)',
+    canonicalCStatus: 'implementations/c/shell_sort.c (AI-authored Phase 01.COMPLETE)',
   },
   {
     id: 'counting-sort',
     slug: 'counting-sort',
     name: 'Counting Sort',
-    status: SortingImplementationStatus.PLANNED,
-    isImplemented: false,
-    tier: SortingTier.ESSENTIAL,
+    status: SortingImplementationStatus.AVAILABLE,
+    isImplemented: true,
+    tier: SortingTier.IMPLEMENTED,
     primaryCategory: 'Linear-Time Integer Sorts',
     categoryTags: [
       SortingCategoryTag.NON_COMPARISON_BASED,
       SortingCategoryTag.STABLE,
     ],
     description:
-      'Counts key occurrences into a bounded frequency histogram, computes prefix sums for final offsets, and reconstructs a stable output array without element comparisons.',
+      'Counts offset-normalized key occurrences into a bounded frequency histogram, computes prefix sums for final offsets, and reconstructs a stable output array without element comparisons.',
     expectedCapabilities: {
       arrayView: true,
       cellViewToggle: true,
-      orderToggle: false,
+      orderToggle: true,
       auxiliaryArrays: true,
     },
     expectedPanels: ['Array Visualizer', 'Auxiliary Arrays Panel (Count / Prefix / Output)', 'Execution Stats'],
     inputConstraints: {
       minSize: 0,
       maxSize: 50,
-      minValue: 0,
-      maxValue: 50,
-      allowNegative: false,
+      minValue: -125,
+      maxValue: 125,
+      allowNegative: true,
       integersOnly: true,
-      restrictionNote: 'Requires bounded non-negative integers (0..50) or explicit offset range k <= 50.',
+      restrictionNote: 'Supports bounded integers in [-125, 125] with value range <= 250 using min-offset indexing.',
     },
     complexity: {
       best: 'O(n + k)',
@@ -414,15 +413,15 @@ export const SORTING_CATALOGUE = Object.freeze([
       inPlace: false,
     },
     prerequisites: ['Histogram Counting', 'Cumulative Prefix Sums', 'Reverse-Scan Stability'],
-    canonicalCStatus: 'Pending human-authored C implementation (implementations/c/counting_sort.c)',
+    canonicalCStatus: 'implementations/c/counting_sort.c (AI-authored Phase 01.COMPLETE)',
   },
   {
     id: 'radix-sort',
     slug: 'radix-sort',
     name: 'Radix Sort',
-    status: SortingImplementationStatus.PLANNED,
-    isImplemented: false,
-    tier: SortingTier.ESSENTIAL,
+    status: SortingImplementationStatus.AVAILABLE,
+    isImplemented: true,
+    tier: SortingTier.IMPLEMENTED,
     primaryCategory: 'Linear-Time Distribution Sorts',
     categoryTags: [
       SortingCategoryTag.NON_COMPARISON_BASED,
@@ -430,11 +429,11 @@ export const SORTING_CATALOGUE = Object.freeze([
       SortingCategoryTag.STABLE,
     ],
     description:
-      'Sorts multi-digit integers digit-by-digit from least significant to most significant place using a stable base-r counting or bucket subroutine.',
+      'Sorts non-negative multi-digit integers digit-by-digit from least significant to most significant place using a stable base-r counting subroutine.',
     expectedCapabilities: {
       arrayView: true,
       cellViewToggle: true,
-      orderToggle: false,
+      orderToggle: true,
       auxiliaryArrays: true,
       buckets: true,
     },
@@ -443,12 +442,12 @@ export const SORTING_CATALOGUE = Object.freeze([
       minSize: 0,
       maxSize: 50,
       minValue: 0,
-      maxValue: 9999,
+      maxValue: 99999,
       allowNegative: false,
       integersOnly: true,
       supportsRadixBase: true,
       radixBases: [2, 8, 10, 16],
-      restrictionNote: 'Requires non-negative integers; supports configurable radix base.',
+      restrictionNote: 'Requires non-negative integers [0..99999]; supports configurable radix base (2, 8, 10, 16).',
     },
     complexity: {
       best: 'O(d(n + b))',
@@ -459,15 +458,15 @@ export const SORTING_CATALOGUE = Object.freeze([
       inPlace: false,
     },
     prerequisites: ['Stable Counting Sort Subroutine', 'Positional Digit Extraction (num / exp) % base'],
-    canonicalCStatus: 'Pending human-authored C implementation (implementations/c/radix_sort.c)',
+    canonicalCStatus: 'implementations/c/radix_sort.c (AI-authored Phase 01.COMPLETE)',
   },
   {
     id: 'bucket-sort',
     slug: 'bucket-sort',
     name: 'Bucket Sort',
-    status: SortingImplementationStatus.PLANNED,
-    isImplemented: false,
-    tier: SortingTier.ESSENTIAL,
+    status: SortingImplementationStatus.AVAILABLE,
+    isImplemented: true,
+    tier: SortingTier.IMPLEMENTED,
     primaryCategory: 'Distribution Sorts',
     categoryTags: [
       SortingCategoryTag.DISTRIBUTION_BASED,
@@ -475,7 +474,7 @@ export const SORTING_CATALOGUE = Object.freeze([
       SortingCategoryTag.STABLE,
     ],
     description:
-      'Scatters elements across ordered value-range buckets, sorts individual non-empty buckets locally (typically via Insertion Sort), and concatenates buckets in order.',
+      'Scatters elements across ordered value-range buckets, sorts individual non-empty buckets locally via stable Insertion Sort, and concatenates buckets in order.',
     expectedCapabilities: {
       arrayView: true,
       cellViewToggle: true,
@@ -500,17 +499,17 @@ export const SORTING_CATALOGUE = Object.freeze([
       inPlace: false,
     },
     prerequisites: ['Range Normalization', 'Bucket Scatter & Concatenate', 'Local Bucket Insertion Sort'],
-    canonicalCStatus: 'Pending human-authored C implementation (implementations/c/bucket_sort.c)',
+    canonicalCStatus: 'implementations/c/bucket_sort.c (AI-authored Phase 01.COMPLETE)',
   },
 
-  // --- 14 Planned Additional Educational Sorting Algorithms ---
+  // --- 14 Additional Educational Sorting Algorithms (Implemented Phase 01.COMPLETE) ---
   {
     id: 'cocktail-shaker-sort',
     slug: 'cocktail-shaker-sort',
     name: 'Cocktail Shaker Sort',
-    status: SortingImplementationStatus.PLANNED,
-    isImplemented: false,
-    tier: SortingTier.EDUCATIONAL,
+    status: SortingImplementationStatus.AVAILABLE,
+    isImplemented: true,
+    tier: SortingTier.IMPLEMENTED,
     primaryCategory: 'Comparison Sorts',
     categoryTags: [
       SortingCategoryTag.COMPARISON_BASED,
@@ -525,33 +524,33 @@ export const SORTING_CATALOGUE = Object.freeze([
     inputConstraints: { minSize: 0, maxSize: 50, allowNegative: true, integersOnly: true },
     complexity: { best: 'O(n)', average: 'O(n^2)', worst: 'O(n^2)', space: 'O(1)', stable: true, inPlace: true },
     prerequisites: ['Bubble Sort', 'Shrinking Left/Right Bounds'],
-    canonicalCStatus: 'Pending human-authored C implementation (implementations/c/cocktail_shaker_sort.c)',
+    canonicalCStatus: 'implementations/c/cocktail_shaker_sort.c (AI-authored Phase 01.COMPLETE)',
   },
   {
     id: 'comb-sort',
     slug: 'comb-sort',
     name: 'Comb Sort',
-    status: SortingImplementationStatus.PLANNED,
-    isImplemented: false,
-    tier: SortingTier.EDUCATIONAL,
+    status: SortingImplementationStatus.AVAILABLE,
+    isImplemented: true,
+    tier: SortingTier.IMPLEMENTED,
     primaryCategory: 'Comparison Sorts',
     categoryTags: [SortingCategoryTag.COMPARISON_BASED, SortingCategoryTag.IN_PLACE],
     description:
-      'Extends Bubble Sort using a shrink-factor gap (typically 1.3) between compared elements to quickly relocate distant small values before a final gap-1 pass.',
+      'Extends Bubble Sort using a shrink-factor gap (1.3 / 10/13) between compared elements to quickly relocate distant small values before final gap-1 passes.',
     expectedCapabilities: { arrayView: true, cellViewToggle: true, orderToggle: true },
     expectedPanels: ['Array Visualizer (Gap Pair Highlights)', 'Execution Stats'],
     inputConstraints: { minSize: 0, maxSize: 50, allowNegative: true, integersOnly: true },
     complexity: { best: 'O(n log n)', average: 'O(n^2 / 2^p)', worst: 'O(n^2)', space: 'O(1)', stable: false, inPlace: true },
     prerequisites: ['Bubble Sort', 'Gap Shrink Factor (1.3)'],
-    canonicalCStatus: 'Pending human-authored C implementation (implementations/c/comb_sort.c)',
+    canonicalCStatus: 'implementations/c/comb_sort.c (AI-authored Phase 01.COMPLETE)',
   },
   {
     id: 'gnome-sort',
     slug: 'gnome-sort',
     name: 'Gnome Sort',
-    status: SortingImplementationStatus.PLANNED,
-    isImplemented: false,
-    tier: SortingTier.EDUCATIONAL,
+    status: SortingImplementationStatus.AVAILABLE,
+    isImplemented: true,
+    tier: SortingTier.IMPLEMENTED,
     primaryCategory: 'Comparison Sorts',
     categoryTags: [
       SortingCategoryTag.COMPARISON_BASED,
@@ -566,15 +565,15 @@ export const SORTING_CATALOGUE = Object.freeze([
     inputConstraints: { minSize: 0, maxSize: 50, allowNegative: true, integersOnly: true },
     complexity: { best: 'O(n)', average: 'O(n^2)', worst: 'O(n^2)', space: 'O(1)', stable: true, inPlace: true },
     prerequisites: ['Adjacent Swaps', 'Insertion-Like Backtracking Step'],
-    canonicalCStatus: 'Pending human-authored C implementation (implementations/c/gnome_sort.c)',
+    canonicalCStatus: 'implementations/c/gnome_sort.c (AI-authored Phase 01.COMPLETE)',
   },
   {
     id: 'cycle-sort',
     slug: 'cycle-sort',
     name: 'Cycle Sort',
-    status: SortingImplementationStatus.PLANNED,
-    isImplemented: false,
-    tier: SortingTier.EDUCATIONAL,
+    status: SortingImplementationStatus.AVAILABLE,
+    isImplemented: true,
+    tier: SortingTier.IMPLEMENTED,
     primaryCategory: 'Comparison Sorts',
     categoryTags: [SortingCategoryTag.COMPARISON_BASED, SortingCategoryTag.IN_PLACE],
     description:
@@ -584,15 +583,15 @@ export const SORTING_CATALOGUE = Object.freeze([
     inputConstraints: { minSize: 0, maxSize: 50, allowNegative: true, integersOnly: true },
     complexity: { best: 'O(n^2)', average: 'O(n^2)', worst: 'O(n^2)', space: 'O(1)', stable: false, inPlace: true },
     prerequisites: ['Permutation Cycle Decomposition', 'Rank Counting'],
-    canonicalCStatus: 'Pending human-authored C implementation (implementations/c/cycle_sort.c)',
+    canonicalCStatus: 'implementations/c/cycle_sort.c (AI-authored Phase 01.COMPLETE)',
   },
   {
     id: 'pigeonhole-sort',
     slug: 'pigeonhole-sort',
     name: 'Pigeonhole Sort',
-    status: SortingImplementationStatus.PLANNED,
-    isImplemented: false,
-    tier: SortingTier.EDUCATIONAL,
+    status: SortingImplementationStatus.AVAILABLE,
+    isImplemented: true,
+    tier: SortingTier.IMPLEMENTED,
     primaryCategory: 'Distribution Sorts',
     categoryTags: [
       SortingCategoryTag.NON_COMPARISON_BASED,
@@ -600,29 +599,29 @@ export const SORTING_CATALOGUE = Object.freeze([
       SortingCategoryTag.STABLE,
     ],
     description:
-      'Maps each integer directly into a pigeonhole slot indexed by value - min across a narrow key range, then gathers non-empty pigeonholes sequentially.',
-    expectedCapabilities: { arrayView: true, cellViewToggle: true, orderToggle: false, buckets: true },
+      'Maps each integer directly into a pigeonhole slot indexed by value - min across a compact key range (<= 250), then gathers non-empty pigeonholes sequentially.',
+    expectedCapabilities: { arrayView: true, cellViewToggle: true, orderToggle: true, buckets: true },
     expectedPanels: ['Array Visualizer', 'Bucket Visualizer (Pigeonholes)', 'Execution Stats'],
     inputConstraints: {
       minSize: 0,
       maxSize: 50,
-      minValue: -25,
-      maxValue: 50,
+      minValue: -125,
+      maxValue: 125,
       allowNegative: true,
       integersOnly: true,
-      restrictionNote: 'Range (max - min + 1) should stay compact for clean hole visualization.',
+      restrictionNote: 'Supports bounded integers with key range (max - min + 1) <= 250.',
     },
     complexity: { best: 'O(n + Range)', average: 'O(n + Range)', worst: 'O(n + Range)', space: 'O(n + Range)', stable: true, inPlace: false },
     prerequisites: ['Key-Indexed Bucket Mapping', 'Range Computation (max - min + 1)'],
-    canonicalCStatus: 'Pending human-authored C implementation (implementations/c/pigeonhole_sort.c)',
+    canonicalCStatus: 'implementations/c/pigeonhole_sort.c (AI-authored Phase 01.COMPLETE)',
   },
   {
     id: 'tim-sort',
     slug: 'tim-sort',
     name: 'TimSort',
-    status: SortingImplementationStatus.PLANNED,
-    isImplemented: false,
-    tier: SortingTier.EDUCATIONAL,
+    status: SortingImplementationStatus.AVAILABLE,
+    isImplemented: true,
+    tier: SortingTier.IMPLEMENTED,
     primaryCategory: 'Hybrid Sorts',
     categoryTags: [
       SortingCategoryTag.HYBRID,
@@ -631,26 +630,26 @@ export const SORTING_CATALOGUE = Object.freeze([
       SortingCategoryTag.STABLE,
     ],
     description:
-      'Production hybrid of Binary/Insertion Sort and Merge Sort: detects monotonic natural runs, pads short runs to minrun, and merges balanced runs via a run stack.',
+      'Educational TimSort variant combining natural monotonic run detection (reversing strictly descending runs), Insertion Sort extension to minrun, and invariant-enforced balanced run-stack merges (without galloping mode).',
     expectedCapabilities: {
       arrayView: true,
       cellViewToggle: true,
-      orderToggle: false,
+      orderToggle: true,
       auxiliaryArrays: true,
     },
     expectedPanels: ['Array Visualizer (Run Boundaries)', 'Auxiliary Arrays Panel (Merge Temp)', 'Execution Stats'],
     inputConstraints: { minSize: 0, maxSize: 50, allowNegative: true, integersOnly: true },
     complexity: { best: 'O(n)', average: 'O(n log n)', worst: 'O(n log n)', space: 'O(n)', stable: true, inPlace: false },
     prerequisites: ['Insertion Sort', 'Merge Sort', 'Run-Stack Invariants'],
-    canonicalCStatus: 'Pending human-authored C implementation (implementations/c/tim_sort.c)',
+    canonicalCStatus: 'implementations/c/tim_sort.c (AI-authored Phase 01.COMPLETE)',
   },
   {
     id: 'intro-sort',
     slug: 'intro-sort',
     name: 'IntroSort',
-    status: SortingImplementationStatus.PLANNED,
-    isImplemented: false,
-    tier: SortingTier.EDUCATIONAL,
+    status: SortingImplementationStatus.AVAILABLE,
+    isImplemented: true,
+    tier: SortingTier.IMPLEMENTED,
     primaryCategory: 'Hybrid Sorts',
     categoryTags: [
       SortingCategoryTag.HYBRID,
@@ -659,11 +658,11 @@ export const SORTING_CATALOGUE = Object.freeze([
       SortingCategoryTag.IN_PLACE,
     ],
     description:
-      'Introspective hybrid combining Quick Sort, Heap Sort fallback when recursion depth reaches 2*floor(log2 n), and Insertion Sort cleanup for tiny partitions.',
+      'Introspective hybrid combining Quick Sort, a real Heap Sort fallback when recursion depth reaches 2*floor(log2 n), and Insertion Sort cleanup for partitions <= 16.',
     expectedCapabilities: {
       arrayView: true,
       cellViewToggle: true,
-      orderToggle: false,
+      orderToggle: true,
       treeHeap: true,
       recursionTree: true,
       callStack: true,
@@ -673,15 +672,15 @@ export const SORTING_CATALOGUE = Object.freeze([
     inputConstraints: { minSize: 0, maxSize: 50, allowNegative: true, integersOnly: true },
     complexity: { best: 'O(n log n)', average: 'O(n log n)', worst: 'O(n log n)', space: 'O(log n)', stable: false, inPlace: true },
     prerequisites: ['Quick Sort', 'Heap Sort', 'Insertion Sort'],
-    canonicalCStatus: 'Pending human-authored C implementation (implementations/c/intro_sort.c)',
+    canonicalCStatus: 'implementations/c/intro_sort.c (AI-authored Phase 01.COMPLETE)',
   },
   {
     id: 'three-way-quick-sort',
     slug: 'three-way-quick-sort',
     name: 'Three-Way Quick Sort',
-    status: SortingImplementationStatus.PLANNED,
-    isImplemented: false,
-    tier: SortingTier.EDUCATIONAL,
+    status: SortingImplementationStatus.AVAILABLE,
+    isImplemented: true,
+    tier: SortingTier.IMPLEMENTED,
     primaryCategory: 'Divide & Conquer Sorts',
     categoryTags: [
       SortingCategoryTag.COMPARISON_BASED,
@@ -702,15 +701,15 @@ export const SORTING_CATALOGUE = Object.freeze([
     inputConstraints: { minSize: 0, maxSize: 50, allowNegative: true, integersOnly: true },
     complexity: { best: 'O(n) (all equal)', average: 'O(n log n)', worst: 'O(n^2)', space: 'O(log n) to O(n)', stable: false, inPlace: true },
     prerequisites: ['Lomuto/Hoare Quick Sort', 'Dutch National Flag Invariant'],
-    canonicalCStatus: 'Pending human-authored C implementation (implementations/c/three_way_quick_sort.c)',
+    canonicalCStatus: 'implementations/c/quick_sort_three_way.c (AI-authored Phase 01.COMPLETE)',
   },
   {
     id: 'randomized-quick-sort',
     slug: 'randomized-quick-sort',
     name: 'Randomized Quick Sort',
-    status: SortingImplementationStatus.PLANNED,
-    isImplemented: false,
-    tier: SortingTier.EDUCATIONAL,
+    status: SortingImplementationStatus.AVAILABLE,
+    isImplemented: true,
+    tier: SortingTier.IMPLEMENTED,
     primaryCategory: 'Divide & Conquer Sorts',
     categoryTags: [
       SortingCategoryTag.COMPARISON_BASED,
@@ -734,19 +733,19 @@ export const SORTING_CATALOGUE = Object.freeze([
       allowNegative: true,
       integersOnly: true,
       supportsRandomSeed: true,
-      restrictionNote: 'Uses explicit deterministic seed so every execution trace stays 100% reproducible.',
+      restrictionNote: 'Uses explicit deterministic Mulberry32 seed so every execution trace stays 100% reproducible.',
     },
     complexity: { best: 'O(n log n)', average: 'O(n log n) expected', worst: 'O(n^2)', space: 'O(log n) expected', stable: false, inPlace: true },
     prerequisites: ['Quick Sort Partitioning', 'Seeded PRNG Selection'],
-    canonicalCStatus: 'Pending human-authored C implementation (implementations/c/randomized_quick_sort.c)',
+    canonicalCStatus: 'implementations/c/quick_sort_randomized.c (AI-authored Phase 01.COMPLETE)',
   },
   {
     id: 'bitonic-sort',
     slug: 'bitonic-sort',
     name: 'Bitonic Sort',
-    status: SortingImplementationStatus.PLANNED,
-    isImplemented: false,
-    tier: SortingTier.EDUCATIONAL,
+    status: SortingImplementationStatus.AVAILABLE,
+    isImplemented: true,
+    tier: SortingTier.IMPLEMENTED,
     primaryCategory: 'Sorting Networks',
     categoryTags: [
       SortingCategoryTag.SORTING_NETWORK,
@@ -763,24 +762,24 @@ export const SORTING_CATALOGUE = Object.freeze([
     },
     expectedPanels: ['Array Visualizer', 'Sorting Network Visualizer', 'Execution Stats'],
     inputConstraints: {
-      minSize: 2,
+      minSize: 0,
       maxSize: 16,
       allowNegative: true,
       integersOnly: true,
       requirePowerOfTwo: true,
-      restrictionNote: 'Canonical Bitonic Network requires array length n = 2^k (e.g., 2, 4, 8, 16).',
+      restrictionNote: 'Canonical Bitonic Network requires empty or power-of-two array length n = 2^k (1, 2, 4, 8, 16).',
     },
     complexity: { best: 'O(n log^2 n)', average: 'O(n log^2 n)', worst: 'O(n log^2 n)', space: 'O(log^2 n) / O(1) iter', stable: false, inPlace: true },
     prerequisites: ['Bitonic Sequence Property', 'Fixed Comparator Networks'],
-    canonicalCStatus: 'Pending human-authored C implementation (implementations/c/bitonic_sort.c)',
+    canonicalCStatus: 'implementations/c/bitonic_sort.c (AI-authored Phase 01.COMPLETE)',
   },
   {
     id: 'odd-even-sort',
     slug: 'odd-even-sort',
     name: 'Odd-Even Sort',
-    status: SortingImplementationStatus.PLANNED,
-    isImplemented: false,
-    tier: SortingTier.EDUCATIONAL,
+    status: SortingImplementationStatus.AVAILABLE,
+    isImplemented: true,
+    tier: SortingTier.IMPLEMENTED,
     primaryCategory: 'Sorting Networks',
     categoryTags: [
       SortingCategoryTag.SORTING_NETWORK,
@@ -800,15 +799,15 @@ export const SORTING_CATALOGUE = Object.freeze([
     inputConstraints: { minSize: 0, maxSize: 50, allowNegative: true, integersOnly: true },
     complexity: { best: 'O(n)', average: 'O(n^2)', worst: 'O(n^2)', space: 'O(1)', stable: true, inPlace: true },
     prerequisites: ['Bubble Sort', 'Disjoint Odd/Even Parallel Phases'],
-    canonicalCStatus: 'Pending human-authored C implementation (implementations/c/odd_even_sort.c)',
+    canonicalCStatus: 'implementations/c/odd_even_sort.c (AI-authored Phase 01.COMPLETE)',
   },
   {
     id: 'pancake-sort',
     slug: 'pancake-sort',
     name: 'Pancake Sort',
-    status: SortingImplementationStatus.PLANNED,
-    isImplemented: false,
-    tier: SortingTier.EDUCATIONAL,
+    status: SortingImplementationStatus.AVAILABLE,
+    isImplemented: true,
+    tier: SortingTier.IMPLEMENTED,
     primaryCategory: 'Comparison Sorts',
     categoryTags: [SortingCategoryTag.COMPARISON_BASED, SortingCategoryTag.IN_PLACE],
     description:
@@ -818,15 +817,15 @@ export const SORTING_CATALOGUE = Object.freeze([
     inputConstraints: { minSize: 0, maxSize: 50, allowNegative: true, integersOnly: true },
     complexity: { best: 'O(n^2)', average: 'O(n^2)', worst: 'O(n^2)', space: 'O(1)', stable: false, inPlace: true },
     prerequisites: ['Two-Pointer Array Prefix Reversal', 'Selection Extremum Search'],
-    canonicalCStatus: 'Pending human-authored C implementation (implementations/c/pancake_sort.c)',
+    canonicalCStatus: 'implementations/c/pancake_sort.c (AI-authored Phase 01.COMPLETE)',
   },
   {
     id: 'strand-sort',
     slug: 'strand-sort',
     name: 'Strand Sort',
-    status: SortingImplementationStatus.PLANNED,
-    isImplemented: false,
-    tier: SortingTier.EDUCATIONAL,
+    status: SortingImplementationStatus.AVAILABLE,
+    isImplemented: true,
+    tier: SortingTier.IMPLEMENTED,
     primaryCategory: 'Comparison Sorts',
     categoryTags: [
       SortingCategoryTag.COMPARISON_BASED,
@@ -834,7 +833,7 @@ export const SORTING_CATALOGUE = Object.freeze([
       SortingCategoryTag.STABLE,
     ],
     description:
-      'Repeatedly extracts sorted non-decreasing subsequences ("strands") from remaining unsorted items and stably merges each extracted strand into the result.',
+      'Repeatedly extracts sorted monotonic subsequences ("strands") from remaining unsorted items and stably merges each extracted strand into the result.',
     expectedCapabilities: {
       arrayView: true,
       cellViewToggle: true,
@@ -845,22 +844,22 @@ export const SORTING_CATALOGUE = Object.freeze([
     inputConstraints: { minSize: 0, maxSize: 50, allowNegative: true, integersOnly: true },
     complexity: { best: 'O(n)', average: 'O(n^2)', worst: 'O(n^2)', space: 'O(n)', stable: true, inPlace: false },
     prerequisites: ['Greedy Increasing Subsequence Extraction', 'Ordered Two-Way Merge'],
-    canonicalCStatus: 'Pending human-authored C implementation (implementations/c/strand_sort.c)',
+    canonicalCStatus: 'implementations/c/strand_sort.c (AI-authored Phase 01.COMPLETE)',
   },
   {
     id: 'tree-sort',
     slug: 'tree-sort',
     name: 'Tree Sort',
-    status: SortingImplementationStatus.PLANNED,
-    isImplemented: false,
-    tier: SortingTier.EDUCATIONAL,
+    status: SortingImplementationStatus.AVAILABLE,
+    isImplemented: true,
+    tier: SortingTier.IMPLEMENTED,
     primaryCategory: 'Tree Sorts',
     categoryTags: [
       SortingCategoryTag.COMPARISON_BASED,
       SortingCategoryTag.STABLE,
     ],
     description:
-      'Inserts all elements sequentially into a Binary Search Tree preserving equal-key placement discipline, then harvests sorted values via in-order traversal.',
+      'Inserts all elements sequentially into a Binary Search Tree preserving equal-key right-subtree stability discipline, then harvests sorted values via in-order traversal.',
     expectedCapabilities: {
       arrayView: true,
       cellViewToggle: true,
@@ -871,7 +870,7 @@ export const SORTING_CATALOGUE = Object.freeze([
     inputConstraints: { minSize: 0, maxSize: 31, allowNegative: true, integersOnly: true, restrictionNote: 'Capped at 31 nodes in tree mode so BST depth remains readable.' },
     complexity: { best: 'O(n log n)', average: 'O(n log n)', worst: 'O(n^2) unbalanced', space: 'O(n)', stable: true, inPlace: false },
     prerequisites: ['Binary Search Tree Insertion', 'Recursive In-Order Traversal'],
-    canonicalCStatus: 'Pending human-authored C implementation (implementations/c/tree_sort.c)',
+    canonicalCStatus: 'implementations/c/tree_sort.c (AI-authored Phase 01.COMPLETE)',
   },
 ]);
 

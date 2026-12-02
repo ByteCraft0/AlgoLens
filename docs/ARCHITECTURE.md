@@ -64,8 +64,9 @@ AlgoLens is designed as a standalone, open-source educational learning environme
 |                          Algorithm Adapters                              |
 |  +--------------------------------------------------------------------+  |
 |  | Algorithm Registry (Curriculum Schema & Topic Index)               |  |
-|  | - Available: Array Operations Engine Demonstration                 |  |
-|  | - Planned: Sorting, Searching, Lists, Trees, Graphs, DP            |  |
+|  | - Available: Array Engine Demo + 25 Sorting Algorithms              |  |
+|  | - Lazy Chunks: 18 Sorting Adapters + Explorer + Comparison Lab        |  |
+|  | - Planned: Searching, Lists, Stacks, Queues, Trees, Graphs, DP        |  |
 |  +--------------------------------------------------------------------+  |
 +--------------------------------------------------------------------------+
                                      |
@@ -153,8 +154,8 @@ The visualization engine is completely agnostic of React. When an algorithm adap
 ### 4.2. Developer Dark Design System
 Inspired by professional IDEs (VS Code, JetBrains), AlgoLens avoids distracting neon effects and excessive animations. It uses accessible contrast tokens, distinctive geometric indicator glyphs beyond color alone (ensuring accessibility for color-blind learners), and full support for reduced-motion accessibility preferences.
 
-### 4.4. Phase 01.F Capability-Driven Sorting Framework
-- `src/algorithms/sorting/sortingCatalogue.js` tracks the 6 published canonical sorting algorithms alongside 19 planned sorting modules (with multi-tag taxonomy, complexity bounds, prerequisites, and expected panels) without marking planned modules as implemented or bundling synthetic C code.
+### 4.4. Phase 01.COMPLETE Capability-Driven Sorting Suite (v1.0.0)
+- `src/algorithms/sorting/sortingCatalogue.js` marks all 25 sorting algorithms as `available` (`0` planned sorting entries remaining), preserving the 7 pre-existing human/milestone `.c` references byte-for-byte alongside 18 Phase 01.COMPLETE C99 implementations.
+- `src/algorithms/sorting/lazySortingLoader.js` keeps the 7 core sorting adapters eager in the initial bundle while code-splitting the remaining 18 adapters, `SortingExplorerPage.jsx` (`/workspace/sorting/explorer`), and `SortingComparisonPage.jsx` (`/workspace/sorting/compare`) into on-demand Vite chunks.
 - `resolveAdapterCapabilities()` (`src/engine/sortingContract.js`) maps declared adapter capabilities (`arrayView`, `treeHeap`, `auxiliaryArrays`, `buckets`, `sortingNetwork`, `recursionTree`, `callStack`, `partitionInfo`, `comparisonLab`, `orderToggle`, `cellViewToggle`) onto modular workspace visualizers cleanly without algorithm-ID switch trees.
-- `PlannedSortingPage.jsx` serves read-only curriculum previews for `/workspace/sorting/<planned-slug>` routes with disabled execution controls.
-- `src/algorithms/sorting/comparisonLab.js` provides a shared comparison interface strictly over available adapters.
+- `src/algorithms/sorting/comparisonLab.js` provides both `compareAvailableSortingAdapters()` and `compareSortingAdaptersAsync()`, supporting all 25 algorithms with transparent domain-incompatibility explanations and optional synchronized playback preview.

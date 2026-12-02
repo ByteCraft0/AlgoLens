@@ -89,9 +89,9 @@ Calling `engine.destroy()` cleans up:
 
 ---
 
-## 5. Phase 01.F Unified Sorting Contract & Extended Visual Primitives
+## 5. Phase 01.COMPLETE Unified Sorting Contract & Extended Visual Primitives
 
-- **Extended `OperationType` (`src/engine/types.js`):** Retains all iterative, memory, and recursive operations (`init`, `read`, `write`, `compare`, `swap`, `shift`, `highlight`, `pivot`, `traverse`, `insert`, `delete`, `call`, `return`, `divide`, `allocate`, `copy`, `merge`, `free`, `finalize`, `complete`) and adds sorting-framework semantics: `extract`, `count`, `distribute`, `collect`, `reverse`, `gap-change`, `boundary-update`, and `stage-transition`, each described in `OPERATION_SEMANTICS`.
+- **Extended `OperationType` (`src/engine/types.js`):** Retains all iterative, memory, and recursive operations (`init`, `read`, `write`, `compare`, `swap`, `shift`, `highlight`, `pivot`, `traverse`, `insert`, `delete`, `call`, `return`, `divide`, `allocate`, `copy`, `merge`, `free`, `finalize`, `complete`) and sorting-framework semantics: `extract`, `count`, `distribute`, `collect`, `reverse`, `gap-change`, `boundary-update`, and `stage-transition`, each described in `OPERATION_SEMANTICS`.
 - **Semantic Contract Validation (`src/engine/frameValidator.js`):** `validateFrameSemantics(frames)` verifies contiguous `stepIndex`, deep-frozen immutability, recognized `OperationType` keys, finite state values, and non-negative monotonic core counters.
 - **Identity & Stability Helpers (`src/engine/identityUtils.js`):** Provides duplicate-tag tracking (`4A`, `4B`), order-independent multiset permutation verification (`checkPermutationInvariant`), and equal-key identity order verification (`checkStabilityWithIdentities`).
-- **Capability & Metadata Payloads:** Adapters declare `capabilities` and `inputConstraints` cleanly while emitting structured metadata (`metadata.array`, `metadata.treeHeap`, `metadata.auxiliary` / `auxiliary.buffers`, `metadata.buckets`, `metadata.sortingNetwork`, `metadata.recursion`, `metadata.partition`) mounted dynamically inside `AlgorithmWorkspace`.
+- **Capability & Metadata Payloads:** Adapters declare `capabilities` and `inputConstraints` cleanly while emitting structured metadata (`metadata.array`, `metadata.treeHeap`, `metadata.auxiliary` / `auxiliary.buffers`, `metadata.buckets`, `metadata.sortingNetwork`, `metadata.recursion`, `metadata.partition`) mounted dynamically inside `AlgorithmWorkspace`. All 25 sorting algorithms enforce `MAX_EXECUTION_FRAMES = 5000`.
