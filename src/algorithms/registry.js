@@ -8,6 +8,7 @@ import { engineDemoAdapter } from './arrays/engineDemoAdapter.js';
 import { bubbleSortAdapter } from './sorting/bubbleSortAdapter.js';
 import { selectionSortAdapter } from './sorting/selectionSortAdapter.js';
 import { insertionSortAdapter } from './sorting/insertionSortAdapter.js';
+import { mergeSortAdapter } from './sorting/mergeSortAdapter.js';
 
 /**
  * Module Status
@@ -64,8 +65,8 @@ export const CATEGORIES = [
         status: ModuleStatus.AVAILABLE,
         adapterId: 'bubble-sort',
         description: 'Comparison-based and distribution-based sorting algorithms and stability analysis.',
-        availableAlgorithms: ['bubble-sort', 'selection-sort', 'insertion-sort'],
-        plannedAlgorithms: ['Merge Sort', 'Quick Sort', 'Heap Sort'],
+        availableAlgorithms: ['bubble-sort', 'selection-sort', 'insertion-sort', 'merge-sort'],
+        plannedAlgorithms: ['Quick Sort (Lomuto)', 'Quick Sort (Hoare)', 'Heap Sort'],
       },
     ],
   },
@@ -190,6 +191,7 @@ export const ADAPTER_REGISTRY = {
   [bubbleSortAdapter.id]: bubbleSortAdapter,
   [selectionSortAdapter.id]: selectionSortAdapter,
   [insertionSortAdapter.id]: insertionSortAdapter,
+  [mergeSortAdapter.id]: mergeSortAdapter,
 };
 
 /**

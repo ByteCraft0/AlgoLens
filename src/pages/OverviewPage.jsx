@@ -36,7 +36,7 @@ export function OverviewPage() {
         <div className="max-w-3xl space-y-4">
           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs font-mono">
             <span className="w-2 h-2 rounded-full bg-indigo-400 animate-pulse" />
-            <span>Phase 01.3: Insertion Sort Implementation & Visualization</span>
+            <span>Phase 01.4.1: Merge Sort &amp; Recursive Visualization</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
@@ -51,11 +51,11 @@ export function OverviewPage() {
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
-              to="/workspace/sorting/insertion-sort"
+              to="/workspace/sorting/merge-sort"
               className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs sm:text-sm shadow-md transition-colors"
             >
               <Play className="w-4 h-4 fill-white" />
-              <span>Launch Insertion Sort</span>
+              <span>Launch Merge Sort</span>
             </Link>
 
             <Link
@@ -78,11 +78,11 @@ export function OverviewPage() {
             <Sparkles className="w-4 h-4 text-amber-400" />
           </div>
           <div className="text-xl font-bold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
-            Phase 01.3 Insertion Sort
+            Phase 01.4.1 Merge Sort
           </div>
           <p className="text-xs text-[#8B949E] leading-relaxed">
-            Bubble Sort, Selection Sort, and Insertion Sort are implemented with human-authored C reference integration,
-            deterministic execution frames, key extraction &amp; logical hole visualization, and multi-language presentation.
+            Bubble Sort, Selection Sort, Insertion Sort, and Merge Sort are implemented with human-authored C reference integration,
+            reusable recursion tree &amp; call stack visualization, auxiliary buffer tracking, and multi-language presentation.
           </p>
         </div>
 
@@ -114,7 +114,7 @@ export function OverviewPage() {
             {availableAdapters.length} Available
           </div>
           <p className="text-xs text-[#8B949E] leading-relaxed">
-            3 production algorithms (Bubble Sort, Selection Sort, Insertion Sort) and 1 verification harness ready for execution.
+            4 production algorithms (Bubble, Selection, Insertion, and Merge Sort) and 1 verification harness ready for execution.
           </p>
         </div>
       </div>
@@ -126,10 +126,29 @@ export function OverviewPage() {
             <Layers className="w-4 h-4 text-indigo-400" />
             <span>Available Visualization Workspaces</span>
           </h2>
-          <span className="text-xs text-emerald-400 font-mono">Phase 01.3 Verified</span>
+          <span className="text-xs text-emerald-400 font-mono">Phase 01.4.1 Verified</span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+          <Link
+            to="/workspace/sorting/merge-sort"
+            className="group block p-5 rounded-xl bg-[#161B22] dark:bg-[#161B22] light:bg-white border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] hover:border-indigo-500/60 shadow-xs transition-colors"
+          >
+            <div className="flex items-start justify-between">
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  <span>Phase 01.4.1 Implemented</span>
+                </div>
+                <h3 className="text-sm font-semibold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] group-hover:text-indigo-400 transition-colors">
+                  Merge Sort &amp; Recursion Tree
+                </h3>
+                <p className="text-xs text-[#8B949E] line-clamp-2">
+                  Divide-and-conquer C reference, interactive recursion tree, live call stack, L/R buffers, and O(n log n) stability.
+                </p>
+              </div>
+              <ArrowRight className="w-5 h-5 text-[#8B949E] group-hover:text-indigo-400 transition-colors shrink-0 ml-3 mt-1" />
+            </div>
+          </Link>
           <Link
             to="/workspace/sorting/insertion-sort"
             className="group block p-5 rounded-xl bg-[#161B22] dark:bg-[#161B22] light:bg-white border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] hover:border-indigo-500/60 shadow-xs transition-colors"

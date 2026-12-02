@@ -31,16 +31,15 @@ AlgoLens is built from first principles to be more than a simple sorting visuali
 
 ## Current Development Milestone
 
-**Phase 01.3: Insertion Sort Implementation & Visualization** (Implementation Complete — Pending Manual Acceptance — Version 0.4.0)
+**Phase 01.4.1: Merge Sort Implementation & Recursive Visualization Architecture** (Implementation Complete — Pending Manual Acceptance — Version 0.5.0)
 
-AlgoLens has implemented Insertion Sort as its third production algorithmic module:
-- **Human-Led C Reference:** Preserves `implementations/c/insertion_sort.c` verbatim, compiled and verified with `-std=c99 -Wall -Wextra -Wpedantic` (output: `Sorted array: 5 6 11 12 13`).
-- **Deterministic Visualization Adapter:** Full execution frame generation (`INIT`, `READ` key extraction, `COMPARE`, `SHIFT`, `INSERT`, `FINALIZE`, `COMPLETE`), tracking exact element comparisons, shifts, reads, writes, passes, and key insertions while maintaining `swaps = 0`.
-- **Temporary Key & Logical Hole Representation:** Extracts `key` into a visible temporary-storage indicator (`KEY`) and renders the vacated slot as a dashed logical hole (`◌ HOLE`), avoiding misleading duplicate bars during rightward element shifts.
-- **Mathematical Invariant Verification:** Confirms $O(n)$ best-case ($n - 1$ comparisons, $0$ shifts), $O(n^2)$ worst-case ($n(n-1)/2$ comparisons and shifts), `shifts == inversionCount(A)`, and `writes == shifts + passes` for $n \ge 1$.
-- **Identity-Aware Stability Demonstration:** Proves stability via distinguishable duplicate identities ($[4_A, 2_A, 4_B, 1, 2_B] \rightarrow [1, 2_A, 2_B, 4_A, 4_B]$) preserved through shifts and insertion.
-- **Multi-Language Presentation:** Locally bundled Monaco Editor displaying identical key-extraction and shifting logic across C, C++, JavaScript, Python, and Java with active line synchronization.
-- **Full Quality Baseline:** 149/149 automated tests passing across 9 test suites, 0 ESLint warnings/errors, 0 `npm audit` vulnerabilities, and clean production build.
+AlgoLens has implemented Merge Sort and reusable recursive visualization infrastructure:
+- **Human-Led C Reference:** Preserves `implementations/c/merge_sort.c` verbatim, compiled and verified with `-std=c99 -Wall -Wextra -Wpedantic` (output: `Sorted array: 3 9 10 27 38 43 82`).
+- **Reusable Recursive Execution Metadata:** Extends `OperationType` (`CALL`, `RETURN`, `DIVIDE`, `ALLOCATE`, `COPY`, `MERGE`, `FREE`) and captures immutable per-frame snapshots of call stacks, recursion trees, local variables, and auxiliary buffers for deterministic forward/backward playback.
+- **Interactive Recursion Tree & Live Call Stack:** SVG recursion tree with zero-overlap in-order leaf layout distinguishing `pending`, `active`, `base-case`, `merging`, and `completed` nodes alongside a top-of-stack-first activation record panel.
+- **Dynamic Auxiliary Buffers (`L` & `R`):** Visualizes `malloc`-style buffer allocation, copying from `arr`, pointer tracking (`i`, `j`, `k`, `left`, `mid`, `right`), write-back into `arr`, and explicit `free(L); free(R)` deallocation.
+- **Exact Reference Metrics & Stability:** Default input `[38, 27, 43, 3, 9, 82, 10]` executes 13 `mergeSort` calls, 6 merges, 7 base cases, peak 4 active `mergeSort` frames, 14 comparisons, 20 main writes, 20 auxiliary writes, 12 allocations/deallocations, peak 7 temporary slots, and 0 swaps. Identity-aware stability verified on `[4A, 2A, 4B, 1, 2B]`.
+- **Multi-Language Presentation:** Locally bundled Monaco Editor displaying aligned C, C++, JavaScript, Python, and Java implementations with accurate per-language line synchronization.
 
 ---
 

@@ -73,13 +73,14 @@ export function ExecutionStatsPanel({
           </div>
         </div>
 
-        {/* Algorithm-Specific Metrics (e.g. Passes, Shifts, Key Insertions, Sorted Count, Candidate Updates) */}
+        {/* Algorithm-Specific Metrics (Iterative & Recursive) */}
         {custom &&
           (custom.passes !== undefined ||
             custom.sortedCount !== undefined ||
             custom.candidateUpdates !== undefined ||
             custom.shifts !== undefined ||
-            custom.keyInsertions !== undefined) && (
+            custom.keyInsertions !== undefined ||
+            custom.mergeSortCalls !== undefined) && (
           <div className="grid grid-cols-2 gap-2 mt-2">
             {custom.passes !== undefined && (
               <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
@@ -113,6 +114,58 @@ export function ExecutionStatsPanel({
                   {custom.keyInsertions}
                 </div>
               </div>
+            )}
+            {custom.mergeSortCalls !== undefined && (
+              <>
+                <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="text-[11px] text-[#8B949E]">Main Reads / Writes</span>
+                  <span className="font-mono font-bold text-xs text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
+                    {custom.mainArrayReads} / {custom.mainArrayWrites}
+                  </span>
+                </div>
+                <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="text-[11px] text-[#8B949E]">Aux Reads / Writes</span>
+                  <span className="font-mono font-bold text-xs text-cyan-400">
+                    {custom.auxArrayReads} / {custom.auxArrayWrites}
+                  </span>
+                </div>
+                <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="text-[11px] text-[#8B949E]">mergeSort() Calls</span>
+                  <span className="font-mono font-bold text-xs text-indigo-400">
+                    {custom.mergeSortCalls}
+                  </span>
+                </div>
+                <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="text-[11px] text-[#8B949E]">merge() Ops / Base Cases</span>
+                  <span className="font-mono font-bold text-xs text-amber-400">
+                    {custom.mergeOperations} / {custom.baseCases}
+                  </span>
+                </div>
+                <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="text-[11px] text-[#8B949E]">Max Frames / Depth</span>
+                  <span className="font-mono font-bold text-xs text-indigo-300">
+                    {custom.maxActiveMergeSortFrames} / {custom.maxRecursionDepth}
+                  </span>
+                </div>
+                <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="text-[11px] text-[#8B949E]">Temp Alloc / Free</span>
+                  <span className="font-mono font-bold text-xs text-emerald-400">
+                    {custom.tempAllocations} / {custom.tempDeallocations}
+                  </span>
+                </div>
+                <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="text-[11px] text-[#8B949E]">Current Aux Memory</span>
+                  <span className="font-mono font-bold text-xs text-cyan-300">
+                    {custom.currentAuxElements} ({custom.currentAuxBytes} B)
+                  </span>
+                </div>
+                <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="text-[11px] text-[#8B949E]">Peak Aux Memory</span>
+                  <span className="font-mono font-bold text-xs text-amber-300">
+                    {custom.peakAuxElements} ({custom.peakAuxBytes} B)
+                  </span>
+                </div>
+              </>
             )}
             {custom.sortedCount !== undefined && (
               <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">

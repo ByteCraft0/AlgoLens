@@ -3,6 +3,9 @@ import { Link } from 'react-router-dom';
 import { useVisualizationEngine } from '../../hooks/useVisualizationEngine.js';
 import { PlaybackControls } from '../controls/PlaybackControls.jsx';
 import { ArrayVisualizer } from '../../visualizers/ArrayVisualizer.jsx';
+import { RecursionTreeVisualizer } from '../../visualizers/RecursionTreeVisualizer.jsx';
+import { CallStackPanel } from '../../visualizers/CallStackPanel.jsx';
+import { AuxiliaryArraysPanel } from '../../visualizers/AuxiliaryArraysPanel.jsx';
 import { SourceCodePanel } from './SourceCodePanel.jsx';
 import { ExecutionStatsPanel } from './ExecutionStatsPanel.jsx';
 import { InputConfigPanel } from './InputConfigPanel.jsx';
@@ -46,6 +49,7 @@ export function AlgorithmWorkspace({ adapter }) {
   }
 
   const currentFrame = state?.currentFrame;
+  const recursionMeta = currentFrame?.metadata?.recursion || null;
 
   // Operation badge color mapping
   const getOpBadgeClass = (opType) => {
@@ -57,11 +61,19 @@ export function AlgorithmWorkspace({ adapter }) {
         return 'bg-pink-400/15 text-pink-400 border-pink-400/30';
       case 'highlight':
       case 'read':
+      case 'call':
+      case 'divide':
+      case 'copy':
         return 'bg-indigo-400/15 text-indigo-400 border-indigo-400/30';
       case 'write':
       case 'insert':
       case 'candidate':
+      case 'allocate':
+      case 'merge':
         return 'bg-cyan-400/15 text-cyan-400 border-cyan-400/30';
+      case 'free':
+        return 'bg-rose-400/15 text-rose-400 border-rose-400/30';
+      case 'return':
       case 'finalize':
       case 'complete':
         return 'bg-emerald-400/15 text-emerald-400 border-emerald-400/30';
@@ -119,6 +131,16 @@ export function AlgorithmWorkspace({ adapter }) {
                 }`}
               >
                 Insertion Sort
+              </Link>
+              <Link
+                to="/workspace/sorting/merge-sort"
+                className={`px-3 py-1 rounded-md text-xs font-mono font-medium transition-colors ${
+                  adapter.id === 'merge-sort'
+                    ? 'bg-indigo-600 text-white font-bold shadow-xs'
+                    : 'text-[#8B949E] hover:text-[#E6EDF3] dark:hover:text-[#E6EDF3] light:hover:text-[#1F2328] hover:bg-[#1C2128]'
+                }`}
+              >
+                Merge Sort
               </Link>
             </div>
           )}
@@ -233,6 +255,19 @@ export function AlgorithmWorkspace({ adapter }) {
         >
           Statistics & Complexity
         </button>
+        {recursionMeta && (
+          <button
+            type="button"
+            onClick={() => setActiveTab('recursion')}
+            className={`pb-2 px-3 text-xs font-medium border-b-2 transition-colors ${
+              activeTab === 'recursion'
+                ? 'border-indigo-500 text-indigo-400'
+                : 'border-transparent text-[#8B949E]'
+            }`}
+          >
+            Recursion &amp; Stack
+          </button>
+        )}
       </div>
 
       {/* Main Workspace Layout (Desktop 2-Column Grid / Mobile Tabs) */}
@@ -254,6 +289,20 @@ export function AlgorithmWorkspace({ adapter }) {
             metadata={currentFrame?.metadata || null}
           />
 
+          {recursionMeta && (
+            <AuxiliaryArraysPanel auxiliary={recursionMeta.auxiliary} />
+          )}
+
+          {recursionMeta && (
+            <div className="hidden lg:block">
+              <RecursionTreeVisualizer
+                tree={recursionMeta.tree}
+                activeCallId={recursionMeta.activeCallId}
+                activeBoundaries={recursionMeta.activeBoundaries}
+              />
+            </div>
+          )}
+
           {/* Desktop stats placement under visualizer */}
           <div className="hidden lg:block">
             <ExecutionStatsPanel
@@ -265,7 +314,7 @@ export function AlgorithmWorkspace({ adapter }) {
           </div>
         </div>
 
-        {/* Right Column: Source Code Panel (or Tab) */}
+        {/* Right Column: Source Code Panel & Call Stack (or Tab) */}
         <div
           className={`lg:col-span-5 space-y-6 ${
             activeTab === 'code' ? 'block' : 'hidden lg:block'
@@ -276,7 +325,39 @@ export function AlgorithmWorkspace({ adapter }) {
             activeLine={currentFrame?.metadata?.codeLines || currentFrame?.codeLine}
             isDemonstration={adapter.isDemonstration}
           />
+
+          {recursionMeta && (
+            <div className="hidden lg:block">
+              <CallStackPanel
+                callStack={recursionMeta.callStack}
+                activeCallId={recursionMeta.activeCallId}
+                maxDepthReached={recursionMeta.maxDepthReached}
+                maxActiveFrames={recursionMeta.maxActiveFrames}
+              />
+            </div>
+          )}
         </div>
+
+        {/* Mobile Tab for Recursion Tree & Call Stack */}
+        {recursionMeta && (
+          <div
+            className={`lg:hidden col-span-1 space-y-6 ${
+              activeTab === 'recursion' ? 'block' : 'hidden'
+            }`}
+          >
+            <CallStackPanel
+              callStack={recursionMeta.callStack}
+              activeCallId={recursionMeta.activeCallId}
+              maxDepthReached={recursionMeta.maxDepthReached}
+              maxActiveFrames={recursionMeta.maxActiveFrames}
+            />
+            <RecursionTreeVisualizer
+              tree={recursionMeta.tree}
+              activeCallId={recursionMeta.activeCallId}
+              activeBoundaries={recursionMeta.activeBoundaries}
+            />
+          </div>
+        )}
 
         {/* Mobile Tab for Stats */}
         <div

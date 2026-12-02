@@ -8,7 +8,7 @@ describe('Application Shell & Route Navigation', () => {
     render(<App />);
 
     expect(screen.getByRole('heading', { name: /Visualize\. Understand\. Implement\./i })).toBeInTheDocument();
-    expect(screen.getByText(/Phase 01\.3: Insertion Sort/i)).toBeInTheDocument();
+    expect(screen.getByText(/Phase 01\.4\.1: Merge Sort/i)).toBeInTheDocument();
   });
 
   it('navigates to Roadmap page', async () => {
@@ -62,6 +62,21 @@ describe('Application Shell & Route Navigation', () => {
     expect(screen.getByText(/Sorting • Comparison Sorts/i)).toBeInTheDocument();
     expect(screen.getByTestId('insertion-temp-storage')).toBeInTheDocument();
     expect(screen.getByText(/Educational Analysis & Concept Deep Dive: Insertion Sort/i)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByText(/Loading code presentation engine/i)).not.toBeInTheDocument();
+    });
+  });
+
+  it('navigates to Sorting Workspace (Merge Sort)', async () => {
+    window.location.hash = '#/workspace/sorting/merge-sort';
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: 'Merge Sort' })).toBeInTheDocument();
+    expect(screen.getByText(/Sorting • Divide & Conquer Sorts/i)).toBeInTheDocument();
+    expect(screen.getByTestId('merge-subarray-bar')).toBeInTheDocument();
+    expect(screen.getAllByTestId('recursion-tree-panel').length).toBeGreaterThan(0);
+    expect(screen.getAllByTestId('call-stack-panel').length).toBeGreaterThan(0);
+    expect(screen.getByText(/Educational Analysis & Concept Deep Dive: Merge Sort/i)).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.queryByText(/Loading code presentation engine/i)).not.toBeInTheDocument();
     });
