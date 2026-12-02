@@ -15,6 +15,10 @@ export function RecursionTreeVisualizer({
 
   const nodes = useMemo(() => (Array.isArray(tree?.nodes) ? tree.nodes : []), [tree]);
   const rootId = tree?.rootId || null;
+  const isPartitionTree = useMemo(
+    () => nodes.some((n) => n.functionName === 'quickSort' || n.pivotValue !== undefined),
+    [nodes]
+  );
 
   const layout = useMemo(() => {
     if (!rootId || nodes.length === 0) {
@@ -25,10 +29,10 @@ export function RecursionTreeVisualizer({
     const leafCount = nodes.filter((n) => !n.childIds || n.childIds.length === 0).length;
     const isCompact = leafCount > 12;
 
-    const nodeWidth = isCompact ? 78 : 106;
-    const nodeHeight = isCompact ? 44 : 52;
+    const nodeWidth = isCompact ? 86 : 118;
+    const nodeHeight = isCompact ? 48 : isPartitionTree ? 60 : 52;
     const leafGap = isCompact ? 10 : 14;
-    const levelHeight = isCompact ? 68 : 78;
+    const levelHeight = isCompact ? 72 : isPartitionTree ? 86 : 78;
     const paddingX = 24;
     const paddingTop = 20;
 
@@ -99,9 +103,10 @@ export function RecursionTreeVisualizer({
     const height = Math.max(180, (maxDepth + 1) * levelHeight + paddingTop + 12);
 
     return { positionedNodes, edges, width, height, maxDepth, isCompact };
-  }, [nodes, rootId]);
+  }, [nodes, rootId, isPartitionTree]);
 
-  const formatValuesPreview = (values, tags, isCompact) => {
+  const formatValuesPreview = (values, tags, isCompact, isEmptyRange) => {
+    if (isEmptyRange) return '∅ (empty)';
     if (!Array.isArray(values) || values.length === 0) return '[]';
     const maxItems = isCompact ? 2 : 4;
     const formatted = values.slice(0, maxItems).map((v, i) => {
@@ -115,6 +120,17 @@ export function RecursionTreeVisualizer({
   };
 
   const getNodeTheme = (node, isActiveNode) => {
+    if (node.status === 'partitioning') {
+      return {
+        fill: '#451A03',
+        stroke: '#FBBF24',
+        textFill: '#FDE68A',
+        badgeFill: '#FBBF24',
+        badgeText: '#000000',
+        symbol: '⌖',
+        label: 'PART',
+      };
+    }
     if (node.status === 'merging') {
       return {
         fill: '#451A03',
@@ -258,6 +274,7 @@ export function RecursionTreeVisualizer({
                   const isActiveEdge =
                     edge.childStatus === 'active' ||
                     edge.childStatus === 'merging' ||
+                    edge.childStatus === 'partitioning' ||
                     edge.childStatus === 'base-case';
                   return (
                     <g key={edge.id}>
@@ -289,12 +306,20 @@ export function RecursionTreeVisualizer({
                     node.id === activeCallId ||
                     node.status === 'active' ||
                     node.status === 'merging' ||
+                    node.status === 'partitioning' ||
                     node.status === 'base-case';
                   const theme = getNodeTheme(node, node.id === activeCallId);
-                  const preview = formatValuesPreview(node.values, node.tags, layout.isCompact);
+                  const preview = formatValuesPreview(
+                    node.values,
+                    node.tags,
+                    layout.isCompact,
+                    node.isEmptyRange
+                  );
                   const fullVals = (node.values || [])
                     .map((v, i) => `${v}${node.tags && node.tags[i] ? node.tags[i] : ''}`)
                     .join(', ');
+                  const hasPivot = node.pivotValue !== null && node.pivotValue !== undefined;
+                  const hasPi = node.partitionIndex !== null && node.partitionIndex !== undefined;
 
                   return (
                     <g
@@ -304,7 +329,9 @@ export function RecursionTreeVisualizer({
                       className={isActiveNode ? 'algolens-node-pulse' : undefined}
                     >
                       <title>
-                        {`${node.functionName}(${node.left}, ${node.right}) | Status: ${node.status} | Values: [${fullVals}]`}
+                        {`${node.functionName}(${node.left}, ${node.right}) | Status: ${node.status}${
+                          hasPivot ? ` | Pivot: ${node.pivotValue}${node.pivotTag || ''}` : ''
+                        }${hasPi ? ` | pi: ${node.partitionIndex}` : ''} | Values: [${fullVals}]`}
                       </title>
 
                       {isActiveNode && (
@@ -352,7 +379,7 @@ export function RecursionTreeVisualizer({
                         {theme.symbol}
                       </text>
 
-                      {/* Bounds & Mid */}
+                      {/* Bounds & Mid / Partition Pivot */}
                       <text
                         x={node.x + 23}
                         y={node.y + 16}
@@ -360,15 +387,33 @@ export function RecursionTreeVisualizer({
                         fill={theme.textFill}
                       >
                         [{node.left}..{node.right}]
-                        {!layout.isCompact && node.mid !== null && node.mid !== undefined
+                        {!layout.isCompact &&
+                        !isPartitionTree &&
+                        node.mid !== null &&
+                        node.mid !== undefined
                           ? ` m=${node.mid}`
                           : ''}
+                        {layout.isCompact && hasPivot ? ` p=${node.pivotValue}${node.pivotTag || ''}` : ''}
                       </text>
+
+                      {/* Pivot & Final Partition Index (Quick Sort non-compact) */}
+                      {!layout.isCompact && isPartitionTree && hasPivot && (
+                        <text
+                          x={node.x + node.width / 2}
+                          y={node.y + 30}
+                          textAnchor="middle"
+                          className="text-[9px] font-mono font-semibold fill-purple-300"
+                        >
+                          {`piv=${node.pivotValue}${node.pivotTag || ''}${
+                            hasPi ? ` → [${node.partitionIndex}]` : ''
+                          }`}
+                        </text>
+                      )}
 
                       {/* Subarray Values */}
                       <text
                         x={node.x + node.width / 2}
-                        y={node.y + (layout.isCompact ? 33 : 38)}
+                        y={node.y + (layout.isCompact ? 34 : isPartitionTree ? 47 : 38)}
                         textAnchor="middle"
                         className="text-[10px] font-mono font-medium"
                         fill={node.status === 'pending' ? '#8B949E' : '#E6EDF3'}
@@ -404,9 +449,9 @@ export function RecursionTreeVisualizer({
             </span>
             <span className="inline-flex items-center space-x-1.5">
               <span className="w-3.5 h-3.5 rounded-sm bg-amber-400 text-black flex items-center justify-center text-[8px] font-bold">
-                ⊕
+                {isPartitionTree ? '⌖' : '⊕'}
               </span>
-              <span>Merging</span>
+              <span>{isPartitionTree ? 'Partitioning' : 'Merging'}</span>
             </span>
             <span className="inline-flex items-center space-x-1.5">
               <span className="w-3.5 h-3.5 rounded-sm bg-emerald-400 text-black flex items-center justify-center text-[8px] font-bold">

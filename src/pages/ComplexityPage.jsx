@@ -39,7 +39,7 @@ const COMPLEXITY_CLASSES = [
     name: 'Quadratic Time',
     color: '#F87171', // Rose
     description: 'Execution time grows quadratically with n, often due to nested iterations.',
-    examples: 'Bubble Sort, Selection Sort, Insertion Sort (worst), nested loops.',
+    examples: 'Bubble Sort, Selection Sort, Insertion Sort (worst), Quick Sort (worst), nested loops.',
     growth: 'Steep parabola. Impractical for large inputs (e.g. n > 50,000).',
   },
   {

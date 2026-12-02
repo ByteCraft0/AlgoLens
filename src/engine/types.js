@@ -59,10 +59,35 @@ export const OperationType = {
  * @property {number|null} mid - Midpoint index if split, otherwise null.
  * @property {number} right - Inclusive right boundary.
  * @property {number} depth - Zero-based tree depth.
- * @property {'pending'|'active'|'base-case'|'merging'|'completed'} status - Node execution status.
+ * @property {'pending'|'active'|'base-case'|'merging'|'partitioning'|'completed'} status - Node execution status.
  * @property {boolean} isBaseCase - Whether this node is a base case leaf.
+ * @property {boolean} [isEmptyRange] - Whether this node represents an empty range (left > right).
+ * @property {number|null} [pivotValue] - Selected pivot value for partition-based nodes.
+ * @property {string} [pivotTag] - Optional duplicate identity tag for the pivot.
+ * @property {number|null} [partitionIndex] - Returned partition index once known.
  * @property {number[]} values - Current subarray values represented by this node.
  * @property {string[]|null} [tags] - Optional duplicate identity tags for elements in this subarray.
+ */
+
+/**
+ * Partition state snapshot for in-place partition algorithms (e.g., Quick Sort Lomuto / Hoare).
+ * @typedef {Object} PartitionState
+ * @property {'lomuto'|'hoare'} scheme - Partition scheme identifier.
+ * @property {number|null} low - Inclusive active partition start index.
+ * @property {number|null} high - Inclusive active partition end index.
+ * @property {number|null} i - Boundary index of elements satisfying pivot comparison (may equal low - 1).
+ * @property {number|null} j - Current scan pointer index.
+ * @property {number|null} pivotValue - Value of the active pivot.
+ * @property {string} [pivotTag] - Optional duplicate identity tag of the active pivot.
+ * @property {number|null} pivotOriginIndex - Index where pivot was originally selected.
+ * @property {number|null} pivotCurrentIndex - Current index of the pivot element (tracks identity during placement).
+ * @property {number|null} partitionIndex - Returned final index of the pivot after partition completes.
+ * @property {string} stage - Current partition stage ('idle'|'entry'|'pivot-select'|'init-pointers'|'compare'|'advance-i'|'swap'|'final-pivot-swap'|'partition-return'|'complete').
+ * @property {'asc'|'desc'} order - Active sorting direction.
+ * @property {{ index: number, value: number, tag: string, satisfied: boolean, operator: string }|null} comparison - Latest comparison evaluation.
+ * @property {{ leftIndex: number, rightIndex: number, leftValue: number, rightValue: number, isSelfSwap: boolean, isFinalPlacement: boolean }|null} activeSwap - Active swap operands.
+ * @property {number[]} finalizedPivotIndices - Indices of pivots finalized so far.
+ * @property {string} invariantNote - Concise synchronized explanation of the partition invariant.
  */
 
 /**

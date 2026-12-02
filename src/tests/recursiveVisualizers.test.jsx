@@ -8,7 +8,9 @@ import { CallStackPanel } from '../visualizers/CallStackPanel.jsx';
 import { AuxiliaryArraysPanel } from '../visualizers/AuxiliaryArraysPanel.jsx';
 import { ArrayVisualizer } from '../visualizers/ArrayVisualizer.jsx';
 import { AlgorithmWorkspace } from '../components/workspace/AlgorithmWorkspace.jsx';
+import { PartitionInfoPanel } from '../visualizers/PartitionInfoPanel.jsx';
 import { mergeSortAdapter } from '../algorithms/sorting/mergeSortAdapter.js';
+import { quickSortLomutoAdapter } from '../algorithms/sorting/quickSortLomutoAdapter.js';
 import { bubbleSortAdapter } from '../algorithms/sorting/bubbleSortAdapter.js';
 import { validateFrames } from '../engine/frameValidator.js';
 import { OperationType } from '../engine/types.js';
@@ -180,6 +182,98 @@ describe('Recursive Visualizers & Merge Sort Workspace UI', () => {
     expect(screen.getByRole('heading', { name: 'Bubble Sort' })).toBeInTheDocument();
     expect(screen.queryByTestId('recursion-tree-panel')).not.toBeInTheDocument();
     expect(screen.queryByTestId('call-stack-panel')).not.toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(screen.queryByText(/Loading code presentation engine/i)).not.toBeInTheDocument();
+    });
+  });
+
+  it('renders Quick Sort PartitionInfoPanel, self-swap indicator, safe i=low-1 marker, and workspace switching without Merge Sort L/R buffers', async () => {
+    localStorage.setItem(
+      'algolens_settings_v1',
+      JSON.stringify({ reducedMotion: true, showLabels: true, showIndices: true })
+    );
+
+    const frames = validateFrames(quickSortLomutoAdapter.generateFrames([3, 9]));
+    const initPtrFrame = frames.find((f) => f.metadata.partition.stage === 'init-pointers');
+    const selfSwapFrame = frames.find(
+      (f) => f.operationType === OperationType.SWAP && f.metadata.partition.activeSwap?.isSelfSwap
+    );
+
+    const { rerender } = renderWithProviders(
+      <div>
+        <ArrayVisualizer
+          state={initPtrFrame.state}
+          activeIds={initPtrFrame.activeIds}
+          comparisonIds={initPtrFrame.comparisonIds}
+          modifiedIds={initPtrFrame.modifiedIds}
+          finalizedIds={initPtrFrame.finalizedIds}
+          operationType={initPtrFrame.operationType}
+          metadata={initPtrFrame.metadata}
+        />
+        <PartitionInfoPanel partition={initPtrFrame.metadata.partition} />
+      </div>
+    );
+
+    expect(document.documentElement.classList.contains('reduced-motion')).toBe(true);
+    expect(screen.getByTestId('partition-subarray-bar')).toBeInTheDocument();
+    expect(screen.getByTestId('partition-i-boundary')).toBeInTheDocument();
+    expect(screen.getByTestId('partition-i-badge')).toHaveTextContent('i=-1 (empty)');
+    expect(screen.getByTestId('partition-info-panel')).toBeInTheDocument();
+
+    rerender(
+      <ThemeProvider>
+        <SettingsProvider>
+          <MemoryRouter>
+            <div>
+              <ArrayVisualizer
+                state={selfSwapFrame.state}
+                activeIds={selfSwapFrame.activeIds}
+                comparisonIds={selfSwapFrame.comparisonIds}
+                modifiedIds={selfSwapFrame.modifiedIds}
+                finalizedIds={selfSwapFrame.finalizedIds}
+                operationType={selfSwapFrame.operationType}
+                metadata={selfSwapFrame.metadata}
+              />
+              <PartitionInfoPanel partition={selfSwapFrame.metadata.partition} />
+            </div>
+          </MemoryRouter>
+        </SettingsProvider>
+      </ThemeProvider>
+    );
+    expect(screen.getByTestId('self-swap-indicator')).toBeInTheDocument();
+    expect(screen.getByTestId('partition-swap-detail')).toHaveTextContent(/Self-Swap/i);
+
+    rerender(
+      <ThemeProvider>
+        <SettingsProvider>
+          <MemoryRouter>
+            <AlgorithmWorkspace adapter={quickSortLomutoAdapter} />
+          </MemoryRouter>
+        </SettingsProvider>
+      </ThemeProvider>
+    );
+
+    expect(screen.getByRole('heading', { name: 'Quick Sort (Lomuto Partition)' })).toBeInTheDocument();
+    expect(screen.queryByTestId('aux-arrays-idle')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('aux-arrays-panel')).not.toBeInTheDocument();
+
+    const nextBtn = screen.getByRole('button', { name: /next step/i });
+    const prevBtn = screen.getByRole('button', { name: /previous step/i });
+    const restartBtn = screen.getByRole('button', { name: /restart/i });
+
+    fireEvent.click(nextBtn);
+    expect(screen.getAllByTestId('stack-frame-qs-0').length).toBeGreaterThan(0);
+
+    fireEvent.click(prevBtn);
+    expect(screen.getAllByTestId('call-stack-empty').length).toBeGreaterThan(0);
+
+    fireEvent.click(nextBtn);
+    fireEvent.click(restartBtn);
+    expect(screen.getAllByTestId('call-stack-empty').length).toBeGreaterThan(0);
+
+    localStorage.removeItem('algolens_settings_v1');
+    document.documentElement.classList.remove('reduced-motion');
 
     await waitFor(() => {
       expect(screen.queryByText(/Loading code presentation engine/i)).not.toBeInTheDocument();

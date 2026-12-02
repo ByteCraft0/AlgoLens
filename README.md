@@ -9,7 +9,7 @@ An interactive educational platform designed to help computer science students u
 
 [![CI](https://github.com/ByteCraft0/AlgoLens/actions/workflows/ci.yml/badge.svg)](https://github.com/ByteCraft0/AlgoLens/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-indigo.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-149%20passed-emerald.svg)](docs/PHASE_01_3_INSERTION_SORT_REPORT.md)
+[![Tests](https://img.shields.io/badge/Tests-194%20passed-emerald.svg)](docs/PHASE_01_4_2_QUICK_SORT_LOMUTO_REPORT.md)
 [![Vite](https://img.shields.io/badge/Vite-6.0-purple.svg)](https://vitejs.dev)
 [![React](https://img.shields.io/badge/React-18.3-blue.svg)](https://react.dev)
 
@@ -31,14 +31,13 @@ AlgoLens is built from first principles to be more than a simple sorting visuali
 
 ## Current Development Milestone
 
-**Phase 01.4.1: Merge Sort Implementation & Recursive Visualization Architecture** (Implementation Complete — Pending Manual Acceptance — Version 0.5.0)
+**Phase 01.4.2: Quick Sort (Lomuto Partition) Implementation & Partition Visualization** (Implementation Complete — Pending Manual Acceptance — Version 0.6.0)
 
-AlgoLens has implemented Merge Sort and reusable recursive visualization infrastructure:
-- **Human-Led C Reference:** Preserves `implementations/c/merge_sort.c` verbatim, compiled and verified with `-std=c99 -Wall -Wextra -Wpedantic` (output: `Sorted array: 3 9 10 27 38 43 82`).
-- **Reusable Recursive Execution Metadata:** Extends `OperationType` (`CALL`, `RETURN`, `DIVIDE`, `ALLOCATE`, `COPY`, `MERGE`, `FREE`) and captures immutable per-frame snapshots of call stacks, recursion trees, local variables, and auxiliary buffers for deterministic forward/backward playback.
-- **Interactive Recursion Tree & Live Call Stack:** SVG recursion tree with zero-overlap in-order leaf layout distinguishing `pending`, `active`, `base-case`, `merging`, and `completed` nodes alongside a top-of-stack-first activation record panel.
-- **Dynamic Auxiliary Buffers (`L` & `R`):** Visualizes `malloc`-style buffer allocation, copying from `arr`, pointer tracking (`i`, `j`, `k`, `left`, `mid`, `right`), write-back into `arr`, and explicit `free(L); free(R)` deallocation.
-- **Exact Reference Metrics & Stability:** Default input `[38, 27, 43, 3, 9, 82, 10]` executes 13 `mergeSort` calls, 6 merges, 7 base cases, peak 4 active `mergeSort` frames, 14 comparisons, 20 main writes, 20 auxiliary writes, 12 allocations/deallocations, peak 7 temporary slots, and 0 swaps. Identity-aware stability verified on `[4A, 2A, 4B, 1, 2B]`.
+AlgoLens has implemented Quick Sort (Lomuto Partition) on top of the reusable recursive visualization infrastructure:
+- **Human-Led C Reference:** Preserves `implementations/c/quick_sort_lomuto.c` verbatim (SHA-256 verified), compiled with `-std=c99 -Wall -Wextra -Wpedantic -Werror` (output: `Sorted array: 3 9 10 27 38 43 82`).
+- **In-Place Lomuto Partitioning & Reused Recursive Architecture:** Extends `recursionUtils.js`, `RecursionTreeVisualizer`, `CallStackPanel`, and `ArrayVisualizer` with `PartitionInfoPanel`, tracking `[low..i]`, `[i+1..j-1]`, `[j..high-1]`, active/finalized pivots, empty-range & singleton base cases, and skewed worst-case trees without Merge Sort `L`/`R` auxiliary buffers.
+- **Unconditional Swap & Self-Swap Accounting:** Distinguishes distinct-index exchanges from `i == j` self-swaps (`swap(&arr[i], &arr[j])`) with 2 logical reads and 2 logical writes per call and `0` dynamic auxiliary array allocations.
+- **Exact Reference Metrics & Instability:** Default input `[38, 27, 43, 3, 9, 82, 10]` executes 9 `quickSort` calls, 4 partitions, 5 base cases (3 singleton, 2 empty), peak 4 `quickSort` frames (max depth 3), 11 comparisons, 9 swap calls (5 distinct, 4 self-swaps), 33 logical reads (4 pivot, 11 comparison, 18 swap), and 18 logical writes. Demonstrates instability on `[2A, 2B, 1] → [1, 2B, 2A]`.
 - **Multi-Language Presentation:** Locally bundled Monaco Editor displaying aligned C, C++, JavaScript, Python, and Java implementations with accurate per-language line synchronization.
 
 ---

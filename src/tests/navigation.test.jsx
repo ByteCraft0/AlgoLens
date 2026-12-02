@@ -8,7 +8,7 @@ describe('Application Shell & Route Navigation', () => {
     render(<App />);
 
     expect(screen.getByRole('heading', { name: /Visualize\. Understand\. Implement\./i })).toBeInTheDocument();
-    expect(screen.getByText(/Phase 01\.4\.1: Merge Sort/i)).toBeInTheDocument();
+    expect(screen.getByText(/Phase 01\.4\.2: Quick Sort \(Lomuto Partition\)/i)).toBeInTheDocument();
   });
 
   it('navigates to Roadmap page', async () => {
@@ -77,6 +77,25 @@ describe('Application Shell & Route Navigation', () => {
     expect(screen.getAllByTestId('recursion-tree-panel').length).toBeGreaterThan(0);
     expect(screen.getAllByTestId('call-stack-panel').length).toBeGreaterThan(0);
     expect(screen.getByText(/Educational Analysis & Concept Deep Dive: Merge Sort/i)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByText(/Loading code presentation engine/i)).not.toBeInTheDocument();
+    });
+  });
+
+  it('navigates to Sorting Workspace (Quick Sort Lomuto)', async () => {
+    window.location.hash = '#/workspace/sorting/quick-sort-lomuto';
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: 'Quick Sort (Lomuto Partition)' })).toBeInTheDocument();
+    expect(screen.getByText(/Sorting • Divide & Conquer Sorts/i)).toBeInTheDocument();
+    expect(screen.getByTestId('partition-subarray-bar')).toBeInTheDocument();
+    expect(screen.getByTestId('partition-info-panel')).toBeInTheDocument();
+    expect(screen.queryByTestId('aux-arrays-idle')).not.toBeInTheDocument();
+    expect(screen.getAllByTestId('recursion-tree-panel').length).toBeGreaterThan(0);
+    expect(screen.getAllByTestId('call-stack-panel').length).toBeGreaterThan(0);
+    expect(
+      screen.getByText(/Educational Analysis & Concept Deep Dive: Quick Sort \(Lomuto Partition\)/i)
+    ).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.queryByText(/Loading code presentation engine/i)).not.toBeInTheDocument();
     });

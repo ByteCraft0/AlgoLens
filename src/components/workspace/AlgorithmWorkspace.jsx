@@ -6,6 +6,7 @@ import { ArrayVisualizer } from '../../visualizers/ArrayVisualizer.jsx';
 import { RecursionTreeVisualizer } from '../../visualizers/RecursionTreeVisualizer.jsx';
 import { CallStackPanel } from '../../visualizers/CallStackPanel.jsx';
 import { AuxiliaryArraysPanel } from '../../visualizers/AuxiliaryArraysPanel.jsx';
+import { PartitionInfoPanel } from '../../visualizers/PartitionInfoPanel.jsx';
 import { SourceCodePanel } from './SourceCodePanel.jsx';
 import { ExecutionStatsPanel } from './ExecutionStatsPanel.jsx';
 import { InputConfigPanel } from './InputConfigPanel.jsx';
@@ -50,6 +51,7 @@ export function AlgorithmWorkspace({ adapter }) {
 
   const currentFrame = state?.currentFrame;
   const recursionMeta = currentFrame?.metadata?.recursion || null;
+  const partitionMeta = currentFrame?.metadata?.partition || null;
 
   // Operation badge color mapping
   const getOpBadgeClass = (opType) => {
@@ -71,6 +73,8 @@ export function AlgorithmWorkspace({ adapter }) {
       case 'allocate':
       case 'merge':
         return 'bg-cyan-400/15 text-cyan-400 border-cyan-400/30';
+      case 'pivot':
+        return 'bg-purple-400/15 text-purple-300 border-purple-400/30';
       case 'free':
         return 'bg-rose-400/15 text-rose-400 border-rose-400/30';
       case 'return':
@@ -141,6 +145,16 @@ export function AlgorithmWorkspace({ adapter }) {
                 }`}
               >
                 Merge Sort
+              </Link>
+              <Link
+                to="/workspace/sorting/quick-sort-lomuto"
+                className={`px-3 py-1 rounded-md text-xs font-mono font-medium transition-colors ${
+                  adapter.id === 'quick-sort-lomuto'
+                    ? 'bg-indigo-600 text-white font-bold shadow-xs'
+                    : 'text-[#8B949E] hover:text-[#E6EDF3] dark:hover:text-[#E6EDF3] light:hover:text-[#1F2328] hover:bg-[#1C2128]'
+                }`}
+              >
+                Quick Sort (Lomuto)
               </Link>
             </div>
           )}
@@ -289,7 +303,9 @@ export function AlgorithmWorkspace({ adapter }) {
             metadata={currentFrame?.metadata || null}
           />
 
-          {recursionMeta && (
+          {partitionMeta && <PartitionInfoPanel partition={partitionMeta} />}
+
+          {recursionMeta && !partitionMeta && (
             <AuxiliaryArraysPanel auxiliary={recursionMeta.auxiliary} />
           )}
 
@@ -333,6 +349,7 @@ export function AlgorithmWorkspace({ adapter }) {
                 activeCallId={recursionMeta.activeCallId}
                 maxDepthReached={recursionMeta.maxDepthReached}
                 maxActiveFrames={recursionMeta.maxActiveFrames}
+                maxActiveQuickSortFrames={recursionMeta.maxActiveQuickSortFrames}
               />
             </div>
           )}
