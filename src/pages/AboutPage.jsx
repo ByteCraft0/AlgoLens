@@ -74,14 +74,14 @@ export function AboutPage() {
       <div className="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/20 text-xs text-[#8B949E] space-y-2">
         <div className="font-semibold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] flex items-center space-x-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <span>Milestone Status — v0.7.0 (Phase 01.4.3)</span>
+          <span>Milestone Status — v0.8.0 (Phase 01.5)</span>
         </div>
         <p className="leading-relaxed">
-          AlgoLens is currently at Phase 01.4.3 (Quick Sort — Hoare Partition &amp; Partition Scheme Comparison).
-          The application provides the verified core architecture, design system, deterministic visualization engine,
-          reusable recursion tree, scheme-aware partition state panel, Lomuto vs. Hoare comparison, and live call stack panels, with production-ready
-          modules for Bubble Sort, Selection Sort, Insertion Sort, Merge Sort, Quick Sort (Lomuto Partition), and Quick Sort (Hoare Partition)
-          based directly upon canonical C reference code. Subsequent sorting and data structure modules will be integrated incrementally in upcoming milestones.
+          AlgoLens is currently at Phase 01.5 (Heap Sort &amp; Synchronized Binary Heap Visualization).
+          Built atop the Phase 01.F unified sorting framework, the application pairs `ArrayVisualizer`,
+          synchronized `TreeHeapVisualizer`, recursive `CallStackPanel`, and `ExecutionStatsPanel` with production-ready
+          modules for Bubble Sort, Selection Sort, Insertion Sort, Merge Sort, Quick Sort (Lomuto &amp; Hoare), and Heap Sort
+          grounded directly upon canonical C reference code.
         </p>
       </div>
     </div>

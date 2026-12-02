@@ -19,6 +19,7 @@ import { insertionSortAdapter } from './algorithms/sorting/insertionSortAdapter.
 import { mergeSortAdapter } from './algorithms/sorting/mergeSortAdapter.js';
 import { quickSortLomutoAdapter } from './algorithms/sorting/quickSortLomutoAdapter.js';
 import { quickSortHoareAdapter } from './algorithms/sorting/quickSortHoareAdapter.js';
+import { heapSortAdapter } from './algorithms/sorting/heapSortAdapter.js';
 
 export function App() {
   return (
@@ -87,6 +88,10 @@ export function App() {
               <Route
                 path="/workspace/sorting/quick-sort-hoare"
                 element={<AlgorithmWorkspace adapter={quickSortHoareAdapter} />}
+              />
+              <Route
+                path="/workspace/sorting/heap-sort"
+                element={<AlgorithmWorkspace adapter={heapSortAdapter} />}
               />
               <Route
                 path="/workspace/sorting/:algorithmId"

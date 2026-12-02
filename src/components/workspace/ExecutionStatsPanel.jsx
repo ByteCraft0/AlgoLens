@@ -96,6 +96,7 @@ export function ExecutionStatsPanel({
             custom.keyInsertions !== undefined ||
             custom.mergeSortCalls !== undefined ||
             custom.quickSortCalls !== undefined ||
+            custom.heapifyCalls !== undefined ||
             hasExtendedCustomMetrics) && (
           <div className="grid grid-cols-2 gap-2 mt-2">
             {custom.passes !== undefined && (
@@ -250,6 +251,46 @@ export function ExecutionStatsPanel({
                   <span className="text-[11px] text-[#8B949E]">Aux Array Allocations</span>
                   <span className="font-mono font-bold text-xs text-emerald-400">
                     {custom.auxiliaryAllocations} (O(1) partition)
+                  </span>
+                </div>
+              </>
+            )}
+            {custom.heapifyCalls !== undefined && (
+              <>
+                <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="text-[11px] text-[#8B949E]">heapify() (Top / Rec)</span>
+                  <span className="font-mono font-bold text-xs text-indigo-400">
+                    {custom.heapifyCalls} ({custom.topLevelHeapifyCalls} / {custom.recursiveHeapifyCalls})
+                  </span>
+                </div>
+                <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="text-[11px] text-[#8B949E]">Build Iters / Extractions</span>
+                  <span className="font-mono font-bold text-xs text-amber-300">
+                    {custom.buildIterations} / {custom.extractions}
+                  </span>
+                </div>
+                <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="text-[11px] text-[#8B949E]">Swaps (Heapify / Extract)</span>
+                  <span className="font-mono font-bold text-xs text-pink-400">
+                    {custom.heapifySwaps} / {custom.extractionSwaps}
+                  </span>
+                </div>
+                <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="text-[11px] text-[#8B949E]">Swaps (Distinct / Self)</span>
+                  <span className="font-mono font-bold text-xs text-pink-300">
+                    {custom.distinctSwaps} / {custom.selfSwaps}
+                  </span>
+                </div>
+                <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="text-[11px] text-[#8B949E]">Peak Heapify / Rec Depth</span>
+                  <span className="font-mono font-bold text-xs text-cyan-300">
+                    {custom.maxActiveHeapifyFrames} / {custom.maxHeapifyRecursionDepth}
+                  </span>
+                </div>
+                <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="text-[11px] text-[#8B949E]">Peak Total Stack / Aux Alloc</span>
+                  <span className="font-mono font-bold text-xs text-emerald-400">
+                    {custom.maxTotalStackFrames} / {custom.auxiliaryAllocations} (O(log n))
                   </span>
                 </div>
               </>

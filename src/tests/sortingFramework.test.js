@@ -52,16 +52,16 @@ describe('Phase 01.F Unified Sorting Framework & Extensibility Architecture', ()
     (a) => String(a.category || '').toLowerCase() === 'sorting'
   );
 
-  describe('1. Unified Adapter Contract Across All 6 Existing Algorithms', () => {
-    it('registers exactly 6 implemented sorting adapters matching unified contract', () => {
-      expect(sortingAdapters).toHaveLength(6);
+  describe('1. Unified Adapter Contract Across All Available Sorting Algorithms', () => {
+    it('registers all 7 implemented sorting adapters matching unified contract', () => {
+      expect(sortingAdapters).toHaveLength(7);
       for (const adapter of sortingAdapters) {
         assertAdapterContract(adapter);
         assertStandardSortingEdgeCases(adapter);
       }
     });
 
-    it('validates deterministic default frames and n=50 upper bound across all 6 adapters', { timeout: 15000 }, () => {
+    it('validates deterministic default frames and n=50 upper bound across all 7 adapters', { timeout: 15000 }, () => {
       for (const adapter of sortingAdapters) {
         const defaultFrames = adapter.generateFrames(adapter.defaultInput);
         assertFrameContract(defaultFrames, adapter.defaultInput, {
@@ -148,10 +148,10 @@ describe('Phase 01.F Unified Sorting Framework & Extensibility Architecture', ()
   });
 
   describe('3. Expanded Sorting Catalogue, Integrity & Search Registration', () => {
-    it('contains 6 available and 19 planned algorithms with multi-tag taxonomy', () => {
+    it('contains 7 available and 18 planned algorithms with multi-tag taxonomy', () => {
       expect(SORTING_CATALOGUE).toHaveLength(25);
-      expect(getAvailableSortingEntries()).toHaveLength(6);
-      expect(getPlannedSortingEntries()).toHaveLength(19);
+      expect(getAvailableSortingEntries()).toHaveLength(7);
+      expect(getPlannedSortingEntries()).toHaveLength(18);
 
       const nonComp = getSortingEntriesByTag(SortingCategoryTag.NON_COMPARISON_BASED);
       expect(nonComp.map((e) => e.id)).toEqual(
@@ -162,7 +162,7 @@ describe('Phase 01.F Unified Sorting Framework & Extensibility Architecture', ()
       expect(networks.map((e) => e.id)).toEqual(['bitonic-sort', 'odd-even-sort']);
     });
 
-    it('keeps planned algorithms strictly non-executable and keeps C sources limited to the 6 published files', () => {
+    it('keeps planned algorithms strictly non-executable and keeps C sources limited to published files', () => {
       for (const entry of getPlannedSortingEntries()) {
         expect(entry.status).toBe(SortingImplementationStatus.PLANNED);
         expect(entry.isImplemented).toBe(false);
@@ -173,6 +173,7 @@ describe('Phase 01.F Unified Sorting Framework & Extensibility Architecture', ()
       const cFiles = fs.readdirSync(cDir).filter((f) => f.endsWith('.c')).sort();
       expect(cFiles).toEqual([
         'bubble_sort.c',
+        'heap_sort.c',
         'insertion_sort.c',
         'merge_sort.c',
         'quick_sort_hoare.c',
@@ -250,18 +251,19 @@ describe('Phase 01.F Unified Sorting Framework & Extensibility Architecture', ()
       expect(profiles).toHaveLength(25);
 
       const report = compareAvailableSortingAdapters(
-        ['bubble-sort', 'insertion-sort', 'heap-sort'],
+        ['bubble-sort', 'insertion-sort', 'heap-sort', 'shell-sort'],
         [5, 1, 4, 2]
       );
-      expect(report.results).toHaveLength(2);
+      expect(report.results).toHaveLength(3);
       expect(report.skipped).toEqual([
         {
-          id: 'heap-sort',
+          id: 'shell-sort',
           reason: 'Algorithm is planned and has no executable adapter implemented yet.',
         },
       ]);
       expect(report.results[0].finalState).toEqual([1, 2, 4, 5]);
       expect(report.results[1].finalState).toEqual([1, 2, 4, 5]);
+      expect(report.results[2].finalState).toEqual([1, 2, 4, 5]);
     });
   });
 });

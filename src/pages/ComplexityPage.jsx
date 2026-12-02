@@ -334,8 +334,7 @@ export function ComplexityPage() {
               itself (e.g. recursion stack frames, temporary merge buffers).
             </p>
             <div className="text-[11px] text-[#8B949E]">
-              <strong>In-Place Sorting:</strong> An algorithm requiring O(1) auxiliary space (such as
-              in-place Heap Sort).
+              <strong>In-Place Sorting:</strong> Algorithms rearranging elements inside the input array (0 heap/buffer allocations), such as iterative Selection/Insertion Sort (O(1)) or recursive Heap Sort (O(log n) call stack).
             </div>
           </div>
         </div>

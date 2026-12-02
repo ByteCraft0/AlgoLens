@@ -6,7 +6,11 @@ import { GitMerge, ChevronDown, ChevronUp, Maximize2, Minimize2 } from 'lucide-r
  * Supports complete binary heaps (Heap Sort with logical heap boundary + array-index mapping)
  * as well as linked Binary Search Trees (Tree Sort with in-order traversal display).
  */
-export function TreeHeapVisualizer({ treeHeap = null, onSelectArrayIndex = null }) {
+export function TreeHeapVisualizer({
+  treeHeap = null,
+  highlightedArrayIndex = null,
+  onSelectArrayIndex = null,
+}) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [fitToWidth, setFitToWidth] = useState(true);
 
@@ -85,12 +89,14 @@ export function TreeHeapVisualizer({ treeHeap = null, onSelectArrayIndex = null 
           const customEdge = edgeLookup.get(`${node.id}->${childId}`) || {};
           edges.push({
             id: `${node.id}->${childId}`,
-            x1: node.cx,
-            y1: node.cy,
+            x1: node.xCenter ?? node.cx,
+            y1: node.yCenter ?? node.cy,
             x2: childPos.cx,
             y2: childPos.cy,
             active: Boolean(customEdge.active),
             comparing: Boolean(customEdge.comparing),
+            swapping: Boolean(customEdge.swapping),
+            candidate: Boolean(customEdge.candidate),
           });
         }
       }
@@ -182,8 +188,20 @@ export function TreeHeapVisualizer({ treeHeap = null, onSelectArrayIndex = null 
                 y1={edge.y1}
                 x2={edge.x2}
                 y2={edge.y2}
-                stroke={edge.comparing ? '#FBBF24' : edge.active ? '#6366F1' : '#30363D'}
-                strokeWidth={edge.active || edge.comparing ? '2.5' : '1.5'}
+                stroke={
+                  edge.swapping
+                    ? '#F472B6'
+                    : edge.comparing
+                      ? '#FBBF24'
+                      : edge.candidate
+                        ? '#22D3EE'
+                        : edge.active
+                          ? '#6366F1'
+                          : '#30363D'
+                }
+                strokeWidth={
+                  edge.swapping || edge.active || edge.comparing || edge.candidate ? '2.5' : '1.5'
+                }
               />
             ))}
 
@@ -193,10 +211,14 @@ export function TreeHeapVisualizer({ treeHeap = null, onSelectArrayIndex = null 
                 heapSize !== null &&
                 typeof node.arrayIndex === 'number' &&
                 node.arrayIndex >= heapSize;
+              const isSyncedSelected =
+                highlightedArrayIndex !== null &&
+                highlightedArrayIndex !== undefined &&
+                node.arrayIndex === highlightedArrayIndex;
 
               let fill = '#1C2128';
               let stroke = '#30363D';
-              let textFill = '#E6EDF3';
+              const textFill = '#E6EDF3';
               let glyph = '';
 
               if (node.status === 'swapping') {
@@ -207,13 +229,17 @@ export function TreeHeapVisualizer({ treeHeap = null, onSelectArrayIndex = null 
                 fill = '#451A03';
                 stroke = '#FBBF24';
                 glyph = '?';
-              } else if (node.status === 'active') {
+              } else if (node.status === 'candidate' || node.status === 'largest') {
+                fill = '#083344';
+                stroke = '#22D3EE';
+                glyph = '★';
+              } else if (node.status === 'root' || node.status === 'active') {
                 fill = '#1E1B4B';
                 stroke = '#818CF8';
-                glyph = '●';
+                glyph = node.status === 'root' ? 'R' : '●';
               } else if (node.status === 'extracted') {
                 fill = '#172554';
-                stroke = '#22D3EE';
+                stroke = '#38BDF8';
                 glyph = '↑';
               } else if (node.status === 'finalized' || outsideHeap) {
                 fill = '#052E16';
@@ -232,14 +258,26 @@ export function TreeHeapVisualizer({ treeHeap = null, onSelectArrayIndex = null 
                   }}
                   style={{ cursor: onSelectArrayIndex && typeof node.arrayIndex === 'number' ? 'pointer' : 'default' }}
                 >
+                  {isSyncedSelected && (
+                    <circle
+                      data-testid="tree-synced-selected"
+                      cx={node.cx}
+                      cy={node.cy}
+                      r={node.radius + 5}
+                      fill="none"
+                      stroke="#22D3EE"
+                      strokeWidth="2"
+                      strokeDasharray="3 2"
+                    />
+                  )}
                   <circle
                     cx={node.cx}
                     cy={node.cy}
                     r={node.radius}
                     fill={fill}
-                    stroke={stroke}
-                    strokeWidth="2"
-                    opacity={outsideHeap ? 0.65 : 1}
+                    stroke={isSyncedSelected ? '#22D3EE' : stroke}
+                    strokeWidth={isSyncedSelected ? '2.5' : '2'}
+                    opacity={outsideHeap && node.status !== 'extracted' ? 0.65 : 1}
                   />
                   <text
                     x={node.cx}
@@ -289,6 +327,20 @@ export function TreeHeapVisualizer({ treeHeap = null, onSelectArrayIndex = null 
               ))}
             </div>
           )}
+
+          <div className="mt-2 pt-2 border-t border-[#30363D]/50 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-[#8B949E]">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-indigo-300">R Subtree Root</span>
+              <span className="text-cyan-300">★ Candidate</span>
+              <span className="text-amber-300">? Comparing</span>
+              <span className="text-pink-300">⇄ Swapping</span>
+              <span className="text-sky-300">↑ Extracted</span>
+              <span className="text-emerald-300">✓ Finalized</span>
+            </div>
+            {heapSize === 0 && (
+              <span className="text-emerald-400">Active Heap Empty</span>
+            )}
+          </div>
         </div>
       )}
     </div>

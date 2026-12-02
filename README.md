@@ -31,14 +31,13 @@ AlgoLens is built from first principles to be more than a simple sorting visuali
 
 ## Current Development Milestone
 
-**Phase 01.4.3: Quick Sort (Hoare Partition) & Partition Scheme Comparison** (Implementation Complete — Pending Manual Acceptance — Version 0.7.0)
+**Phase 01.5: Heap Sort & Synchronized Binary Heap Visualization** (Implementation Complete — Pending Manual Acceptance — Version 0.8.0)
 
-AlgoLens completes the Divide-and-Conquer Sorting subdivision (`Phase 01.4`) with Quick Sort (Hoare Partition):
-- **Canonical C Reference:** Preserves `implementations/c/quick_sort_hoare.c` verbatim (SHA-256 verified), compiled with `-std=c99 -Wall -Wextra -Werror -pedantic` (output: `Sorted array: 3 9 10 27 38 43 82`).
-- **Bidirectional Hoare Partitioning:** Captures first element `arr[low]` as a constant stored pivot value, initializes `i = low - 1` and `j = high + 1` safely outside bounds, scans inward with strict comparisons (`<` / `>` ascending; `>` / `<` descending), swaps only when `i < j` (`0` self-swaps), returns boundary `j` upon `i >= j` without finalizing a pivot slot, and recurses on `[low..j]` and `[j + 1..high]`.
-- **Scheme-Aware Visualization & Comparison:** Extends `ArrayVisualizer`, `PartitionInfoPanel`, `RecursionTreeVisualizer`, and `CallStackPanel` for Hoare mode alongside `QuickSortComparisonPanel` comparing Lomuto vs. Hoare concepts and canonical default-input metrics.
-- **Exact Reference Metrics & Instability:** Default input `[38, 27, 43, 3, 9, 82, 10]` executes 13 `quickSort` calls, 6 partitions, 7 singleton base cases, peak 4 `quickSort` frames (depth 3), 31 comparisons (15L / 16R), 13 pointer-crossing checks, 7 swaps (7 distinct / 0 self-swaps), 51 logical reads, 14 logical writes, and 0 auxiliary array allocations. Demonstrates instability on `[2A, 2B, 1] → [1, 2B, 2A]`.
-- **Multi-Language Presentation:** Locally bundled Monaco Editor displaying aligned C, C++, JavaScript, Python, and Java implementations with accurate per-language line synchronization.
+AlgoLens integrates Heap Sort atop the Phase 01.F unified sorting framework:
+- **Canonical C Reference:** Preserves `implementations/c/heap_sort.c` verbatim (SHA-256 verified), compiled with `-std=c99 -Wall -Wextra -Werror -pedantic` (output: `Sorted array: 3 9 10 27 38 43 82`).
+- **Two-Stage Execution & Recursive Heapify:** Stage A builds a complete binary max-heap bottom-up (`i = n/2 - 1` down to `0`); Stage B extracts root `arr[0]` to the sorted suffix and shrinks the heap boundary with recursive `heapify(arr, i, 0)`; ascending max-heap follows canonical C (`>`), with an explicit min-heap (`<`) descending educational variant.
+- **Synchronized Array & Binary Heap View:** Simultaneously synchronizes `ArrayVisualizer` (`Bars` / `Cells` + shrinking heap boundary divider), `TreeHeapVisualizer` (bidirectional element-node selection, candidate/comparison/swap states), and `CallStackPanel` (separating `heapify` recursion depth from total stack depth).
+- **Exact Reference Metrics & Instability:** Default input `[38, 27, 43, 3, 9, 82, 10]` executes 19 element comparisons, 15 swaps (9 heapify + 6 extraction; 15 distinct / 0 self), 68 array reads, 30 array writes, 18 `heapify()` calls (9 top-level + 9 recursive), peak 3 active `heapify` frames (zero-based recursion depth 2), and 0 auxiliary array allocations (`O(log n)` call stack). Demonstrates instability on `[2A, 2B, 1] → [1, 2B, 2A]`.
 
 ---
 

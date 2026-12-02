@@ -11,13 +11,18 @@ export function CallStackPanel({
   maxDepthReached = 0,
   maxActiveFrames = 0,
   maxActiveQuickSortFrames = undefined,
+  maxActiveHeapifyFrames = undefined,
 }) {
   // Render top of stack first (LIFO debugger convention)
   const framesTopFirst = Array.isArray(callStack) ? [...callStack].reverse() : [];
   const activeQuickSortCount = framesTopFirst.filter((f) => f.functionName === 'quickSort').length;
+  const activeHeapifyCount = framesTopFirst.filter((f) => f.functionName === 'heapify').length;
   const isQuickSortStack =
     maxActiveQuickSortFrames !== undefined ||
     framesTopFirst.some((f) => f.functionName === 'quickSort' || f.functionName === 'partition');
+  const isHeapSortStack =
+    maxActiveHeapifyFrames !== undefined ||
+    framesTopFirst.some((f) => f.functionName === 'heapSort' || f.functionName === 'heapify');
 
   const getStageBadgeClass = (stage, fnName) => {
     if (stage === 'base-case') return 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
@@ -71,6 +76,18 @@ export function CallStackPanel({
               <span>•</span>
               <span>Max Depth: {maxDepthReached}</span>
             </>
+          ) : isHeapSortStack ? (
+            <>
+              <span data-testid="call-stack-heapify-count">
+                heapify: {activeHeapifyCount} (Peak {maxActiveHeapifyFrames ?? 0})
+              </span>
+              <span>•</span>
+              <span data-testid="call-stack-total-count">
+                Stack: {framesTopFirst.length} (Peak {maxActiveFrames})
+              </span>
+              <span>•</span>
+              <span>Heapify Depth: {maxDepthReached}</span>
+            </>
           ) : (
             <>
               <span>Frames: {framesTopFirst.length}</span>
@@ -97,6 +114,8 @@ export function CallStackPanel({
             const isTop = idx === 0 || frame.callId === activeCallId;
             const isHelperFn = frame.functionName === 'merge' || frame.functionName === 'partition';
             const isSwapFn = frame.functionName === 'swap';
+            const isHeapSortFn = frame.functionName === 'heapSort';
+            const isHeapifyFn = frame.functionName === 'heapify';
             const isQsFamily =
               frame.functionName === 'quickSort' ||
               frame.functionName === 'partition' ||
@@ -140,13 +159,17 @@ export function CallStackPanel({
                         ? `(${frame.locals?.p || frame.locals?.a || frame.left}, ${
                             frame.locals?.q || frame.locals?.b || frame.right
                           })`
-                        : isQsFamily
-                          ? `(low=${frame.left}, high=${frame.right}${
-                              frame.mid !== null && frame.mid !== undefined ? `, pi=${frame.mid}` : ''
-                            })`
-                          : `(L=${frame.left}${
-                              frame.mid !== null && frame.mid !== undefined ? `, M=${frame.mid}` : ''
-                            }, R=${frame.right})`}
+                        : isHeapSortFn
+                          ? `(n=${frame.locals?.n ?? frame.right + 1})`
+                          : isHeapifyFn
+                            ? `(n=${frame.locals?.n ?? ''}, i=${frame.locals?.i ?? frame.left})`
+                            : isQsFamily
+                              ? `(low=${frame.left}, high=${frame.right}${
+                                  frame.mid !== null && frame.mid !== undefined ? `, pi=${frame.mid}` : ''
+                                })`
+                              : `(L=${frame.left}${
+                                  frame.mid !== null && frame.mid !== undefined ? `, M=${frame.mid}` : ''
+                                }, R=${frame.right})`}
                     </span>
                   </div>
 
@@ -189,6 +212,11 @@ export function CallStackPanel({
                       {frame.locals.j !== undefined && <span>j={frame.locals.j}</span>}
                       {frame.locals.k !== undefined && <span>k={frame.locals.k}</span>}
                       {frame.locals.pi !== undefined && <span>pi={frame.locals.pi}</span>}
+                      {frame.locals.largest !== undefined && <span>largest={frame.locals.largest}</span>}
+                      {frame.locals.smallest !== undefined && <span>smallest={frame.locals.smallest}</span>}
+                      {frame.locals.left !== undefined && <span>left={frame.locals.left}</span>}
+                      {frame.locals.right !== undefined && <span>right={frame.locals.right}</span>}
+                      {frame.locals.heapSize !== undefined && <span>heapSize={frame.locals.heapSize}</span>}
                       {frame.locals.temp !== undefined && <span>temp={frame.locals.temp}</span>}
                     </div>
                   )}
