@@ -194,6 +194,16 @@ export function AlgorithmWorkspace({ adapter }) {
               >
                 Quick Sort (Hoare)
               </Link>
+              <Link
+                to="/workspace/sorting/heap-sort"
+                className={`px-3 py-1 rounded-md text-xs font-mono font-medium transition-colors ${
+                  adapter.id === 'heap-sort'
+                    ? 'bg-indigo-600 text-white font-bold shadow-xs'
+                    : 'text-[#8B949E] hover:text-[#E6EDF3] dark:hover:text-[#E6EDF3] light:hover:text-[#1F2328] hover:bg-[#1C2128]'
+                }`}
+              >
+                Heap Sort
+              </Link>
               <button
                 type="button"
                 onClick={() => setShowPlannedMenu((prev) => !prev)}
@@ -342,7 +352,7 @@ export function AlgorithmWorkspace({ adapter }) {
         >
           Statistics & Complexity
         </button>
-        {recursionMeta && (
+        {(capabilities.recursionTree || capabilities.callStack) && recursionMeta && (
           <button
             type="button"
             onClick={() => setActiveTab('recursion')}
@@ -352,7 +362,7 @@ export function AlgorithmWorkspace({ adapter }) {
                 : 'border-transparent text-[#8B949E]'
             }`}
           >
-            Recursion &amp; Stack
+            {capabilities.recursionTree ? 'Recursion & Stack' : 'Call Stack'}
           </button>
         )}
       </div>
@@ -368,11 +378,7 @@ export function AlgorithmWorkspace({ adapter }) {
           {capabilities.arrayView && (
             <ArrayVisualizer
               state={currentFrame?.state || []}
-              activeIds={
-                highlightedTreeArrayIndex !== null
-                  ? Array.from(new Set([...(currentFrame?.activeIds || []), highlightedTreeArrayIndex]))
-                  : currentFrame?.activeIds || []
-              }
+              activeIds={currentFrame?.activeIds || []}
               comparisonIds={currentFrame?.comparisonIds || []}
               modifiedIds={currentFrame?.modifiedIds || []}
               finalizedIds={currentFrame?.finalizedIds || []}
@@ -380,6 +386,10 @@ export function AlgorithmWorkspace({ adapter }) {
               operationType={currentFrame?.operationType || null}
               metadata={currentFrame?.metadata || null}
               showViewToggle={capabilities.cellViewToggle}
+              selectedIndex={highlightedTreeArrayIndex}
+              onSelectIndex={(idx) =>
+                setHighlightedTreeArrayIndex((prev) => (prev === idx ? null : idx))
+              }
             />
           )}
 
@@ -390,6 +400,7 @@ export function AlgorithmWorkspace({ adapter }) {
           {capabilities.treeHeap && treeHeapMeta && (
             <TreeHeapVisualizer
               treeHeap={treeHeapMeta}
+              highlightedArrayIndex={highlightedTreeArrayIndex}
               onSelectArrayIndex={(idx) =>
                 setHighlightedTreeArrayIndex((prev) => (prev === idx ? null : idx))
               }
@@ -451,6 +462,7 @@ export function AlgorithmWorkspace({ adapter }) {
                 maxDepthReached={recursionMeta.maxDepthReached}
                 maxActiveFrames={recursionMeta.maxActiveFrames}
                 maxActiveQuickSortFrames={recursionMeta.maxActiveQuickSortFrames}
+                maxActiveHeapifyFrames={recursionMeta.maxActiveHeapifyFrames}
               />
             </div>
           )}
@@ -469,6 +481,7 @@ export function AlgorithmWorkspace({ adapter }) {
               maxDepthReached={recursionMeta.maxDepthReached}
               maxActiveFrames={recursionMeta.maxActiveFrames}
               maxActiveQuickSortFrames={recursionMeta.maxActiveQuickSortFrames}
+              maxActiveHeapifyFrames={recursionMeta.maxActiveHeapifyFrames}
             />
             {capabilities.recursionTree && (
               <RecursionTreeVisualizer

@@ -19,15 +19,19 @@ export function ArrayVisualizer({
   metadata = null,
   showViewToggle = true,
   displayMode: controlledDisplayMode = null,
+  selectedIndex = null,
+  onSelectIndex = null,
 }) {
   const { settings } = useSettings();
   const showLabels = settings.showLabels !== false;
   const showIndices = settings.showIndices !== false;
+  const reducedMotion = Boolean(settings.reducedMotion);
 
   const array = useMemo(() => (Array.isArray(state) ? state : []), [state]);
   const insertion = metadata?.insertion || null;
   const mergeMeta = metadata?.merge || null;
   const partitionMeta = metadata?.partition || null;
+  const heapMeta = metadata?.heap || null;
   const arrayOverlay = metadata?.array || null;
   const isHoarePartition = partitionMeta?.scheme === 'hoare';
   const activeBoundaries = metadata?.recursion?.activeBoundaries || null;
@@ -328,6 +332,53 @@ export function ArrayVisualizer({
         </div>
       )}
 
+      {/* Heap Sort Status Bar */}
+      {heapMeta && (
+        <div
+          data-testid="heap-subarray-bar"
+          className="border-b border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] bg-[#161B22] dark:bg-[#161B22] light:bg-[#FFFFFF] px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono"
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-sans font-semibold uppercase tracking-wider text-amber-300">
+              {heapMeta.stageLabel || 'Heap Execution'}
+            </span>
+            <span
+              data-testid="heap-size-badge"
+              className="px-2 py-0.5 rounded bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-[11px]"
+            >
+              Heap Size: {heapMeta.heapSize} / {array.length}
+            </span>
+            {heapMeta.order === 'desc' && (
+              <span className="px-2 py-0.5 rounded bg-purple-500/15 border border-purple-500/30 text-purple-300 text-[10px]">
+                Min-Heap Desc Variant
+              </span>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+            {heapMeta.rootIndex !== null && heapMeta.rootIndex !== undefined && (
+              <span className="px-1.5 py-0.5 rounded bg-indigo-500/10 border border-indigo-500/30 text-indigo-300">
+                i={heapMeta.rootIndex}
+              </span>
+            )}
+            {heapMeta.leftIndex !== null && heapMeta.leftIndex !== undefined && (
+              <span className="px-1.5 py-0.5 rounded bg-[#0D1117] border border-[#30363D] text-[#8B949E]">
+                left={heapMeta.leftIndex}
+              </span>
+            )}
+            {heapMeta.rightIndex !== null && heapMeta.rightIndex !== undefined && (
+              <span className="px-1.5 py-0.5 rounded bg-[#0D1117] border border-[#30363D] text-[#8B949E]">
+                right={heapMeta.rightIndex}
+              </span>
+            )}
+            {heapMeta.candidateIndex !== null && heapMeta.candidateIndex !== undefined && (
+              <span className="px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-cyan-300">
+                {heapMeta.order === 'desc' ? 'smallest' : 'largest'}={heapMeta.candidateIndex}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Generic Extended Array Overlay Banner (Gaps, Prefix Reversals, Regions) */}
       {(arrayOverlay?.gap !== undefined && arrayOverlay?.gap !== null) ||
       arrayOverlay?.reversalRange ||
@@ -425,17 +476,24 @@ export function ArrayVisualizer({
               cellClass = 'bg-amber-500/10 border-amber-400/40 text-[#E6EDF3]';
             }
 
+            const isSelected = selectedIndex === idx;
+
             return (
               <div
                 key={`cell-${idx}`}
                 data-testid={`array-cell-${idx}`}
+                onClick={() => onSelectIndex && onSelectIndex(idx)}
+                style={{ cursor: onSelectIndex ? 'pointer' : 'default' }}
                 className="flex flex-col items-center space-y-1"
               >
                 <div className="h-4 text-[9px] font-mono text-cyan-400 font-bold">
                   {cellPointers.map((p) => p.name).join('/')}
                 </div>
                 <div
-                  className={`min-w-[46px] h-12 px-2 rounded-lg border flex flex-col items-center justify-center font-mono transition-all ${cellClass}`}
+                  data-testid={isSelected ? 'array-synced-selected' : undefined}
+                  className={`min-w-[46px] h-12 px-2 rounded-lg border flex flex-col items-center justify-center font-mono ${
+                    reducedMotion ? 'transition-none' : 'transition-all'
+                  } ${cellClass} ${isSelected ? 'ring-2 ring-cyan-400 ring-offset-1 ring-offset-[#0D1117]' : ''}`}
                 >
                   <div className="text-xs font-bold leading-none">
                     {val}
@@ -1031,26 +1089,52 @@ export function ArrayVisualizer({
               accessibilityBadge = '●';
             }
 
-            const motionClass = isShiftedDest
-              ? 'algolens-shift-right'
-              : isInsertedBar || isMergeWriteBack
-              ? 'algolens-key-insert'
-              : 'transition-all duration-300';
+            const isSelectedBar = selectedIndex === idx;
+            const motionClass = reducedMotion
+              ? ''
+              : isShiftedDest
+                ? 'algolens-shift-right'
+                : isInsertedBar || isMergeWriteBack
+                  ? 'algolens-key-insert'
+                  : 'transition-all duration-300';
 
-            const motionStyle = isShiftedDest
-              ? { '--shift-dx': `${-availableWidthPerBar}px` }
-              : undefined;
+            const motionStyle =
+              !reducedMotion && isShiftedDest
+                ? { '--shift-dx': `${-availableWidthPerBar}px` }
+                : undefined;
 
             return (
               <g
                 key={`bar-${idx}`}
                 className={motionClass}
+                onClick={() => onSelectIndex && onSelectIndex(idx)}
                 style={{
                   ...(motionStyle || {}),
                   opacity: isOutsideActivePartition ? 0.42 : 1,
+                  cursor: onSelectIndex ? 'pointer' : 'default',
                 }}
-                data-testid={isSelfSwapBar ? 'self-swap-indicator' : undefined}
+                data-testid={
+                  isSelectedBar
+                    ? 'array-synced-selected'
+                    : isSelfSwapBar
+                      ? 'self-swap-indicator'
+                      : undefined
+                }
               >
+                {isSelectedBar && (
+                  <rect
+                    x={x - 3}
+                    y={barY - 3}
+                    width={barWidth + 6}
+                    height={Math.max(3, barH) + 6}
+                    rx="6"
+                    ry="6"
+                    fill="none"
+                    stroke="#22D3EE"
+                    strokeWidth="2"
+                    strokeDasharray="3 2"
+                  />
+                )}
                 {/* Bar Rectangle */}
                 <rect
                   x={x}
@@ -1060,10 +1144,14 @@ export function ArrayVisualizer({
                   rx="4"
                   ry="4"
                   fill={fillColor}
-                  stroke={strokeColor}
-                  strokeWidth={strokeWidth}
+                  stroke={isSelectedBar ? '#22D3EE' : strokeColor}
+                  strokeWidth={isSelectedBar ? '2.5' : strokeWidth}
                   strokeDasharray={strokeDash}
-                  className="transition-all duration-300 hover:opacity-90"
+                  className={
+                    reducedMotion
+                      ? 'hover:opacity-90'
+                      : 'transition-all duration-300 hover:opacity-90'
+                  }
                 />
 
                 {/* State Indicator Symbol (Accessible differentiation beyond color) */}
@@ -1222,6 +1310,32 @@ export function ArrayVisualizer({
               </g>
             );
           })}
+
+          {/* Active Heap / Finalized Suffix Divider (Heap Sort) */}
+          {heapMeta &&
+            typeof heapMeta.heapSize === 'number' &&
+            heapMeta.heapSize > 0 &&
+            heapMeta.heapSize < n && (
+              <g data-testid="heap-boundary-divider">
+                <line
+                  x1={paddingX + heapMeta.heapSize * availableWidthPerBar}
+                  y1={paddingTop - 22}
+                  x2={paddingX + heapMeta.heapSize * availableWidthPerBar}
+                  y2={svgHeight - paddingBottom + 12}
+                  stroke="#34D399"
+                  strokeWidth="2"
+                  strokeDasharray="4 3"
+                />
+                <text
+                  x={paddingX + heapMeta.heapSize * availableWidthPerBar}
+                  y={paddingTop - 30}
+                  textAnchor="middle"
+                  className="text-[9px] font-mono font-bold fill-emerald-400"
+                >
+                  heap [0..{heapMeta.heapSize - 1}] | sorted [{heapMeta.heapSize}..{n - 1}]
+                </text>
+              </g>
+            )}
 
           {/* Extended Overlay Visuals inside SVG: Gap Groups & Prefix Reversal Brackets */}
           {Array.isArray(arrayOverlay?.gapGroups) &&

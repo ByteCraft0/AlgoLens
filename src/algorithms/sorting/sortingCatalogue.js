@@ -291,43 +291,49 @@ export const SORTING_CATALOGUE = Object.freeze([
     canonicalCStatus: 'implementations/c/quick_sort_hoare.c (Published)',
   },
 
-  // --- 5 Planned Essential Sorting Algorithms ---
   {
     id: 'heap-sort',
     slug: 'heap-sort',
     name: 'Heap Sort',
-    status: SortingImplementationStatus.PLANNED,
-    isImplemented: false,
-    tier: SortingTier.ESSENTIAL,
+    status: SortingImplementationStatus.AVAILABLE,
+    isImplemented: true,
+    tier: SortingTier.IMPLEMENTED,
     primaryCategory: 'Selection & Heap Sorts',
-    categoryTags: [SortingCategoryTag.COMPARISON_BASED, SortingCategoryTag.IN_PLACE],
+    categoryTags: [
+      SortingCategoryTag.COMPARISON_BASED,
+      SortingCategoryTag.RECURSIVE,
+      SortingCategoryTag.IN_PLACE,
+    ],
     description:
-      'Builds a binary max-heap (or min-heap) over the array in O(n) time, then repeatedly extracts the root extremum and restores the heap property via sift-down.',
+      'Constructs a binary max-heap (or min-heap variant in descending mode) bottom-up in O(n) time, then repeatedly extracts the root extremum and restores heap order recursively.',
     expectedCapabilities: {
       arrayView: true,
       cellViewToggle: true,
       orderToggle: true,
       treeHeap: true,
+      callStack: true,
     },
-    expectedPanels: ['Array Visualizer', 'Tree / Heap Visualizer', 'Execution Stats'],
+    expectedPanels: ['Array Visualizer', 'Tree / Heap Visualizer', 'Call Stack Panel', 'Execution Stats'],
     inputConstraints: {
       minSize: 0,
       maxSize: 50,
       allowNegative: true,
       integersOnly: true,
-      restrictionNote: 'General finite integers up to 50 elements; heap boundary shrinks each extraction.',
+      restrictionNote: 'Supports finite integers up to 50 elements; heap boundary shrinks each extraction.',
     },
     complexity: {
-      best: 'O(n log n)',
+      best: 'Θ(n)',
       average: 'O(n log n)',
       worst: 'O(n log n)',
-      space: 'O(1)',
+      space: 'O(log n)',
       stable: false,
       inPlace: true,
     },
-    prerequisites: ['Complete Binary Tree Index Mapping (2i+1, 2i+2)', 'Bottom-Up Build-Heap & Sift-Down'],
-    canonicalCStatus: 'Pending human-authored C implementation (implementations/c/heap_sort.c)',
+    prerequisites: ['Complete Binary Tree Index Mapping (2i+1, 2i+2)', 'Bottom-Up Build-Heap & Recursive Heapify'],
+    canonicalCStatus: 'implementations/c/heap_sort.c (Published)',
   },
+
+  // --- 4 Planned Essential Sorting Algorithms ---
   {
     id: 'shell-sort',
     slug: 'shell-sort',

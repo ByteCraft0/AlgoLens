@@ -12,7 +12,7 @@ This document outlines the phased milestone roadmap for AlgoLens from foundation
 |---|---|---|---|
 | **Phase 00** | **Project Foundation, UI Architecture & Visualization Engine** | Core Infrastructure | **COMPLETED** |
 | **Phase 00.1** | **Security Hardening, Dependency Stabilization & Offline Monaco** | Zero Vulnerability Hardening | **COMPLETED** |
-| **Phase 01** | **Sorting Foundations** | Comparison, distribution, hybrid, tree/heap & network sorting architecture | **IN PROGRESS** (Phase 01.1–01.4.3 & Phase 01.F Framework Completed; 19 Sorting Algorithms Planned) |
+| **Phase 01** | **Sorting Foundations** | Comparison, distribution, hybrid, tree/heap & network sorting architecture | **IN PROGRESS** (Phase 01.1–01.5 Completed; 18 Sorting Algorithms Planned) |
 | Phase 02 | Sequences & Searching | Searching, two-pointers, sliding window | Planned |
 | Phase 03 | Pointer-Based Structures | Linked lists, stacks, queues | Planned |
 | Phase 04 | Trees & Hierarchical Structures | BST, AVL trees, traversals, hashing | Planned |
@@ -51,8 +51,10 @@ This document outlines the phased milestone roadmap for AlgoLens from foundation
   - Unified capability-driven sorting contract (`types.js`, `sortingContract.js`, `frameValidator.js`, `identityUtils.js`, `SORTING_ADAPTER_TEMPLATE.js`).
   - Reusable visualizers (`TreeHeapVisualizer`, `BucketVisualizer`, `SortingNetworkVisualizer`, extended `ArrayVisualizer` with cell view/gap groups/prefix reversal brackets, extended `AuxiliaryArraysPanel` for generic buffers) + capability-aware `ExecutionStatsPanel` & `InputConfigPanel`.
   - Expanded 25-algorithm sorting catalogue (6 published + 19 planned across Essential & Educational tiers) with read-only `PlannedSortingPage` previews, `comparisonLab.js` foundation, and shared contract test helpers.
+- **Phase 01.5 — Heap Sort (Completed - v0.8.0):**
+  - Canonical C reference verbatim (`implementations/c/heap_sort.c`), bottom-up max-heap construction, shrinking extraction loop, synchronized `TreeHeapVisualizer` & `ArrayVisualizer` selection, recursive `heapify()` call stack tracking, min-heap descending educational variant, instability proof ($[2_A, 2_B, 1] \rightarrow [1, 2_B, 2_A]$), and multi-language line synchronization.
   - **Planned Future Sorting Milestones (Canonical C Not Yet Authored):**
-    - *Essential (5):* Heap Sort, Shell Sort, Counting Sort, Radix Sort, Bucket Sort.
+    - *Essential (4):* Shell Sort, Counting Sort, Radix Sort, Bucket Sort.
     - *Additional Educational (14):* Cocktail Shaker Sort, Comb Sort, Gnome Sort, Cycle Sort, Pigeonhole Sort, TimSort, IntroSort, Three-Way Quick Sort, Randomized Quick Sort, Bitonic Sort, Odd-Even Sort, Pancake Sort, Strand Sort, Tree Sort.
 
 ### Phase 02 — Sequences & Searching

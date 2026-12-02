@@ -222,7 +222,7 @@ describe('Phase 01.F Framework Visualization Primitives (Synthetic Test Fixtures
 
   it('renders PlannedSortingPage cleanly for planned algorithms with disabled execution controls', () => {
     render(
-      <MemoryRouter initialEntries={['/workspace/sorting/heap-sort']}>
+      <MemoryRouter initialEntries={['/workspace/sorting/shell-sort']}>
         <Routes>
           <Route path="/workspace/sorting/:algorithmId" element={<PlannedSortingPage />} />
         </Routes>
@@ -230,10 +230,10 @@ describe('Phase 01.F Framework Visualization Primitives (Synthetic Test Fixtures
     );
 
     const page = screen.getByTestId('planned-sorting-page');
-    expect(within(page).getByRole('heading', { name: 'Heap Sort' })).toBeInTheDocument();
+    expect(within(page).getByRole('heading', { name: 'Shell Sort' })).toBeInTheDocument();
     expect(within(page).getByTestId('planned-status-badge')).toHaveTextContent('Planned');
     expect(within(page).getByRole('button', { name: /start playback \(disabled\)/i })).toBeDisabled();
-    expect(within(page).getByText('Tree / Heap Visualizer')).toBeInTheDocument();
+    expect(within(page).getByText('Array Visualizer (Gap Group Highlighting)')).toBeInTheDocument();
     expect(within(page).getByText('comparison-based')).toBeInTheDocument();
   });
 });

@@ -48,7 +48,7 @@ const ROADMAP_TOPICS = [
     id: 'sorting',
     title: '5. Sorting Algorithms',
     category: 'Fundamentals',
-    description: 'Comparison and non-comparison sorting: Bubble, Selection, Insertion, Merge & Quick Sort (Lomuto/Hoare) implemented; Heap Sort planned.',
+    description: 'Comparison and non-comparison sorting: Bubble, Selection, Insertion, Merge, Quick Sort (Lomuto/Hoare), and Heap Sort implemented; Shell Sort & distribution sorts planned.',
     defaultStatus: 'available',
     link: '/workspace/sorting',
     actionText: 'Open Sorting Workspace',
