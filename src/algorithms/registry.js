@@ -10,6 +10,7 @@ import { selectionSortAdapter } from './sorting/selectionSortAdapter.js';
 import { insertionSortAdapter } from './sorting/insertionSortAdapter.js';
 import { mergeSortAdapter } from './sorting/mergeSortAdapter.js';
 import { quickSortLomutoAdapter } from './sorting/quickSortLomutoAdapter.js';
+import { quickSortHoareAdapter } from './sorting/quickSortHoareAdapter.js';
 
 /**
  * Module Status
@@ -72,8 +73,9 @@ export const CATEGORIES = [
           'insertion-sort',
           'merge-sort',
           'quick-sort-lomuto',
+          'quick-sort-hoare',
         ],
-        plannedAlgorithms: ['Quick Sort (Hoare)', 'Heap Sort'],
+        plannedAlgorithms: ['Heap Sort'],
       },
     ],
   },
@@ -200,6 +202,7 @@ export const ADAPTER_REGISTRY = {
   [insertionSortAdapter.id]: insertionSortAdapter,
   [mergeSortAdapter.id]: mergeSortAdapter,
   [quickSortLomutoAdapter.id]: quickSortLomutoAdapter,
+  [quickSortHoareAdapter.id]: quickSortHoareAdapter,
 };
 
 /**

@@ -153,7 +153,7 @@ export function Sidebar({ isOpen, onClose }) {
 
         {/* Footer info in sidebar */}
         <div className="p-3 border-t border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] text-[11px] text-[#8B949E] flex items-center justify-between">
-          <span>Phase 01.4.2 Sorting</span>
+          <span>Phase 01.4.3 Sorting</span>
           <span className="inline-flex items-center text-emerald-400 font-mono text-[10px]">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse" />
             Engine Ready

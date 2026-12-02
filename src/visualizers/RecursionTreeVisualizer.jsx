@@ -320,6 +320,7 @@ export function RecursionTreeVisualizer({
                     .join(', ');
                   const hasPivot = node.pivotValue !== null && node.pivotValue !== undefined;
                   const hasPi = node.partitionIndex !== null && node.partitionIndex !== undefined;
+                  const isHoareNode = node.partitionScheme === 'hoare';
 
                   return (
                     <g
@@ -331,7 +332,7 @@ export function RecursionTreeVisualizer({
                       <title>
                         {`${node.functionName}(${node.left}, ${node.right}) | Status: ${node.status}${
                           hasPivot ? ` | Pivot: ${node.pivotValue}${node.pivotTag || ''}` : ''
-                        }${hasPi ? ` | pi: ${node.partitionIndex}` : ''} | Values: [${fullVals}]`}
+                        }${hasPi ? ` | ${isHoareNode ? 'Boundary' : 'pi'}: ${node.partitionIndex}` : ''} | Values: [${fullVals}]`}
                       </title>
 
                       {isActiveNode && (
@@ -396,7 +397,7 @@ export function RecursionTreeVisualizer({
                         {layout.isCompact && hasPivot ? ` p=${node.pivotValue}${node.pivotTag || ''}` : ''}
                       </text>
 
-                      {/* Pivot & Final Partition Index (Quick Sort non-compact) */}
+                      {/* Pivot & Final Partition Index / Boundary (Quick Sort non-compact) */}
                       {!layout.isCompact && isPartitionTree && hasPivot && (
                         <text
                           x={node.x + node.width / 2}
@@ -405,7 +406,11 @@ export function RecursionTreeVisualizer({
                           className="text-[9px] font-mono font-semibold fill-purple-300"
                         >
                           {`piv=${node.pivotValue}${node.pivotTag || ''}${
-                            hasPi ? ` → [${node.partitionIndex}]` : ''
+                            hasPi
+                              ? isHoareNode
+                                ? ` | b=${node.partitionIndex}`
+                                : ` → [${node.partitionIndex}]`
+                              : ''
                           }`}
                         </text>
                       )}

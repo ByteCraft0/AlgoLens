@@ -9,6 +9,7 @@ import { selectionSortAdapter } from '../algorithms/sorting/selectionSortAdapter
 import { insertionSortAdapter } from '../algorithms/sorting/insertionSortAdapter.js';
 import { mergeSortAdapter } from '../algorithms/sorting/mergeSortAdapter.js';
 import { quickSortLomutoAdapter } from '../algorithms/sorting/quickSortLomutoAdapter.js';
+import { quickSortHoareAdapter } from '../algorithms/sorting/quickSortHoareAdapter.js';
 
 describe('Playback Engine & Controls Integration', () => {
   beforeEach(() => {
@@ -712,6 +713,45 @@ describe('Playback Engine & Controls Integration', () => {
       rerender(
         <React.StrictMode>
           <TestWorkspace adapter={mergeSortAdapter} initialInput={[38, 27, 43, 3]} />
+        </React.StrictMode>
+      );
+      expect(screen.getByTestId('is-playing').textContent).toBe('PAUSED');
+      expect(screen.getByTestId('current-step').textContent).toBe('0');
+    });
+
+    it('supports Quick Sort (Hoare) StrictMode playback, direction switching, and cancellation on adapter switch', () => {
+      const { rerender } = render(
+        <React.StrictMode>
+          <TestWorkspace adapter={quickSortHoareAdapter} initialInput={[38, 27, 43, 3]} />
+        </React.StrictMode>
+      );
+
+      act(() => {
+        fireEvent.click(screen.getByRole('button', { name: /start playback/i }));
+      });
+      expect(screen.getByTestId('is-playing').textContent).toBe('PLAYING');
+
+      act(() => {
+        vi.advanceTimersByTime(1600);
+      });
+      expect(Number(screen.getByTestId('current-step').textContent)).toBeGreaterThanOrEqual(2);
+
+      // Switch to descending order input: resets cleanly and pauses
+      rerender(
+        <React.StrictMode>
+          <TestWorkspace
+            adapter={quickSortHoareAdapter}
+            initialInput={{ array: [38, 27, 43, 3], order: 'desc' }}
+          />
+        </React.StrictMode>
+      );
+      expect(screen.getByTestId('is-playing').textContent).toBe('PAUSED');
+      expect(screen.getByTestId('current-step').textContent).toBe('0');
+
+      // Switch away to Lomuto Quick Sort: cancels pending playback cleanly
+      rerender(
+        <React.StrictMode>
+          <TestWorkspace adapter={quickSortLomutoAdapter} initialInput={[38, 27, 43, 3]} />
         </React.StrictMode>
       );
       expect(screen.getByTestId('is-playing').textContent).toBe('PAUSED');

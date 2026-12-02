@@ -12,7 +12,7 @@ This document outlines the phased milestone roadmap for AlgoLens from foundation
 |---|---|---|---|
 | **Phase 00** | **Project Foundation, UI Architecture & Visualization Engine** | Core Infrastructure | **COMPLETED** |
 | **Phase 00.1** | **Security Hardening, Dependency Stabilization & Offline Monaco** | Zero Vulnerability Hardening | **COMPLETED** |
-| **Phase 01** | **Sorting Foundations** | Comparison-based sorting & stability | **IN PROGRESS** (Phase 01.1–01.4.2 Completed) |
+| **Phase 01** | **Sorting Foundations** | Comparison-based sorting & stability | **IN PROGRESS** (Phase 01.1–01.4.3 Completed) |
 | Phase 02 | Sequences & Searching | Searching, two-pointers, sliding window | Planned |
 | Phase 03 | Pointer-Based Structures | Linked lists, stacks, queues | Planned |
 | Phase 04 | Trees & Hierarchical Structures | BST, AVL trees, traversals, hashing | Planned |
@@ -40,13 +40,13 @@ This document outlines the phased milestone roadmap for AlgoLens from foundation
   - Human-written C reference verbatim, candidate tracking with distinct cyan styling and star symbol, self-swap avoidance, $n(n - 1) / 2$ comparison invariant, instability demonstration counterexample, and multi-algorithm workspace switching tabs.
 - **Phase 01.3 — Insertion Sort Implementation & Visualization (Completed - v0.4.0):**
   - Human-authored C reference verbatim (`implementations/c/insertion_sort.c`), temporary key extraction & logical hole visualization, rightward shift animation (`OperationType.SHIFT`, 0 swaps), inversion count invariant, identity-aware stability verification ($[4_A, 2_A, 4_B, 1, 2_B] \rightarrow [1, 2_A, 2_B, 4_A, 4_B]$), and multi-language line synchronization.
-- **Phase 01.4 — Divide-and-Conquer Sorting (In Progress):**
+- **Phase 01.4 — Divide-and-Conquer Sorting (Completed):**
   - **Phase 01.4.1 — Merge Sort (Completed - v0.5.0):**
     - Human-authored C reference verbatim (`implementations/c/merge_sort.c`), reusable recursive execution metadata (`CALL`, `RETURN`, `DIVIDE`, `ALLOCATE`, `COPY`, `MERGE`, `FREE`), interactive SVG recursion tree, live call stack panel, dynamic `L`/`R` auxiliary buffers, identity-aware stability verification ($[4_A, 2_A, 4_B, 1, 2_B]$), and multi-language line synchronization.
   - **Phase 01.4.2 — Quick Sort, Lomuto Partition (Completed - v0.6.0):**
     - Human-authored C reference verbatim (`implementations/c/quick_sort_lomuto.c`), last-element Lomuto partitioning (`<=` asc / `>=` desc), unconditional `swap(int *p, int *q)` with self-swap (`i == j`) accounting, pivot identity tracking, finalized-pivot exclusion, interactive partition state panel, skewed vs. balanced recursion tree & call stack visualization, demonstrable instability ($[2_A, 2_B, 1] \rightarrow [1, 2_B, 2_A]$), and multi-language line synchronization.
-  - **Phase 01.4.3 — Quick Sort, Hoare Partition (Planned):**
-    - Hoare two-pointer partitioning, pivot-crossing mechanics, and comparison with Lomuto partitioning.
+  - **Phase 01.4.3 — Quick Sort, Hoare Partition (Completed - v0.7.0):**
+    - Canonical C reference verbatim (`implementations/c/quick_sort_hoare.c`), stored first-element pivot, out-of-range pointer initialization (`i = low - 1`, `j = high + 1`), bidirectional strict scans (`<` / `>` asc, `>` / `<` desc), pointer-crossing boundary return (`j`), swap only when `i < j` (0 self-swaps), boundary-inclusive recursion (`[low..j]` and `[j + 1..high]`), scheme-aware `PartitionInfoPanel`, `QuickSortComparisonPanel` (Lomuto vs. Hoare), singleton-leaf recursion tree, and multi-language line synchronization.
 
 ### Phase 02 — Sequences & Searching
 - Linear Search vs. Binary Search visualizer with `low`, `mid`, `high` pointer markers.
