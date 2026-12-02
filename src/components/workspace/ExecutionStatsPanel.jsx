@@ -170,12 +170,35 @@ export function ExecutionStatsPanel({
             )}
             {custom.quickSortCalls !== undefined && (
               <>
-                <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
-                  <span className="text-[11px] text-[#8B949E]">Reads (Piv / Cmp / Swap)</span>
-                  <span className="font-mono font-bold text-xs text-indigo-300">
-                    {custom.pivotReads} / {custom.comparisonReads} / {custom.swapReads}
-                  </span>
-                </div>
+                {custom.leftComparisons !== undefined ? (
+                  <>
+                    <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                      <span className="text-[11px] text-[#8B949E]">Left / Right Comparisons</span>
+                      <span className="font-mono font-bold text-xs text-amber-300">
+                        {custom.leftComparisons} / {custom.rightComparisons}
+                      </span>
+                    </div>
+                    <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                      <span className="text-[11px] text-[#8B949E]">Crossing Checks</span>
+                      <span className="font-mono font-bold text-xs text-cyan-300">
+                        {custom.crossingChecks}
+                      </span>
+                    </div>
+                    <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                      <span className="text-[11px] text-[#8B949E]">Reads (Piv / Scan / Swap)</span>
+                      <span className="font-mono font-bold text-xs text-indigo-300">
+                        {custom.pivotReads} / {custom.scanComparisonReads} / {custom.swapReads}
+                      </span>
+                    </div>
+                  </>
+                ) : (
+                  <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                    <span className="text-[11px] text-[#8B949E]">Reads (Piv / Cmp / Swap)</span>
+                    <span className="font-mono font-bold text-xs text-indigo-300">
+                      {custom.pivotReads} / {custom.comparisonReads} / {custom.swapReads}
+                    </span>
+                  </div>
+                )}
                 <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
                   <span className="text-[11px] text-[#8B949E]">Swaps (Distinct / Self)</span>
                   <span className="font-mono font-bold text-xs text-pink-400">
@@ -200,12 +223,14 @@ export function ExecutionStatsPanel({
                     {custom.maxActiveQuickSortFrames} / {custom.maxRecursionDepth}
                   </span>
                 </div>
-                <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
-                  <span className="text-[11px] text-[#8B949E]">Pivots Placed / Finalized</span>
-                  <span className="font-mono font-bold text-xs text-purple-300">
-                    {custom.pivotPlacements} / {custom.finalizedPivotCount}
-                  </span>
-                </div>
+                {custom.pivotPlacements !== undefined && (
+                  <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                    <span className="text-[11px] text-[#8B949E]">Pivots Placed / Finalized</span>
+                    <span className="font-mono font-bold text-xs text-purple-300">
+                      {custom.pivotPlacements} / {custom.finalizedPivotCount}
+                    </span>
+                  </div>
+                )}
                 <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
                   <span className="text-[11px] text-[#8B949E]">Aux Array Allocations</span>
                   <span className="font-mono font-bold text-xs text-emerald-400">

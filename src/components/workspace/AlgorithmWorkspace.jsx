@@ -11,6 +11,7 @@ import { SourceCodePanel } from './SourceCodePanel.jsx';
 import { ExecutionStatsPanel } from './ExecutionStatsPanel.jsx';
 import { InputConfigPanel } from './InputConfigPanel.jsx';
 import { EducationalDetailsPanel } from './EducationalDetailsPanel.jsx';
+import { QuickSortComparisonPanel } from './QuickSortComparisonPanel.jsx';
 import { recordStoredActivity } from '../../services/storageService.js';
 import { AlertCircle, Info, Sparkles, Terminal } from 'lucide-react';
 
@@ -66,6 +67,7 @@ export function AlgorithmWorkspace({ adapter }) {
       case 'call':
       case 'divide':
       case 'copy':
+      case 'traverse':
         return 'bg-indigo-400/15 text-indigo-400 border-indigo-400/30';
       case 'write':
       case 'insert':
@@ -155,6 +157,16 @@ export function AlgorithmWorkspace({ adapter }) {
                 }`}
               >
                 Quick Sort (Lomuto)
+              </Link>
+              <Link
+                to="/workspace/sorting/quick-sort-hoare"
+                className={`px-3 py-1 rounded-md text-xs font-mono font-medium transition-colors ${
+                  adapter.id === 'quick-sort-hoare'
+                    ? 'bg-indigo-600 text-white font-bold shadow-xs'
+                    : 'text-[#8B949E] hover:text-[#E6EDF3] dark:hover:text-[#E6EDF3] light:hover:text-[#1F2328] hover:bg-[#1C2128]'
+                }`}
+              >
+                Quick Sort (Hoare)
               </Link>
             </div>
           )}
@@ -340,6 +352,7 @@ export function AlgorithmWorkspace({ adapter }) {
             codeMap={adapter.code}
             activeLine={currentFrame?.metadata?.codeLines || currentFrame?.codeLine}
             isDemonstration={adapter.isDemonstration}
+            isDescendingVariant={currentFrame?.metadata?.order === 'desc'}
           />
 
           {recursionMeta && (
@@ -367,6 +380,7 @@ export function AlgorithmWorkspace({ adapter }) {
               activeCallId={recursionMeta.activeCallId}
               maxDepthReached={recursionMeta.maxDepthReached}
               maxActiveFrames={recursionMeta.maxActiveFrames}
+              maxActiveQuickSortFrames={recursionMeta.maxActiveQuickSortFrames}
             />
             <RecursionTreeVisualizer
               tree={recursionMeta.tree}
@@ -390,6 +404,13 @@ export function AlgorithmWorkspace({ adapter }) {
           />
         </div>
       </div>
+
+      {/* Lomuto vs Hoare Educational Comparison Panel */}
+      {(adapter.id === 'quick-sort-lomuto' || adapter.id === 'quick-sort-hoare') && (
+        <QuickSortComparisonPanel
+          activeScheme={adapter.id === 'quick-sort-hoare' ? 'hoare' : 'lomuto'}
+        />
+      )}
 
       {/* Educational Concept Analysis & Walkthrough Panel */}
       {adapter.educationalDetails && (

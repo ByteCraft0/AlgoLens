@@ -23,6 +23,7 @@ export function SourceCodePanel({
   codeMap = {},
   activeLine = null,
   isDemonstration = false,
+  isDescendingVariant = false,
 }) {
   const { settings, updateSettings } = useSettings();
   const { isDark } = useTheme();
@@ -121,6 +122,15 @@ export function SourceCodePanel({
 
         {/* Panel Actions */}
         <div className="flex items-center space-x-1">
+          {isDescendingVariant && (
+            <span
+              data-testid="descending-variant-badge"
+              className="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] font-mono text-cyan-300 bg-cyan-500/10 border border-cyan-500/25 mr-1"
+              title="Visualization is running in descending educational variant; source displays canonical ascending implementation."
+            >
+              Asc Source • Desc Variant
+            </span>
+          )}
           {isDemonstration && (
             <span className="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] font-mono text-amber-400 bg-amber-400/10 border border-amber-400/20 mr-1">
               Example Harness

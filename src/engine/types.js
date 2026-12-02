@@ -64,7 +64,8 @@ export const OperationType = {
  * @property {boolean} [isEmptyRange] - Whether this node represents an empty range (left > right).
  * @property {number|null} [pivotValue] - Selected pivot value for partition-based nodes.
  * @property {string} [pivotTag] - Optional duplicate identity tag for the pivot.
- * @property {number|null} [partitionIndex] - Returned partition index once known.
+ * @property {number|null} [partitionIndex] - Returned partition index or boundary once known.
+ * @property {'lomuto'|'hoare'} [partitionScheme] - Partition scheme identifier when applicable.
  * @property {number[]} values - Current subarray values represented by this node.
  * @property {string[]|null} [tags] - Optional duplicate identity tags for elements in this subarray.
  */
@@ -75,18 +76,22 @@ export const OperationType = {
  * @property {'lomuto'|'hoare'} scheme - Partition scheme identifier.
  * @property {number|null} low - Inclusive active partition start index.
  * @property {number|null} high - Inclusive active partition end index.
- * @property {number|null} i - Boundary index of elements satisfying pivot comparison (may equal low - 1).
- * @property {number|null} j - Current scan pointer index.
- * @property {number|null} pivotValue - Value of the active pivot.
+ * @property {number|null} i - Left/boundary pointer index (may equal low - 1 initially).
+ * @property {number|null} j - Right/scan pointer index (may equal high + 1 initially in Hoare).
+ * @property {number|null} pivotValue - Stored value of the active pivot.
  * @property {string} [pivotTag] - Optional duplicate identity tag of the active pivot.
- * @property {number|null} pivotOriginIndex - Index where pivot was originally selected.
- * @property {number|null} pivotCurrentIndex - Current index of the pivot element (tracks identity during placement).
- * @property {number|null} partitionIndex - Returned final index of the pivot after partition completes.
- * @property {string} stage - Current partition stage ('idle'|'entry'|'pivot-select'|'init-pointers'|'compare'|'advance-i'|'swap'|'final-pivot-swap'|'partition-return'|'complete').
+ * @property {number|null} pivotOriginIndex - Index where pivot was originally captured.
+ * @property {number|null} pivotCurrentIndex - Current index of the original pivot element (tracks identity during swaps).
+ * @property {number|null} partitionIndex - Returned pivot index (Lomuto) or split boundary j (Hoare).
+ * @property {'left'|'right'|'crossing'|'swap'|null} [scanDirection] - Active scan direction in bidirectional partitioning.
+ * @property {number|null} [leftEstablishedEnd] - Inclusive end index of established left partition region.
+ * @property {number|null} [rightEstablishedStart] - Inclusive start index of established right partition region.
+ * @property {{ i: number, j: number, crossed: boolean }|null} [crossingCheck] - Latest Hoare pointer-crossing evaluation.
+ * @property {string} stage - Current partition stage.
  * @property {'asc'|'desc'} order - Active sorting direction.
- * @property {{ index: number, value: number, tag: string, satisfied: boolean, operator: string }|null} comparison - Latest comparison evaluation.
- * @property {{ leftIndex: number, rightIndex: number, leftValue: number, rightValue: number, isSelfSwap: boolean, isFinalPlacement: boolean }|null} activeSwap - Active swap operands.
- * @property {number[]} finalizedPivotIndices - Indices of pivots finalized so far.
+ * @property {{ index: number, value: number, tag: string, satisfied: boolean, operator: string, side?: 'left'|'right' }|null} comparison - Latest comparison evaluation.
+ * @property {{ leftIndex: number, rightIndex: number, leftValue: number, rightValue: number, leftTag?: string, rightTag?: string, isSelfSwap: boolean, isFinalPlacement: boolean }|null} activeSwap - Active swap operands.
+ * @property {number[]} finalizedPivotIndices - Indices of finalized pivots (always empty in Hoare).
  * @property {string} invariantNote - Concise synchronized explanation of the partition invariant.
  */
 

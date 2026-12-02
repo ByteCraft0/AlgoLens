@@ -25,6 +25,7 @@ export function ArrayVisualizer({
   const insertion = metadata?.insertion || null;
   const mergeMeta = metadata?.merge || null;
   const partitionMeta = metadata?.partition || null;
+  const isHoarePartition = partitionMeta?.scheme === 'hoare';
   const activeBoundaries = metadata?.recursion?.activeBoundaries || null;
   const elementTags = Array.isArray(metadata?.elementTags) ? metadata.elementTags : null;
 
@@ -258,20 +259,42 @@ export function ArrayVisualizer({
                 data-testid="partition-pivot-badge"
                 className="px-2 py-0.5 rounded bg-purple-500/15 border border-purple-500/30 text-purple-300 text-[11px]"
               >
-                Pivot: {partitionMeta.pivotValue}
-                {partitionMeta.pivotTag || ''} @ [{partitionMeta.pivotCurrentIndex}]
+                {isHoarePartition ? 'Stored Pivot: ' : 'Pivot: '}
+                {partitionMeta.pivotValue}
+                {partitionMeta.pivotTag || ''}
+                {isHoarePartition
+                  ? ` (elem @ [${partitionMeta.pivotCurrentIndex}])`
+                  : ` @ [${partitionMeta.pivotCurrentIndex}]`}
               </span>
             )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-[11px]">
+            {isHoarePartition && partitionMeta.scanDirection && (
+              <span
+                data-testid="hoare-scan-direction"
+                className="px-1.5 py-0.5 rounded bg-indigo-500/15 border border-indigo-500/30 text-indigo-300"
+              >
+                {partitionMeta.scanDirection === 'left'
+                  ? 'Scan →'
+                  : partitionMeta.scanDirection === 'right'
+                    ? '← Scan'
+                    : partitionMeta.scanDirection === 'crossing'
+                      ? 'Check i >= j'
+                      : 'Swap'}
+              </span>
+            )}
             {partitionMeta.i !== null && partitionMeta.i !== undefined && (
               <span
                 data-testid="partition-i-badge"
                 className="px-1.5 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30 text-cyan-300"
               >
                 i={partitionMeta.i}
-                {partitionMeta.i < partitionMeta.low ? ' (empty)' : ''}
+                {partitionMeta.i < partitionMeta.low
+                  ? isHoarePartition
+                    ? ' (outside)'
+                    : ' (empty)'
+                  : ''}
               </span>
             )}
             {partitionMeta.j !== null && partitionMeta.j !== undefined && (
@@ -280,14 +303,17 @@ export function ArrayVisualizer({
                 className="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300"
               >
                 j={partitionMeta.j}
+                {isHoarePartition && partitionMeta.j > partitionMeta.high ? ' (outside)' : ''}
               </span>
             )}
             {partitionMeta.partitionIndex !== null && partitionMeta.partitionIndex !== undefined && (
               <span
-                data-testid="partition-pi-badge"
+                data-testid={isHoarePartition ? 'hoare-boundary-badge' : 'partition-pi-badge'}
                 className="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300"
               >
-                pi=[{partitionMeta.partitionIndex}]
+                {isHoarePartition
+                  ? `bound=[${partitionMeta.partitionIndex}]`
+                  : `pi=[${partitionMeta.partitionIndex}]`}
               </span>
             )}
           </div>
@@ -433,6 +459,7 @@ export function ArrayVisualizer({
               if (rangeLow === null || rangeHigh === null || rangeLow > rangeHigh) return null;
 
               const hasPartitionI =
+                !isHoarePartition &&
                 partitionMeta.i !== null &&
                 partitionMeta.i !== undefined &&
                 partitionMeta.low !== null &&
@@ -442,6 +469,25 @@ export function ArrayVisualizer({
                   ? paddingX + partitionMeta.low * availableWidthPerBar - 4
                   : paddingX + (partitionMeta.i + 1) * availableWidthPerBar
                 : null;
+
+              const hoareIOutside =
+                isHoarePartition &&
+                partitionMeta.low !== null &&
+                partitionMeta.i !== null &&
+                partitionMeta.i !== undefined &&
+                partitionMeta.i < partitionMeta.low;
+              const hoareJOutside =
+                isHoarePartition &&
+                partitionMeta.high !== null &&
+                partitionMeta.j !== null &&
+                partitionMeta.j !== undefined &&
+                partitionMeta.j > partitionMeta.high;
+              const hoareBoundaryIdx =
+                isHoarePartition && partitionMeta.partitionIndex !== null && partitionMeta.partitionIndex !== undefined
+                  ? partitionMeta.partitionIndex
+                  : isHoarePartition && partitionMeta.crossingCheck?.crossed
+                    ? partitionMeta.crossingCheck.j
+                    : null;
 
               return (
                 <g data-testid="partition-subarray-bracket">
@@ -475,7 +521,7 @@ export function ArrayVisualizer({
                     high={rangeHigh}
                   </text>
 
-                  {/* Safe i boundary marker (represents i = low - 1 outside array range safely) */}
+                  {/* Safe i boundary marker (Lomuto) */}
                   {iBoundaryX !== null && (
                     <g data-testid="partition-i-boundary">
                       <line
@@ -495,6 +541,97 @@ export function ArrayVisualizer({
                         className="text-[9px] font-mono font-bold fill-cyan-400"
                       >
                         i={partitionMeta.i}
+                      </text>
+                    </g>
+                  )}
+
+                  {/* Safe Hoare out-of-range pointer markers (i = low - 1, j = high + 1) */}
+                  {hoareIOutside && (
+                    <g data-testid="hoare-i-outside">
+                      <line
+                        x1={paddingX + partitionMeta.low * availableWidthPerBar - 4}
+                        y1={paddingTop - 16}
+                        x2={paddingX + partitionMeta.low * availableWidthPerBar - 4}
+                        y2={svgHeight - paddingBottom + 12}
+                        stroke="#22D3EE"
+                        strokeWidth="1.5"
+                        strokeDasharray="3 3"
+                      />
+                      <text
+                        x={Math.max(8, paddingX + partitionMeta.low * availableWidthPerBar - 6)}
+                        y={svgHeight - 3}
+                        textAnchor="end"
+                        className="text-[9px] font-mono font-bold fill-cyan-400"
+                      >
+                        i={partitionMeta.i}→
+                      </text>
+                    </g>
+                  )}
+                  {hoareJOutside && (
+                    <g data-testid="hoare-j-outside">
+                      <line
+                        x1={paddingX + (partitionMeta.high + 1) * availableWidthPerBar + 4}
+                        y1={paddingTop - 16}
+                        x2={paddingX + (partitionMeta.high + 1) * availableWidthPerBar + 4}
+                        y2={svgHeight - paddingBottom + 12}
+                        stroke="#FBBF24"
+                        strokeWidth="1.5"
+                        strokeDasharray="3 3"
+                      />
+                      <text
+                        x={Math.min(svgWidth - 8, paddingX + (partitionMeta.high + 1) * availableWidthPerBar + 6)}
+                        y={svgHeight - 3}
+                        textAnchor="start"
+                        className="text-[9px] font-mono font-bold fill-amber-400"
+                      >
+                        ←j={partitionMeta.j}
+                      </text>
+                    </g>
+                  )}
+
+                  {/* Hoare Crossing Termination & Boundary Divider between j and j+1 */}
+                  {hoareBoundaryIdx !== null && hoareBoundaryIdx < rangeHigh && (
+                    <g data-testid="hoare-boundary-line">
+                      <line
+                        x1={paddingX + (hoareBoundaryIdx + 1) * availableWidthPerBar}
+                        y1={paddingTop - 22}
+                        x2={paddingX + (hoareBoundaryIdx + 1) * availableWidthPerBar}
+                        y2={svgHeight - paddingBottom + 12}
+                        stroke="#34D399"
+                        strokeWidth="2"
+                        strokeDasharray="4 3"
+                      />
+                      <text
+                        x={paddingX + (hoareBoundaryIdx + 1) * availableWidthPerBar}
+                        y={paddingTop - 30}
+                        textAnchor="middle"
+                        className="text-[9px] font-mono font-bold fill-emerald-400"
+                      >
+                        {partitionMeta.crossingCheck?.crossed
+                          ? `crossed i≥j | bound=${hoareBoundaryIdx}`
+                          : `bound j=${hoareBoundaryIdx} | ${hoareBoundaryIdx + 1}`}
+                      </text>
+                    </g>
+                  )}
+                  {isHoarePartition && partitionMeta.crossingCheck?.crossed && (
+                    <g data-testid="hoare-crossing-indicator">
+                      <rect
+                        x={svgWidth / 2 - 68}
+                        y={4}
+                        width="136"
+                        height="16"
+                        rx="4"
+                        fill="#052E16"
+                        stroke="#34D399"
+                        strokeWidth="1"
+                      />
+                      <text
+                        x={svgWidth / 2}
+                        y={15}
+                        textAnchor="middle"
+                        className="text-[9px] font-mono font-bold fill-emerald-300"
+                      >
+                        {`Pointers Crossed: i(${partitionMeta.crossingCheck.i}) ≥ j(${partitionMeta.crossingCheck.j})`}
                       </text>
                     </g>
                   )}
@@ -558,17 +695,28 @@ export function ArrayVisualizer({
               idx >= activeBoundaries.left &&
               idx <= activeBoundaries.right;
             const isPartitionCompare =
-              partitionMeta && partitionMeta.stage === 'compare' && partitionMeta.j === idx;
+              !isHoarePartition && partitionMeta && partitionMeta.stage === 'compare' && partitionMeta.j === idx;
             const isSelfSwapBar =
-              partitionMeta?.activeSwap?.isSelfSwap && partitionMeta.activeSwap.leftIndex === idx;
+              !isHoarePartition &&
+              partitionMeta?.activeSwap?.isSelfSwap &&
+              partitionMeta.activeSwap.leftIndex === idx;
             const isActivePivot =
+              !isHoarePartition &&
               partitionMeta &&
               partitionMeta.pivotCurrentIndex === idx &&
               !(partitionMeta.finalizedPivotIndices || []).includes(idx) &&
               partitionMeta.stage !== 'complete';
+            const isHoareOriginalPivotElem =
+              isHoarePartition &&
+              inPartitionRange &&
+              partitionMeta.pivotCurrentIndex === idx &&
+              partitionMeta.stage !== 'complete';
             const isFinalizedPivot =
-              partitionMeta && (partitionMeta.finalizedPivotIndices || []).includes(idx);
+              !isHoarePartition &&
+              partitionMeta &&
+              (partitionMeta.finalizedPivotIndices || []).includes(idx);
             const isPartitionSatisfied =
+              !isHoarePartition &&
               inPartitionRange &&
               !isPartitionCompare &&
               !isActivePivot &&
@@ -576,6 +724,7 @@ export function ArrayVisualizer({
               partitionMeta.i !== undefined &&
               idx <= partitionMeta.i;
             const isPartitionUnsatisfied =
+              !isHoarePartition &&
               inPartitionRange &&
               !isPartitionCompare &&
               !isActivePivot &&
@@ -585,6 +734,23 @@ export function ArrayVisualizer({
               partitionMeta.j !== undefined &&
               idx > partitionMeta.i &&
               idx < partitionMeta.j;
+            const isHoareEstablishedLeft =
+              isHoarePartition &&
+              inPartitionRange &&
+              partitionMeta.leftEstablishedEnd !== null &&
+              partitionMeta.leftEstablishedEnd !== undefined &&
+              idx <= partitionMeta.leftEstablishedEnd;
+            const isHoareEstablishedRight =
+              isHoarePartition &&
+              inPartitionRange &&
+              partitionMeta.rightEstablishedStart !== null &&
+              partitionMeta.rightEstablishedStart !== undefined &&
+              idx >= partitionMeta.rightEstablishedStart;
+            const isHoareUnclassified =
+              isHoarePartition &&
+              inPartitionRange &&
+              !isHoareEstablishedLeft &&
+              !isHoareEstablishedRight;
             const isOutsideActivePartition =
               partitionMeta &&
               partitionMeta.stage !== 'complete' &&
@@ -707,14 +873,22 @@ export function ArrayVisualizer({
               fillColor = '#34D399'; // Success / Sorted prefix emerald
               strokeColor = '#10B981';
               accessibilityBadge = '✓';
-            } else if (isPartitionSatisfied) {
-              fillColor = '#22D3EE'; // Satisfies pivot predicate (<= or >=)
+            } else if (isPartitionSatisfied || isHoareEstablishedLeft) {
+              fillColor = '#22D3EE'; // Satisfies left invariant (<= or >=)
               strokeColor = '#06B6D4';
               accessibilityBadge = partitionMeta?.order === 'desc' ? '≥' : '≤';
             } else if (isPartitionUnsatisfied) {
               fillColor = '#818CF8'; // Processed, does not satisfy (> or <)
               strokeColor = '#6366F1';
               accessibilityBadge = partitionMeta?.order === 'desc' ? '<' : '>';
+            } else if (isHoareEstablishedRight) {
+              fillColor = '#818CF8'; // Established Hoare right (>= or <=)
+              strokeColor = '#6366F1';
+              accessibilityBadge = partitionMeta?.order === 'desc' ? '≤' : '≥';
+            } else if (isHoareUnclassified) {
+              fillColor = '#2D333B';
+              strokeColor = '#6366F1';
+              accessibilityBadge = '●';
             } else if (isMergeCopySrc) {
               fillColor = '#818CF8'; // Copied to temp buffer
               strokeColor = '#6366F1';
@@ -836,6 +1010,7 @@ export function ArrayVisualizer({
                       </text>
                     )}
                     {partitionMeta &&
+                      !isHoarePartition &&
                       partitionMeta.stage !== 'complete' &&
                       (partitionMeta.j === idx ||
                         partitionMeta.pivotCurrentIndex === idx ||
@@ -860,6 +1035,39 @@ export function ArrayVisualizer({
                               : partitionMeta.j === idx
                                 ? '▲j'
                                 : '▲P'}
+                        </text>
+                      )}
+                    {isHoarePartition &&
+                      partitionMeta.stage !== 'complete' &&
+                      (partitionMeta.i === idx ||
+                        partitionMeta.j === idx ||
+                        isHoareOriginalPivotElem) && (
+                        <text
+                          x={x + barWidth / 2}
+                          y={svgHeight - 3}
+                          textAnchor="middle"
+                          data-testid={`hoare-pointer-marker-${idx}`}
+                          className={`text-[9px] font-mono font-bold ${
+                            partitionMeta.i === idx && partitionMeta.j === idx
+                              ? 'fill-emerald-400'
+                              : partitionMeta.i === idx
+                                ? 'fill-cyan-400'
+                                : partitionMeta.j === idx
+                                  ? 'fill-amber-400'
+                                  : 'fill-purple-400'
+                          }`}
+                        >
+                          {(() => {
+                            const parts = [];
+                            if (partitionMeta.i === idx && partitionMeta.j === idx) {
+                              parts.push('i⇄j');
+                            } else {
+                              if (partitionMeta.i === idx) parts.push('i→');
+                              if (partitionMeta.j === idx) parts.push('←j');
+                            }
+                            if (isHoareOriginalPivotElem) parts.push('P₀');
+                            return parts.join(' ');
+                          })()}
                         </text>
                       )}
                   </g>
@@ -947,6 +1155,59 @@ export function ArrayVisualizer({
                 ↓
               </span>
               <span className="text-[#8B949E] text-[11px]">Write-Back</span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-emerald-400 border border-emerald-500 flex items-center justify-center text-[8px] font-bold text-black">
+                ✓
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Sorted</span>
+            </div>
+          </div>
+        ) : isHoarePartition ? (
+          <div className="flex flex-wrap items-center gap-3.5">
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-[#1C2128] border border-[#30363D] inline-block opacity-60" />
+              <span className="text-[#8B949E] text-[11px]">Outside Range</span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-cyan-400 border border-cyan-500 flex items-center justify-center text-[8px] font-bold text-black">
+                {partitionMeta.order === 'desc' ? '≥' : '≤'}
+              </span>
+              <span className="text-[#8B949E] text-[11px]">
+                Est. Left ({partitionMeta.order === 'desc' ? '≥' : '≤'} piv)
+              </span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-indigo-400 border border-indigo-500 flex items-center justify-center text-[8px] font-bold text-black">
+                {partitionMeta.order === 'desc' ? '≤' : '≥'}
+              </span>
+              <span className="text-[#8B949E] text-[11px]">
+                Est. Right ({partitionMeta.order === 'desc' ? '≤' : '≥'} piv)
+              </span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-[#2D333B] border border-indigo-500 flex items-center justify-center text-[8px] font-bold text-white">
+                ●
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Unclassified</span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-amber-400 border border-amber-500 flex items-center justify-center text-[8px] font-bold text-black">
+                ?
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Comparing</span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-pink-400 border border-pink-500 flex items-center justify-center text-[8px] font-bold text-black">
+                ⇄
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Swap (i &lt; j)</span>
             </div>
 
             <div className="flex items-center space-x-1.5">

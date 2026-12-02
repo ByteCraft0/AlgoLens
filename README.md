@@ -9,7 +9,7 @@ An interactive educational platform designed to help computer science students u
 
 [![CI](https://github.com/ByteCraft0/AlgoLens/actions/workflows/ci.yml/badge.svg)](https://github.com/ByteCraft0/AlgoLens/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-indigo.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-194%20passed-emerald.svg)](docs/PHASE_01_4_2_QUICK_SORT_LOMUTO_REPORT.md)
+[![Tests](https://img.shields.io/badge/Tests-208%20passed-emerald.svg)](docs/PHASE_01_4_3_QUICK_SORT_HOARE_REPORT.md)
 [![Vite](https://img.shields.io/badge/Vite-6.0-purple.svg)](https://vitejs.dev)
 [![React](https://img.shields.io/badge/React-18.3-blue.svg)](https://react.dev)
 
@@ -31,13 +31,13 @@ AlgoLens is built from first principles to be more than a simple sorting visuali
 
 ## Current Development Milestone
 
-**Phase 01.4.2: Quick Sort (Lomuto Partition) Implementation & Partition Visualization** (Implementation Complete — Pending Manual Acceptance — Version 0.6.0)
+**Phase 01.4.3: Quick Sort (Hoare Partition) & Partition Scheme Comparison** (Implementation Complete — Pending Manual Acceptance — Version 0.7.0)
 
-AlgoLens has implemented Quick Sort (Lomuto Partition) on top of the reusable recursive visualization infrastructure:
-- **Human-Led C Reference:** Preserves `implementations/c/quick_sort_lomuto.c` verbatim (SHA-256 verified), compiled with `-std=c99 -Wall -Wextra -Wpedantic -Werror` (output: `Sorted array: 3 9 10 27 38 43 82`).
-- **In-Place Lomuto Partitioning & Reused Recursive Architecture:** Extends `recursionUtils.js`, `RecursionTreeVisualizer`, `CallStackPanel`, and `ArrayVisualizer` with `PartitionInfoPanel`, tracking `[low..i]`, `[i+1..j-1]`, `[j..high-1]`, active/finalized pivots, empty-range & singleton base cases, and skewed worst-case trees without Merge Sort `L`/`R` auxiliary buffers.
-- **Unconditional Swap & Self-Swap Accounting:** Distinguishes distinct-index exchanges from `i == j` self-swaps (`swap(&arr[i], &arr[j])`) with 2 logical reads and 2 logical writes per call and `0` dynamic auxiliary array allocations.
-- **Exact Reference Metrics & Instability:** Default input `[38, 27, 43, 3, 9, 82, 10]` executes 9 `quickSort` calls, 4 partitions, 5 base cases (3 singleton, 2 empty), peak 4 `quickSort` frames (max depth 3), 11 comparisons, 9 swap calls (5 distinct, 4 self-swaps), 33 logical reads (4 pivot, 11 comparison, 18 swap), and 18 logical writes. Demonstrates instability on `[2A, 2B, 1] → [1, 2B, 2A]`.
+AlgoLens completes the Divide-and-Conquer Sorting subdivision (`Phase 01.4`) with Quick Sort (Hoare Partition):
+- **Canonical C Reference:** Preserves `implementations/c/quick_sort_hoare.c` verbatim (SHA-256 verified), compiled with `-std=c99 -Wall -Wextra -Werror -pedantic` (output: `Sorted array: 3 9 10 27 38 43 82`).
+- **Bidirectional Hoare Partitioning:** Captures first element `arr[low]` as a constant stored pivot value, initializes `i = low - 1` and `j = high + 1` safely outside bounds, scans inward with strict comparisons (`<` / `>` ascending; `>` / `<` descending), swaps only when `i < j` (`0` self-swaps), returns boundary `j` upon `i >= j` without finalizing a pivot slot, and recurses on `[low..j]` and `[j + 1..high]`.
+- **Scheme-Aware Visualization & Comparison:** Extends `ArrayVisualizer`, `PartitionInfoPanel`, `RecursionTreeVisualizer`, and `CallStackPanel` for Hoare mode alongside `QuickSortComparisonPanel` comparing Lomuto vs. Hoare concepts and canonical default-input metrics.
+- **Exact Reference Metrics & Instability:** Default input `[38, 27, 43, 3, 9, 82, 10]` executes 13 `quickSort` calls, 6 partitions, 7 singleton base cases, peak 4 `quickSort` frames (depth 3), 31 comparisons (15L / 16R), 13 pointer-crossing checks, 7 swaps (7 distinct / 0 self-swaps), 51 logical reads, 14 logical writes, and 0 auxiliary array allocations. Demonstrates instability on `[2A, 2B, 1] → [1, 2B, 2A]`.
 - **Multi-Language Presentation:** Locally bundled Monaco Editor displaying aligned C, C++, JavaScript, Python, and Java implementations with accurate per-language line synchronization.
 
 ---

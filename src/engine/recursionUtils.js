@@ -64,6 +64,7 @@ export function clonePartitionState(partition) {
   return {
     ...partition,
     comparison: partition.comparison ? { ...partition.comparison } : null,
+    crossingCheck: partition.crossingCheck ? { ...partition.crossingCheck } : null,
     activeSwap: partition.activeSwap ? { ...partition.activeSwap } : null,
     finalizedPivotIndices: Array.isArray(partition.finalizedPivotIndices)
       ? [...partition.finalizedPivotIndices]

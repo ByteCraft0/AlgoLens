@@ -17,6 +17,7 @@ import { selectionSortAdapter } from './algorithms/sorting/selectionSortAdapter.
 import { insertionSortAdapter } from './algorithms/sorting/insertionSortAdapter.js';
 import { mergeSortAdapter } from './algorithms/sorting/mergeSortAdapter.js';
 import { quickSortLomutoAdapter } from './algorithms/sorting/quickSortLomutoAdapter.js';
+import { quickSortHoareAdapter } from './algorithms/sorting/quickSortHoareAdapter.js';
 
 export function App() {
   return (
@@ -81,6 +82,10 @@ export function App() {
               <Route
                 path="/workspace/sorting/quick-sort-lomuto"
                 element={<AlgorithmWorkspace adapter={quickSortLomutoAdapter} />}
+              />
+              <Route
+                path="/workspace/sorting/quick-sort-hoare"
+                element={<AlgorithmWorkspace adapter={quickSortHoareAdapter} />}
               />
 
               {/* Linear Data Structures */}

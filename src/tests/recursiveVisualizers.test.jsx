@@ -9,8 +9,10 @@ import { AuxiliaryArraysPanel } from '../visualizers/AuxiliaryArraysPanel.jsx';
 import { ArrayVisualizer } from '../visualizers/ArrayVisualizer.jsx';
 import { AlgorithmWorkspace } from '../components/workspace/AlgorithmWorkspace.jsx';
 import { PartitionInfoPanel } from '../visualizers/PartitionInfoPanel.jsx';
+import { QuickSortComparisonPanel } from '../components/workspace/QuickSortComparisonPanel.jsx';
 import { mergeSortAdapter } from '../algorithms/sorting/mergeSortAdapter.js';
 import { quickSortLomutoAdapter } from '../algorithms/sorting/quickSortLomutoAdapter.js';
+import { quickSortHoareAdapter } from '../algorithms/sorting/quickSortHoareAdapter.js';
 import { bubbleSortAdapter } from '../algorithms/sorting/bubbleSortAdapter.js';
 import { validateFrames } from '../engine/frameValidator.js';
 import { OperationType } from '../engine/types.js';
@@ -271,6 +273,105 @@ describe('Recursive Visualizers & Merge Sort Workspace UI', () => {
     fireEvent.click(nextBtn);
     fireEvent.click(restartBtn);
     expect(screen.getAllByTestId('call-stack-empty').length).toBeGreaterThan(0);
+
+    localStorage.removeItem('algolens_settings_v1');
+    document.documentElement.classList.remove('reduced-motion');
+
+    await waitFor(() => {
+      expect(screen.queryByText(/Loading code presentation engine/i)).not.toBeInTheDocument();
+    });
+  });
+
+  it('renders Hoare out-of-range pointers, crossing boundary, PartitionInfoPanel, ComparisonPanel, and Workspace controls', async () => {
+    localStorage.setItem(
+      'algolens_settings_v1',
+      JSON.stringify({ reducedMotion: true, showLabels: true, showIndices: true })
+    );
+
+    const frames = validateFrames(
+      quickSortHoareAdapter.generateFrames([38, 27, 43, 3, 9, 82, 10])
+    );
+    const initPtrFrame = frames.find((f) => f.metadata.partition.stage === 'init-pointers');
+    const crossingFrame = frames.find(
+      (f) => f.metadata.partition.stage === 'crossing-check' && f.metadata.partition.crossingCheck?.crossed
+    );
+
+    const { rerender } = renderWithProviders(
+      <div>
+        <ArrayVisualizer
+          state={initPtrFrame.state}
+          activeIds={initPtrFrame.activeIds}
+          comparisonIds={initPtrFrame.comparisonIds}
+          modifiedIds={initPtrFrame.modifiedIds}
+          finalizedIds={initPtrFrame.finalizedIds}
+          operationType={initPtrFrame.operationType}
+          metadata={initPtrFrame.metadata}
+        />
+        <PartitionInfoPanel partition={initPtrFrame.metadata.partition} />
+      </div>
+    );
+
+    expect(document.documentElement.classList.contains('reduced-motion')).toBe(true);
+    expect(screen.getByTestId('hoare-i-outside')).toBeInTheDocument();
+    expect(screen.getByTestId('hoare-j-outside')).toBeInTheDocument();
+    expect(screen.getByText('Hoare Partition State')).toBeInTheDocument();
+
+    rerender(
+      <ThemeProvider>
+        <SettingsProvider>
+          <MemoryRouter>
+            <div>
+              <ArrayVisualizer
+                state={crossingFrame.state}
+                activeIds={crossingFrame.activeIds}
+                comparisonIds={crossingFrame.comparisonIds}
+                modifiedIds={crossingFrame.modifiedIds}
+                finalizedIds={crossingFrame.finalizedIds}
+                operationType={crossingFrame.operationType}
+                metadata={crossingFrame.metadata}
+              />
+              <PartitionInfoPanel partition={crossingFrame.metadata.partition} />
+            </div>
+          </MemoryRouter>
+        </SettingsProvider>
+      </ThemeProvider>
+    );
+
+    expect(screen.getByTestId('hoare-crossing-indicator')).toBeInTheDocument();
+    expect(screen.getByTestId('hoare-boundary-line')).toBeInTheDocument();
+    expect(screen.getByTestId('hoare-crossing-detail')).toBeInTheDocument();
+
+    rerender(
+      <ThemeProvider>
+        <SettingsProvider>
+          <MemoryRouter>
+            <AlgorithmWorkspace adapter={quickSortHoareAdapter} />
+          </MemoryRouter>
+        </SettingsProvider>
+      </ThemeProvider>
+    );
+
+    expect(screen.getByRole('heading', { name: 'Quick Sort (Hoare Partition)' })).toBeInTheDocument();
+    expect(screen.getByTestId('quicksort-comparison-panel')).toBeInTheDocument();
+    expect(screen.getByTestId('quicksort-metrics-comparison-table')).toBeInTheDocument();
+    expect(screen.queryByTestId('aux-arrays-idle')).not.toBeInTheDocument();
+
+    // Switch to descending order via Desc button and check educational variant notice
+    fireEvent.click(screen.getByRole('button', { name: /desc/i }));
+    expect(screen.getByTestId('descending-variant-badge')).toBeInTheDocument();
+
+    // Standalone comparison panel check
+    rerender(
+      <ThemeProvider>
+        <SettingsProvider>
+          <MemoryRouter>
+            <QuickSortComparisonPanel activeScheme="hoare" />
+          </MemoryRouter>
+        </SettingsProvider>
+      </ThemeProvider>
+    );
+    expect(screen.getByText('31')).toBeInTheDocument();
+    expect(screen.getByText('11')).toBeInTheDocument();
 
     localStorage.removeItem('algolens_settings_v1');
     document.documentElement.classList.remove('reduced-motion');

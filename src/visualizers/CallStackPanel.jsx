@@ -22,8 +22,19 @@ export function CallStackPanel({
   const getStageBadgeClass = (stage, fnName) => {
     if (stage === 'base-case') return 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
     if (stage === 'pivot') return 'bg-purple-500/15 text-purple-300 border-purple-500/30';
-    if (stage === 'compare') return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
-    if (stage === 'swap' || stage === 'self-swap' || stage === 'final-pivot-swap')
+    if (
+      stage === 'compare' ||
+      stage === 'left-compare' ||
+      stage === 'right-compare' ||
+      stage === 'crossing-check'
+    )
+      return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+    if (
+      stage === 'swap' ||
+      stage === 'swap-prep' ||
+      stage === 'self-swap' ||
+      stage === 'final-pivot-swap'
+    )
       return 'bg-pink-500/15 text-pink-300 border-pink-500/30';
     if (stage === 'free') return 'bg-rose-500/15 text-rose-300 border-rose-500/30';
     if (stage === 'return') return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
@@ -126,7 +137,9 @@ export function CallStackPanel({
                     </span>
                     <span className="text-[#8B949E]">
                       {isSwapFn
-                        ? `(${frame.locals?.p || frame.left}, ${frame.locals?.q || frame.right})`
+                        ? `(${frame.locals?.p || frame.locals?.a || frame.left}, ${
+                            frame.locals?.q || frame.locals?.b || frame.right
+                          })`
                         : isQsFamily
                           ? `(low=${frame.left}, high=${frame.right}${
                               frame.mid !== null && frame.mid !== undefined ? `, pi=${frame.mid}` : ''

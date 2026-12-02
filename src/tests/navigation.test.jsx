@@ -8,7 +8,7 @@ describe('Application Shell & Route Navigation', () => {
     render(<App />);
 
     expect(screen.getByRole('heading', { name: /Visualize\. Understand\. Implement\./i })).toBeInTheDocument();
-    expect(screen.getByText(/Phase 01\.4\.2: Quick Sort \(Lomuto Partition\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Phase 01\.4\.3: Quick Sort \(Hoare Partition\)/i)).toBeInTheDocument();
   });
 
   it('navigates to Roadmap page', async () => {
@@ -95,6 +95,26 @@ describe('Application Shell & Route Navigation', () => {
     expect(screen.getAllByTestId('call-stack-panel').length).toBeGreaterThan(0);
     expect(
       screen.getByText(/Educational Analysis & Concept Deep Dive: Quick Sort \(Lomuto Partition\)/i)
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByText(/Loading code presentation engine/i)).not.toBeInTheDocument();
+    });
+  });
+
+  it('navigates to Sorting Workspace (Quick Sort Hoare)', async () => {
+    window.location.hash = '#/workspace/sorting/quick-sort-hoare';
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: 'Quick Sort (Hoare Partition)' })).toBeInTheDocument();
+    expect(screen.getByText(/Sorting • Divide & Conquer Sorts/i)).toBeInTheDocument();
+    expect(screen.getByTestId('partition-subarray-bar')).toBeInTheDocument();
+    expect(screen.getByTestId('partition-info-panel')).toBeInTheDocument();
+    expect(screen.getByTestId('quicksort-comparison-panel')).toBeInTheDocument();
+    expect(screen.queryByTestId('aux-arrays-idle')).not.toBeInTheDocument();
+    expect(screen.getAllByTestId('recursion-tree-panel').length).toBeGreaterThan(0);
+    expect(screen.getAllByTestId('call-stack-panel').length).toBeGreaterThan(0);
+    expect(
+      screen.getByText(/Educational Analysis & Concept Deep Dive: Quick Sort \(Hoare Partition\)/i)
     ).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.queryByText(/Loading code presentation engine/i)).not.toBeInTheDocument();
