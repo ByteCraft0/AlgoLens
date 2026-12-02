@@ -20,9 +20,79 @@ export const OperationType = {
   TRAVERSE: 'traverse',
   INSERT: 'insert',
   DELETE: 'delete',
+  CALL: 'call',
+  RETURN: 'return',
+  DIVIDE: 'divide',
+  ALLOCATE: 'allocate',
+  COPY: 'copy',
+  MERGE: 'merge',
+  FREE: 'free',
   FINALIZE: 'finalize',
   COMPLETE: 'complete',
 };
+
+/**
+ * Call stack frame snapshot for recursive algorithms.
+ * Designed for reuse across Merge Sort, Quick Sort, tree traversals, and backtracking.
+ * @typedef {Object} RecursiveCallFrame
+ * @property {string} callId - Unique deterministic identifier for this function invocation.
+ * @property {string|null} parentCallId - Identifier of the parent call frame, or null for root.
+ * @property {string} functionName - Function name (e.g., 'mergeSort', 'merge', 'quickSort').
+ * @property {number} left - Inclusive left array boundary (or primary range start).
+ * @property {number|null} mid - Computed midpoint index when applicable, otherwise null.
+ * @property {number} right - Inclusive right array boundary (or primary range end).
+ * @property {number} depth - Zero-based recursion depth of this frame.
+ * @property {string} stage - Current execution stage within the function.
+ * @property {boolean} isBaseCase - Whether this invocation represents a recursive base case.
+ * @property {Record<string, any>} [locals] - Snapshot of local variables in this stack frame.
+ */
+
+/**
+ * Node snapshot within a reusable recursion tree visualization.
+ * @typedef {Object} RecursionTreeNode
+ * @property {string} id - Unique call identifier matching the corresponding RecursiveCallFrame.
+ * @property {string|null} parentId - Parent node identifier, or null for root.
+ * @property {string[]} childIds - Ordered child node identifiers.
+ * @property {'root'|'left'|'right'|string} branch - Branch role relative to parent.
+ * @property {string} functionName - Function name associated with this node.
+ * @property {number} left - Inclusive left boundary.
+ * @property {number|null} mid - Midpoint index if split, otherwise null.
+ * @property {number} right - Inclusive right boundary.
+ * @property {number} depth - Zero-based tree depth.
+ * @property {'pending'|'active'|'base-case'|'merging'|'completed'} status - Node execution status.
+ * @property {boolean} isBaseCase - Whether this node is a base case leaf.
+ * @property {number[]} values - Current subarray values represented by this node.
+ * @property {string[]|null} [tags] - Optional duplicate identity tags for elements in this subarray.
+ */
+
+/**
+ * Auxiliary temporary array buffer snapshot (e.g., L and R in Merge Sort).
+ * @typedef {Object} AuxiliaryBufferState
+ * @property {string} callId - Call identifier that owns these temporary buffers.
+ * @property {[number, number]} leftBounds - Main array [left, mid] range copied to L.
+ * @property {[number, number]} rightBounds - Main array [mid+1, right] range copied to R.
+ * @property {number} n1 - Element capacity of L.
+ * @property {number} n2 - Element capacity of R.
+ * @property {Array<{ value: number|null, originIndex: number|null, tag: string, status: string }>} leftArray
+ * @property {Array<{ value: number|null, originIndex: number|null, tag: string, status: string }>} rightArray
+ * @property {{ i: number|null, j: number|null, k: number|null, left: number, mid: number, right: number }} pointers
+ * @property {boolean} isFreed - True on memory release frame prior to buffer removal.
+ */
+
+/**
+ * Reusable recursive execution metadata attached to ExecutionFrame.metadata.recursion.
+ * @typedef {Object} RecursiveExecutionMetadata
+ * @property {string} algorithmType - Paradigm label (e.g., 'divide-and-conquer', 'backtracking').
+ * @property {string|null} activeCallId - Currently executing call identifier (top of call stack).
+ * @property {number} currentDepth - Current recursion depth (0 when idle or at root).
+ * @property {number} maxDepthReached - Maximum zero-based recursion depth reached up to this frame.
+ * @property {number} maxActiveFrames - Peak concurrent call stack frame count up to this frame.
+ * @property {{ left: number, mid: number|null, right: number }|null} activeBoundaries - Active subarray bounds.
+ * @property {RecursiveCallFrame[]} callStack - Ordered active call stack frames (bottom to top).
+ * @property {{ rootId: string|null, nodes: RecursionTreeNode[] }} tree - Static/progressive recursion tree state.
+ * @property {AuxiliaryBufferState|null} auxiliary - Active temporary buffers, or null if none allocated.
+ * @property {Record<string, any>} locals - Local variable snapshot of the active call frame.
+ */
 
 /**
  * Operation statistics tracked across execution.

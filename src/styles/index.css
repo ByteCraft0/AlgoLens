@@ -119,6 +119,20 @@ body {
   animation: algolensKeyInsert 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+@keyframes algolensNodePulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.82;
+  }
+}
+
+.algolens-node-pulse {
+  animation: algolensNodePulse 1.6s ease-in-out infinite;
+}
+
 .monaco-active-line-highlight {
   background-color: rgba(129, 140, 248, 0.16);
   border-left: 2px solid #818cf8;

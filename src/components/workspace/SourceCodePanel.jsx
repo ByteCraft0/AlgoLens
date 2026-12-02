@@ -39,10 +39,13 @@ export function SourceCodePanel({
   const currentCode = codeMap[selectedLanguage] || '// No implementation available for this language.';
   const lines = currentCode.split('\n');
 
-  // Resolve active line dynamically for the selected language if an object map is provided
+  // Resolve active line dynamically for the selected language if an object map is provided.
+  // Respect explicit null (e.g., garbage-collected languages on C free() step).
   const resolvedActiveLine =
     typeof activeLine === 'object' && activeLine !== null
-      ? activeLine[selectedLanguage] || activeLine.javascript || activeLine.c || null
+      ? Object.prototype.hasOwnProperty.call(activeLine, selectedLanguage)
+        ? activeLine[selectedLanguage]
+        : activeLine.javascript ?? activeLine.c ?? null
       : activeLine;
 
   const handleEditorMount = (editor, monacoInstance) => {

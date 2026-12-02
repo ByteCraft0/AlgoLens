@@ -23,6 +23,7 @@ export function ArrayVisualizer({
 
   const array = useMemo(() => (Array.isArray(state) ? state : []), [state]);
   const insertion = metadata?.insertion || null;
+  const mergeMeta = metadata?.merge || null;
   const elementTags = Array.isArray(metadata?.elementTags) ? metadata.elementTags : null;
 
   // Determine scaling bounds
@@ -170,6 +171,59 @@ export function ArrayVisualizer({
         </div>
       )}
 
+      {/* Recursive Subarray & Pointer Status Bar (Merge Sort) */}
+      {mergeMeta && (
+        <div
+          data-testid="merge-subarray-bar"
+          className="border-b border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] bg-[#161B22] dark:bg-[#161B22] light:bg-[#FFFFFF] px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono"
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-sans font-semibold uppercase tracking-wider text-[#8B949E]">
+              Active Range:
+            </span>
+            {mergeMeta.left !== null && mergeMeta.right !== null ? (
+              <span
+                data-testid="merge-active-range"
+                className="px-2 py-0.5 rounded bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-[11px]"
+              >
+                [{mergeMeta.left}..{mergeMeta.right}]
+              </span>
+            ) : (
+              <span className="text-[11px] text-[#8B949E]">Idle</span>
+            )}
+            {mergeMeta.mid !== null && mergeMeta.mid !== undefined && (
+              <span
+                data-testid="merge-mid-badge"
+                className="px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-[11px]"
+              >
+                mid={mergeMeta.mid}
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 text-[11px]">
+            {mergeMeta.i !== null && mergeMeta.i !== undefined && (
+              <span className="px-1.5 py-0.5 rounded bg-indigo-500/10 border border-indigo-500/30 text-indigo-300">
+                i={mergeMeta.i}
+              </span>
+            )}
+            {mergeMeta.j !== null && mergeMeta.j !== undefined && (
+              <span className="px-1.5 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30 text-cyan-300">
+                j={mergeMeta.j}
+              </span>
+            )}
+            {mergeMeta.k !== null && mergeMeta.k !== undefined && (
+              <span
+                data-testid="merge-k-badge"
+                className="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300"
+              >
+                dest k=[{mergeMeta.k}]
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* SVG Canvas */}
       <div className="relative w-full overflow-x-auto py-2 flex justify-center items-center">
         <svg
@@ -225,6 +279,71 @@ export function ArrayVisualizer({
               </g>
             )}
 
+          {/* Active Recursive Subarray Bounds & Midpoint Marker (Merge Sort) */}
+          {mergeMeta &&
+            mergeMeta.left !== null &&
+            mergeMeta.right !== null &&
+            mergeMeta.phase !== 'complete' && (
+              <g data-testid="merge-subarray-bracket">
+                <rect
+                  x={paddingX + mergeMeta.left * availableWidthPerBar + 2}
+                  y={paddingTop - 26}
+                  width={Math.max(
+                    12,
+                    (mergeMeta.right - mergeMeta.left + 1) * availableWidthPerBar - 4
+                  )}
+                  height={plotHeight + 34}
+                  rx="6"
+                  ry="6"
+                  fill="#818CF8"
+                  fillOpacity="0.04"
+                  stroke="#818CF8"
+                  strokeWidth="1.2"
+                  strokeDasharray="4 3"
+                  strokeOpacity="0.55"
+                />
+                <text
+                  x={paddingX + mergeMeta.left * availableWidthPerBar + 6}
+                  y={paddingTop - 30}
+                  className="text-[9px] font-mono fill-indigo-400"
+                >
+                  L={mergeMeta.left}
+                </text>
+                <text
+                  x={paddingX + (mergeMeta.right + 1) * availableWidthPerBar - 6}
+                  y={paddingTop - 30}
+                  textAnchor="end"
+                  className="text-[9px] font-mono fill-indigo-400"
+                >
+                  R={mergeMeta.right}
+                </text>
+                {mergeMeta.mid !== null &&
+                  mergeMeta.mid !== undefined &&
+                  mergeMeta.mid < mergeMeta.right && (
+                    <g data-testid="merge-mid-divider">
+                      <line
+                        x1={paddingX + (mergeMeta.mid + 1) * availableWidthPerBar}
+                        y1={paddingTop - 24}
+                        x2={paddingX + (mergeMeta.mid + 1) * availableWidthPerBar}
+                        y2={svgHeight - paddingBottom + 10}
+                        stroke="#22D3EE"
+                        strokeWidth="1.5"
+                        strokeDasharray="3 3"
+                        strokeOpacity="0.7"
+                      />
+                      <text
+                        x={paddingX + (mergeMeta.mid + 1) * availableWidthPerBar}
+                        y={paddingTop - 30}
+                        textAnchor="middle"
+                        className="text-[9px] font-mono fill-cyan-400"
+                      >
+                        mid={mergeMeta.mid}
+                      </text>
+                    </g>
+                  )}
+              </g>
+            )}
+
           {/* Render Bars */}
           {array.map((val, idx) => {
             const x = paddingX + idx * availableWidthPerBar + barGap / 2;
@@ -235,6 +354,12 @@ export function ArrayVisualizer({
               insertion && operationType === 'insert' && insertion.insertedIndex === idx;
             const isCompareTarget =
               insertion && insertion.phase === 'compare' && insertion.compareIndex === idx;
+            const isMergeWriteBack =
+              mergeMeta && operationType === 'write' && modifiedIds.includes(idx);
+            const isMergeCopySrc =
+              mergeMeta && operationType === 'copy' && activeIds.includes(idx);
+            const isMergeDestK =
+              mergeMeta && mergeMeta.k === idx && mergeMeta.phase !== 'merge-complete';
 
             const isComparison = isCompareTarget || comparisonIds.includes(idx);
             const isModified = isShiftedDest || modifiedIds.includes(idx);
@@ -317,8 +442,8 @@ export function ArrayVisualizer({
             let strokeDash = 'none';
             let accessibilityBadge = null;
 
-            if (isInsertedBar) {
-              fillColor = '#22D3EE'; // Inserted key cyan
+            if (isInsertedBar || isMergeWriteBack) {
+              fillColor = '#22D3EE'; // Inserted / Write-back cyan
               strokeColor = '#06B6D4';
               accessibilityBadge = '↓';
             } else if (isModified) {
@@ -338,6 +463,10 @@ export function ArrayVisualizer({
               fillColor = '#34D399'; // Success / Sorted prefix emerald
               strokeColor = '#10B981';
               accessibilityBadge = '✓';
+            } else if (isMergeCopySrc) {
+              fillColor = '#818CF8'; // Copied to temp buffer
+              strokeColor = '#6366F1';
+              accessibilityBadge = '⧉';
             } else if (isActive) {
               fillColor = '#818CF8'; // Active indigo
               strokeColor = '#6366F1';
@@ -346,7 +475,7 @@ export function ArrayVisualizer({
 
             const motionClass = isShiftedDest
               ? 'algolens-shift-right'
-              : isInsertedBar
+              : isInsertedBar || isMergeWriteBack
               ? 'algolens-key-insert'
               : 'transition-all duration-300';
 
@@ -429,10 +558,23 @@ export function ArrayVisualizer({
                       x={x + barWidth / 2}
                       y={svgHeight - 14}
                       textAnchor="middle"
-                      className="text-[10px] font-mono fill-[#8B949E]"
+                      className={`text-[10px] font-mono ${
+                        isMergeDestK ? 'fill-amber-400 font-bold' : 'fill-[#8B949E]'
+                      }`}
                     >
                       [{idx}]
                     </text>
+                    {isMergeDestK && (
+                      <text
+                        x={x + barWidth / 2}
+                        y={svgHeight - 3}
+                        textAnchor="middle"
+                        data-testid={`merge-k-pointer-${idx}`}
+                        className="text-[9px] font-mono font-bold fill-amber-400"
+                      >
+                        ▲k
+                      </text>
+                    )}
                   </g>
                 )}
               </g>
@@ -483,6 +625,48 @@ export function ArrayVisualizer({
                 ◌
               </span>
               <span className="text-[#8B949E] text-[11px]">Logical Hole</span>
+            </div>
+          </div>
+        ) : mergeMeta ? (
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-[#1C2128] border border-[#30363D] inline-block" />
+              <span className="text-[#8B949E] text-[11px]">Inactive</span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-indigo-500 border border-indigo-400 flex items-center justify-center text-[8px] font-bold text-white">
+                ●
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Active Subarray</span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-indigo-400 border border-indigo-500 flex items-center justify-center text-[8px] font-bold text-black">
+                ⧉
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Copied to L/R</span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-amber-400 border border-amber-500 flex items-center justify-center text-[8px] font-bold text-black">
+                ?
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Target arr[k]</span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-cyan-400 border border-cyan-500 flex items-center justify-center text-[8px] font-bold text-black">
+                ↓
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Write-Back</span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-emerald-400 border border-emerald-500 flex items-center justify-center text-[8px] font-bold text-black">
+                ✓
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Sorted</span>
             </div>
           </div>
         ) : (
