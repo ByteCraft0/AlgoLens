@@ -117,16 +117,19 @@ AlgoLens/
 │   │   └── workspace/             # AlgorithmWorkspace, SourceCodePanel, StatsPanel, InputConfig
 │   ├── context/                   # ThemeContext, SettingsContext
 │   ├── engine/                    # Framework-agnostic visualization engine
-│   │   ├── frameValidator.js      # Frame sanitization, immutability, bounds
-│   │   ├── types.js               # JSDoc contracts and OperationType enums
+│   │   ├── frameValidator.js      # Frame sanitization, immutability, semantic bounds
+│   │   ├── identityUtils.js       # Shared duplicate-tag identity & stability helpers
+│   │   ├── recursionUtils.js      # Safe recursive call-stack & tree cloning
+│   │   ├── sortingContract.js     # Capability resolver & input constraint validation
+│   │   ├── types.js               # JSDoc contracts, OperationType & taxonomy enums
 │   │   └── VisualizationEngine.js # Core playback controller class
 │   ├── hooks/
 │   │   └── useVisualizationEngine.js # React hook binding engine to UI
-│   ├── pages/                     # Overview, Roadmap, Complexity, Progress, About, PlannedModule
+│   ├── pages/                     # Overview, Roadmap, Complexity, Progress, About, PlannedModule, PlannedSorting
 │   ├── services/                  # storageService with corruption fallback
 │   ├── styles/                    # Tailwind entry and Developer Dark tokens
-│   ├── tests/                     # Vitest and React Testing Library suites
-│   ├── visualizers/               # ArrayVisualizer (responsive SVG renderer)
+│   ├── tests/                     # Vitest and React Testing Library suites (+ helpers/)
+│   ├── visualizers/               # Array, TreeHeap, Auxiliary, Bucket, Network, RecursionTree, CallStack, PartitionInfo
 │   ├── App.jsx                    # Root routing and layout
 │   └── main.jsx                   # React entry point
 ├── package.json
@@ -150,5 +153,8 @@ The visualization engine is completely agnostic of React. When an algorithm adap
 ### 4.2. Developer Dark Design System
 Inspired by professional IDEs (VS Code, JetBrains), AlgoLens avoids distracting neon effects and excessive animations. It uses accessible contrast tokens, distinctive geometric indicator glyphs beyond color alone (ensuring accessibility for color-blind learners), and full support for reduced-motion accessibility preferences.
 
-### 4.3. Resilient Local Storage
-All user settings, genuine learning progress, and recent activity logs are saved to `localStorage` under versioned keys (`algolens_settings_v1`, `algolens_progress_v1`, `algolens_activity_v1`). If corrupt data is injected or parsing fails, safe fallback defaults are automatically restored without crashing the UI.
+### 4.4. Phase 01.F Capability-Driven Sorting Framework
+- `src/algorithms/sorting/sortingCatalogue.js` tracks the 6 published canonical sorting algorithms alongside 19 planned sorting modules (with multi-tag taxonomy, complexity bounds, prerequisites, and expected panels) without marking planned modules as implemented or bundling synthetic C code.
+- `resolveAdapterCapabilities()` (`src/engine/sortingContract.js`) maps declared adapter capabilities (`arrayView`, `treeHeap`, `auxiliaryArrays`, `buckets`, `sortingNetwork`, `recursionTree`, `callStack`, `partitionInfo`, `comparisonLab`, `orderToggle`, `cellViewToggle`) onto modular workspace visualizers cleanly without algorithm-ID switch trees.
+- `PlannedSortingPage.jsx` serves read-only curriculum previews for `/workspace/sorting/<planned-slug>` routes with disabled execution controls.
+- `src/algorithms/sorting/comparisonLab.js` provides a shared comparison interface strictly over available adapters.

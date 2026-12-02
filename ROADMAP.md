@@ -12,7 +12,7 @@ This document outlines the phased milestone roadmap for AlgoLens from foundation
 |---|---|---|---|
 | **Phase 00** | **Project Foundation, UI Architecture & Visualization Engine** | Core Infrastructure | **COMPLETED** |
 | **Phase 00.1** | **Security Hardening, Dependency Stabilization & Offline Monaco** | Zero Vulnerability Hardening | **COMPLETED** |
-| **Phase 01** | **Sorting Foundations** | Comparison-based sorting & stability | **IN PROGRESS** (Phase 01.1–01.4.3 Completed) |
+| **Phase 01** | **Sorting Foundations** | Comparison, distribution, hybrid, tree/heap & network sorting architecture | **IN PROGRESS** (Phase 01.1–01.4.3 & Phase 01.F Framework Completed; 19 Sorting Algorithms Planned) |
 | Phase 02 | Sequences & Searching | Searching, two-pointers, sliding window | Planned |
 | Phase 03 | Pointer-Based Structures | Linked lists, stacks, queues | Planned |
 | Phase 04 | Trees & Hierarchical Structures | BST, AVL trees, traversals, hashing | Planned |
@@ -47,6 +47,13 @@ This document outlines the phased milestone roadmap for AlgoLens from foundation
     - Human-authored C reference verbatim (`implementations/c/quick_sort_lomuto.c`), last-element Lomuto partitioning (`<=` asc / `>=` desc), unconditional `swap(int *p, int *q)` with self-swap (`i == j`) accounting, pivot identity tracking, finalized-pivot exclusion, interactive partition state panel, skewed vs. balanced recursion tree & call stack visualization, demonstrable instability ($[2_A, 2_B, 1] \rightarrow [1, 2_B, 2_A]$), and multi-language line synchronization.
   - **Phase 01.4.3 — Quick Sort, Hoare Partition (Completed - v0.7.0):**
     - Canonical C reference verbatim (`implementations/c/quick_sort_hoare.c`), stored first-element pivot, out-of-range pointer initialization (`i = low - 1`, `j = high + 1`), bidirectional strict scans (`<` / `>` asc, `>` / `<` desc), pointer-crossing boundary return (`j`), swap only when `i < j` (0 self-swaps), boundary-inclusive recursion (`[low..j]` and `[j + 1..high]`), scheme-aware `PartitionInfoPanel`, `QuickSortComparisonPanel` (Lomuto vs. Hoare), singleton-leaf recursion tree, and multi-language line synchronization.
+- **Phase 01.F — Unified Sorting Framework & Extensibility Architecture (Completed - v0.7.0):**
+  - Unified capability-driven sorting contract (`types.js`, `sortingContract.js`, `frameValidator.js`, `identityUtils.js`, `SORTING_ADAPTER_TEMPLATE.js`).
+  - Reusable visualizers (`TreeHeapVisualizer`, `BucketVisualizer`, `SortingNetworkVisualizer`, extended `ArrayVisualizer` with cell view/gap groups/prefix reversal brackets, extended `AuxiliaryArraysPanel` for generic buffers) + capability-aware `ExecutionStatsPanel` & `InputConfigPanel`.
+  - Expanded 25-algorithm sorting catalogue (6 published + 19 planned across Essential & Educational tiers) with read-only `PlannedSortingPage` previews, `comparisonLab.js` foundation, and shared contract test helpers.
+  - **Planned Future Sorting Milestones (Canonical C Not Yet Authored):**
+    - *Essential (5):* Heap Sort, Shell Sort, Counting Sort, Radix Sort, Bucket Sort.
+    - *Additional Educational (14):* Cocktail Shaker Sort, Comb Sort, Gnome Sort, Cycle Sort, Pigeonhole Sort, TimSort, IntroSort, Three-Way Quick Sort, Randomized Quick Sort, Bitonic Sort, Odd-Even Sort, Pancake Sort, Strand Sort, Tree Sort.
 
 ### Phase 02 — Sequences & Searching
 - Linear Search vs. Binary Search visualizer with `low`, `mid`, `high` pointer markers.

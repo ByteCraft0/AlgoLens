@@ -27,9 +27,315 @@ export const OperationType = {
   COPY: 'copy',
   MERGE: 'merge',
   FREE: 'free',
+  EXTRACT: 'extract',
+  COUNT: 'count',
+  DISTRIBUTE: 'distribute',
+  COLLECT: 'collect',
+  REVERSE: 'reverse',
+  GAP_CHANGE: 'gap-change',
+  BOUNDARY_UPDATE: 'boundary-update',
+  STAGE_TRANSITION: 'stage-transition',
   FINALIZE: 'finalize',
   COMPLETE: 'complete',
 };
+
+/**
+ * Unified Sorting Taxonomy Tags (supports multi-tag algorithm classification).
+ * @readonly
+ * @enum {string}
+ */
+export const SortingCategoryTag = {
+  COMPARISON_BASED: 'comparison-based',
+  NON_COMPARISON_BASED: 'non-comparison-based',
+  DISTRIBUTION_BASED: 'distribution-based',
+  HYBRID: 'hybrid',
+  ADAPTIVE: 'adaptive',
+  SORTING_NETWORK: 'sorting-network',
+  RECURSIVE: 'recursive',
+  IN_PLACE: 'in-place',
+  STABLE: 'stable',
+};
+
+/**
+ * Semantic metadata for every OperationType to drive consistent badges, legends, and assertions.
+ * @type {Record<string, { label: string, group: string, symbol: string, description: string }>}
+ */
+export const OPERATION_SEMANTICS = {
+  [OperationType.INIT]: {
+    label: 'Initialize',
+    group: 'lifecycle',
+    symbol: '○',
+    description: 'Initial state before algorithm execution begins.',
+  },
+  [OperationType.READ]: {
+    label: 'Read',
+    group: 'memory',
+    symbol: '→',
+    description: 'Reads an element or auxiliary entry without mutating state.',
+  },
+  [OperationType.WRITE]: {
+    label: 'Write',
+    group: 'memory',
+    symbol: '✎',
+    description: 'Writes a value into an array index or buffer slot.',
+  },
+  [OperationType.COMPARE]: {
+    label: 'Compare',
+    group: 'comparison',
+    symbol: '?',
+    description: 'Evaluates ordering or predicate between target elements.',
+  },
+  [OperationType.SWAP]: {
+    label: 'Swap',
+    group: 'mutation',
+    symbol: '⇄',
+    description: 'Exchanges two elements (or performs a self-swap diagnostic).',
+  },
+  [OperationType.SHIFT]: {
+    label: 'Shift',
+    group: 'mutation',
+    symbol: '↦',
+    description: 'Displaces an element one or gap positions to open an insertion slot.',
+  },
+  [OperationType.HIGHLIGHT]: {
+    label: 'Highlight',
+    group: 'focus',
+    symbol: '●',
+    description: 'Highlights active candidates, boundaries, or inspected targets.',
+  },
+  [OperationType.PIVOT]: {
+    label: 'Pivot',
+    group: 'partition',
+    symbol: '★',
+    description: 'Selects or updates a partition pivot or key reference.',
+  },
+  [OperationType.TRAVERSE]: {
+    label: 'Traverse',
+    group: 'navigation',
+    symbol: '↷',
+    description: 'Advances a pointer, iterator, or tree traversal cursor.',
+  },
+  [OperationType.INSERT]: {
+    label: 'Insert',
+    group: 'mutation',
+    symbol: '↓',
+    description: 'Inserts a held key or node into its target position.',
+  },
+  [OperationType.DELETE]: {
+    label: 'Delete',
+    group: 'mutation',
+    symbol: '✕',
+    description: 'Removes an element from a logical container or heap boundary.',
+  },
+  [OperationType.CALL]: {
+    label: 'Recursive Call',
+    group: 'recursion',
+    symbol: '↘',
+    description: 'Pushes a new stack frame onto the execution call stack.',
+  },
+  [OperationType.RETURN]: {
+    label: 'Return',
+    group: 'recursion',
+    symbol: '↖',
+    description: 'Unwinds and pops a completed recursive stack frame.',
+  },
+  [OperationType.DIVIDE]: {
+    label: 'Divide',
+    group: 'recursion',
+    symbol: '÷',
+    description: 'Splits a subarray or problem interval into smaller ranges.',
+  },
+  [OperationType.ALLOCATE]: {
+    label: 'Allocate Buffer',
+    group: 'memory',
+    symbol: '+',
+    description: 'Allocates temporary auxiliary buffers (e.g., L/R, count, output, buckets).',
+  },
+  [OperationType.COPY]: {
+    label: 'Copy',
+    group: 'memory',
+    symbol: '⎘',
+    description: 'Copies elements between primary array and auxiliary storage.',
+  },
+  [OperationType.MERGE]: {
+    label: 'Merge',
+    group: 'combine',
+    symbol: '⊕',
+    description: 'Combines sorted runs or auxiliary buffers back into target order.',
+  },
+  [OperationType.FREE]: {
+    label: 'Free Buffer',
+    group: 'memory',
+    symbol: '−',
+    description: 'Releases temporary auxiliary storage upon scope completion.',
+  },
+  [OperationType.EXTRACT]: {
+    label: 'Extract',
+    group: 'structure',
+    symbol: '↑',
+    description: 'Extracts root/extremum or subsequence strand (Heap Sort / Strand Sort).',
+  },
+  [OperationType.COUNT]: {
+    label: 'Count / Accumulate',
+    group: 'non-comparison',
+    symbol: '#',
+    description: 'Increments frequency counts or computes prefix-sum offsets.',
+  },
+  [OperationType.DISTRIBUTE]: {
+    label: 'Distribute',
+    group: 'distribution',
+    symbol: '⇶',
+    description: 'Scatters items into buckets or digit bins based on key/radix.',
+  },
+  [OperationType.COLLECT]: {
+    label: 'Collect',
+    group: 'distribution',
+    symbol: '⇷',
+    description: 'Gathers elements sequentially from buckets or bins back into array.',
+  },
+  [OperationType.REVERSE]: {
+    label: 'Reverse Prefix / Range',
+    group: 'mutation',
+    symbol: '↺',
+    description: 'Reverses an index prefix [0..k] or subsequence range (e.g., Pancake/TimSort).',
+  },
+  [OperationType.GAP_CHANGE]: {
+    label: 'Gap Transition',
+    group: 'parameter',
+    symbol: '↔',
+    description: 'Updates the active stride/gap interval (e.g., Shell Sort / Comb Sort).',
+  },
+  [OperationType.BOUNDARY_UPDATE]: {
+    label: 'Boundary Update',
+    group: 'focus',
+    symbol: '[ ]',
+    description: 'Tightens sorted/unsorted, heap-size, or bidirectional scan boundaries.',
+  },
+  [OperationType.STAGE_TRANSITION]: {
+    label: 'Network Stage Transition',
+    group: 'network',
+    symbol: '⊞',
+    description: 'Advances sorting-network phase or parallel comparator stage.',
+  },
+  [OperationType.FINALIZE]: {
+    label: 'Finalize Position',
+    group: 'completion',
+    symbol: '✓',
+    description: 'Locks element(s) into their verified final sorted positions.',
+  },
+  [OperationType.COMPLETE]: {
+    label: 'Complete',
+    group: 'lifecycle',
+    symbol: '✔',
+    description: 'Algorithm execution finished; array is verified sorted.',
+  },
+};
+
+/**
+ * Capability flags declared by an algorithm adapter to drive modular workspace mounting.
+ * @typedef {Object} SortingCapabilities
+ * @property {boolean} [arrayView] - Renders primary array SVG visualizer (default true for sorting).
+ * @property {boolean} [cellViewToggle] - Allows switching between Bar Chart and Indexed Cell view.
+ * @property {boolean} [orderToggle] - Supports ascending/descending order selection.
+ * @property {boolean} [treeHeap] - Mounts TreeHeapVisualizer (Heap Sort / Tree Sort).
+ * @property {boolean} [auxiliaryArrays] - Mounts AuxiliaryArraysPanel (Merge, Counting, Radix, TimSort).
+ * @property {boolean} [buckets] - Mounts BucketVisualizer (Bucket Sort, Radix Sort, Pigeonhole Sort).
+ * @property {boolean} [sortingNetwork] - Mounts SortingNetworkVisualizer (Bitonic Sort, Odd-Even Sort).
+ * @property {boolean} [recursionTree] - Mounts RecursionTreeVisualizer (Merge Sort, Quick Sort, IntroSort).
+ * @property {boolean} [callStack] - Mounts CallStackPanel (recursive algorithms).
+ * @property {boolean} [partitionInfo] - Mounts PartitionInfoPanel (Quick Sort variants).
+ * @property {boolean} [comparisonLab] - Mounts QuickSort / Sorting Comparison Panel.
+ */
+
+/**
+ * Reusable adapter input constraints and optional algorithm parameters.
+ * @typedef {Object} InputConstraints
+ * @property {number} [minSize] - Adapter minimum element count (e.g. 0 or 2).
+ * @property {number} [maxSize] - Maximum element count (capped at 50 for visualizer legibility).
+ * @property {number} [minValue] - Minimum allowed integer value (null/undefined for unbounded).
+ * @property {number} [maxValue] - Maximum allowed integer value (null/undefined for unbounded).
+ * @property {boolean} [allowNegative] - Whether negative numbers are accepted (default true).
+ * @property {boolean} [integersOnly] - Whether finite integers are required (default true).
+ * @property {boolean} [requirePowerOfTwo] - True for algorithms like Bitonic Sort requiring 2^k length.
+ * @property {boolean} [supportsGapSequence] - Enables gap-sequence selector in config UI (Shell Sort).
+ * @property {string[]} [gapSequences] - Available named gap schedules (e.g. ['shell', 'hibbard', 'knuth']).
+ * @property {boolean} [supportsRadixBase] - Enables radix base selector (Radix Sort).
+ * @property {number[]} [radixBases] - Supported radix bases (e.g. [2, 8, 10, 16]).
+ * @property {boolean} [supportsBucketCount] - Enables bucket count selector (Bucket Sort).
+ * @property {boolean} [supportsRandomSeed] - Enables deterministic seed selector (Randomized Quick Sort).
+ * @property {string} [restrictionNote] - Clear explanation shown to students when input bounds apply.
+ */
+
+/**
+ * Binary tree / heap node snapshot for TreeHeapVisualizer.
+ * @typedef {Object} TreeHeapNode
+ * @property {string|number} id - Stable node identifier across frames (e.g. 'node-0' or item id).
+ * @property {number|string} value - Value stored in node.
+ * @property {number|null} [arrayIndex] - Mapped index in the primary array (for Heap Sort sync).
+ * @property {string|number|null} [leftId] - Left child node ID.
+ * @property {string|number|null} [rightId] - Right child node ID.
+ * @property {string|number|null} [parentId] - Parent node ID.
+ * @property {string} [tag] - Duplicate-identity tag ('A', 'B', etc.).
+ * @property {'idle'|'active'|'comparing'|'swapping'|'finalized'|'extracted'|'inactive'} [status] - Visual node state.
+ */
+
+/**
+ * Tree/Heap metadata payload attached to `frame.metadata.treeHeap`.
+ * @typedef {Object} TreeHeapState
+ * @property {'heap'|'bst'} [mode] - Complete array-backed binary heap or linked BST view.
+ * @property {'max'|'min'|'bst'} [variant] - Heap polarity or BST indicator.
+ * @property {string|number|null} [rootId] - Root node identifier.
+ * @property {TreeHeapNode[]} nodes - Nodes included in the tree/heap snapshot.
+ * @property {Array<{ fromId: string|number, toId: string|number, active?: boolean, comparing?: boolean }>} [edges] - Optional explicit edge highlights.
+ * @property {number|null} [heapSize] - Logical active heap boundary (nodes >= heapSize are sorted/extracted).
+ * @property {string|null} [activeStepLabel] - Current operation banner (e.g. 'siftDown(0)', 'extractMax').
+ * @property {Array<string|number>} [traversalOrder] - Optional in-order traversal output IDs (Tree Sort).
+ */
+
+/**
+ * Generic auxiliary array descriptor for extended AuxiliaryArraysPanel.
+ * @typedef {Object} GenericAuxiliaryBuffer
+ * @property {string} id - Unique buffer identifier (e.g. 'count', 'prefix', 'output', 'runBuffer').
+ * @property {string} label - Student-friendly title (e.g. 'Frequency Array count[]').
+ * @property {string} [role] - Buffer semantic role ('frequency'|'cumulative'|'output'|'buffer'|'merge-run').
+ * @property {Array<{ index?: number|string, key?: number|string, value: number|string|null, tag?: string, status?: string, originIndex?: number|null }>} items
+ * @property {Record<string, number|string|null>} [pointers] - Named index markers (e.g. { r: 2, outIdx: 5 }).
+ * @property {Array<number|string>} [readIndices] - Buffer indices currently being read.
+ * @property {Array<number|string>} [writeIndices] - Buffer indices written in this frame.
+ * @property {boolean} [isFreed] - True when buffer has been released.
+ */
+
+/**
+ * Bucket metadata payload attached to `frame.metadata.buckets`.
+ * @typedef {Object} BucketDistributionState
+ * @property {'distribute'|'sort-bucket'|'collect'|'idle'} [phase] - Current bucket pipeline phase.
+ * @property {string} [phaseLabel] - Human-readable banner label.
+ * @property {number|string|null} [activeBucketId] - Highlighted bucket id.
+ * @property {number|null} [activePass] - Current pass index (e.g. digit place in Radix Sort).
+ * @property {Array<{ id: string|number, label: string, rangeLabel?: string, capacity?: number|null, items: Array<{ id: string|number, value: number|string, tag?: string, originIndex?: number, status?: string }> }>} buckets
+ */
+
+/**
+ * Sorting network metadata payload attached to `frame.metadata.sortingNetwork`.
+ * @typedef {Object} SortingNetworkState
+ * @property {number} wireCount - Number of horizontal wires (n).
+ * @property {'sequential'|'grouped'} [executionMode] - Whether comparators fire one-by-one or as a parallel stage.
+ * @property {number} [activeStageIndex] - Zero-based active stage index.
+ * @property {Array<{ stageIndex: number, label?: string, pairs: Array<{ i: number, j: number, direction?: 'asc'|'desc', status?: 'pending'|'active'|'comparing'|'swapped'|'done' }> }>} stages
+ */
+
+/**
+ * Extended array overlay hints attached to `frame.metadata.array`.
+ * @typedef {Object} ArrayOverlayMetadata
+ * @property {'bars'|'cells'} [displayMode] - Preferred presentation mode.
+ * @property {number|null} [gap] - Active stride/gap (Shell Sort / Comb Sort).
+ * @property {Array<{ groupId: number, indices: number[], label?: string }>} [gapGroups] - Non-contiguous gap residue classes.
+ * @property {Array<{ name: string, index: number, role?: string }>} [pointers] - Multi-pointer markers rendered cleanly.
+ * @property {{ start: number, end: number, label?: string }|null} [reversalRange] - Highlighted prefix/subarray reversal range (Pancake Sort).
+ * @property {Array<{ label: string, start: number, end: number, tone?: string }>} [regions] - Named regions (sorted prefix/suffix, heap region).
+ * @property {Array<{ index: number, value: number|string, tag?: string, initialIndex?: number }>} [identities] - Explicit stability identity items.
+ */
+
 
 /**
  * Call stack frame snapshot for recursive algorithms.

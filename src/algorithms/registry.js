@@ -11,6 +11,11 @@ import { insertionSortAdapter } from './sorting/insertionSortAdapter.js';
 import { mergeSortAdapter } from './sorting/mergeSortAdapter.js';
 import { quickSortLomutoAdapter } from './sorting/quickSortLomutoAdapter.js';
 import { quickSortHoareAdapter } from './sorting/quickSortHoareAdapter.js';
+import {
+  SORTING_CATALOGUE,
+  SortingImplementationStatus,
+  getPlannedSortingEntries,
+} from './sorting/sortingCatalogue.js';
 
 /**
  * Module Status
@@ -60,23 +65,23 @@ export const CATEGORIES = [
         availableAlgorithms: [],
         plannedAlgorithms: ['Linear Search', 'Binary Search', 'Ternary Search'],
       },
-      {
-        id: 'sorting',
-        name: 'Sorting',
-        path: '/workspace/sorting',
-        status: ModuleStatus.AVAILABLE,
-        adapterId: 'bubble-sort',
-        description: 'Comparison-based and distribution-based sorting algorithms and stability analysis.',
-        availableAlgorithms: [
-          'bubble-sort',
-          'selection-sort',
-          'insertion-sort',
-          'merge-sort',
-          'quick-sort-lomuto',
-          'quick-sort-hoare',
-        ],
-        plannedAlgorithms: ['Heap Sort'],
-      },
+        {
+          id: 'sorting',
+          name: 'Sorting',
+          path: '/workspace/sorting',
+          status: ModuleStatus.AVAILABLE,
+          adapterId: 'bubble-sort',
+          description: 'Comparison-based, non-comparison-based, distribution, hybrid, and sorting network algorithms.',
+          availableAlgorithms: [
+            'bubble-sort',
+            'selection-sort',
+            'insertion-sort',
+            'merge-sort',
+            'quick-sort-lomuto',
+            'quick-sort-hoare',
+          ],
+          plannedAlgorithms: getPlannedSortingEntries().map((entry) => entry.name),
+        },
     ],
   },
   {
@@ -246,6 +251,27 @@ export function searchRegistry(query) {
         categoryName: `${adapter.category} Algorithms`,
         status: ModuleStatus.AVAILABLE,
         description: adapter.description,
+      });
+    }
+  }
+
+  // Match planned sorting algorithms from unified sorting catalogue
+  for (const entry of SORTING_CATALOGUE) {
+    if (entry.status !== SortingImplementationStatus.PLANNED) continue;
+    const matchName = entry.name.toLowerCase().includes(q);
+    const matchDesc = entry.description.toLowerCase().includes(q);
+    const matchTags = entry.categoryTags.some((tag) => tag.toLowerCase().includes(q));
+    const matchCategory = entry.primaryCategory.toLowerCase().includes(q);
+
+    if (matchName || matchDesc || matchTags || matchCategory) {
+      results.push({
+        id: entry.id,
+        name: entry.name,
+        path: `/workspace/sorting/${entry.slug}`,
+        categoryName: `Sorting • ${entry.primaryCategory}`,
+        status: ModuleStatus.PLANNED,
+        description: entry.description,
+        categoryTags: entry.categoryTags,
       });
     }
   }
