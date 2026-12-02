@@ -46,12 +46,13 @@ const ROADMAP_TOPICS = [
   },
   {
     id: 'sorting',
-    title: '5. Sorting Algorithms',
+    title: '5. Sorting Algorithms (25 / 25 Complete)',
     category: 'Fundamentals',
-    description: 'Comparison and non-comparison sorting: Bubble, Selection, Insertion, Merge, Quick Sort (Lomuto/Hoare), and Heap Sort implemented; Shell Sort & distribution sorts planned.',
+    description:
+      'Complete Phase 01 sorting curriculum: all 25 algorithms across Comparison, Non-Comparison (Counting, Radix, Pigeonhole), Distribution (Bucket), Networks (Bitonic, Odd-Even), Tree Sort, and Hybrids (TimSort, IntroSort).',
     defaultStatus: 'available',
-    link: '/workspace/sorting',
-    actionText: 'Open Sorting Workspace',
+    link: '/workspace/sorting/explorer',
+    actionText: 'Open Sorting Explorer (25)',
   },
   {
     id: 'linked-lists',

@@ -67,6 +67,22 @@ export function Sidebar({ isOpen, onClose }) {
                   <span>Learning Roadmap</span>
                 </span>
               </NavLink>
+              <NavLink to="/workspace/sorting/explorer" className={getLinkClass} onClick={onClose}>
+                <span className="flex items-center justify-between w-full">
+                  <span>Sorting Explorer</span>
+                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                    25
+                  </span>
+                </span>
+              </NavLink>
+              <NavLink to="/workspace/sorting/compare" className={getLinkClass} onClick={onClose}>
+                <span className="flex items-center justify-between w-full">
+                  <span>Comparison Lab</span>
+                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+                    Lab
+                  </span>
+                </span>
+              </NavLink>
             </div>
           </div>
 
@@ -153,7 +169,7 @@ export function Sidebar({ isOpen, onClose }) {
 
         {/* Footer info in sidebar */}
         <div className="p-3 border-t border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] text-[11px] text-[#8B949E] flex items-center justify-between">
-          <span>Phase 01.5 Heap Sort</span>
+          <span>Phase 01.COMPLETE v1.0.0</span>
           <span className="inline-flex items-center text-emerald-400 font-mono text-[10px]">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse" />
             Engine Ready

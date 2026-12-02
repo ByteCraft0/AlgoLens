@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useVisualizationEngine } from '../../hooks/useVisualizationEngine.js';
 import { PlaybackControls } from '../controls/PlaybackControls.jsx';
 import { ArrayVisualizer } from '../../visualizers/ArrayVisualizer.jsx';
@@ -14,7 +14,10 @@ import {
   resolveAdapterCapabilities,
   resolveInputConstraints,
 } from '../../engine/sortingContract.js';
-import { getPlannedSortingEntries } from '../../algorithms/sorting/sortingCatalogue.js';
+import {
+  getAvailableSortingEntries,
+  getPlannedSortingEntries,
+} from '../../algorithms/sorting/sortingCatalogue.js';
 import { SourceCodePanel } from './SourceCodePanel.jsx';
 import { ExecutionStatsPanel } from './ExecutionStatsPanel.jsx';
 import { InputConfigPanel } from './InputConfigPanel.jsx';
@@ -24,6 +27,7 @@ import { recordStoredActivity } from '../../services/storageService.js';
 import { AlertCircle, Info, Sparkles, Terminal } from 'lucide-react';
 
 export function AlgorithmWorkspace({ adapter }) {
+  const navigate = useNavigate();
   const {
     state,
     loadError,
@@ -70,6 +74,7 @@ export function AlgorithmWorkspace({ adapter }) {
   const auxiliaryMeta = currentFrame?.metadata?.auxiliary || recursionMeta?.auxiliary || null;
   const capabilities = resolveAdapterCapabilities(adapter, currentFrame);
   const inputConstraints = resolveInputConstraints(adapter);
+  const availableSortingList = getAvailableSortingEntries();
   const plannedSortingList = getPlannedSortingEntries();
 
   // Operation badge color mapping
@@ -204,23 +209,52 @@ export function AlgorithmWorkspace({ adapter }) {
               >
                 Heap Sort
               </Link>
-              <button
-                type="button"
-                onClick={() => setShowPlannedMenu((prev) => !prev)}
-                data-testid="planned-sorting-toggle"
-                className={`px-2.5 py-1 rounded-md text-xs font-mono transition-colors border ${
-                  showPlannedMenu
-                    ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                    : 'text-[#8B949E] border-transparent hover:text-amber-300 hover:bg-[#1C2128]'
-                }`}
+              <select
+                aria-label="Switch sorting algorithm"
+                data-testid="sorting-algorithm-select"
+                value={adapter.id}
+                onChange={(e) => navigate(`/workspace/sorting/${e.target.value}`)}
+                className="px-2 py-1 rounded-md text-xs font-mono bg-[#161B22] border border-[#30363D] text-[#E6EDF3] focus:border-indigo-500 focus:outline-hidden"
               >
-                Planned ({plannedSortingList.length})
-              </button>
+                {availableSortingList.map((entry) => (
+                  <option key={entry.id} value={entry.slug}>
+                    {entry.name}
+                  </option>
+                ))}
+              </select>
+              <Link
+                to="/workspace/sorting/explorer"
+                className="px-2.5 py-1 rounded-md text-xs font-mono bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 hover:bg-emerald-500/20 transition-colors"
+              >
+                Explorer ({availableSortingList.length})
+              </Link>
+              <Link
+                to="/workspace/sorting/compare"
+                className="px-2.5 py-1 rounded-md text-xs font-mono bg-indigo-500/10 text-indigo-300 border border-indigo-500/25 hover:bg-indigo-500/20 transition-colors"
+              >
+                Compare Lab
+              </Link>
+              {plannedSortingList.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowPlannedMenu((prev) => !prev)}
+                  data-testid="planned-sorting-toggle"
+                  className={`px-2.5 py-1 rounded-md text-xs font-mono transition-colors border ${
+                    showPlannedMenu
+                      ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                      : 'text-[#8B949E] border-transparent hover:text-amber-300 hover:bg-[#1C2128]'
+                  }`}
+                >
+                  Planned ({plannedSortingList.length})
+                </button>
+              )}
             </div>
           )}
         </div>
 
-        {String(adapter.category || '').toLowerCase() === 'sorting' && showPlannedMenu && (
+        {String(adapter.category || '').toLowerCase() === 'sorting' &&
+          showPlannedMenu &&
+          plannedSortingList.length > 0 && (
           <div
             data-testid="planned-sorting-catalogue-strip"
             className="mb-3 p-3 rounded-xl bg-[#0D1117] border border-[#30363D] space-y-2"
@@ -271,6 +305,7 @@ export function AlgorithmWorkspace({ adapter }) {
 
       {/* Input Configuration Panel */}
       <InputConfigPanel
+        key={adapter.id}
         currentInput={state?.input || adapter.defaultInput}
         onApplyInput={(newInput) => setInput(newInput)}
         disabled={state?.isPlaying}

@@ -25,6 +25,7 @@ import {
   ADAPTER_REGISTRY,
   ModuleStatus,
   getAvailableAdapters,
+  loadAdapterById,
   searchRegistry,
 } from '../algorithms/registry.js';
 import {
@@ -35,8 +36,13 @@ import {
   getSortingEntriesByTag,
 } from '../algorithms/sorting/sortingCatalogue.js';
 import {
+  ALL_SORTING_IDS,
+  loadAllSortingAdapters,
+} from '../algorithms/sorting/lazySortingLoader.js';
+import {
   getComparableSortingProfiles,
   compareAvailableSortingAdapters,
+  compareSortingAdaptersAsync,
 } from '../algorithms/sorting/comparisonLab.js';
 import { SORTING_ADAPTER_TEMPLATE_SPEC } from '../algorithms/sorting/SORTING_ADAPTER_TEMPLATE.js';
 import {
@@ -47,22 +53,46 @@ import {
   assertStandardSortingEdgeCases,
 } from './helpers/sortingContractHelpers.js';
 
-describe('Phase 01.F Unified Sorting Framework & Extensibility Architecture', () => {
-  const sortingAdapters = getAvailableAdapters().filter(
+describe('Phase 01.COMPLETE Unified Sorting Framework & 25-Algorithm Architecture', () => {
+  const eagerSortingAdapters = getAvailableAdapters().filter(
     (a) => String(a.category || '').toLowerCase() === 'sorting'
   );
 
-  describe('1. Unified Adapter Contract Across All Available Sorting Algorithms', () => {
-    it('registers all 7 implemented sorting adapters matching unified contract', () => {
-      expect(sortingAdapters).toHaveLength(7);
-      for (const adapter of sortingAdapters) {
+  describe('1. Unified Adapter Contract Across All 25 Sorting Algorithms', () => {
+    it('keeps 7 baseline sorting adapters eager while lazy loader resolves all 25 matching unified contract', { timeout: 25000 }, async () => {
+      expect(eagerSortingAdapters).toHaveLength(7);
+      const allMap = await loadAllSortingAdapters();
+      const allAdapters = Object.values(allMap);
+      expect(allAdapters).toHaveLength(25);
+      expect(Object.keys(allMap).sort()).toEqual([...ALL_SORTING_IDS].sort());
+
+      const forbiddenShortcuts = [
+        /\.sort\s*\(/,
+        /\bArrays\.sort\s*\(/,
+        /\bCollections\.sort\s*\(/,
+        /\bstd::sort\s*\(/,
+        /\bqsort\s*\(/,
+        /\bsorted\s*\(/,
+      ];
+
+      for (const adapter of allAdapters) {
         assertAdapterContract(adapter);
         assertStandardSortingEdgeCases(adapter);
+        expect(await loadAdapterById(adapter.id)).toBe(adapter);
+
+        for (const lang of ['c', 'cpp', 'javascript', 'python', 'java']) {
+          const snippet = adapter.code?.[lang] || '';
+          expect(snippet.trim().length, `${adapter.id} missing ${lang}`).toBeGreaterThan(20);
+          for (const pat of forbiddenShortcuts) {
+            expect(pat.test(snippet), `${adapter.id} (${lang}) used shortcut ${pat}`).toBe(false);
+          }
+        }
       }
     });
 
-    it('validates deterministic default frames and n=50 upper bound across all 7 adapters', { timeout: 15000 }, () => {
-      for (const adapter of sortingAdapters) {
+    it('validates deterministic default frames and max-size upper bound across all 25 adapters', { timeout: 25000 }, async () => {
+      const allMap = await loadAllSortingAdapters();
+      for (const adapter of Object.values(allMap)) {
         const defaultFrames = adapter.generateFrames(adapter.defaultInput);
         assertFrameContract(defaultFrames, adapter.defaultInput, {
           order: 'asc',
@@ -147,11 +177,16 @@ describe('Phase 01.F Unified Sorting Framework & Extensibility Architecture', ()
     });
   });
 
-  describe('3. Expanded Sorting Catalogue, Integrity & Search Registration', () => {
-    it('contains 7 available and 18 planned algorithms with multi-tag taxonomy', () => {
+  describe('3. Complete 25-Algorithm Sorting Catalogue, C99 Inventory & Search Registration', () => {
+    it('marks all 25 sorting algorithms available with 0 planned sorting entries remaining', () => {
       expect(SORTING_CATALOGUE).toHaveLength(25);
-      expect(getAvailableSortingEntries()).toHaveLength(7);
-      expect(getPlannedSortingEntries()).toHaveLength(18);
+      expect(getAvailableSortingEntries()).toHaveLength(25);
+      expect(getPlannedSortingEntries()).toHaveLength(0);
+
+      for (const entry of SORTING_CATALOGUE) {
+        expect(entry.status).toBe(SortingImplementationStatus.AVAILABLE);
+        expect(entry.isImplemented).toBe(true);
+      }
 
       const nonComp = getSortingEntriesByTag(SortingCategoryTag.NON_COMPARISON_BASED);
       expect(nonComp.map((e) => e.id)).toEqual(
@@ -162,36 +197,61 @@ describe('Phase 01.F Unified Sorting Framework & Extensibility Architecture', ()
       expect(networks.map((e) => e.id)).toEqual(['bitonic-sort', 'odd-even-sort']);
     });
 
-    it('keeps planned algorithms strictly non-executable and keeps C sources limited to published files', () => {
-      for (const entry of getPlannedSortingEntries()) {
-        expect(entry.status).toBe(SortingImplementationStatus.PLANNED);
-        expect(entry.isImplemented).toBe(false);
-        expect(ADAPTER_REGISTRY[entry.id]).toBeUndefined();
-      }
-
+    it('verifies all 25 canonical C99 source files exist in implementations/c', () => {
       const cDir = path.resolve(process.cwd(), 'implementations', 'c');
       const cFiles = fs.readdirSync(cDir).filter((f) => f.endsWith('.c')).sort();
+      expect(cFiles).toHaveLength(25);
       expect(cFiles).toEqual([
+        'bitonic_sort.c',
         'bubble_sort.c',
+        'bucket_sort.c',
+        'cocktail_shaker_sort.c',
+        'comb_sort.c',
+        'counting_sort.c',
+        'cycle_sort.c',
+        'gnome_sort.c',
         'heap_sort.c',
         'insertion_sort.c',
+        'intro_sort.c',
         'merge_sort.c',
+        'odd_even_sort.c',
+        'pancake_sort.c',
+        'pigeonhole_sort.c',
         'quick_sort_hoare.c',
         'quick_sort_lomuto.c',
+        'quick_sort_randomized.c',
+        'quick_sort_three_way.c',
+        'radix_sort.c',
         'selection_sort.c',
+        'shell_sort.c',
+        'strand_sort.c',
+        'tim_sort.c',
+        'tree_sort.c',
       ]);
     });
 
-    it('indexes planned sorting entries in searchRegistry cleanly with PLANNED status', () => {
+    it('indexes all 25 sorting algorithms and tools as AVAILABLE while keeping future DSA topics PLANNED', () => {
       const radixMatches = searchRegistry('radix');
       const radixResult = radixMatches.find((r) => r.id === 'radix-sort');
       expect(radixResult).toBeDefined();
-      expect(radixResult.status).toBe(ModuleStatus.PLANNED);
+      expect(radixResult.status).toBe(ModuleStatus.AVAILABLE);
       expect(radixResult.path).toBe('/workspace/sorting/radix-sort');
 
       const hybridMatches = searchRegistry('hybrid');
       expect(hybridMatches.some((r) => r.id === 'tim-sort')).toBe(true);
       expect(hybridMatches.some((r) => r.id === 'intro-sort')).toBe(true);
+
+      const labMatches = searchRegistry('comparison lab');
+      expect(labMatches.some((r) => r.id === 'sorting-compare')).toBe(true);
+
+      for (const plannedId of ['strings', 'searching', 'linked-lists', 'stacks', 'trees', 'graphs', 'hashing', 'dp']) {
+        expect(ADAPTER_REGISTRY[plannedId]).toBeUndefined();
+      }
+
+      const searchingMatches = searchRegistry('binary search');
+      const searchingTopic = searchingMatches.find((r) => r.id === 'searching');
+      expect(searchingTopic).toBeDefined();
+      expect(searchingTopic.status).toBe(ModuleStatus.PLANNED);
     });
   });
 
@@ -246,24 +306,87 @@ describe('Phase 01.F Unified Sorting Framework & Extensibility Architecture', ()
       expect(frames[0].operationType).toBe(OperationType.INIT);
     });
 
-    it('runs Comparison Lab explicitly only on available adapters and skips planned algorithms', () => {
+    it('runs Comparison Lab across all 25 algorithms with independent oracle, metric availability, asc/desc, and domain checks', async () => {
       const profiles = getComparableSortingProfiles();
       expect(profiles).toHaveLength(25);
 
-      const report = compareAvailableSortingAdapters(
-        ['bubble-sort', 'insertion-sort', 'heap-sort', 'shell-sort'],
-        [5, 1, 4, 2]
+      const rawInput = [5, 1, 4, 2];
+      const expectedAsc = [...rawInput].sort((a, b) => a - b);
+      const syncReport = compareAvailableSortingAdapters(
+        ['bubble-sort', 'insertion-sort', 'heap-sort', 'unknown-id'],
+        rawInput
       );
-      expect(report.results).toHaveLength(3);
-      expect(report.skipped).toEqual([
+
+      expect(syncReport.input).toEqual([5, 1, 4, 2]);
+      expect(rawInput).toEqual([5, 1, 4, 2]); // original caller array never mutated
+      expect(syncReport.results.map((r) => r.id)).toEqual([
+        'bubble-sort',
+        'insertion-sort',
+        'heap-sort',
+      ]);
+      for (const row of syncReport.results) {
+        expect(row.finalState).toEqual(expectedAsc);
+        expect(checkPermutationInvariant(rawInput, row.finalState).isPermutation).toBe(true);
+        expect(typeof row.comparisons).toBe('number');
+        expect(typeof row.steps).toBe('number');
+      }
+
+      // Metric availability: never report unavailable metrics as 0
+      const bubbleRow = syncReport.results.find((r) => r.id === 'bubble-sort');
+      const insRow = syncReport.results.find((r) => r.id === 'insertion-sort');
+      const heapRow = syncReport.results.find((r) => r.id === 'heap-sort');
+      expect(bubbleRow.shifts).toBeNull();
+      expect(bubbleRow.maxRecursionDepth).toBeNull();
+      expect(typeof insRow.shifts).toBe('number');
+      expect(insRow.maxRecursionDepth).toBeNull();
+      expect(heapRow.shifts).toBeNull();
+      expect(typeof heapRow.maxRecursionDepth).toBe('number');
+
+      expect(syncReport.skipped).toEqual([
         {
-          id: 'shell-sort',
-          reason: 'Algorithm is planned and has no executable adapter implemented yet.',
+          id: 'unknown-id',
+          reason: 'Algorithm is not loaded or not yet implemented.',
         },
       ]);
-      expect(report.results[0].finalState).toEqual([1, 2, 4, 5]);
-      expect(report.results[1].finalState).toEqual([1, 2, 4, 5]);
-      expect(report.results[2].finalState).toEqual([1, 2, 4, 5]);
+
+      // Async comparison with incompatible domain rejection (negatives + non-power-of-two)
+      const asyncInput = [-3, 12, 4, 1, 7];
+      const expectedAsyncAsc = [...asyncInput].sort((a, b) => a - b);
+      const asyncReport = await compareSortingAdaptersAsync(
+        ['tim-sort', 'intro-sort', 'radix-sort', 'bitonic-sort'],
+        asyncInput
+      );
+      expect(asyncReport.input).toEqual([-3, 12, 4, 1, 7]);
+      expect(asyncInput).toEqual([-3, 12, 4, 1, 7]);
+      expect(asyncReport.results.map((r) => r.id)).toEqual(['tim-sort', 'intro-sort']);
+      for (const row of asyncReport.results) {
+        expect(row.finalState).toEqual(expectedAsyncAsc);
+        expect(checkPermutationInvariant(asyncInput, row.finalState).isPermutation).toBe(true);
+      }
+      expect(asyncReport.skipped).toHaveLength(2);
+      expect(asyncReport.skipped[0]).toMatchObject({ id: 'radix-sort' });
+      expect(asyncReport.skipped[0].reason).toMatch(/negative/i);
+      expect(asyncReport.skipped[1]).toMatchObject({ id: 'bitonic-sort' });
+      expect(asyncReport.skipped[1].reason).toMatch(/power of two/i);
+
+      // Descending comparison where supported & transparent asc/desc validation
+      const descInput = [3, 9, 1, 4];
+      const expectedDesc = [...descInput].sort((a, b) => b - a);
+      const descReport = await compareSortingAdaptersAsync(
+        ['shell-sort', 'cocktail-shaker-sort', 'intro-sort', 'three-way-quick-sort', 'bitonic-sort'],
+        descInput,
+        { order: 'desc' }
+      );
+      expect(descReport.results.map((r) => r.id)).toEqual([
+        'shell-sort',
+        'cocktail-shaker-sort',
+        'intro-sort',
+        'three-way-quick-sort',
+        'bitonic-sort',
+      ]);
+      for (const row of descReport.results) {
+        expect(row.finalState).toEqual(expectedDesc);
+      }
     });
   });
 });

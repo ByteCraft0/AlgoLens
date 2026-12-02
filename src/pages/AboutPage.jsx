@@ -74,14 +74,15 @@ export function AboutPage() {
       <div className="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/20 text-xs text-[#8B949E] space-y-2">
         <div className="font-semibold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] flex items-center space-x-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <span>Milestone Status — v0.8.0 (Phase 01.5)</span>
+          <span>Milestone Status — v1.0.0 (Phase 01.COMPLETE Sorting Suite)</span>
         </div>
         <p className="leading-relaxed">
-          AlgoLens is currently at Phase 01.5 (Heap Sort &amp; Synchronized Binary Heap Visualization).
-          Built atop the Phase 01.F unified sorting framework, the application pairs `ArrayVisualizer`,
-          synchronized `TreeHeapVisualizer`, recursive `CallStackPanel`, and `ExecutionStatsPanel` with production-ready
-          modules for Bubble Sort, Selection Sort, Insertion Sort, Merge Sort, Quick Sort (Lomuto &amp; Hoare), and Heap Sort
-          grounded directly upon canonical C reference code.
+          AlgoLens v1.0.0 completes the entire 25-algorithm Phase 01 Sorting curriculum on top of
+          the Phase 01.F unified visualization framework, pairing 7 pre-existing human/milestone C99
+          implementations (preserved byte-for-byte) and 18 newly authored C99 implementations with
+          synchronized `ArrayVisualizer`, `AuxiliaryArraysPanel`, `BucketVisualizer`,
+          `SortingNetworkVisualizer`, `TreeHeapVisualizer`, `RecursionTreeVisualizer`,
+          `CallStackPanel`, and the multi-algorithm Comparison Laboratory.
         </p>
       </div>
     </div>

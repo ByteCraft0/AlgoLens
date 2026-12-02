@@ -15,8 +15,8 @@ import { heapSortAdapter } from './sorting/heapSortAdapter.js';
 import {
   SORTING_CATALOGUE,
   SortingImplementationStatus,
-  getPlannedSortingEntries,
 } from './sorting/sortingCatalogue.js';
+import { loadSortingAdapterById } from './sorting/lazySortingLoader.js';
 
 /**
  * Module Status
@@ -73,16 +73,8 @@ export const CATEGORIES = [
           status: ModuleStatus.AVAILABLE,
           adapterId: 'bubble-sort',
           description: 'Comparison-based, non-comparison-based, distribution, hybrid, and sorting network algorithms.',
-          availableAlgorithms: [
-            'bubble-sort',
-            'selection-sort',
-            'insertion-sort',
-            'merge-sort',
-            'quick-sort-lomuto',
-            'quick-sort-hoare',
-            'heap-sort',
-          ],
-          plannedAlgorithms: getPlannedSortingEntries().map((entry) => entry.name),
+          availableAlgorithms: SORTING_CATALOGUE.map((entry) => entry.id),
+          plannedAlgorithms: [],
         },
     ],
   },
@@ -214,12 +206,22 @@ export const ADAPTER_REGISTRY = {
 };
 
 /**
- * Retrieve an adapter by id.
+ * Retrieve an adapter synchronously if pre-registered in ADAPTER_REGISTRY.
  * @param {string} id
  * @returns {import('../engine/types.js').AlgorithmAdapter|null}
  */
 export function getAdapterById(id) {
   return ADAPTER_REGISTRY[id] || null;
+}
+
+/**
+ * Dynamically load any sorting adapter (all 25 supported via code-splitting).
+ * @param {string} id
+ * @returns {Promise<import('../engine/types.js').AlgorithmAdapter|null>}
+ */
+export async function loadAdapterById(id) {
+  if (ADAPTER_REGISTRY[id]) return ADAPTER_REGISTRY[id];
+  return loadSortingAdapterById(id);
 }
 
 /**
@@ -258,9 +260,9 @@ export function searchRegistry(query) {
     }
   }
 
-  // Match planned sorting algorithms from unified sorting catalogue
+  // Match all 25 implemented sorting algorithms from unified sorting catalogue
   for (const entry of SORTING_CATALOGUE) {
-    if (entry.status !== SortingImplementationStatus.PLANNED) continue;
+    if (results.some((r) => r.id === entry.id)) continue;
     const matchName = entry.name.toLowerCase().includes(q);
     const matchDesc = entry.description.toLowerCase().includes(q);
     const matchTags = entry.categoryTags.some((tag) => tag.toLowerCase().includes(q));
@@ -272,10 +274,40 @@ export function searchRegistry(query) {
         name: entry.name,
         path: `/workspace/sorting/${entry.slug}`,
         categoryName: `Sorting • ${entry.primaryCategory}`,
-        status: ModuleStatus.PLANNED,
+        status:
+          entry.status === SortingImplementationStatus.AVAILABLE
+            ? ModuleStatus.AVAILABLE
+            : ModuleStatus.PLANNED,
         description: entry.description,
         categoryTags: entry.categoryTags,
       });
+    }
+  }
+
+  // Also match interactive Sorting Explorer & Comparison Lab views
+  for (const tool of [
+    {
+      id: 'sorting-explorer',
+      name: 'Sorting Algorithm Explorer (All 25)',
+      path: '/workspace/sorting/explorer',
+      categoryName: 'Sorting Tools',
+      status: ModuleStatus.AVAILABLE,
+      description: 'Search, filter by taxonomy tags, stability, memory, and launch all 25 sorting algorithms.',
+    },
+    {
+      id: 'sorting-compare',
+      name: 'Sorting Comparison Laboratory',
+      path: '/workspace/sorting/compare',
+      categoryName: 'Sorting Tools',
+      status: ModuleStatus.AVAILABLE,
+      description: 'Compare sorting algorithms side-by-side on identical inputs, counts, and stability.',
+    },
+  ]) {
+    if (
+      tool.name.toLowerCase().includes(q) ||
+      tool.description.toLowerCase().includes(q)
+    ) {
+      results.push(tool);
     }
   }
 

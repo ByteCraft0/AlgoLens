@@ -221,4 +221,13 @@ export const CUSTOM_STAT_DESCRIPTORS = Object.freeze({
   gapPasses: { label: 'Gap Passes', tone: 'amber' },
   prefixReversals: { label: 'Prefix Reversals', tone: 'purple' },
   networkStages: { label: 'Network Stages', tone: 'cyan' },
+  cycleRotations: { label: 'Cycle Placements', tone: 'pink' },
+  frequencyUpdates: { label: 'Frequency Updates', tone: 'amber' },
+  prefixSumUpdates: { label: 'Prefix Sum Steps', tone: 'cyan' },
+  treeInsertions: { label: 'BST Insertions', tone: 'indigo' },
+  treeTraversals: { label: 'Inorder Visits', tone: 'emerald' },
+  naturalRuns: { label: 'Natural Runs', tone: 'cyan' },
+  mergeOperations: { label: 'Merge Ops', tone: 'amber' },
+  fallbackActivations: { label: 'Heap Fallbacks', tone: 'rose' },
+  insertionRanges: { label: 'Insertion Cutoffs', tone: 'emerald' },
 });
