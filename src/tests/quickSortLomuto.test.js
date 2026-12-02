@@ -424,38 +424,44 @@ describe('Quick Sort (Lomuto Partition) Algorithm Adapter & Recursive Metadata',
   });
 
   describe('Worst-Case Formulas & Max-Size Frame-Budget Compliance', () => {
-    it('satisfies exact worst-case ascending sorted formulas and fits within MAX_EXECUTION_FRAMES at n = 50', () => {
-      const sizes = [7, 15, 50];
-      for (const n of sizes) {
-        const sortedInput = Array.from({ length: n }, (_, i) => i + 1);
-        const rawFrames = quickSortLomutoAdapter.generateFrames(sortedInput, { order: 'asc' });
-        expect(rawFrames.length).toBeLessThanOrEqual(5000);
+    it(
+      'satisfies exact worst-case ascending sorted formulas and fits within MAX_EXECUTION_FRAMES at n = 50',
+      () => {
+        const sizes = [7, 15, 50];
+        for (const n of sizes) {
+          const sortedInput = Array.from({ length: n }, (_, i) => i + 1);
+          const rawFrames = quickSortLomutoAdapter.generateFrames(sortedInput, { order: 'asc' });
+          expect(rawFrames.length).toBeLessThanOrEqual(5000);
 
-        const frames = validateFrames(rawFrames);
-        expect(frames).toHaveLength(rawFrames.length); // Zero silent truncation
-        const last = frames.at(-1);
+          const frames = validateFrames(rawFrames);
+          expect(frames).toHaveLength(rawFrames.length); // Zero silent truncation
+          const last = frames.at(-1);
 
-        expect(last.state).toEqual(sortedInput);
-        expect(last.stats.comparisons).toBe((n * (n - 1)) / 2);
-        expect(last.stats.swaps).toBe(((n - 1) * (n + 2)) / 2);
-        expect(last.stats.custom.selfSwaps).toBe(((n - 1) * (n + 2)) / 2);
-        expect(last.stats.custom.distinctSwaps).toBe(0);
-        expect(last.stats.custom.partitionCalls).toBe(n - 1);
-        expect(last.stats.custom.quickSortCalls).toBe(2 * n - 1);
-        expect(last.stats.custom.maxActiveQuickSortFrames).toBe(n);
-      }
+          expect(last.state).toEqual(sortedInput);
+          expect(last.stats.comparisons).toBe((n * (n - 1)) / 2);
+          expect(last.stats.swaps).toBe(((n - 1) * (n + 2)) / 2);
+          expect(last.stats.custom.selfSwaps).toBe(((n - 1) * (n + 2)) / 2);
+          expect(last.stats.custom.distinctSwaps).toBe(0);
+          expect(last.stats.custom.partitionCalls).toBe(n - 1);
+          expect(last.stats.custom.quickSortCalls).toBe(2 * n - 1);
+          expect(last.stats.custom.maxActiveQuickSortFrames).toBe(n);
+        }
 
-      // Also check reverse-sorted and all-equal at max n = 50
-      const rev50 = Array.from({ length: 50 }, (_, i) => 50 - i);
-      const revRaw = quickSortLomutoAdapter.generateFrames(rev50);
-      expect(revRaw.length).toBeLessThanOrEqual(5000);
-      expect(validateFrames(revRaw).at(-1).state).toEqual(Array.from({ length: 50 }, (_, i) => i + 1));
+        // Also check reverse-sorted and all-equal at max n = 50
+        const rev50 = Array.from({ length: 50 }, (_, i) => 50 - i);
+        const revRaw = quickSortLomutoAdapter.generateFrames(rev50);
+        expect(revRaw.length).toBeLessThanOrEqual(5000);
+        expect(validateFrames(revRaw).at(-1).state).toEqual(
+          Array.from({ length: 50 }, (_, i) => i + 1)
+        );
 
-      const eq50 = Array.from({ length: 50 }, () => 7);
-      const eqRaw = quickSortLomutoAdapter.generateFrames(eq50);
-      expect(eqRaw.length).toBeLessThanOrEqual(5000);
-      expect(validateFrames(eqRaw).at(-1).state).toEqual(eq50);
-    });
+        const eq50 = Array.from({ length: 50 }, () => 7);
+        const eqRaw = quickSortLomutoAdapter.generateFrames(eq50);
+        expect(eqRaw.length).toBeLessThanOrEqual(5000);
+        expect(validateFrames(eqRaw).at(-1).state).toEqual(eq50);
+      },
+      15000
+    );
   });
 
   describe('Playback Engine Reversibility, Seeking, Restart & Switching', () => {

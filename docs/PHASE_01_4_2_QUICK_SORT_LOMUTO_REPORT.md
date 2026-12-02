@@ -118,3 +118,26 @@ Measured via Vite SSR loader + `validateFrames` (`deepFreeze`) on Node:
 - [ ] Select `Already Sorted (Worst)` and `Balanced (7)` presets and verify skewed vs. balanced recursion trees (`Fit` and `1:1 Scroll` controls).
 - [ ] Switch source tabs (`C`, `C++`, `JavaScript`, `Python`, `Java`) and verify line highlighting.
 - [ ] Verify timeline seeking, speed controls, `Restart`, `Reduced Motion`, Light/Dark themes, and mobile `Recursion & Stack` tab responsiveness.
+
+---
+
+## 8. CI Reliability Correction (Node 20.x Coverage Timeout)
+
+### Observed Issue
+- In `.github/workflows/ci.yml`, `npm run test:coverage` (`vitest run --coverage` with `v8` provider) passed on Node.js `22.x` but timed out on Node.js `20.x` in `src/tests/quickSortLomuto.test.js` (`satisfies exact worst-case ascending sorted formulas and fits within MAX_EXECUTION_FRAMES at n = 50`) at ~5,740 ms against Vitest's default `5000ms` per-test timeout.
+
+### Root Cause
+- The single worst-case test exercises five full executions (`n = 7`, `15`, `50` sorted ascending, plus `n = 50` reverse-sorted and all-equal), generating and deep-freezing ~11,954 immutable frames with per-frame `RecursionTreeNode` snapshots (`99` nodes at `n = 50`).
+- Under V8 coverage instrumentation (`npm run test:coverage`), per-frame instrumentation overhead adds ~27–50% execution time (~3,185 ms locally on Node `v24.20.0` vs. ~2,511 ms without coverage), crossing `5000ms` on Node 20.x CI runners.
+- Secondary redundant work identified in `src/algorithms/sorting/quickSortLomutoAdapter.js`: `recordFrame` previously rebuilt and sorted `Array.from(finalizedSet).sort(...)` on every single frame (~4,218 times at `n = 50`) even when `finalizedSet` had not changed.
+
+### Applied Correction
+1. **Test-Specific Timeout (`src/tests/quickSortLomuto.test.js`):** Added an explicit `15000` ms timeout strictly to `satisfies exact worst-case ascending sorted formulas and fits within MAX_EXECUTION_FRAMES at n = 50` while keeping all test inputs, assertions, `n = 50` cap, `MAX_EXECUTION_FRAMES = 5000`, global Vitest timeout, and CI matrix (`20.x`, `22.x` with coverage) completely unchanged.
+2. **Safe Finalized-ID Caching (`src/algorithms/sorting/quickSortLomutoAdapter.js`):** Added `markFinalized(idx)` + `cachedSortedFinalized` so `finalizedSet` is sorted only when a pivot or singleton base case is finalized, cloning `[...cachedSortedFinalized]` on each frame with identical immutability and output.
+
+### Verification Timings (Node `v24.20.0` Local)
+- **Before correction (targeted `quickSortLomuto.test.js` with coverage):** worst-case test `3,185 ms` (`3,579 ms` file total).
+- **After correction (without coverage):** worst-case test `2,209 ms` (targeted) / `2,510 ms` (full `npm test`, `194/194` passed).
+- **After correction (3x repeated targeted coverage runs):** `3,168 ms`, `3,015 ms`, `3,055 ms` (18/18 passed in all 3 runs).
+- **After correction (full `npm run test:coverage`):** `194 / 194` tests passed across `12` files in `16.87s` (worst-case test `3,782 ms`; overall coverage `85.32%` stmts, `quickSortLomutoAdapter.js` `96.60%` stmts / `97.60%` lines).
+- **Local Runtime Limitation:** Only Node.js `v24.20.0` is installed locally (`nvm`/`fnm`/`volta` unavailable); Node.js `20.x` and `22.x` verification will complete on GitHub Actions once pushed after review.

@@ -423,6 +423,13 @@ export const quickSortLomutoAdapter = {
     // Live execution state (snapshotted immutably on every frame)
     const callStack = [];
     const finalizedSet = new Set();
+    let cachedSortedFinalized = [];
+    const markFinalized = (idx) => {
+      if (!finalizedSet.has(idx)) {
+        finalizedSet.add(idx);
+        cachedSortedFinalized = Array.from(finalizedSet).sort((a, b) => a - b);
+      }
+    };
     const finalizedPivots = [];
     let activePartition = null;
 
@@ -486,7 +493,7 @@ export const quickSortLomutoAdapter = {
       const totalLogicalReads = pivotReads + comparisonReads + swapReads;
       const totalLogicalWrites = swapWrites;
       const fallbackLine = codeLines.c ?? codeLines.javascript ?? null;
-      const sortedList = Array.from(finalizedSet).sort((a, b) => a - b);
+      const sortedList = [...cachedSortedFinalized];
 
       const effectivePartition = partitionSnapshot || activePartition || createIdlePartition('idle');
 
@@ -869,7 +876,7 @@ export const quickSortLomutoAdapter = {
 
       // 6. Mark finalized pivot and spawn recursive child nodes in tree
       finalizedPivots.push(pi);
-      finalizedSet.add(pi);
+      markFinalized(pi);
       activePartition.activeSwap = null;
       activePartition.partitionIndex = pi;
       activePartition.pivotCurrentIndex = pi;
@@ -977,7 +984,7 @@ export const quickSortLomutoAdapter = {
           emptyBaseCases += 1;
         } else {
           singletonBaseCases += 1;
-          finalizedSet.add(low);
+          markFinalized(low);
         }
         qsFrame.stage = 'base-case';
 
@@ -1074,7 +1081,7 @@ export const quickSortLomutoAdapter = {
 
     // Final Completion Frame
     for (let idx = 0; idx < n; idx++) {
-      finalizedSet.add(idx);
+      markFinalized(idx);
     }
 
     recordFrame({
