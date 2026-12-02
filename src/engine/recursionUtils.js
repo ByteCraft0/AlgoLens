@@ -53,3 +53,20 @@ export function cloneAuxiliaryState(aux) {
     activeWriteTarget: aux.activeWriteTarget ? { ...aux.activeWriteTarget } : null,
   };
 }
+
+/**
+ * Create a fresh, immutable-ready snapshot of partition metadata.
+ * @param {import('./types.js').PartitionState|null} partition
+ * @returns {import('./types.js').PartitionState|null}
+ */
+export function clonePartitionState(partition) {
+  if (!partition) return null;
+  return {
+    ...partition,
+    comparison: partition.comparison ? { ...partition.comparison } : null,
+    activeSwap: partition.activeSwap ? { ...partition.activeSwap } : null,
+    finalizedPivotIndices: Array.isArray(partition.finalizedPivotIndices)
+      ? [...partition.finalizedPivotIndices]
+      : [],
+  };
+}

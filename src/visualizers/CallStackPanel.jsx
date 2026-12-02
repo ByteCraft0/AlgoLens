@@ -10,16 +10,26 @@ export function CallStackPanel({
   activeCallId = null,
   maxDepthReached = 0,
   maxActiveFrames = 0,
+  maxActiveQuickSortFrames = undefined,
 }) {
   // Render top of stack first (LIFO debugger convention)
   const framesTopFirst = Array.isArray(callStack) ? [...callStack].reverse() : [];
+  const activeQuickSortCount = framesTopFirst.filter((f) => f.functionName === 'quickSort').length;
+  const isQuickSortStack =
+    maxActiveQuickSortFrames !== undefined ||
+    framesTopFirst.some((f) => f.functionName === 'quickSort' || f.functionName === 'partition');
 
-  const getStageBadgeClass = (stage, isMergeFn) => {
+  const getStageBadgeClass = (stage, fnName) => {
     if (stage === 'base-case') return 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
+    if (stage === 'pivot') return 'bg-purple-500/15 text-purple-300 border-purple-500/30';
     if (stage === 'compare') return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+    if (stage === 'swap' || stage === 'self-swap' || stage === 'final-pivot-swap')
+      return 'bg-pink-500/15 text-pink-300 border-pink-500/30';
     if (stage === 'free') return 'bg-rose-500/15 text-rose-300 border-rose-500/30';
     if (stage === 'return') return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
-    if (isMergeFn) return 'bg-amber-500/10 text-amber-300 border-amber-500/25';
+    if (fnName === 'merge' || fnName === 'partition')
+      return 'bg-amber-500/10 text-amber-300 border-amber-500/25';
+    if (fnName === 'swap') return 'bg-pink-500/10 text-pink-300 border-pink-500/25';
     return 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30';
   };
 
@@ -37,12 +47,28 @@ export function CallStackPanel({
           </h3>
         </div>
 
-        <div className="flex items-center space-x-2 text-[11px] font-mono text-[#8B949E]">
-          <span>Frames: {framesTopFirst.length}</span>
-          <span>•</span>
-          <span>Peak: {maxActiveFrames}</span>
-          <span>•</span>
-          <span>Max Depth: {maxDepthReached}</span>
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-[#8B949E]">
+          {isQuickSortStack ? (
+            <>
+              <span data-testid="call-stack-qs-count">
+                quickSort: {activeQuickSortCount} (Peak {maxActiveQuickSortFrames ?? 0})
+              </span>
+              <span>•</span>
+              <span data-testid="call-stack-total-count">
+                Total: {framesTopFirst.length} (Peak {maxActiveFrames})
+              </span>
+              <span>•</span>
+              <span>Max Depth: {maxDepthReached}</span>
+            </>
+          ) : (
+            <>
+              <span>Frames: {framesTopFirst.length}</span>
+              <span>•</span>
+              <span>Peak: {maxActiveFrames}</span>
+              <span>•</span>
+              <span>Max Depth: {maxDepthReached}</span>
+            </>
+          )}
         </div>
       </div>
 
@@ -58,16 +84,23 @@ export function CallStackPanel({
         ) : (
           framesTopFirst.map((frame, idx) => {
             const isTop = idx === 0 || frame.callId === activeCallId;
-            const isMergeFn = frame.functionName === 'merge';
+            const isHelperFn = frame.functionName === 'merge' || frame.functionName === 'partition';
+            const isSwapFn = frame.functionName === 'swap';
+            const isQsFamily =
+              frame.functionName === 'quickSort' ||
+              frame.functionName === 'partition' ||
+              frame.functionName === 'swap';
             return (
               <div
                 key={frame.callId}
                 data-testid={`stack-frame-${frame.callId}`}
                 className={`p-2.5 rounded-lg border transition-colors text-xs ${
                   isTop
-                    ? isMergeFn
-                      ? 'bg-amber-500/10 border-amber-400/50 shadow-xs'
-                      : 'bg-indigo-500/10 border-indigo-400/50 shadow-xs'
+                    ? isSwapFn
+                      ? 'bg-pink-500/10 border-pink-400/50 shadow-xs'
+                      : isHelperFn
+                        ? 'bg-amber-500/10 border-amber-400/50 shadow-xs'
+                        : 'bg-indigo-500/10 border-indigo-400/50 shadow-xs'
                     : 'bg-[#161B22] dark:bg-[#161B22] light:bg-white border-[#30363D] opacity-85'
                 }`}
               >
@@ -76,21 +109,31 @@ export function CallStackPanel({
                     {isTop && (
                       <ArrowRight
                         className={`w-3.5 h-3.5 shrink-0 ${
-                          isMergeFn ? 'text-amber-400' : 'text-indigo-400'
+                          isSwapFn ? 'text-pink-400' : isHelperFn ? 'text-amber-400' : 'text-indigo-400'
                         }`}
                       />
                     )}
                     <span
                       className={`font-bold ${
-                        isMergeFn ? 'text-amber-300' : 'text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]'
+                        isSwapFn
+                          ? 'text-pink-300'
+                          : isHelperFn
+                            ? 'text-amber-300'
+                            : 'text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]'
                       }`}
                     >
                       {frame.functionName}
                     </span>
                     <span className="text-[#8B949E]">
-                      (L={frame.left}
-                      {frame.mid !== null && frame.mid !== undefined ? `, M=${frame.mid}` : ''}, R=
-                      {frame.right})
+                      {isSwapFn
+                        ? `(${frame.locals?.p || frame.left}, ${frame.locals?.q || frame.right})`
+                        : isQsFamily
+                          ? `(low=${frame.left}, high=${frame.right}${
+                              frame.mid !== null && frame.mid !== undefined ? `, pi=${frame.mid}` : ''
+                            })`
+                          : `(L=${frame.left}${
+                              frame.mid !== null && frame.mid !== undefined ? `, M=${frame.mid}` : ''
+                            }, R=${frame.right})`}
                     </span>
                   </div>
 
@@ -98,7 +141,7 @@ export function CallStackPanel({
                     <span
                       className={`px-1.5 py-0.5 rounded text-[10px] font-mono border ${getStageBadgeClass(
                         frame.stage,
-                        isMergeFn
+                        frame.functionName
                       )}`}
                     >
                       {frame.stage}
@@ -119,15 +162,21 @@ export function CallStackPanel({
                     {frame.isBaseCase && (
                       <span className="text-cyan-400 font-semibold">• Base Case</span>
                     )}
+                    {frame.locals?.isSelfSwap && (
+                      <span className="text-pink-400 font-semibold">• Self-Swap</span>
+                    )}
                   </div>
 
                   {frame.locals && (
                     <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+                      {frame.locals.pivot !== undefined && <span>pivot={frame.locals.pivot}</span>}
                       {frame.locals.n1 !== undefined && <span>n1={frame.locals.n1}</span>}
                       {frame.locals.n2 !== undefined && <span>n2={frame.locals.n2}</span>}
                       {frame.locals.i !== undefined && <span>i={frame.locals.i}</span>}
                       {frame.locals.j !== undefined && <span>j={frame.locals.j}</span>}
                       {frame.locals.k !== undefined && <span>k={frame.locals.k}</span>}
+                      {frame.locals.pi !== undefined && <span>pi={frame.locals.pi}</span>}
+                      {frame.locals.temp !== undefined && <span>temp={frame.locals.temp}</span>}
                     </div>
                   )}
                 </div>

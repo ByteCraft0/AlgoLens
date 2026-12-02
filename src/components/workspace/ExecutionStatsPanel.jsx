@@ -80,7 +80,8 @@ export function ExecutionStatsPanel({
             custom.candidateUpdates !== undefined ||
             custom.shifts !== undefined ||
             custom.keyInsertions !== undefined ||
-            custom.mergeSortCalls !== undefined) && (
+            custom.mergeSortCalls !== undefined ||
+            custom.quickSortCalls !== undefined) && (
           <div className="grid grid-cols-2 gap-2 mt-2">
             {custom.passes !== undefined && (
               <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
@@ -163,6 +164,52 @@ export function ExecutionStatsPanel({
                   <span className="text-[11px] text-[#8B949E]">Peak Aux Memory</span>
                   <span className="font-mono font-bold text-xs text-amber-300">
                     {custom.peakAuxElements} ({custom.peakAuxBytes} B)
+                  </span>
+                </div>
+              </>
+            )}
+            {custom.quickSortCalls !== undefined && (
+              <>
+                <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="text-[11px] text-[#8B949E]">Reads (Piv / Cmp / Swap)</span>
+                  <span className="font-mono font-bold text-xs text-indigo-300">
+                    {custom.pivotReads} / {custom.comparisonReads} / {custom.swapReads}
+                  </span>
+                </div>
+                <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="text-[11px] text-[#8B949E]">Swaps (Distinct / Self)</span>
+                  <span className="font-mono font-bold text-xs text-pink-400">
+                    {custom.distinctSwaps} / {custom.selfSwaps}
+                  </span>
+                </div>
+                <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="text-[11px] text-[#8B949E]">quickSort() / partition()</span>
+                  <span className="font-mono font-bold text-xs text-indigo-400">
+                    {custom.quickSortCalls} / {custom.partitionCalls}
+                  </span>
+                </div>
+                <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="text-[11px] text-[#8B949E]">Base Cases (1-Elem / Empty)</span>
+                  <span className="font-mono font-bold text-xs text-cyan-400">
+                    {custom.singletonBaseCases} / {custom.emptyBaseCases}
+                  </span>
+                </div>
+                <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="text-[11px] text-[#8B949E]">Max QS Frames / Depth</span>
+                  <span className="font-mono font-bold text-xs text-indigo-300">
+                    {custom.maxActiveQuickSortFrames} / {custom.maxRecursionDepth}
+                  </span>
+                </div>
+                <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="text-[11px] text-[#8B949E]">Pivots Placed / Finalized</span>
+                  <span className="font-mono font-bold text-xs text-purple-300">
+                    {custom.pivotPlacements} / {custom.finalizedPivotCount}
+                  </span>
+                </div>
+                <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                  <span className="text-[11px] text-[#8B949E]">Aux Array Allocations</span>
+                  <span className="font-mono font-bold text-xs text-emerald-400">
+                    {custom.auxiliaryAllocations} (O(1) partition)
                   </span>
                 </div>
               </>

@@ -24,6 +24,8 @@ export function ArrayVisualizer({
   const array = useMemo(() => (Array.isArray(state) ? state : []), [state]);
   const insertion = metadata?.insertion || null;
   const mergeMeta = metadata?.merge || null;
+  const partitionMeta = metadata?.partition || null;
+  const activeBoundaries = metadata?.recursion?.activeBoundaries || null;
   const elementTags = Array.isArray(metadata?.elementTags) ? metadata.elementTags : null;
 
   // Determine scaling bounds
@@ -224,6 +226,74 @@ export function ArrayVisualizer({
         </div>
       )}
 
+      {/* Partition Status Bar (Quick Sort) */}
+      {partitionMeta && (
+        <div
+          data-testid="partition-subarray-bar"
+          className="border-b border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] bg-[#161B22] dark:bg-[#161B22] light:bg-[#FFFFFF] px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono"
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-sans font-semibold uppercase tracking-wider text-[#8B949E]">
+              Partition Range:
+            </span>
+            {partitionMeta.low !== null && partitionMeta.high !== null ? (
+              <span
+                data-testid="partition-active-range"
+                className="px-2 py-0.5 rounded bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-[11px]"
+              >
+                [{partitionMeta.low}..{partitionMeta.high}]
+              </span>
+            ) : activeBoundaries && activeBoundaries.left <= activeBoundaries.right ? (
+              <span className="px-2 py-0.5 rounded bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-[11px]">
+                [{activeBoundaries.left}..{activeBoundaries.right}]
+              </span>
+            ) : (
+              <span className="text-[11px] text-[#8B949E]">
+                {partitionMeta.stage === 'complete' ? 'Sorted' : 'Idle'}
+              </span>
+            )}
+
+            {partitionMeta.pivotValue !== null && partitionMeta.pivotValue !== undefined && (
+              <span
+                data-testid="partition-pivot-badge"
+                className="px-2 py-0.5 rounded bg-purple-500/15 border border-purple-500/30 text-purple-300 text-[11px]"
+              >
+                Pivot: {partitionMeta.pivotValue}
+                {partitionMeta.pivotTag || ''} @ [{partitionMeta.pivotCurrentIndex}]
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 text-[11px]">
+            {partitionMeta.i !== null && partitionMeta.i !== undefined && (
+              <span
+                data-testid="partition-i-badge"
+                className="px-1.5 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30 text-cyan-300"
+              >
+                i={partitionMeta.i}
+                {partitionMeta.i < partitionMeta.low ? ' (empty)' : ''}
+              </span>
+            )}
+            {partitionMeta.j !== null && partitionMeta.j !== undefined && (
+              <span
+                data-testid="partition-j-badge"
+                className="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300"
+              >
+                j={partitionMeta.j}
+              </span>
+            )}
+            {partitionMeta.partitionIndex !== null && partitionMeta.partitionIndex !== undefined && (
+              <span
+                data-testid="partition-pi-badge"
+                className="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300"
+              >
+                pi=[{partitionMeta.partitionIndex}]
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* SVG Canvas */}
       <div className="relative w-full overflow-x-auto py-2 flex justify-center items-center">
         <svg
@@ -344,6 +414,122 @@ export function ArrayVisualizer({
               </g>
             )}
 
+          {/* Active Partition Bounds, i-Boundary & Swap Arc (Quick Sort) */}
+          {partitionMeta &&
+            partitionMeta.stage !== 'complete' &&
+            (() => {
+              const rangeLow =
+                partitionMeta.low !== null && partitionMeta.low !== undefined
+                  ? partitionMeta.low
+                  : activeBoundaries && activeBoundaries.left <= activeBoundaries.right
+                    ? activeBoundaries.left
+                    : null;
+              const rangeHigh =
+                partitionMeta.high !== null && partitionMeta.high !== undefined
+                  ? partitionMeta.high
+                  : activeBoundaries && activeBoundaries.left <= activeBoundaries.right
+                    ? activeBoundaries.right
+                    : null;
+              if (rangeLow === null || rangeHigh === null || rangeLow > rangeHigh) return null;
+
+              const hasPartitionI =
+                partitionMeta.i !== null &&
+                partitionMeta.i !== undefined &&
+                partitionMeta.low !== null &&
+                partitionMeta.low !== undefined;
+              const iBoundaryX = hasPartitionI
+                ? partitionMeta.i < partitionMeta.low
+                  ? paddingX + partitionMeta.low * availableWidthPerBar - 4
+                  : paddingX + (partitionMeta.i + 1) * availableWidthPerBar
+                : null;
+
+              return (
+                <g data-testid="partition-subarray-bracket">
+                  <rect
+                    x={paddingX + rangeLow * availableWidthPerBar + 2}
+                    y={paddingTop - 26}
+                    width={Math.max(12, (rangeHigh - rangeLow + 1) * availableWidthPerBar - 4)}
+                    height={plotHeight + 34}
+                    rx="6"
+                    ry="6"
+                    fill="#A78BFA"
+                    fillOpacity="0.04"
+                    stroke="#A78BFA"
+                    strokeWidth="1.2"
+                    strokeDasharray="4 3"
+                    strokeOpacity="0.55"
+                  />
+                  <text
+                    x={paddingX + rangeLow * availableWidthPerBar + 6}
+                    y={paddingTop - 30}
+                    className="text-[9px] font-mono fill-indigo-300"
+                  >
+                    low={rangeLow}
+                  </text>
+                  <text
+                    x={paddingX + (rangeHigh + 1) * availableWidthPerBar - 6}
+                    y={paddingTop - 30}
+                    textAnchor="end"
+                    className="text-[9px] font-mono fill-indigo-300"
+                  >
+                    high={rangeHigh}
+                  </text>
+
+                  {/* Safe i boundary marker (represents i = low - 1 outside array range safely) */}
+                  {iBoundaryX !== null && (
+                    <g data-testid="partition-i-boundary">
+                      <line
+                        x1={iBoundaryX}
+                        y1={paddingTop - 20}
+                        x2={iBoundaryX}
+                        y2={svgHeight - paddingBottom + 12}
+                        stroke="#22D3EE"
+                        strokeWidth="1.5"
+                        strokeDasharray="3 3"
+                        strokeOpacity="0.8"
+                      />
+                      <text
+                        x={iBoundaryX}
+                        y={paddingTop - 30}
+                        textAnchor={partitionMeta.i < 0 ? 'start' : 'middle'}
+                        className="text-[9px] font-mono font-bold fill-cyan-400"
+                      >
+                        i={partitionMeta.i}
+                      </text>
+                    </g>
+                  )}
+
+                  {/* Distinct-index swap connector arc */}
+                  {partitionMeta.activeSwap && !partitionMeta.activeSwap.isSelfSwap && (
+                    <path
+                      data-testid="distinct-swap-arc"
+                      d={`M ${
+                        paddingX +
+                        partitionMeta.activeSwap.leftIndex * availableWidthPerBar +
+                        barGap / 2 +
+                        barWidth / 2
+                      } ${paddingTop - 8} Q ${
+                        paddingX +
+                        ((partitionMeta.activeSwap.leftIndex + partitionMeta.activeSwap.rightIndex) / 2) *
+                          availableWidthPerBar +
+                        barGap / 2 +
+                        barWidth / 2
+                      } ${paddingTop - 32} ${
+                        paddingX +
+                        partitionMeta.activeSwap.rightIndex * availableWidthPerBar +
+                        barGap / 2 +
+                        barWidth / 2
+                      } ${paddingTop - 8}`}
+                      fill="none"
+                      stroke="#F472B6"
+                      strokeWidth="1.8"
+                      strokeDasharray="3 2"
+                    />
+                  )}
+                </g>
+              );
+            })()}
+
           {/* Render Bars */}
           {array.map((val, idx) => {
             const x = paddingX + idx * availableWidthPerBar + barGap / 2;
@@ -360,6 +546,51 @@ export function ArrayVisualizer({
               mergeMeta && operationType === 'copy' && activeIds.includes(idx);
             const isMergeDestK =
               mergeMeta && mergeMeta.k === idx && mergeMeta.phase !== 'merge-complete';
+
+            const isPartitionActive =
+              partitionMeta && partitionMeta.low !== null && partitionMeta.high !== null;
+            const inPartitionRange =
+              isPartitionActive && idx >= partitionMeta.low && idx <= partitionMeta.high;
+            const inActiveCallRange =
+              partitionMeta &&
+              activeBoundaries &&
+              activeBoundaries.left <= activeBoundaries.right &&
+              idx >= activeBoundaries.left &&
+              idx <= activeBoundaries.right;
+            const isPartitionCompare =
+              partitionMeta && partitionMeta.stage === 'compare' && partitionMeta.j === idx;
+            const isSelfSwapBar =
+              partitionMeta?.activeSwap?.isSelfSwap && partitionMeta.activeSwap.leftIndex === idx;
+            const isActivePivot =
+              partitionMeta &&
+              partitionMeta.pivotCurrentIndex === idx &&
+              !(partitionMeta.finalizedPivotIndices || []).includes(idx) &&
+              partitionMeta.stage !== 'complete';
+            const isFinalizedPivot =
+              partitionMeta && (partitionMeta.finalizedPivotIndices || []).includes(idx);
+            const isPartitionSatisfied =
+              inPartitionRange &&
+              !isPartitionCompare &&
+              !isActivePivot &&
+              partitionMeta.i !== null &&
+              partitionMeta.i !== undefined &&
+              idx <= partitionMeta.i;
+            const isPartitionUnsatisfied =
+              inPartitionRange &&
+              !isPartitionCompare &&
+              !isActivePivot &&
+              partitionMeta.i !== null &&
+              partitionMeta.i !== undefined &&
+              partitionMeta.j !== null &&
+              partitionMeta.j !== undefined &&
+              idx > partitionMeta.i &&
+              idx < partitionMeta.j;
+            const isOutsideActivePartition =
+              partitionMeta &&
+              partitionMeta.stage !== 'complete' &&
+              !inPartitionRange &&
+              !inActiveCallRange &&
+              !finalizedIds.includes(idx);
 
             const isComparison = isCompareTarget || comparisonIds.includes(idx);
             const isModified = isShiftedDest || modifiedIds.includes(idx);
@@ -446,6 +677,11 @@ export function ArrayVisualizer({
               fillColor = '#22D3EE'; // Inserted / Write-back cyan
               strokeColor = '#06B6D4';
               accessibilityBadge = '↓';
+            } else if (isSelfSwapBar) {
+              fillColor = '#F472B6'; // Self-swap pink without lateral displacement
+              strokeColor = '#EC4899';
+              strokeDash = '2 2';
+              accessibilityBadge = '⟲';
             } else if (isModified) {
               fillColor = '#F472B6'; // Shift / Swap pink
               strokeColor = '#EC4899';
@@ -455,14 +691,30 @@ export function ArrayVisualizer({
               fillColor = '#FBBF24'; // Comparison amber
               strokeColor = '#D97706';
               accessibilityBadge = '?';
+            } else if (isActivePivot) {
+              fillColor = '#A78BFA'; // Active Pivot violet
+              strokeColor = '#7C3AED';
+              accessibilityBadge = '◆';
             } else if (isCandidate) {
               fillColor = '#22D3EE'; // Candidate cyan
               strokeColor = '#06B6D4';
               accessibilityBadge = '★';
+            } else if (isFinalizedPivot) {
+              fillColor = '#34D399'; // Finalized pivot emerald
+              strokeColor = '#10B981';
+              accessibilityBadge = '✓';
             } else if (isFinalized) {
               fillColor = '#34D399'; // Success / Sorted prefix emerald
               strokeColor = '#10B981';
               accessibilityBadge = '✓';
+            } else if (isPartitionSatisfied) {
+              fillColor = '#22D3EE'; // Satisfies pivot predicate (<= or >=)
+              strokeColor = '#06B6D4';
+              accessibilityBadge = partitionMeta?.order === 'desc' ? '≥' : '≤';
+            } else if (isPartitionUnsatisfied) {
+              fillColor = '#818CF8'; // Processed, does not satisfy (> or <)
+              strokeColor = '#6366F1';
+              accessibilityBadge = partitionMeta?.order === 'desc' ? '<' : '>';
             } else if (isMergeCopySrc) {
               fillColor = '#818CF8'; // Copied to temp buffer
               strokeColor = '#6366F1';
@@ -484,7 +736,15 @@ export function ArrayVisualizer({
               : undefined;
 
             return (
-              <g key={`bar-${idx}`} className={motionClass} style={motionStyle}>
+              <g
+                key={`bar-${idx}`}
+                className={motionClass}
+                style={{
+                  ...(motionStyle || {}),
+                  opacity: isOutsideActivePartition ? 0.42 : 1,
+                }}
+                data-testid={isSelfSwapBar ? 'self-swap-indicator' : undefined}
+              >
                 {/* Bar Rectangle */}
                 <rect
                   x={x}
@@ -575,6 +835,33 @@ export function ArrayVisualizer({
                         ▲k
                       </text>
                     )}
+                    {partitionMeta &&
+                      partitionMeta.stage !== 'complete' &&
+                      (partitionMeta.j === idx ||
+                        partitionMeta.pivotCurrentIndex === idx ||
+                        isFinalizedPivot) && (
+                        <text
+                          x={x + barWidth / 2}
+                          y={svgHeight - 3}
+                          textAnchor="middle"
+                          data-testid={`partition-pointer-marker-${idx}`}
+                          className={`text-[9px] font-mono font-bold ${
+                            isFinalizedPivot
+                              ? 'fill-emerald-400'
+                              : partitionMeta.j === idx
+                                ? 'fill-amber-400'
+                                : 'fill-purple-400'
+                          }`}
+                        >
+                          {isFinalizedPivot
+                            ? 'PIV✓'
+                            : partitionMeta.j === idx && partitionMeta.pivotCurrentIndex === idx
+                              ? '▲j/P'
+                              : partitionMeta.j === idx
+                                ? '▲j'
+                                : '▲P'}
+                        </text>
+                      )}
                   </g>
                 )}
               </g>
@@ -667,6 +954,59 @@ export function ArrayVisualizer({
                 ✓
               </span>
               <span className="text-[#8B949E] text-[11px]">Sorted</span>
+            </div>
+          </div>
+        ) : partitionMeta ? (
+          <div className="flex flex-wrap items-center gap-3.5">
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-[#1C2128] border border-[#30363D] inline-block opacity-60" />
+              <span className="text-[#8B949E] text-[11px]">Outside Range</span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-cyan-400 border border-cyan-500 flex items-center justify-center text-[8px] font-bold text-black">
+                {partitionMeta.order === 'desc' ? '≥' : '≤'}
+              </span>
+              <span className="text-[#8B949E] text-[11px]">
+                {partitionMeta.order === 'desc' ? '≥ Pivot' : '≤ Pivot'} [low..i]
+              </span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-indigo-400 border border-indigo-500 flex items-center justify-center text-[8px] font-bold text-black">
+                {partitionMeta.order === 'desc' ? '<' : '>'}
+              </span>
+              <span className="text-[#8B949E] text-[11px]">
+                {partitionMeta.order === 'desc' ? '< Pivot' : '> Pivot'} [i+1..j-1]
+              </span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-amber-400 border border-amber-500 flex items-center justify-center text-[8px] font-bold text-black">
+                ?
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Comparing (j)</span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-purple-400 border border-purple-500 flex items-center justify-center text-[8px] font-bold text-black">
+                ◆
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Active Pivot</span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-pink-400 border border-pink-500 flex items-center justify-center text-[8px] font-bold text-black">
+                ⇄
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Swap / ⟲ Self-Swap</span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-emerald-400 border border-emerald-500 flex items-center justify-center text-[8px] font-bold text-black">
+                ✓
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Finalized Pivot / Sorted</span>
             </div>
           </div>
         ) : (

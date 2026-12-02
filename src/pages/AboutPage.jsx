@@ -74,13 +74,13 @@ export function AboutPage() {
       <div className="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/20 text-xs text-[#8B949E] space-y-2">
         <div className="font-semibold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] flex items-center space-x-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <span>Milestone Status — v0.5.0 (Phase 01.4.1)</span>
+          <span>Milestone Status — v0.6.0 (Phase 01.4.2)</span>
         </div>
         <p className="leading-relaxed">
-          AlgoLens is currently at Phase 01.4.1 (Merge Sort Implementation &amp; Recursive Visualization Architecture).
+          AlgoLens is currently at Phase 01.4.2 (Quick Sort — Lomuto Partition).
           The application provides the verified core architecture, design system, deterministic visualization engine,
-          reusable recursion tree and live call stack panels, and production-ready modules for Bubble Sort, Selection Sort,
-          Insertion Sort, and Merge Sort based directly upon human-authored C reference code. Subsequent sorting and data structure
+          reusable recursion tree, partition state panel, and live call stack panels, and production-ready modules for Bubble Sort, Selection Sort,
+          Insertion Sort, Merge Sort, and Quick Sort (Lomuto Partition) based directly upon human-authored C reference code. Subsequent sorting and data structure
           modules will be integrated incrementally in upcoming milestones.
         </p>
       </div>
