@@ -201,3 +201,17 @@ Once the adapter file is created:
    ```
 
 No changes to canvas renderers, playback controllers, or application shells are required!
+
+---
+
+## 4. Unified Sorting Framework (Phase 01.F Blueprint)
+
+For new sorting modules across comparison, heap, gap, non-comparison, distribution, hybrid, and sorting-network paradigms:
+
+1. **Author Canonical C Source First:** Save the human-authored implementation in `implementations/c/<algorithm_slug>.c` and import it verbatim via `?raw` inside `src/algorithms/sorting/<algorithmSlug>Adapter.js`.
+2. **Start from the Template:** Copy `src/algorithms/sorting/SORTING_ADAPTER_TEMPLATE.js` (outside `implementations/c/`). Declare:
+   - `capabilities` (`arrayView`, `cellViewToggle`, `orderToggle`, `treeHeap`, `auxiliaryArrays`, `buckets`, `sortingNetwork`, `recursionTree`, `callStack`, `partitionInfo`) so `AlgorithmWorkspace` mounts only the required panels via `resolveAdapterCapabilities()`.
+   - `inputConstraints` (`minSize`, `maxSize`, `minValue`, `maxValue`, `allowNegative`, `integersOnly`, `requirePowerOfTwo`, `supportsGapSequence`, `supportsRadixBase`, `supportsBucketCount`, `supportsRandomSeed`, `restrictionNote`) enforced with `validateSortingInput()`.
+3. **Reuse Engine Helpers:** Use `buildDuplicateTags()` (`src/engine/identityUtils.js`), `OperationType` (`src/engine/types.js`), and `recursionUtils.js` rather than duplicating frame validators or stability checkers.
+4. **Update Catalogue Status:** Flip the algorithm entry in `src/algorithms/sorting/sortingCatalogue.js` from `status: 'planned'` to `'available'`, register it in `ADAPTER_REGISTRY` (`src/algorithms/registry.js`), and replace its planned route fallback in `src/App.jsx`.
+5. **Run Contract Tests:** Import `assertAdapterContract`, `assertFrameContract`, `assertStandardSortingEdgeCases`, and `assertBoundedExecutionAtMaxSize` from `src/tests/helpers/sortingContractHelpers.js`.

@@ -7,6 +7,14 @@ import { RecursionTreeVisualizer } from '../../visualizers/RecursionTreeVisualiz
 import { CallStackPanel } from '../../visualizers/CallStackPanel.jsx';
 import { AuxiliaryArraysPanel } from '../../visualizers/AuxiliaryArraysPanel.jsx';
 import { PartitionInfoPanel } from '../../visualizers/PartitionInfoPanel.jsx';
+import { TreeHeapVisualizer } from '../../visualizers/TreeHeapVisualizer.jsx';
+import { BucketVisualizer } from '../../visualizers/BucketVisualizer.jsx';
+import { SortingNetworkVisualizer } from '../../visualizers/SortingNetworkVisualizer.jsx';
+import {
+  resolveAdapterCapabilities,
+  resolveInputConstraints,
+} from '../../engine/sortingContract.js';
+import { getPlannedSortingEntries } from '../../algorithms/sorting/sortingCatalogue.js';
 import { SourceCodePanel } from './SourceCodePanel.jsx';
 import { ExecutionStatsPanel } from './ExecutionStatsPanel.jsx';
 import { InputConfigPanel } from './InputConfigPanel.jsx';
@@ -30,9 +38,12 @@ export function AlgorithmWorkspace({ adapter }) {
 
   // Active view tab for mobile / stacked mode
   const [activeTab, setActiveTab] = useState('visualizer'); // 'visualizer' | 'code' | 'stats'
+  const [highlightedTreeArrayIndex, setHighlightedTreeArrayIndex] = useState(null);
+  const [showPlannedMenu, setShowPlannedMenu] = useState(false);
 
   // Record genuine activity when workspace is loaded
   useEffect(() => {
+    setHighlightedTreeArrayIndex(null);
     if (adapter) {
       recordStoredActivity({
         id: adapter.id,
@@ -53,6 +64,13 @@ export function AlgorithmWorkspace({ adapter }) {
   const currentFrame = state?.currentFrame;
   const recursionMeta = currentFrame?.metadata?.recursion || null;
   const partitionMeta = currentFrame?.metadata?.partition || null;
+  const treeHeapMeta = currentFrame?.metadata?.treeHeap || null;
+  const bucketMeta = currentFrame?.metadata?.buckets || null;
+  const networkMeta = currentFrame?.metadata?.sortingNetwork || null;
+  const auxiliaryMeta = currentFrame?.metadata?.auxiliary || recursionMeta?.auxiliary || null;
+  const capabilities = resolveAdapterCapabilities(adapter, currentFrame);
+  const inputConstraints = resolveInputConstraints(adapter);
+  const plannedSortingList = getPlannedSortingEntries();
 
   // Operation badge color mapping
   const getOpBadgeClass = (opType) => {
@@ -61,6 +79,7 @@ export function AlgorithmWorkspace({ adapter }) {
         return 'bg-amber-400/15 text-amber-400 border-amber-400/30';
       case 'swap':
       case 'shift':
+      case 'reverse':
         return 'bg-pink-400/15 text-pink-400 border-pink-400/30';
       case 'highlight':
       case 'read':
@@ -68,12 +87,19 @@ export function AlgorithmWorkspace({ adapter }) {
       case 'divide':
       case 'copy':
       case 'traverse':
+      case 'gap-change':
+      case 'boundary-update':
+      case 'stage-transition':
         return 'bg-indigo-400/15 text-indigo-400 border-indigo-400/30';
       case 'write':
       case 'insert':
       case 'candidate':
       case 'allocate':
       case 'merge':
+      case 'count':
+      case 'distribute':
+      case 'collect':
+      case 'extract':
         return 'bg-cyan-400/15 text-cyan-400 border-cyan-400/30';
       case 'pivot':
         return 'bg-purple-400/15 text-purple-300 border-purple-400/30';
@@ -168,9 +194,43 @@ export function AlgorithmWorkspace({ adapter }) {
               >
                 Quick Sort (Hoare)
               </Link>
+              <button
+                type="button"
+                onClick={() => setShowPlannedMenu((prev) => !prev)}
+                data-testid="planned-sorting-toggle"
+                className={`px-2.5 py-1 rounded-md text-xs font-mono transition-colors border ${
+                  showPlannedMenu
+                    ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                    : 'text-[#8B949E] border-transparent hover:text-amber-300 hover:bg-[#1C2128]'
+                }`}
+              >
+                Planned ({plannedSortingList.length})
+              </button>
             </div>
           )}
         </div>
+
+        {String(adapter.category || '').toLowerCase() === 'sorting' && showPlannedMenu && (
+          <div
+            data-testid="planned-sorting-catalogue-strip"
+            className="mb-3 p-3 rounded-xl bg-[#0D1117] border border-[#30363D] space-y-2"
+          >
+            <div className="text-[11px] font-mono text-[#8B949E]">
+              Planned Sorting Curriculum ({plannedSortingList.length} upcoming algorithms — read-only metadata previews):
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {plannedSortingList.map((item) => (
+                <Link
+                  key={item.id}
+                  to={`/workspace/sorting/${item.slug}`}
+                  className="px-2 py-0.5 rounded text-[11px] font-mono bg-[#161B22] border border-[#30363D] text-[#8B949E] hover:text-amber-300 hover:border-amber-500/40 transition-colors"
+                >
+                  {item.name}
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
 
         <h1 className="text-2xl font-bold tracking-tight text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
           {adapter.name}
@@ -205,7 +265,8 @@ export function AlgorithmWorkspace({ adapter }) {
         onApplyInput={(newInput) => setInput(newInput)}
         disabled={state?.isPlaying}
         presets={adapter.presets}
-        supportsOrder={adapter.supportsOrder}
+        supportsOrder={capabilities.orderToggle}
+        inputConstraints={inputConstraints}
       />
 
       {/* Current Step Explanation Banner */}
@@ -304,24 +365,50 @@ export function AlgorithmWorkspace({ adapter }) {
             activeTab === 'visualizer' ? 'block' : 'hidden lg:block'
           }`}
         >
-          <ArrayVisualizer
-            state={currentFrame?.state || []}
-            activeIds={currentFrame?.activeIds || []}
-            comparisonIds={currentFrame?.comparisonIds || []}
-            modifiedIds={currentFrame?.modifiedIds || []}
-            finalizedIds={currentFrame?.finalizedIds || []}
-            candidateIds={currentFrame?.candidateIds || []}
-            operationType={currentFrame?.operationType || null}
-            metadata={currentFrame?.metadata || null}
-          />
-
-          {partitionMeta && <PartitionInfoPanel partition={partitionMeta} />}
-
-          {recursionMeta && !partitionMeta && (
-            <AuxiliaryArraysPanel auxiliary={recursionMeta.auxiliary} />
+          {capabilities.arrayView && (
+            <ArrayVisualizer
+              state={currentFrame?.state || []}
+              activeIds={
+                highlightedTreeArrayIndex !== null
+                  ? Array.from(new Set([...(currentFrame?.activeIds || []), highlightedTreeArrayIndex]))
+                  : currentFrame?.activeIds || []
+              }
+              comparisonIds={currentFrame?.comparisonIds || []}
+              modifiedIds={currentFrame?.modifiedIds || []}
+              finalizedIds={currentFrame?.finalizedIds || []}
+              candidateIds={currentFrame?.candidateIds || []}
+              operationType={currentFrame?.operationType || null}
+              metadata={currentFrame?.metadata || null}
+              showViewToggle={capabilities.cellViewToggle}
+            />
           )}
 
-          {recursionMeta && (
+          {capabilities.partitionInfo && partitionMeta && (
+            <PartitionInfoPanel partition={partitionMeta} />
+          )}
+
+          {capabilities.treeHeap && treeHeapMeta && (
+            <TreeHeapVisualizer
+              treeHeap={treeHeapMeta}
+              onSelectArrayIndex={(idx) =>
+                setHighlightedTreeArrayIndex((prev) => (prev === idx ? null : idx))
+              }
+            />
+          )}
+
+          {capabilities.buckets && bucketMeta && (
+            <BucketVisualizer bucketState={bucketMeta} />
+          )}
+
+          {capabilities.sortingNetwork && networkMeta && (
+            <SortingNetworkVisualizer sortingNetwork={networkMeta} />
+          )}
+
+          {capabilities.auxiliaryArrays && !capabilities.partitionInfo && (
+            <AuxiliaryArraysPanel auxiliary={auxiliaryMeta} />
+          )}
+
+          {capabilities.recursionTree && recursionMeta && (
             <div className="hidden lg:block">
               <RecursionTreeVisualizer
                 tree={recursionMeta.tree}
@@ -338,6 +425,7 @@ export function AlgorithmWorkspace({ adapter }) {
               complexity={adapter.complexity}
               currentStep={state?.stepIndex || 0}
               totalSteps={state?.totalSteps || 1}
+              capabilities={capabilities}
             />
           </div>
         </div>
@@ -355,7 +443,7 @@ export function AlgorithmWorkspace({ adapter }) {
             isDescendingVariant={currentFrame?.metadata?.order === 'desc'}
           />
 
-          {recursionMeta && (
+          {capabilities.callStack && recursionMeta && (
             <div className="hidden lg:block">
               <CallStackPanel
                 callStack={recursionMeta.callStack}
@@ -369,7 +457,7 @@ export function AlgorithmWorkspace({ adapter }) {
         </div>
 
         {/* Mobile Tab for Recursion Tree & Call Stack */}
-        {recursionMeta && (
+        {capabilities.callStack && recursionMeta && (
           <div
             className={`lg:hidden col-span-1 space-y-6 ${
               activeTab === 'recursion' ? 'block' : 'hidden'
@@ -382,11 +470,13 @@ export function AlgorithmWorkspace({ adapter }) {
               maxActiveFrames={recursionMeta.maxActiveFrames}
               maxActiveQuickSortFrames={recursionMeta.maxActiveQuickSortFrames}
             />
-            <RecursionTreeVisualizer
-              tree={recursionMeta.tree}
-              activeCallId={recursionMeta.activeCallId}
-              activeBoundaries={recursionMeta.activeBoundaries}
-            />
+            {capabilities.recursionTree && (
+              <RecursionTreeVisualizer
+                tree={recursionMeta.tree}
+                activeCallId={recursionMeta.activeCallId}
+                activeBoundaries={recursionMeta.activeBoundaries}
+              />
+            )}
           </div>
         )}
 
@@ -401,16 +491,18 @@ export function AlgorithmWorkspace({ adapter }) {
             complexity={adapter.complexity}
             currentStep={state?.stepIndex || 0}
             totalSteps={state?.totalSteps || 1}
+            capabilities={capabilities}
           />
         </div>
       </div>
 
       {/* Lomuto vs Hoare Educational Comparison Panel */}
-      {(adapter.id === 'quick-sort-lomuto' || adapter.id === 'quick-sort-hoare') && (
-        <QuickSortComparisonPanel
-          activeScheme={adapter.id === 'quick-sort-hoare' ? 'hoare' : 'lomuto'}
-        />
-      )}
+      {capabilities.comparisonLab &&
+        (adapter.id === 'quick-sort-lomuto' || adapter.id === 'quick-sort-hoare') && (
+          <QuickSortComparisonPanel
+            activeScheme={adapter.id === 'quick-sort-hoare' ? 'hoare' : 'lomuto'}
+          />
+        )}
 
       {/* Educational Concept Analysis & Walkthrough Panel */}
       {adapter.educationalDetails && (

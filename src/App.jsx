@@ -9,6 +9,7 @@ import { ComplexityPage } from './pages/ComplexityPage.jsx';
 import { ProgressPage } from './pages/ProgressPage.jsx';
 import { AboutPage } from './pages/AboutPage.jsx';
 import { PlannedModulePage } from './pages/PlannedModulePage.jsx';
+import { PlannedSortingPage } from './pages/PlannedSortingPage.jsx';
 
 import { AlgorithmWorkspace } from './components/workspace/AlgorithmWorkspace.jsx';
 import { engineDemoAdapter } from './algorithms/arrays/engineDemoAdapter.js';
@@ -86,6 +87,10 @@ export function App() {
               <Route
                 path="/workspace/sorting/quick-sort-hoare"
                 element={<AlgorithmWorkspace adapter={quickSortHoareAdapter} />}
+              />
+              <Route
+                path="/workspace/sorting/:algorithmId"
+                element={<PlannedSortingPage />}
               />
 
               {/* Linear Data Structures */}

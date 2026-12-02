@@ -1,11 +1,12 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useSettings } from '../context/SettingsContext.jsx';
 import { AlertCircle } from 'lucide-react';
 
 /**
- * Reusable SVG Array Visualizer Component.
+ * Reusable SVG & Indexed Cell Array Visualizer Component.
  * Supports positive, zero, and negative values, dynamic scaling, accessible state indicators,
- * Insertion Sort temporary key / logical hole visualization, and legend.
+ * Insertion Sort temporary key / logical hole visualization, Merge & Quick Sort metadata,
+ * plus unified Phase 01.F extensions (Bars/Cells mode, gap groups, prefix reversal ranges, and pointers).
  */
 export function ArrayVisualizer({
   state = [],
@@ -16,6 +17,8 @@ export function ArrayVisualizer({
   candidateIds = [],
   operationType = null,
   metadata = null,
+  showViewToggle = true,
+  displayMode: controlledDisplayMode = null,
 }) {
   const { settings } = useSettings();
   const showLabels = settings.showLabels !== false;
@@ -25,9 +28,14 @@ export function ArrayVisualizer({
   const insertion = metadata?.insertion || null;
   const mergeMeta = metadata?.merge || null;
   const partitionMeta = metadata?.partition || null;
+  const arrayOverlay = metadata?.array || null;
   const isHoarePartition = partitionMeta?.scheme === 'hoare';
   const activeBoundaries = metadata?.recursion?.activeBoundaries || null;
   const elementTags = Array.isArray(metadata?.elementTags) ? metadata.elementTags : null;
+
+  const [localDisplayMode, setLocalDisplayMode] = useState(null);
+  const viewMode =
+    controlledDisplayMode || localDisplayMode || arrayOverlay?.displayMode || 'bars';
 
   // Determine scaling bounds
   const { minVal, maxVal, maxAbs, zeroRatio } = useMemo(() => {
@@ -320,13 +328,137 @@ export function ArrayVisualizer({
         </div>
       )}
 
-      {/* SVG Canvas */}
-      <div className="relative w-full overflow-x-auto py-2 flex justify-center items-center">
-        <svg
-          viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-          className="w-full max-w-4xl h-auto select-none font-sans"
-          aria-label="Interactive Array Visualization Canvas"
+      {/* Generic Extended Array Overlay Banner (Gaps, Prefix Reversals, Regions) */}
+      {(arrayOverlay?.gap !== undefined && arrayOverlay?.gap !== null) ||
+      arrayOverlay?.reversalRange ||
+      (Array.isArray(arrayOverlay?.regions) && arrayOverlay.regions.length > 0) ? (
+        <div
+          data-testid="array-overlay-bar"
+          className="border-b border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] bg-[#161B22] dark:bg-[#161B22] light:bg-[#FFFFFF] px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono"
         >
+          <div className="flex flex-wrap items-center gap-2">
+            {arrayOverlay?.gap !== undefined && arrayOverlay?.gap !== null && (
+              <span
+                data-testid="array-gap-badge"
+                className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px]"
+              >
+                Gap h = {arrayOverlay.gap}
+              </span>
+            )}
+            {Array.isArray(arrayOverlay?.gapGroups) && arrayOverlay.gapGroups.length > 0 && (
+              <span
+                data-testid="array-gap-groups-badge"
+                className="px-2 py-0.5 rounded bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-[11px]"
+              >
+                {arrayOverlay.gapGroups.length} Gap Group{arrayOverlay.gapGroups.length > 1 ? 's' : ''}
+              </span>
+            )}
+            {arrayOverlay?.reversalRange && (
+              <span
+                data-testid="array-reversal-badge"
+                className="px-2 py-0.5 rounded bg-purple-500/15 border border-purple-500/30 text-purple-300 text-[11px]"
+              >
+                ↺ {arrayOverlay.reversalRange.label || `flip(${arrayOverlay.reversalRange.start}..${arrayOverlay.reversalRange.end})`}
+              </span>
+            )}
+          </div>
+          {Array.isArray(arrayOverlay?.regions) && arrayOverlay.regions.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
+              {arrayOverlay.regions.map((region, rIdx) => (
+                <span
+                  key={`${region.label}-${rIdx}`}
+                  className="px-1.5 py-0.5 rounded bg-[#0D1117] border border-[#30363D] text-[#8B949E]"
+                >
+                  {region.label} [{region.start}..{region.end}]
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : null}
+
+      {/* SVG Canvas or Indexed Cell View */}
+      {viewMode === 'cells' ? (
+        <div
+          data-testid="array-cell-view"
+          className="w-full px-4 py-6 overflow-x-auto flex flex-wrap items-center justify-center gap-2 min-h-[220px]"
+        >
+          {array.map((val, idx) => {
+            const isModified = modifiedIds.includes(idx);
+            const isComparing = comparisonIds.includes(idx);
+            const isActive = activeIds.includes(idx);
+            const isFinalized = finalizedIds.includes(idx);
+            const isCandidate = candidateIds.includes(idx);
+            const cellTag = elementTags && elementTags[idx] ? elementTags[idx] : '';
+            const inReversal =
+              arrayOverlay?.reversalRange &&
+              idx >= arrayOverlay.reversalRange.start &&
+              idx <= arrayOverlay.reversalRange.end;
+            const gapGroup = Array.isArray(arrayOverlay?.gapGroups)
+              ? arrayOverlay.gapGroups.find((g) => Array.isArray(g.indices) && g.indices.includes(idx))
+              : null;
+            const cellPointers = Array.isArray(arrayOverlay?.pointers)
+              ? arrayOverlay.pointers.filter((p) => p.index === idx)
+              : [];
+
+            let cellClass =
+              'bg-[#1C2128] dark:bg-[#1C2128] light:bg-white border-[#30363D] text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]';
+            let statusSymbol = '';
+            if (isModified) {
+              cellClass = 'bg-pink-400/20 border-pink-400 text-pink-200 ring-1 ring-pink-400/50';
+              statusSymbol = '⇄';
+            } else if (isComparing) {
+              cellClass = 'bg-amber-400/20 border-amber-400 text-amber-200 ring-1 ring-amber-400/50';
+              statusSymbol = '?';
+            } else if (isCandidate) {
+              cellClass = 'bg-cyan-400/20 border-cyan-400 text-cyan-200 ring-1 ring-cyan-400/50';
+              statusSymbol = '★';
+            } else if (isActive) {
+              cellClass = 'bg-indigo-500/20 border-indigo-400 text-indigo-200 ring-1 ring-indigo-400/50';
+              statusSymbol = '●';
+            } else if (isFinalized) {
+              cellClass = 'bg-emerald-400/20 border-emerald-400 text-emerald-300';
+              statusSymbol = '✓';
+            } else if (inReversal) {
+              cellClass = 'bg-purple-500/15 border-purple-400/60 text-purple-200';
+            } else if (gapGroup) {
+              cellClass = 'bg-amber-500/10 border-amber-400/40 text-[#E6EDF3]';
+            }
+
+            return (
+              <div
+                key={`cell-${idx}`}
+                data-testid={`array-cell-${idx}`}
+                className="flex flex-col items-center space-y-1"
+              >
+                <div className="h-4 text-[9px] font-mono text-cyan-400 font-bold">
+                  {cellPointers.map((p) => p.name).join('/')}
+                </div>
+                <div
+                  className={`min-w-[46px] h-12 px-2 rounded-lg border flex flex-col items-center justify-center font-mono transition-all ${cellClass}`}
+                >
+                  <div className="text-xs font-bold leading-none">
+                    {val}
+                    {cellTag && <sup className="text-[9px] text-cyan-400 ml-0.5">{cellTag}</sup>}
+                  </div>
+                  {statusSymbol && (
+                    <span className="text-[9px] mt-1 leading-none opacity-85">{statusSymbol}</span>
+                  )}
+                </div>
+                {showIndices && (
+                  <span className="text-[10px] font-mono text-[#8B949E]">[{idx}]</span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="relative w-full overflow-x-auto py-2 flex justify-center items-center">
+          <svg
+            viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+            className="w-full max-w-4xl h-auto select-none font-sans"
+            aria-label="Interactive Array Visualization Canvas"
+          >
           {/* Zero baseline */}
           <line
             x1={paddingX - 10}
@@ -1070,13 +1202,98 @@ export function ArrayVisualizer({
                           })()}
                         </text>
                       )}
+                    {Array.isArray(arrayOverlay?.pointers) &&
+                      arrayOverlay.pointers.some((p) => p.index === idx) && (
+                        <text
+                          x={x + barWidth / 2}
+                          y={svgHeight - 3}
+                          textAnchor="middle"
+                          data-testid={`overlay-pointer-${idx}`}
+                          className="text-[9px] font-mono font-bold fill-cyan-400"
+                        >
+                          {arrayOverlay.pointers
+                            .filter((p) => p.index === idx)
+                            .map((p) => p.name)
+                            .join('/')}
+                        </text>
+                      )}
                   </g>
                 )}
               </g>
             );
           })}
+
+          {/* Extended Overlay Visuals inside SVG: Gap Groups & Prefix Reversal Brackets */}
+          {Array.isArray(arrayOverlay?.gapGroups) &&
+            arrayOverlay.gapGroups.map((group, gIdx) => {
+              const indices = (group.indices || []).filter((i) => i >= 0 && i < n);
+              if (indices.length < 2) return null;
+              const startX =
+                paddingX + indices[0] * availableWidthPerBar + barGap / 2 + barWidth / 2;
+              const endX =
+                paddingX +
+                indices[indices.length - 1] * availableWidthPerBar +
+                barGap / 2 +
+                barWidth / 2;
+              const yLine = 16 + (gIdx % 2) * 8;
+              return (
+                <g key={`gap-group-${group.groupId ?? gIdx}`} data-testid={`gap-group-overlay-${gIdx}`}>
+                  <line
+                    x1={startX}
+                    y1={yLine}
+                    x2={endX}
+                    y2={yLine}
+                    stroke="#F59E0B"
+                    strokeWidth="1.5"
+                    strokeDasharray="3 2"
+                  />
+                  {indices.map((i) => (
+                    <circle
+                      key={`gap-dot-${gIdx}-${i}`}
+                      cx={paddingX + i * availableWidthPerBar + barGap / 2 + barWidth / 2}
+                      cy={yLine}
+                      r="2.5"
+                      fill="#FBBF24"
+                    />
+                  ))}
+                </g>
+              );
+            })}
+
+          {arrayOverlay?.reversalRange &&
+            arrayOverlay.reversalRange.start >= 0 &&
+            arrayOverlay.reversalRange.end < n &&
+            arrayOverlay.reversalRange.end >= arrayOverlay.reversalRange.start && (
+              <g data-testid="prefix-reversal-overlay">
+                {(() => {
+                  const rStart = paddingX + arrayOverlay.reversalRange.start * availableWidthPerBar + barGap / 2;
+                  const rEnd =
+                    paddingX + arrayOverlay.reversalRange.end * availableWidthPerBar + barGap / 2 + barWidth;
+                  return (
+                    <>
+                      <path
+                        d={`M ${rStart} ${paddingTop - 8} L ${rStart} ${paddingTop - 22} L ${rEnd} ${paddingTop - 22} L ${rEnd} ${paddingTop - 8}`}
+                        fill="none"
+                        stroke="#A855F7"
+                        strokeWidth="2"
+                        strokeDasharray="4 2"
+                      />
+                      <text
+                        x={(rStart + rEnd) / 2}
+                        y={paddingTop - 27}
+                        textAnchor="middle"
+                        className="text-[9px] font-mono font-bold fill-purple-300"
+                      >
+                        ↺ {arrayOverlay.reversalRange.label || `flip(${arrayOverlay.reversalRange.start}..${arrayOverlay.reversalRange.end})`}
+                      </text>
+                    </>
+                  );
+                })()}
+              </g>
+            )}
         </svg>
       </div>
+      )}
 
       {/* Accessible Legend */}
       <div className="border-t border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] bg-[#161B22] dark:bg-[#161B22] light:bg-[#FFFFFF] px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-xs">
@@ -1314,8 +1531,40 @@ export function ArrayVisualizer({
           </div>
         )}
 
-        <div className="text-[10px] text-[#8B949E] font-mono">
-          Size: {array.length} | Range: [{minVal}, {maxVal}]
+        <div className="flex items-center space-x-3">
+          {showViewToggle && !controlledDisplayMode && (
+            <div
+              className="inline-flex rounded-md border border-[#30363D] bg-[#0D1117] p-0.5 text-[10px] font-mono"
+              role="group"
+              aria-label="Array presentation mode"
+            >
+              <button
+                type="button"
+                onClick={() => setLocalDisplayMode('bars')}
+                className={`px-2 py-0.5 rounded transition-colors ${
+                  viewMode === 'bars'
+                    ? 'bg-indigo-500/20 text-indigo-300 font-semibold'
+                    : 'text-[#8B949E] hover:text-[#E6EDF3]'
+                }`}
+              >
+                Bars
+              </button>
+              <button
+                type="button"
+                onClick={() => setLocalDisplayMode('cells')}
+                className={`px-2 py-0.5 rounded transition-colors ${
+                  viewMode === 'cells'
+                    ? 'bg-indigo-500/20 text-indigo-300 font-semibold'
+                    : 'text-[#8B949E] hover:text-[#E6EDF3]'
+                }`}
+              >
+                Cells
+              </button>
+            </div>
+          )}
+          <div className="text-[10px] text-[#8B949E] font-mono">
+            Size: {array.length} | Range: [{minVal}, {maxVal}]
+          </div>
         </div>
       </div>
     </div>

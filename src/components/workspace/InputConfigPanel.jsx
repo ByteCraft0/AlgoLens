@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Sliders, AlertCircle, ArrowUpAZ, ArrowDownZA } from 'lucide-react';
+import { validateSortingInput } from '../../engine/sortingContract.js';
 
 export function InputConfigPanel({
   currentInput = [],
@@ -9,7 +10,13 @@ export function InputConfigPanel({
   supportsOrder = false,
   order = 'asc',
   onOrderChange = null,
+  inputConstraints = null,
 }) {
+  const resolvedMinUi =
+    typeof inputConstraints?.uiMinSize === 'number' ? inputConstraints.uiMinSize : 2;
+  const resolvedMax =
+    typeof inputConstraints?.maxSize === 'number' ? Math.min(50, inputConstraints.maxSize) : 50;
+
   const getArrayFromInput = (inp) => {
     if (Array.isArray(inp)) return inp;
     if (inp && typeof inp === 'object' && Array.isArray(inp.array)) return inp.array;
@@ -26,6 +33,12 @@ export function InputConfigPanel({
     }
     return order || 'asc';
   });
+  const [gapSequence, setGapSequence] = useState(
+    inputConstraints?.gapSequences?.[0] || 'shell'
+  );
+  const [radixBase, setRadixBase] = useState(inputConstraints?.radixBases?.[0] || 10);
+  const [bucketCount, setBucketCount] = useState(5);
+  const [randomSeed, setRandomSeed] = useState(42);
 
   useEffect(() => {
     setInputValue(getArrayFromInput(currentInput).join(', '));
@@ -39,10 +52,22 @@ export function InputConfigPanel({
     { label: 'Random (8)', values: () => Array.from({ length: 8 }, () => Math.floor(Math.random() * 90) + 5) },
     { label: 'Reverse', values: [95, 80, 65, 50, 35, 20, 10] },
     { label: 'Presorted', values: [10, 20, 35, 50, 65, 80, 95] },
+    { label: 'Nearly Sorted', values: [10, 20, 45, 35, 50, 75, 65, 90] },
+    { label: 'Duplicates', values: [30, 15, 30, 10, 15, 30, 10] },
+    { label: 'All Equal', values: [25, 25, 25, 25, 25, 25] },
     { label: 'With Negatives', values: [35, -20, 75, -50, 0, 42, -15] },
   ];
 
   const activePresets = presets || defaultPresets;
+
+  const buildConfigExtras = () => {
+    const extras = {};
+    if (inputConstraints?.supportsGapSequence) extras.gapSequence = gapSequence;
+    if (inputConstraints?.supportsRadixBase) extras.radixBase = Number(radixBase) || 10;
+    if (inputConstraints?.supportsBucketCount) extras.bucketCount = Number(bucketCount) || 5;
+    if (inputConstraints?.supportsRandomSeed) extras.randomSeed = Number(randomSeed) || 42;
+    return extras;
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -51,12 +76,12 @@ export function InputConfigPanel({
     const parts = inputValue.split(',').map((s) => s.trim()).filter(Boolean);
     const parsed = parts.map(Number);
 
-    if (parsed.length < 2) {
-      setErrorMessage('Please provide at least 2 numbers (e.g. 10, 25, 5).');
+    if (parsed.length < resolvedMinUi) {
+      setErrorMessage(`Please provide at least ${resolvedMinUi} numbers (e.g. 10, 25, 5).`);
       return;
     }
-    if (parsed.length > 50) {
-      setErrorMessage('Input is limited to 50 numbers for optimal visualization.');
+    if (parsed.length > resolvedMax) {
+      setErrorMessage(`Input is limited to ${resolvedMax} numbers for optimal visualization.`);
       return;
     }
     if (parsed.some(Number.isNaN)) {
@@ -64,9 +89,24 @@ export function InputConfigPanel({
       return;
     }
 
-    const payload = supportsOrder && currentOrder === 'desc'
-      ? { array: parsed, order: 'desc' }
-      : parsed;
+    if (inputConstraints) {
+      const constraintCheck = validateSortingInput(parsed, {
+        ...inputConstraints,
+        minSize: resolvedMinUi,
+        maxSize: resolvedMax,
+      });
+      if (!constraintCheck.isValid) {
+        setErrorMessage(constraintCheck.error);
+        return;
+      }
+    }
+
+    const extras = buildConfigExtras();
+    const hasExtras = Object.keys(extras).length > 0;
+    const payload =
+      (supportsOrder && currentOrder === 'desc') || hasExtras
+        ? { array: parsed, ...(supportsOrder ? { order: currentOrder } : {}), ...extras }
+        : parsed;
 
     const result = onApplyInput(payload);
     if (result && !result.success) {
@@ -79,9 +119,12 @@ export function InputConfigPanel({
     const values = typeof presetValues === 'function' ? presetValues() : presetValues;
     setInputValue(values.join(', '));
 
-    const payload = supportsOrder && currentOrder === 'desc'
-      ? { array: values, order: 'desc' }
-      : values;
+    const extras = buildConfigExtras();
+    const hasExtras = Object.keys(extras).length > 0;
+    const payload =
+      (supportsOrder && currentOrder === 'desc') || hasExtras
+        ? { array: values, ...(supportsOrder ? { order: currentOrder } : {}), ...extras }
+        : values;
 
     onApplyInput(payload);
   };
@@ -172,6 +215,84 @@ export function InputConfigPanel({
         <div className="flex items-center space-x-1.5 text-rose-400 text-xs bg-rose-500/10 border border-rose-500/20 px-3 py-1.5 rounded-lg">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{errorMessage}</span>
+        </div>
+      )}
+
+      {/* Capability-Gated Optional Parameters & Constraint Notes */}
+      {(inputConstraints?.supportsGapSequence ||
+        inputConstraints?.supportsRadixBase ||
+        inputConstraints?.supportsBucketCount ||
+        inputConstraints?.supportsRandomSeed ||
+        inputConstraints?.restrictionNote) && (
+        <div
+          data-testid="input-optional-controls"
+          className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#30363D]/60 text-[11px] font-mono text-[#8B949E]"
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            {inputConstraints?.supportsGapSequence && (
+              <label className="flex items-center space-x-1.5">
+                <span>Gap Seq:</span>
+                <select
+                  value={gapSequence}
+                  onChange={(e) => setGapSequence(e.target.value)}
+                  disabled={disabled}
+                  className="bg-[#0D1117] border border-[#30363D] rounded px-1.5 py-0.5 text-[#E6EDF3]"
+                >
+                  {(inputConstraints.gapSequences || ['shell', 'hibbard', 'knuth']).map((seq) => (
+                    <option key={seq} value={seq}>
+                      {seq}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {inputConstraints?.supportsRadixBase && (
+              <label className="flex items-center space-x-1.5">
+                <span>Radix Base:</span>
+                <select
+                  value={radixBase}
+                  onChange={(e) => setRadixBase(Number(e.target.value))}
+                  disabled={disabled}
+                  className="bg-[#0D1117] border border-[#30363D] rounded px-1.5 py-0.5 text-[#E6EDF3]"
+                >
+                  {(inputConstraints.radixBases || [2, 8, 10, 16]).map((b) => (
+                    <option key={b} value={b}>
+                      Base {b}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {inputConstraints?.supportsBucketCount && (
+              <label className="flex items-center space-x-1.5">
+                <span>Buckets:</span>
+                <input
+                  type="number"
+                  min={2}
+                  max={16}
+                  value={bucketCount}
+                  onChange={(e) => setBucketCount(Number(e.target.value))}
+                  disabled={disabled}
+                  className="w-14 bg-[#0D1117] border border-[#30363D] rounded px-1.5 py-0.5 text-[#E6EDF3]"
+                />
+              </label>
+            )}
+            {inputConstraints?.supportsRandomSeed && (
+              <label className="flex items-center space-x-1.5">
+                <span>Seed:</span>
+                <input
+                  type="number"
+                  value={randomSeed}
+                  onChange={(e) => setRandomSeed(Number(e.target.value))}
+                  disabled={disabled}
+                  className="w-16 bg-[#0D1117] border border-[#30363D] rounded px-1.5 py-0.5 text-[#E6EDF3]"
+                />
+              </label>
+            )}
+          </div>
+          {inputConstraints?.restrictionNote && (
+            <span className="text-[10px] text-[#8B949E]">{inputConstraints.restrictionNote}</span>
+          )}
         </div>
       )}
 

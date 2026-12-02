@@ -1,8 +1,10 @@
 import { Cpu, ArrowDown, ArrowRight } from 'lucide-react';
 
 /**
- * Auxiliary Temporary Arrays (L and R) Panel for Merge Sort.
- * Appears when L and R are dynamically allocated during merge() and disappears when released.
+ * Reusable Auxiliary Storage Panel for AlgoLens.
+ * Supports Merge Sort temporary L and R subarrays as well as generic named auxiliary buffers
+ * (frequency arrays, cumulative counts, sorted output arrays, temporary runs) with index markers
+ * and read/write highlights.
  */
 export function AuxiliaryArraysPanel({ auxiliary = null }) {
   if (!auxiliary) {
@@ -21,6 +23,133 @@ export function AuxiliaryArraysPanel({ auxiliary = null }) {
         <span className="font-mono text-[10px] text-[#8B949E]">
           Allocated dynamically inside merge()
         </span>
+      </div>
+    );
+  }
+
+  // Generic buffer collection support (Counting Sort, Radix Sort, TimSort, Strand Sort)
+  if (Array.isArray(auxiliary.buffers)) {
+    const buffers = auxiliary.buffers;
+    return (
+      <div
+        data-testid="aux-generic-buffers-panel"
+        className="bg-[#161B22] dark:bg-[#161B22] light:bg-[#FFFFFF] border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] rounded-xl p-3 sm:p-4 space-y-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#30363D]/70 pb-2">
+          <div className="flex items-center space-x-2">
+            <Cpu className="w-4 h-4 text-cyan-400" />
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
+              {auxiliary.title || 'Auxiliary Storage Buffers'}
+            </span>
+          </div>
+          {auxiliary.phaseLabel && (
+            <span className="px-2 py-0.5 rounded bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 font-mono text-[10px]">
+              {auxiliary.phaseLabel}
+            </span>
+          )}
+        </div>
+
+        {buffers.length === 0 ? (
+          <div className="text-xs font-mono text-[#8B949E] py-2">
+            No active auxiliary buffers allocated in this step.
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {buffers.map((buffer) => {
+              const items = Array.isArray(buffer.items) ? buffer.items : [];
+              const readSet = new Set(buffer.readIndices || []);
+              const writeSet = new Set(buffer.writeIndices || []);
+              const pointerEntries = Object.entries(buffer.pointers || {});
+
+              return (
+                <div
+                  key={buffer.id}
+                  data-testid={`aux-buffer-${buffer.id}`}
+                  className="p-2.5 rounded-lg bg-[#0D1117]/80 border border-[#30363D] space-y-2"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                    <div className="flex items-center space-x-2">
+                      <span className="font-semibold text-cyan-300">{buffer.label}</span>
+                      {buffer.role && (
+                        <span className="px-1.5 py-0.5 rounded bg-[#161B22] border border-[#30363D] text-[10px] text-[#8B949E]">
+                          {buffer.role}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1.5 text-[10px] text-[#8B949E]">
+                      {pointerEntries.map(([name, ptrVal]) =>
+                        ptrVal !== null && ptrVal !== undefined ? (
+                          <span
+                            key={name}
+                            className="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-amber-300"
+                          >
+                            {name}={ptrVal}
+                          </span>
+                        ) : null
+                      )}
+                      {buffer.isFreed && (
+                        <span className="px-1.5 py-0.5 rounded bg-rose-500/10 border border-rose-500/30 text-rose-300">
+                          freed
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-end gap-1.5 overflow-x-auto pb-1">
+                    {items.map((slot, idx) => {
+                      const slotKey = slot.index !== undefined ? slot.index : idx;
+                      const isWrite = writeSet.has(slotKey) || slot.status === 'write';
+                      const isRead = readSet.has(slotKey) || slot.status === 'read';
+                      const isEmpty = slot.value === null || slot.value === undefined || slot.status === 'empty';
+
+                      let slotClass = 'bg-[#0D1117] border-[#30363D] text-[#E6EDF3]';
+                      if (buffer.isFreed) {
+                        slotClass = 'bg-rose-500/10 border-rose-500/40 border-dashed text-rose-300 opacity-65';
+                      } else if (isEmpty) {
+                        slotClass = 'bg-[#0D1117] border-dashed border-[#30363D] text-[#8B949E]';
+                      } else if (isWrite) {
+                        slotClass = 'bg-cyan-500/20 border-cyan-400 text-cyan-200 ring-1 ring-cyan-400/50';
+                      } else if (isRead) {
+                        slotClass = 'bg-amber-500/20 border-amber-400 text-amber-200 ring-1 ring-amber-400/50';
+                      }
+
+                      const matchingPointers = pointerEntries
+                        .filter(([, pVal]) => pVal === slotKey)
+                        .map(([pName]) => pName);
+
+                      return (
+                        <div
+                          key={`${buffer.id}-${slotKey}`}
+                          data-testid={`aux-buffer-${buffer.id}-slot-${slotKey}`}
+                          className="flex flex-col items-center space-y-1 min-w-[42px]"
+                        >
+                          <div className="h-3.5 text-[9px] font-mono text-amber-400 font-bold">
+                            {matchingPointers.join(',')}
+                          </div>
+                          <div
+                            className={`w-11 h-10 rounded-lg border flex items-center justify-center font-mono text-xs font-bold ${slotClass}`}
+                          >
+                            {isEmpty ? (
+                              <span className="text-[10px]">—</span>
+                            ) : (
+                              <span>
+                                {slot.value}
+                                {slot.tag && <sup className="text-[9px] text-cyan-400 ml-0.5">{slot.tag}</sup>}
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-[10px] font-mono text-[#8B949E]">
+                            [{slot.key !== undefined ? slot.key : slotKey}]
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     );
   }

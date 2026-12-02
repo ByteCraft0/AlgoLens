@@ -1,4 +1,15 @@
 import { Activity, Info, GitCompare, RefreshCw, Eye, Edit3, Layers, CheckCircle2 } from 'lucide-react';
+import { CUSTOM_STAT_DESCRIPTORS } from '../../engine/sortingContract.js';
+
+const FRAMEWORK_CUSTOM_KEYS = [
+  'heapifyOps',
+  'extractOps',
+  'bucketDistributions',
+  'digitPasses',
+  'gapPasses',
+  'prefixReversals',
+  'networkStages',
+];
 
 export function ExecutionStatsPanel({
   stats = { comparisons: 0, swaps: 0, reads: 0, writes: 0 },
@@ -8,6 +19,9 @@ export function ExecutionStatsPanel({
 }) {
   const { comparisons = 0, swaps = 0, reads = 0, writes = 0, custom } = stats || {};
   const { time = {}, space = {}, explanation = '' } = complexity || {};
+  const hasExtendedCustomMetrics = Boolean(
+    custom && FRAMEWORK_CUSTOM_KEYS.some((key) => custom[key] !== undefined)
+  );
 
   return (
     <div className="bg-[#161B22] dark:bg-[#161B22] light:bg-[#FFFFFF] border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] rounded-xl p-4 shadow-xs space-y-4">
@@ -73,7 +87,7 @@ export function ExecutionStatsPanel({
           </div>
         </div>
 
-        {/* Algorithm-Specific Metrics (Iterative & Recursive) */}
+        {/* Algorithm-Specific Metrics (Iterative, Recursive & Framework Extensions) */}
         {custom &&
           (custom.passes !== undefined ||
             custom.sortedCount !== undefined ||
@@ -81,7 +95,8 @@ export function ExecutionStatsPanel({
             custom.shifts !== undefined ||
             custom.keyInsertions !== undefined ||
             custom.mergeSortCalls !== undefined ||
-            custom.quickSortCalls !== undefined) && (
+            custom.quickSortCalls !== undefined ||
+            hasExtendedCustomMetrics) && (
           <div className="grid grid-cols-2 gap-2 mt-2">
             {custom.passes !== undefined && (
               <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
@@ -261,6 +276,20 @@ export function ExecutionStatsPanel({
                 </div>
               </div>
             )}
+            {FRAMEWORK_CUSTOM_KEYS.map((key) => {
+              if (custom[key] === undefined) return null;
+              const descriptor = CUSTOM_STAT_DESCRIPTORS[key] || { label: key };
+              return (
+                <div
+                  key={key}
+                  data-testid={`custom-stat-${key}`}
+                  className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between"
+                >
+                  <span className="text-[11px] text-[#8B949E]">{descriptor.label}</span>
+                  <span className="font-mono font-bold text-xs text-cyan-300">{custom[key]}</span>
+                </div>
+              );
+            })}
             {custom.unsortedCount !== undefined && (
               <div className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between">
                 <div className="flex items-center space-x-1.5 text-[11px] text-[#8B949E]">
