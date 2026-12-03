@@ -19,6 +19,10 @@ import {
   resolveSearchingInputConstraints,
 } from '../../engine/searchingDescriptors.js';
 import {
+  resolveTwoPointerCapabilities,
+  resolveTwoPointerInputConstraints,
+} from '../../engine/twoPointerDescriptors.js';
+import {
   getAvailableSortingEntries,
   getPlannedSortingEntries,
 } from '../../algorithms/sorting/sortingCatalogue.js';
@@ -59,6 +63,21 @@ const LazySearchFormulaPanel = lazy(() =>
 const LazyMatrixVisualizer = lazy(() =>
   import('../../visualizers/MatrixVisualizer.jsx').then((m) => ({
     default: m.MatrixVisualizer,
+  }))
+);
+const LazyTwoPointerInputConfigPanel = lazy(() =>
+  import('./TwoPointerInputConfigPanel.jsx').then((m) => ({
+    default: m.TwoPointerInputConfigPanel,
+  }))
+);
+const LazyTwoPointerHeaderSwitcher = lazy(() =>
+  import('./TwoPointerWorkspaceAddon.jsx').then((m) => ({
+    default: m.TwoPointerHeaderSwitcher,
+  }))
+);
+const LazyTwoPointerVisualizerGroup = lazy(() =>
+  import('./TwoPointerWorkspaceAddon.jsx').then((m) => ({
+    default: m.TwoPointerVisualizerGroup,
   }))
 );
 
@@ -102,7 +121,9 @@ export function AlgorithmWorkspace({ adapter }) {
   }
 
   const currentFrame = state?.currentFrame;
-  const isSearching = String(adapter.category || '').toLowerCase() === 'searching';
+  const categoryKey = String(adapter.category || '').toLowerCase();
+  const isSearching = categoryKey === 'searching';
+  const isTwoPointer = categoryKey === 'two-pointers';
   const recursionMeta = currentFrame?.metadata?.recursion || null;
   const partitionMeta = currentFrame?.metadata?.partition || null;
   const treeHeapMeta = currentFrame?.metadata?.treeHeap || null;
@@ -114,13 +135,19 @@ export function AlgorithmWorkspace({ adapter }) {
   const searchBlocksMeta = currentFrame?.metadata?.searchBlocks || null;
   const searchFormulaMeta = currentFrame?.metadata?.searchFormula || null;
   const matrixMeta = currentFrame?.metadata?.matrix || null;
+  const twoPointerMeta = currentFrame?.metadata?.twoPointer || null;
+  const twoPointerResultMeta = currentFrame?.metadata?.twoPointerResult || null;
 
   const capabilities = isSearching
     ? resolveSearchingCapabilities(adapter, currentFrame)
-    : resolveAdapterCapabilities(adapter, currentFrame);
+    : isTwoPointer
+      ? resolveTwoPointerCapabilities(adapter, currentFrame)
+      : resolveAdapterCapabilities(adapter, currentFrame);
   const inputConstraints = isSearching
     ? resolveSearchingInputConstraints(adapter)
-    : resolveInputConstraints(adapter);
+    : isTwoPointer
+      ? resolveTwoPointerInputConstraints(adapter)
+      : resolveInputConstraints(adapter);
   const availableSortingList = getAvailableSortingEntries();
   const plannedSortingList = getPlannedSortingEntries();
   const availableSearchingList = getAvailableSearchingEntries();
@@ -131,10 +158,15 @@ export function AlgorithmWorkspace({ adapter }) {
       case 'compare':
       case 'target-compare':
       case 'probe':
+      case 'sum-eval':
+      case 'area-eval':
+      case 'duplicate-skip':
         return 'bg-amber-400/15 text-amber-400 border-amber-400/30';
       case 'swap':
       case 'shift':
       case 'reverse':
+      case 'partition-step':
+      case 'zero-fill':
         return 'bg-pink-400/15 text-pink-400 border-pink-400/30';
       case 'highlight':
       case 'read':
@@ -148,6 +180,9 @@ export function AlgorithmWorkspace({ adapter }) {
       case 'range-update':
       case 'block-jump':
       case 'matrix-move':
+      case 'pointer-init':
+      case 'pointer-move':
+      case 'sort-step':
         return 'bg-indigo-400/15 text-indigo-400 border-indigo-400/30';
       case 'write':
       case 'insert':
@@ -158,9 +193,12 @@ export function AlgorithmWorkspace({ adapter }) {
       case 'distribute':
       case 'collect':
       case 'extract':
+      case 'water-calc':
+      case 'compact-write':
         return 'bg-cyan-400/15 text-cyan-400 border-cyan-400/30';
       case 'pivot':
       case 'candidate-update':
+      case 'match-record':
         return 'bg-purple-400/15 text-purple-300 border-purple-400/30';
       case 'free':
       case 'not-found':
@@ -262,6 +300,12 @@ export function AlgorithmWorkspace({ adapter }) {
                 Compare Lab
               </Link>
             </div>
+          )}
+
+          {isTwoPointer && (
+            <Suspense fallback={null}>
+              <LazyTwoPointerHeaderSwitcher adapterId={adapter.id} />
+            </Suspense>
           )}
 
           {adapter.category === 'Sorting' && (
@@ -443,6 +487,17 @@ export function AlgorithmWorkspace({ adapter }) {
             inputConstraints={inputConstraints}
           />
         </Suspense>
+      ) : isTwoPointer ? (
+        <Suspense fallback={null}>
+          <LazyTwoPointerInputConfigPanel
+            key={adapter.id}
+            currentInput={state?.input || adapter.defaultInput}
+            onApplyInput={(newInput) => setInput(newInput)}
+            disabled={state?.isPlaying}
+            presets={adapter.presets}
+            inputConstraints={inputConstraints}
+          />
+        </Suspense>
       ) : (
         <InputConfigPanel
           key={adapter.id}
@@ -560,6 +615,18 @@ export function AlgorithmWorkspace({ adapter }) {
             </Suspense>
           )}
 
+          {isTwoPointer && (
+            <Suspense fallback={null}>
+              <LazyTwoPointerVisualizerGroup
+                slot="above-array"
+                capabilities={capabilities}
+                state={currentFrame?.state || []}
+                twoPointerMeta={twoPointerMeta}
+                twoPointerResultMeta={twoPointerResultMeta}
+              />
+            </Suspense>
+          )}
+
           {capabilities.arrayView && (
             <ArrayVisualizer
               state={currentFrame?.state || []}
@@ -576,6 +643,18 @@ export function AlgorithmWorkspace({ adapter }) {
                 setHighlightedTreeArrayIndex((prev) => (prev === idx ? null : idx))
               }
             />
+          )}
+
+          {isTwoPointer && (
+            <Suspense fallback={null}>
+              <LazyTwoPointerVisualizerGroup
+                slot="below-array"
+                capabilities={capabilities}
+                state={currentFrame?.state || []}
+                twoPointerMeta={twoPointerMeta}
+                twoPointerResultMeta={twoPointerResultMeta}
+              />
+            </Suspense>
           )}
 
           {capabilities.searchResult && searchResultMeta && (

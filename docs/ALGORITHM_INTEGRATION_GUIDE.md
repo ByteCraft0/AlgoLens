@@ -226,3 +226,13 @@ Searching algorithms use `src/engine/searchingContract.js`, `src/algorithms/sear
 2. **Searching Contract & Result Normalization:** Declare `resultSemantics` (`SearchResultType`: `'exact-match'`, `'first-occurrence'`, `'last-occurrence'`, `'insertion-boundary'`, `'matrix-coordinate'`, `'not-found'`), `inputConstraints` (`array` + `target` or `matrix` + `target`, `requiresSorted`, `requiresRotatedSorted`, `requiresNearlySorted`, `supportsStartHint`, `supportsBlockSize`), and `capabilities` (`searchRange`, `searchResult`, `searchBlocks`, `searchFormula`, `matrixView`, `recursionTree`, `callStack`). Return normalized results via `buildSearchResult()`.
 3. **Never Silently Mutate Input:** `validateSearchingInput()` rejects unsorted/invalid domain inputs and enables the UI's explicit `"Sort Input Ascending"` button rather than sorting user arrays behind the scenes.
 4. **Register & Verify:** Add metadata to `src/algorithms/searching/searchingCatalogue.js`, dynamic import mapping in `src/algorithms/searching/lazySearchingLoader.js`, and run both Vitest (`npm test`) and `node scripts/verify-algorithms.mjs`. See [SEARCHING_ARCHITECTURE.md](SEARCHING_ARCHITECTURE.md) for details.
+
+---
+
+## 6. Unified Two-Pointer Framework (Phase 02.2 Blueprint)
+
+Two-Pointer adapters follow `src/engine/twoPointerContract.js`, `src/engine/twoPointerDescriptors.js`, `src/algorithms/twoPointers/TWO_POINTER_ADAPTER_TEMPLATE.js`, and `src/algorithms/twoPointers/twoPointerAdapterHelpers.js`:
+
+1. **Canonical C99 Reference:** Author strict C99 source under `implementations/c/<slug>.c`, use `(long long)` before arithmetic to avoid integer overflow, and import via `?raw`.
+2. **Contract & Separation of Metrics:** Declare `resultType` (`TwoPointerResultType`), `inputConstraints`, and `capabilities` (`containerView`, `rainWaterView`, `dualArrayView`, `compactionView`, `combinationResultsView`, `partitionRegionView`). Keep presentation frames zero-cost and record Stage 1 sort preprocessing metrics inside `preprocessingComparisons` / `preprocessingSwaps`.
+3. **Register & Verify:** Register in `twoPointerIndex.js`, `twoPointerCatalogue.js`, and `lazyTwoPointerLoader.js`, then verify across `npm test` and `node scripts/verify-algorithms.mjs`. See [TWO_POINTER_ARCHITECTURE.md](TWO_POINTER_ARCHITECTURE.md).

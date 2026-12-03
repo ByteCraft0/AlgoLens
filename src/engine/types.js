@@ -47,7 +47,32 @@ export const OperationType = {
   NOT_FOUND: 'not-found',
   BOUNDARY_FOUND: 'boundary-found',
   MATRIX_MOVE: 'matrix-move',
+  // Two-Pointer-specific operations (Phase 02.2)
+  POINTER_INIT: 'pointer-init',
+  POINTER_MOVE: 'pointer-move',
+  SUM_EVAL: 'sum-eval',
+  AREA_EVAL: 'area-eval',
+  WATER_CALC: 'water-calc',
+  COMPACT_WRITE: 'compact-write',
+  ZERO_FILL: 'zero-fill',
+  PARTITION_STEP: 'partition-step',
+  DUPLICATE_SKIP: 'duplicate-skip',
+  MATCH_RECORD: 'match-record',
+  SORT_STEP: 'sort-step',
 };
+
+/**
+ * Unified Two-Pointer Taxonomy Tags (supports multi-tag algorithm classification).
+ * @readonly
+ * @enum {string}
+ */
+export const TwoPointerCategoryTag = Object.freeze({
+  OPPOSITE_DIRECTION: 'opposite-direction',
+  SLOW_FAST: 'slow-fast',
+  PARALLEL_POINTERS: 'parallel-pointers',
+  MULTI_POINTER: 'multi-pointer',
+  PARTITIONING: 'partitioning',
+});
 
 /**
  * Unified Searching Taxonomy Tags (supports multi-tag algorithm classification).
@@ -312,6 +337,72 @@ export const OPERATION_SEMANTICS = {
     group: 'searching',
     symbol: '↙',
     description: 'Advances staircase cursor across sorted 2D matrix rows or columns.',
+  },
+  [OperationType.POINTER_INIT]: {
+    label: 'Initialize Pointers',
+    group: 'two-pointers',
+    symbol: '⊢',
+    description: 'Initializes two-pointer or multi-pointer cursors for scan traversal.',
+  },
+  [OperationType.POINTER_MOVE]: {
+    label: 'Move Pointer',
+    group: 'two-pointers',
+    symbol: '⇄',
+    description: 'Advances or retreats one or more pointer cursors based on condition evaluation.',
+  },
+  [OperationType.SUM_EVAL]: {
+    label: 'Evaluate Sum',
+    group: 'two-pointers',
+    symbol: 'Σ',
+    description: 'Evaluates pairwise, triplet, or quadruplet sum against the target value.',
+  },
+  [OperationType.AREA_EVAL]: {
+    label: 'Evaluate Area',
+    group: 'two-pointers',
+    symbol: '▭',
+    description: 'Computes bounded container width, limiting height, and enclosed rectangular area.',
+  },
+  [OperationType.WATER_CALC]: {
+    label: 'Accumulate Water',
+    group: 'two-pointers',
+    symbol: '≈',
+    description: 'Updates prefix/suffix elevation envelope and accumulates trapped rainwater.',
+  },
+  [OperationType.COMPACT_WRITE]: {
+    label: 'Compact Write',
+    group: 'two-pointers',
+    symbol: '↦',
+    description: 'Writes a retained element at the logical write boundary cursor.',
+  },
+  [OperationType.ZERO_FILL]: {
+    label: 'Zero Tail Fill',
+    group: 'two-pointers',
+    symbol: '0',
+    description: 'Fills trailing compacted positions with zeroes.',
+  },
+  [OperationType.PARTITION_STEP]: {
+    label: 'Partition Step',
+    group: 'two-pointers',
+    symbol: '⫼',
+    description: 'Classifies an element into its invariant partition region.',
+  },
+  [OperationType.DUPLICATE_SKIP]: {
+    label: 'Skip Duplicates',
+    group: 'two-pointers',
+    symbol: '⏭',
+    description: 'Advances past equal adjacent values to avoid duplicate tuple results.',
+  },
+  [OperationType.MATCH_RECORD]: {
+    label: 'Record Match',
+    group: 'two-pointers',
+    symbol: '✦',
+    description: 'Records a valid result tuple, pair, or intersection element.',
+  },
+  [OperationType.SORT_STEP]: {
+    label: 'Preprocessing Sort',
+    group: 'two-pointers',
+    symbol: '⇅',
+    description: 'Executes an explicit sorting preprocessing step prior to multi-pointer scan.',
   },
 };
 

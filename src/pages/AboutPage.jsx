@@ -74,16 +74,16 @@ export function AboutPage() {
       <div className="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/20 text-xs text-[#8B949E] space-y-2">
         <div className="font-semibold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] flex items-center space-x-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <span>Milestone Status — v1.1.0 (Phase 02.1 Complete Searching + Phase 01 Complete Sorting)</span>
+          <span>Milestone Status — v1.2.0 (Phase 02.2 Complete Two-Pointer + Searching + Sorting)</span>
         </div>
         <p className="leading-relaxed">
-          AlgoLens v1.1.0 builds on the 25-algorithm Phase 01 Sorting suite by completing all 20
-          Phase 02.1 Searching algorithms and variants (45 total implemented algorithms and 225
-          multilingual source implementations across C99, C++, JavaScript, Python, and Java) with
-          synchronized `ArrayVisualizer`, `MatrixVisualizer`, `SearchRangePanel`,
-          `SearchResultPanel`, `SearchBlockVisualizer`, `SearchFormulaPanel`, `CallStackPanel`,
-          `RecursionTreeVisualizer`, and dedicated Searching Explorer and Comparison Laboratory
-          workspaces. Two-pointer, sliding-window, and string pattern-matching topics remain planned.
+          AlgoLens v1.2.0 expands the platform to 59 complete algorithm modules and 295 multilingual
+          implementations across C99, C++, JavaScript, Python, and Java: 25 Sorting algorithms
+          (Phase 01), 20 Searching algorithms (Phase 02.1), and 14 Two-Pointer techniques (Phase
+          02.2) with synchronized `ArrayVisualizer`, `ContainerVisualizer`, `RainWaterVisualizer`,
+          `DualArrayVisualizer`, `CompactionVisualizer`, `CombinationResultsPanel`,
+          `PartitionRegionVisualizer`, and dedicated Explorer &amp; Technique Laboratories. Sliding
+          window, string pattern matching, and Phases 03–06 remain planned.
         </p>
       </div>
     </div>

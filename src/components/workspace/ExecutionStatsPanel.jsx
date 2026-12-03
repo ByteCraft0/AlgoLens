@@ -1,6 +1,7 @@
 import { Activity, Info, GitCompare, RefreshCw, Eye, Edit3, Layers, CheckCircle2 } from 'lucide-react';
 import { CUSTOM_STAT_DESCRIPTORS } from '../../engine/sortingContract.js';
 import { SEARCHING_STAT_DESCRIPTORS } from '../../engine/searchingDescriptors.js';
+import { TWO_POINTER_STAT_DESCRIPTORS } from '../../engine/twoPointerDescriptors.js';
 
 const FRAMEWORK_CUSTOM_KEYS = [
   'heapifyOps',
@@ -47,9 +48,29 @@ export function ExecutionStatsPanel({
   const { comparisons = 0, swaps = 0, reads = 0, writes = 0, custom } = stats || {};
   const { time = {}, space = {}, explanation = '' } = complexity || {};
   const isSearching = Boolean(capabilities?.isSearching);
+  const isTwoPointer = Boolean(capabilities?.isTwoPointer);
   const hasExtendedCustomMetrics = Boolean(
     custom && FRAMEWORK_CUSTOM_KEYS.some((key) => custom[key] !== undefined)
   );
+  const tpCounterEntries = isTwoPointer && custom
+    ? Object.entries(TWO_POINTER_STAT_DESCRIPTORS).filter(
+        ([key, desc]) =>
+          !desc.isStateValue &&
+          !desc.isPreprocessing &&
+          custom[key] !== undefined &&
+          custom[key] !== null
+      )
+    : [];
+  const tpStateEntries = isTwoPointer && custom
+    ? Object.entries(TWO_POINTER_STAT_DESCRIPTORS).filter(
+        ([key, desc]) =>
+          desc.isStateValue && custom[key] !== undefined && custom[key] !== null
+      )
+    : [];
+  const hasPreprocessingStats =
+    isTwoPointer &&
+    custom &&
+    (custom.preprocessingComparisons > 0 || custom.preprocessingSwaps > 0);
 
   return (
     <div className="bg-[#161B22] dark:bg-[#161B22] light:bg-[#FFFFFF] border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] rounded-xl p-4 shadow-xs space-y-4">
@@ -179,6 +200,66 @@ export function ExecutionStatsPanel({
             </div>
           </div>
         </div>
+
+        {isTwoPointer && tpCounterEntries.length > 0 && (
+          <div className="grid grid-cols-2 gap-2 mt-2">
+            {tpCounterEntries.map(([key, desc]) => (
+              <div
+                key={key}
+                data-testid={`tp-stat-counter-${key}`}
+                className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between"
+              >
+                <span className="text-[11px] text-[#8B949E]">{desc.label}</span>
+                <span className="font-mono font-bold text-xs text-cyan-300">{custom[key]}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {isTwoPointer && tpStateEntries.length > 0 && (
+          <div className="mt-2 pt-2 border-t border-[#30363D]/40">
+            <div className="text-[10px] font-semibold text-[#8B949E] uppercase tracking-wider mb-1.5">
+              Current / Best State Values
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {tpStateEntries.map(([key, desc]) => (
+                <div
+                  key={key}
+                  data-testid={`tp-stat-state-${key}`}
+                  className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-emerald-500/30 rounded-lg px-2.5 py-1.5 flex items-center justify-between"
+                >
+                  <span className="text-[11px] text-[#8B949E]">{desc.label}</span>
+                  <span className="font-mono font-bold text-xs text-emerald-300">{custom[key]}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {hasPreprocessingStats && (
+          <div
+            data-testid="tp-preprocessing-stats"
+            className="mt-2 pt-2 border-t border-[#30363D]/40"
+          >
+            <div className="text-[10px] font-semibold text-amber-300 uppercase tracking-wider mb-1.5">
+              Stage 1 Preprocessing Sort Costs (Separate from Search)
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="bg-[#0D1117] border border-amber-500/30 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                <span className="text-[11px] text-[#8B949E]">Sort Comparisons</span>
+                <span className="font-mono font-bold text-xs text-amber-300">
+                  {custom.preprocessingComparisons ?? 0}
+                </span>
+              </div>
+              <div className="bg-[#0D1117] border border-amber-500/30 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                <span className="text-[11px] text-[#8B949E]">Sort Swaps / Shifts</span>
+                <span className="font-mono font-bold text-xs text-amber-300">
+                  {custom.preprocessingSwaps ?? 0}
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Algorithm-Specific Metrics (Iterative, Recursive & Framework Extensions) */}
         {custom &&

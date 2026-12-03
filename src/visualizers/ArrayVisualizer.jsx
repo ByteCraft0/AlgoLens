@@ -33,7 +33,52 @@ export function ArrayVisualizer({
   const partitionMeta = metadata?.partition || null;
   const heapMeta = metadata?.heap || null;
   const searchMeta = metadata?.search || null;
+  const twoPointerMeta = metadata?.twoPointer || null;
   const arrayOverlay = metadata?.array || null;
+
+  const getPointerColorClass = (color) => {
+    switch (color) {
+      case 'indigo':
+        return 'bg-indigo-500/25 border-indigo-400/60 text-indigo-300';
+      case 'amber':
+        return 'bg-amber-500/25 border-amber-400/60 text-amber-300';
+      case 'emerald':
+        return 'bg-emerald-500/25 border-emerald-400/60 text-emerald-300';
+      case 'purple':
+        return 'bg-purple-500/25 border-purple-400/60 text-purple-300';
+      case 'pink':
+        return 'bg-pink-500/25 border-pink-400/60 text-pink-300';
+      case 'rose':
+        return 'bg-rose-500/25 border-rose-400/60 text-rose-300';
+      case 'slate':
+        return 'bg-slate-500/25 border-slate-400/60 text-slate-300';
+      case 'cyan':
+      default:
+        return 'bg-cyan-500/25 border-cyan-400/60 text-cyan-300';
+    }
+  };
+
+  const getPointerSvgFill = (color) => {
+    switch (color) {
+      case 'indigo':
+        return '#818CF8';
+      case 'amber':
+        return '#FBBF24';
+      case 'emerald':
+        return '#34D399';
+      case 'purple':
+        return '#C084FC';
+      case 'pink':
+        return '#F472B6';
+      case 'rose':
+        return '#FB7185';
+      case 'slate':
+        return '#94A3B8';
+      case 'cyan':
+      default:
+        return '#22D3EE';
+    }
+  };
   const isHoarePartition = partitionMeta?.scheme === 'hoare';
   const activeBoundaries = metadata?.recursion?.activeBoundaries || null;
   const elementTags = Array.isArray(metadata?.elementTags) ? metadata.elementTags : null;
@@ -446,6 +491,12 @@ export function ArrayVisualizer({
                 Array.isArray(searchMeta.eliminatedIndices) &&
                 searchMeta.eliminatedIndices.includes(idx)
             );
+            const isTwoPointerEliminated = Boolean(
+              twoPointerMeta &&
+                Array.isArray(twoPointerMeta.eliminatedIds) &&
+                twoPointerMeta.eliminatedIds.includes(idx)
+            );
+            const isEliminatedCell = isSearchEliminated || isTwoPointerEliminated;
             const isSearchProbe = Boolean(searchMeta && searchMeta.probeIndex === idx);
             const cellTag = elementTags && elementTags[idx] ? elementTags[idx] : '';
             const inReversal =
@@ -476,7 +527,7 @@ export function ArrayVisualizer({
                 ? 'bg-purple-500/20 border-purple-400 text-purple-200 ring-1 ring-purple-400/50'
                 : 'bg-cyan-400/20 border-cyan-400 text-cyan-200 ring-1 ring-cyan-400/50';
               statusSymbol = '★';
-            } else if (isSearchEliminated) {
+            } else if (isEliminatedCell) {
               cellClass =
                 'bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#E1E4E8]/70 border-[#30363D]/40 text-[#8B949E] opacity-45';
               statusSymbol = '×';
@@ -516,8 +567,18 @@ export function ArrayVisualizer({
                   style={{ cursor: onSelectIndex ? 'pointer' : 'default' }}
                   className="flex flex-col items-center space-y-1"
                 >
-                  <div className="h-4 text-[9px] font-mono text-cyan-400 font-bold">
-                    {cellPointers.map((p) => p.name).join('/')}
+                  <div
+                    data-testid={`cell-pointer-stack-${idx}`}
+                    className="min-h-[20px] flex flex-col items-center justify-end gap-0.5 text-[9px] font-mono font-bold"
+                  >
+                    {cellPointers.map((p, pIdx) => (
+                      <span
+                        key={`${p.name}-${pIdx}`}
+                        className={`px-1 py-0.25 rounded border leading-tight ${getPointerColorClass(p.color)}`}
+                      >
+                        {p.name}
+                      </span>
+                    ))}
                   </div>
                   <div
                     data-testid={isSelected ? 'array-synced-selected' : undefined}
@@ -1344,18 +1405,22 @@ export function ArrayVisualizer({
                       )}
                     {Array.isArray(arrayOverlay?.pointers) &&
                       arrayOverlay.pointers.some((p) => p.index === idx) && (
-                        <text
-                          x={x + barWidth / 2}
-                          y={svgHeight - 3}
-                          textAnchor="middle"
-                          data-testid={`overlay-pointer-${idx}`}
-                          className="text-[9px] font-mono font-bold fill-cyan-400"
-                        >
+                        <g data-testid={`overlay-pointer-${idx}`}>
                           {arrayOverlay.pointers
                             .filter((p) => p.index === idx)
-                            .map((p) => p.name)
-                            .join('/')}
-                        </text>
+                            .map((ptr, pIdx) => (
+                              <text
+                                key={`${ptr.name}-${pIdx}`}
+                                x={x + barWidth / 2}
+                                y={svgHeight - 3 - pIdx * 10}
+                                textAnchor="middle"
+                                fill={getPointerSvgFill(ptr.color)}
+                                className="text-[9px] font-mono font-bold"
+                              >
+                                {ptr.name}
+                              </text>
+                            ))}
+                        </g>
                       )}
                   </g>
                 )}

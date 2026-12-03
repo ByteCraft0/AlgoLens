@@ -23,7 +23,7 @@ const COMPLEXITY_CLASSES = [
     name: 'Linear Time',
     color: '#818CF8', // Indigo
     description: 'Execution time grows in direct 1:1 proportion to input size n.',
-    examples: 'Linear search, Sentinel Linear Search, Sorted 2D Matrix staircase O(r + c), Insertion Sort (best-case sorted input).',
+    examples: 'Linear search, Sentinel Linear Search, Sorted 2D Matrix staircase O(r + c), Pair with Target Sum, Container With Most Water, Trapping Rain Water, Dutch National Flag, Partition Array, Insertion Sort (best-case).',
     growth: 'Straight diagonal line. Scalable for most realistic datasets.',
   },
   {
@@ -39,7 +39,7 @@ const COMPLEXITY_CLASSES = [
     name: 'Quadratic Time',
     color: '#F87171', // Rose
     description: 'Execution time grows quadratically with n, often due to nested iterations.',
-    examples: 'Bubble Sort, Selection Sort, Insertion Sort (worst), Quick Sort (worst), nested loops.',
+    examples: 'Bubble Sort, Selection Sort, Insertion Sort (worst), Quick Sort (worst), Three Sum (two-pointer reduction), nested loops.',
     growth: 'Steep parabola. Impractical for large inputs (e.g. n > 50,000).',
   },
   {

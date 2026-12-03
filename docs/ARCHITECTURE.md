@@ -64,9 +64,9 @@ AlgoLens is designed as a standalone, open-source educational learning environme
 |                          Algorithm Adapters                              |
 |  +--------------------------------------------------------------------+  |
 |  | Algorithm Registry (Curriculum Schema & Topic Index)               |  |
-|  | - Available: Array Engine Demo + 25 Sorting + 20 Searching       |  |
-|  | - Lazy Chunks: 18 Sorting + 20 Searching Adapters + Explorers    |  |
-|  | - Planned: Two Pointers, Strings, Lists, Stacks, Queues, Trees   |  |
+|  | - Available: Array Engine Demo + 25 Sorting + 20 Searching + 14 TP |  |
+|  | - Lazy Chunks: 18 Sorting + 20 Searching + 14 Two-Pointer + Tools |  |
+|  | - Planned: Sliding Window, Strings, Lists, Stacks, Queues, Trees  |  |
 |  +--------------------------------------------------------------------+  |
 +--------------------------------------------------------------------------+
                                      |
@@ -104,8 +104,9 @@ AlgoLens/
 ├── src/
 │   ├── algorithms/
 │   │   ├── arrays/                # Phase 00 Engine Demonstration Adapter
-│   │   ├── sorting/               # Future sorting adapters
+│   │   ├── sorting/               # 25 sorting adapters & Comparison Lab
 │   │   ├── searching/             # Phase 02.1 searching framework & 20 adapters
+│   │   ├── twoPointers/           # Phase 02.2 two-pointer framework & 14 adapters
 │   │   ├── linkedLists/           # Future pointer-based data structures
 │   │   ├── stacks/                # Future LIFO adapters
 │   │   ├── queues/                # Future FIFO adapters
@@ -123,6 +124,8 @@ AlgoLens/
 │   │   ├── recursionUtils.js      # Safe recursive call-stack & tree cloning
 │   │   ├── sortingContract.js     # Capability resolver & input constraint validation
 │   │   ├── searchingContract.js   # Searching capability resolver, result normalization & validators
+│   │   ├── twoPointerContract.js  # Two-Pointer result builder & domain validation
+│   │   ├── twoPointerDescriptors.js # Lightweight Two-Pointer capabilities & stat descriptors
 │   │   ├── types.js               # JSDoc contracts, OperationType & taxonomy enums
 │   │   └── VisualizationEngine.js # Core playback controller class
 │   ├── hooks/
@@ -165,3 +168,8 @@ Inspired by professional IDEs (VS Code, JetBrains), AlgoLens avoids distracting 
 - `src/algorithms/searching/searchingCatalogue.js` exposes all 20 searching algorithms as `available` with explicit variant provenance, input preconditions, and normalized result semantics (`SearchResultType`).
 - `src/algorithms/searching/lazySearchingLoader.js` lazy-loads all 20 searching adapters (`LazySearchingWorkspace.jsx`), `SearchingExplorerPage.jsx` (`/workspace/searching/explorer`), and `SearchingComparisonPage.jsx` (`/workspace/searching/compare`) as isolated chunks so initial load stays minimal.
 - `resolveSearchingCapabilities()` (`src/engine/searchingContract.js`) drives searching UI mounting across `ArrayVisualizer` (`metadata.search` semantic bands & `ins=k` insertion markers), `SearchRangePanel`, `SearchResultPanel`, `SearchBlockVisualizer`, `SearchFormulaPanel`, `MatrixVisualizer`, plus `RecursionTreeVisualizer` & `CallStackPanel` for Recursive Binary Search. See [SEARCHING_ARCHITECTURE.md](SEARCHING_ARCHITECTURE.md) for details.
+
+### 4.6. Phase 02.2 Complete Two-Pointer Suite (v1.2.0)
+- `src/algorithms/twoPointers/twoPointerCatalogue.js` exposes all 14 Two-Pointer algorithms across Opposite-Direction, Slow/Fast Compaction, Parallel Pointers, Multi-Pointer Sum, and Partitioning groups.
+- `src/algorithms/twoPointers/lazyTwoPointerLoader.js` lazy-loads all 14 adapters (`LazyTwoPointerWorkspace.jsx`), while `TwoPointerWorkspaceAddon.jsx`, `TwoPointerInputConfigPanel.jsx`, `TwoPointerExplorerPage.jsx`, and `TwoPointerComparisonPage.jsx` load on demand to keep the main JS chunk compact (`521.47 kB` raw).
+- See [TWO_POINTER_ARCHITECTURE.md](TWO_POINTER_ARCHITECTURE.md) for full details.
