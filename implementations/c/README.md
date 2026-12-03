@@ -81,3 +81,9 @@ This directory houses human-led C implementations of foundational data structure
 - Provide clean, readable source code with descriptive variable names and loop bounds comments.
 - Do not introduce external third-party libraries; rely only on the C Standard Library (`<stdio.h>`, `<stdbool.h>`, `<stdlib.h>`).
 - Explicitly document time and auxiliary space complexity in header comments.
+
+---
+
+## Phase 02.1 Searching Implementations (`v1.1.0`)
+
+All 20 canonical searching C99 files (`linear_search.c`, `sentinel_linear_search.c`, `binary_search_iterative.c`, `binary_search_recursive.c`, `jump_search.c`, `interpolation_search.c`, `exponential_search.c`, `fibonacci_search.c`, `ternary_search.c`, `uniform_binary_search.c`, `meta_binary_search.c`, `galloping_search.c`, `block_search.c`, `first_occurrence_search.c`, `last_occurrence_search.c`, `lower_bound.c`, `upper_bound.c`, `rotated_array_search.c`, `nearly_sorted_array_search.c`, and `sorted_matrix_search.c`) were AI-authored for the Phase 02.1 Complete Searching Curriculum while preserving all 25 Phase 01 sorting `.c` files unchanged (SHA-256 verified). All 45 C99 files compile cleanly under `gcc -std=c99 -Wall -Wextra -Werror -pedantic` (`-lm` for square-root/math-dependent searches) and are verified by `node scripts/verify-algorithms.mjs`.

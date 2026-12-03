@@ -15,7 +15,7 @@ const COMPLEXITY_CLASSES = [
     name: 'Logarithmic Time',
     color: '#22D3EE', // Cyan
     description: 'Input size is halved or partitioned at each iterative step.',
-    examples: 'Binary search, balanced binary search tree operations.',
+    examples: 'Binary search, exponential/fibonacci/ternary search, lower/upper bound, balanced BST operations.',
     growth: 'Extremely slow growth. Doubling n adds only one additional step.',
   },
   {
@@ -23,7 +23,7 @@ const COMPLEXITY_CLASSES = [
     name: 'Linear Time',
     color: '#818CF8', // Indigo
     description: 'Execution time grows in direct 1:1 proportion to input size n.',
-    examples: 'Linear search, traversing an array or linked list, Insertion Sort (best-case sorted input).',
+    examples: 'Linear search, Sentinel Linear Search, Sorted 2D Matrix staircase O(r + c), Insertion Sort (best-case sorted input).',
     growth: 'Straight diagonal line. Scalable for most realistic datasets.',
   },
   {

@@ -37,6 +37,36 @@ export const OperationType = {
   STAGE_TRANSITION: 'stage-transition',
   FINALIZE: 'finalize',
   COMPLETE: 'complete',
+  // Searching-specific operations (Phase 02.1)
+  PROBE: 'probe',
+  TARGET_COMPARE: 'target-compare',
+  RANGE_UPDATE: 'range-update',
+  BLOCK_JUMP: 'block-jump',
+  CANDIDATE_UPDATE: 'candidate-update',
+  FOUND: 'found',
+  NOT_FOUND: 'not-found',
+  BOUNDARY_FOUND: 'boundary-found',
+  MATRIX_MOVE: 'matrix-move',
+};
+
+/**
+ * Unified Searching Taxonomy Tags (supports multi-tag algorithm classification).
+ * @readonly
+ * @enum {string}
+ */
+export const SearchingCategoryTag = {
+  UNSORTED: 'unsorted',
+  SORTED_REQUIRED: 'sorted-required',
+  ITERATIVE: 'iterative',
+  RECURSIVE: 'recursive',
+  EXACT_MATCH: 'exact-match',
+  BOUNDARY_SEARCH: 'boundary-search',
+  RANGE_DISTRIBUTION: 'range-distribution',
+  SPECIALIZED_BINARY: 'specialized-binary',
+  MODIFIED_ARRAY: 'modified-array',
+  MATRIX_2D: 'matrix-2d',
+  PREPROCESSING: 'preprocessing',
+  VARIANT: 'variant',
 };
 
 /**
@@ -228,6 +258,60 @@ export const OPERATION_SEMANTICS = {
     group: 'lifecycle',
     symbol: '✔',
     description: 'Algorithm execution finished; array is verified sorted.',
+  },
+  [OperationType.PROBE]: {
+    label: 'Probe',
+    group: 'searching',
+    symbol: '◎',
+    description: 'Selects and reads a candidate probe position in the search space.',
+  },
+  [OperationType.TARGET_COMPARE]: {
+    label: 'Target Compare',
+    group: 'searching',
+    symbol: '≟',
+    description: 'Compares the probed element value against the search target.',
+  },
+  [OperationType.RANGE_UPDATE]: {
+    label: 'Range Update',
+    group: 'searching',
+    symbol: '↔',
+    description: 'Narrows or expands the active search interval [low..high].',
+  },
+  [OperationType.BLOCK_JUMP]: {
+    label: 'Block Jump',
+    group: 'searching',
+    symbol: '↷',
+    description: 'Advances across block boundaries, jump steps, or exponential strides.',
+  },
+  [OperationType.CANDIDATE_UPDATE]: {
+    label: 'Candidate Update',
+    group: 'searching',
+    symbol: '★',
+    description: 'Records or refines the best matching boundary candidate index.',
+  },
+  [OperationType.FOUND]: {
+    label: 'Target Found',
+    group: 'searching',
+    symbol: '✓',
+    description: 'Confirms target element match at the verified index or coordinate.',
+  },
+  [OperationType.NOT_FOUND]: {
+    label: 'Target Not Found',
+    group: 'searching',
+    symbol: '∅',
+    description: 'Search interval exhausted without locating the target element.',
+  },
+  [OperationType.BOUNDARY_FOUND]: {
+    label: 'Boundary Found',
+    group: 'searching',
+    symbol: '⊢',
+    description: 'Locates the exact insertion boundary index in [0..n].',
+  },
+  [OperationType.MATRIX_MOVE]: {
+    label: 'Matrix Move',
+    group: 'searching',
+    symbol: '↙',
+    description: 'Advances staircase cursor across sorted 2D matrix rows or columns.',
   },
 };
 

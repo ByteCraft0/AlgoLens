@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { CATEGORIES } from '../algorithms/registry.js';
 import { getAvailableSortingEntries } from '../algorithms/sorting/sortingCatalogue.js';
+import { getAvailableSearchingEntries } from '../algorithms/searching/searchingIndex.js';
 import { getStoredProgress, getStoredActivity } from '../services/storageService.js';
 
 export function OverviewPage() {
@@ -30,6 +31,8 @@ export function OverviewPage() {
   ).length;
 
   const availableSortingCount = getAvailableSortingEntries().length;
+  const availableSearchingCount = getAvailableSearchingEntries().length;
+  const totalAlgorithms = availableSortingCount + availableSearchingCount;
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-10">
@@ -38,7 +41,9 @@ export function OverviewPage() {
         <div className="max-w-3xl space-y-4">
           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-mono">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Phase 01.COMPLETE: Complete Sorting Curriculum ({availableSortingCount} / 25 Algorithms)</span>
+            <span>
+              Phase 02.1 Complete: Searching ({availableSearchingCount}/20) + Sorting ({availableSortingCount}/25) = {totalAlgorithms} Algorithms
+            </span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
@@ -53,19 +58,27 @@ export function OverviewPage() {
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
-              to="/workspace/sorting/explorer"
+              to="/workspace/searching/explorer"
               className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs sm:text-sm shadow-md transition-colors"
             >
               <Play className="w-4 h-4 fill-white" />
-              <span>Explore All {availableSortingCount} Sorting Algorithms</span>
+              <span>Explore All {availableSearchingCount} Searching Algorithms</span>
             </Link>
 
             <Link
-              to="/workspace/sorting/compare"
+              to="/workspace/sorting/explorer"
               className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/35 text-emerald-300 font-medium text-xs sm:text-sm transition-colors"
             >
-              <GitCompare className="w-4 h-4" />
-              <span>Open Comparison Lab</span>
+              <Layers className="w-4 h-4" />
+              <span>Sorting Explorer ({availableSortingCount})</span>
+            </Link>
+
+            <Link
+              to="/workspace/searching/compare"
+              className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-lg bg-[#1C2128] dark:bg-[#1C2128] light:bg-[#E1E4E8] border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] hover:border-indigo-500 text-xs sm:text-sm transition-colors"
+            >
+              <GitCompare className="w-4 h-4 text-cyan-400" />
+              <span>Searching Compare Lab</span>
             </Link>
 
             <Link
@@ -73,7 +86,7 @@ export function OverviewPage() {
               className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-lg bg-[#1C2128] dark:bg-[#1C2128] light:bg-[#E1E4E8] border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] hover:border-indigo-500 text-xs sm:text-sm transition-colors"
             >
               <Compass className="w-4 h-4 text-cyan-400" />
-              <span>Explore Learning Roadmap</span>
+              <span>Learning Roadmap</span>
             </Link>
           </div>
         </div>
@@ -88,11 +101,10 @@ export function OverviewPage() {
             <Sparkles className="w-4 h-4 text-amber-400" />
           </div>
           <div className="text-xl font-bold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
-            Phase 01.COMPLETE (v1.0.0)
+            Phase 02.1 Complete (v1.1.0)
           </div>
           <p className="text-xs text-[#8B949E] leading-relaxed">
-            All {availableSortingCount} sorting algorithms are implemented across C, C++, JavaScript,
-            Python, and Java with synchronized visualizers, recursion trees, buckets, networks, and Comparison Lab.
+            All {availableSearchingCount} searching and {availableSortingCount} sorting algorithms ({totalAlgorithms} total) are implemented across C, C++, JavaScript, Python, and Java with synchronized visualizers and Comparison Labs.
           </p>
         </div>
 
@@ -121,10 +133,10 @@ export function OverviewPage() {
             <Activity className="w-4 h-4 text-indigo-400" />
           </div>
           <div className="text-2xl font-bold font-mono text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
-            {availableSortingCount + 1} Available
+            {totalAlgorithms + 1} Available
           </div>
           <p className="text-xs text-[#8B949E] leading-relaxed">
-            All {availableSortingCount} production sorting visualizers (comparison, distribution, network, tree, and hybrid) plus the Array Engine verification harness.
+            {availableSearchingCount} searching visualizers (including 2D Matrix &amp; Recursive Binary Search), {availableSortingCount} sorting visualizers, and the Array Engine harness.
           </p>
         </div>
       </div>
@@ -136,10 +148,50 @@ export function OverviewPage() {
             <Layers className="w-4 h-4 text-indigo-400" />
             <span>Available Visualization Workspaces</span>
           </h2>
-          <span className="text-xs text-emerald-400 font-mono">Phase 01.COMPLETE Verified (25/25)</span>
+          <span className="text-xs text-emerald-400 font-mono">
+            Searching ({availableSearchingCount}/20) • Sorting ({availableSortingCount}/25)
+          </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <Link
+            to="/workspace/searching/explorer"
+            className="group block p-5 rounded-xl bg-[#161B22] dark:bg-[#161B22] light:bg-white border border-emerald-500/40 hover:border-emerald-400 shadow-xs transition-colors"
+          >
+            <div className="flex items-start justify-between">
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  <span>Phase 02.1 • All {availableSearchingCount} Searching</span>
+                </div>
+                <h3 className="text-sm font-semibold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] group-hover:text-emerald-400 transition-colors">
+                  Searching Algorithm Explorer
+                </h3>
+                <p className="text-xs text-[#8B949E] line-clamp-2">
+                  Explore Linear, Sentinel, Binary, Jump, Interpolation, Exponential, Fibonacci, Ternary, Uniform, Meta, Galloping, Indexed, Bounds, Rotated, Nearly Sorted, and 2D Matrix Search.
+                </p>
+              </div>
+              <ArrowRight className="w-5 h-5 text-[#8B949E] group-hover:text-emerald-400 transition-colors shrink-0 ml-3 mt-1" />
+            </div>
+          </Link>
+          <Link
+            to="/workspace/searching/compare"
+            className="group block p-5 rounded-xl bg-[#161B22] dark:bg-[#161B22] light:bg-white border border-cyan-500/40 hover:border-cyan-400 shadow-xs transition-colors"
+          >
+            <div className="flex items-start justify-between">
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded text-[10px] font-mono bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                  <span>Searching Comparison Lab</span>
+                </div>
+                <h3 className="text-sm font-semibold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] group-hover:text-cyan-400 transition-colors">
+                  Searching Comparison Laboratory
+                </h3>
+                <p className="text-xs text-[#8B949E] line-clamp-2">
+                  Compare up to 3 compatible searching algorithms side-by-side with probes, comparisons, boundary semantics, and synchronized playback.
+                </p>
+              </div>
+              <ArrowRight className="w-5 h-5 text-[#8B949E] group-hover:text-cyan-400 transition-colors shrink-0 ml-3 mt-1" />
+            </div>
+          </Link>
           <Link
             to="/workspace/sorting/explorer"
             className="group block p-5 rounded-xl bg-[#161B22] dark:bg-[#161B22] light:bg-white border border-emerald-500/40 hover:border-emerald-400 shadow-xs transition-colors"
@@ -367,7 +419,7 @@ export function OverviewPage() {
                     <span className="text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
                       {item.name}
                     </span>
-                    {item.id === 'arrays' || item.id === 'sorting' ? (
+                    {item.status === 'available' ? (
                       <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-1 rounded">
                         Available
                       </span>

@@ -121,14 +121,14 @@ describe('Application Shell & Route Navigation', () => {
     });
   });
 
-  it('navigates to Planned Modules (e.g. Searching) and displays coming soon notice without dead links', async () => {
-    window.location.hash = '#/workspace/searching';
+  it('navigates to Planned Modules (e.g. Strings) and displays coming soon notice without dead links', async () => {
+    window.location.hash = '#/workspace/strings';
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: 'Searching Algorithms' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Strings & Sequence Matching/i })).toBeInTheDocument();
     expect(screen.getByText(/Educational Module In Planned Curriculum/i)).toBeInTheDocument();
-    expect(screen.getByText('Linear Search')).toBeInTheDocument();
-    expect(screen.getByText('Binary Search')).toBeInTheDocument();
+    expect(screen.getByText('Pattern Matching')).toBeInTheDocument();
+    expect(screen.getByText('KMP Algorithm')).toBeInTheDocument();
   });
 
   it('navigates to Complexity Reference page', async () => {

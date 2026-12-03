@@ -184,6 +184,12 @@ export function validateFrameSemantics(frames) {
         const val = frame.state[i];
         if (typeof val === 'number' && !Number.isFinite(val)) {
           errors.push(`Frame[${idx}].state[${i}] is non-finite (${val}).`);
+        } else if (Array.isArray(val)) {
+          for (let j = 0; j < val.length; j++) {
+            if (typeof val[j] === 'number' && !Number.isFinite(val[j])) {
+              errors.push(`Frame[${idx}].state[${i}][${j}] is non-finite (${val[j]}).`);
+            }
+          }
         }
       }
     }

@@ -32,6 +32,7 @@ export function ArrayVisualizer({
   const mergeMeta = metadata?.merge || null;
   const partitionMeta = metadata?.partition || null;
   const heapMeta = metadata?.heap || null;
+  const searchMeta = metadata?.search || null;
   const arrayOverlay = metadata?.array || null;
   const isHoarePartition = partitionMeta?.scheme === 'hoare';
   const activeBoundaries = metadata?.recursion?.activeBoundaries || null;
@@ -440,6 +441,12 @@ export function ArrayVisualizer({
             const isActive = activeIds.includes(idx);
             const isFinalized = finalizedIds.includes(idx);
             const isCandidate = candidateIds.includes(idx);
+            const isSearchEliminated = Boolean(
+              searchMeta &&
+                Array.isArray(searchMeta.eliminatedIndices) &&
+                searchMeta.eliminatedIndices.includes(idx)
+            );
+            const isSearchProbe = Boolean(searchMeta && searchMeta.probeIndex === idx);
             const cellTag = elementTags && elementTags[idx] ? elementTags[idx] : '';
             const inReversal =
               arrayOverlay?.reversalRange &&
@@ -455,21 +462,29 @@ export function ArrayVisualizer({
             let cellClass =
               'bg-[#1C2128] dark:bg-[#1C2128] light:bg-white border-[#30363D] text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]';
             let statusSymbol = '';
-            if (isModified) {
+            if (isFinalized) {
+              cellClass = 'bg-emerald-400/20 border-emerald-400 text-emerald-300 ring-1 ring-emerald-400/50';
+              statusSymbol = '✓';
+            } else if (isModified) {
               cellClass = 'bg-pink-400/20 border-pink-400 text-pink-200 ring-1 ring-pink-400/50';
               statusSymbol = '⇄';
-            } else if (isComparing) {
+            } else if (isComparing || isSearchProbe) {
               cellClass = 'bg-amber-400/20 border-amber-400 text-amber-200 ring-1 ring-amber-400/50';
               statusSymbol = '?';
             } else if (isCandidate) {
-              cellClass = 'bg-cyan-400/20 border-cyan-400 text-cyan-200 ring-1 ring-cyan-400/50';
+              cellClass = searchMeta
+                ? 'bg-purple-500/20 border-purple-400 text-purple-200 ring-1 ring-purple-400/50'
+                : 'bg-cyan-400/20 border-cyan-400 text-cyan-200 ring-1 ring-cyan-400/50';
               statusSymbol = '★';
+            } else if (isSearchEliminated) {
+              cellClass =
+                'bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#E1E4E8]/70 border-[#30363D]/40 text-[#8B949E] opacity-45';
+              statusSymbol = '×';
             } else if (isActive) {
-              cellClass = 'bg-indigo-500/20 border-indigo-400 text-indigo-200 ring-1 ring-indigo-400/50';
+              cellClass = searchMeta
+                ? 'bg-blue-500/15 border-blue-400/70 text-blue-200 ring-1 ring-blue-400/40'
+                : 'bg-indigo-500/20 border-indigo-400 text-indigo-200 ring-1 ring-indigo-400/50';
               statusSymbol = '●';
-            } else if (isFinalized) {
-              cellClass = 'bg-emerald-400/20 border-emerald-400 text-emerald-300';
-              statusSymbol = '✓';
             } else if (inReversal) {
               cellClass = 'bg-purple-500/15 border-purple-400/60 text-purple-200';
             } else if (gapGroup) {
@@ -477,34 +492,60 @@ export function ArrayVisualizer({
             }
 
             const isSelected = selectedIndex === idx;
+            const hasInsertionBefore = Boolean(searchMeta && searchMeta.insertionIndex === idx);
+            const hasInsertionAfter = Boolean(
+              searchMeta && idx === array.length - 1 && searchMeta.insertionIndex === array.length
+            );
 
             return (
-              <div
-                key={`cell-${idx}`}
-                data-testid={`array-cell-${idx}`}
-                onClick={() => onSelectIndex && onSelectIndex(idx)}
-                style={{ cursor: onSelectIndex ? 'pointer' : 'default' }}
-                className="flex flex-col items-center space-y-1"
-              >
-                <div className="h-4 text-[9px] font-mono text-cyan-400 font-bold">
-                  {cellPointers.map((p) => p.name).join('/')}
-                </div>
-                <div
-                  data-testid={isSelected ? 'array-synced-selected' : undefined}
-                  className={`min-w-[46px] h-12 px-2 rounded-lg border flex flex-col items-center justify-center font-mono ${
-                    reducedMotion ? 'transition-none' : 'transition-all'
-                  } ${cellClass} ${isSelected ? 'ring-2 ring-cyan-400 ring-offset-1 ring-offset-[#0D1117]' : ''}`}
-                >
-                  <div className="text-xs font-bold leading-none">
-                    {val}
-                    {cellTag && <sup className="text-[9px] text-cyan-400 ml-0.5">{cellTag}</sup>}
+              <div key={`cell-wrap-${idx}`} className="flex items-center gap-2">
+                {hasInsertionBefore && (
+                  <div
+                    data-testid={`insertion-boundary-marker-${idx}`}
+                    className="flex flex-col items-center justify-center px-1 py-2 border-l-2 border-dashed border-emerald-400 text-emerald-400 font-mono text-[10px]"
+                    title={`Insertion Boundary at index ${idx}`}
+                  >
+                    <span className="font-bold">⊢</span>
+                    <span>ins={idx}</span>
                   </div>
-                  {statusSymbol && (
-                    <span className="text-[9px] mt-1 leading-none opacity-85">{statusSymbol}</span>
+                )}
+                <div
+                  key={`cell-${idx}`}
+                  data-testid={`array-cell-${idx}`}
+                  onClick={() => onSelectIndex && onSelectIndex(idx)}
+                  style={{ cursor: onSelectIndex ? 'pointer' : 'default' }}
+                  className="flex flex-col items-center space-y-1"
+                >
+                  <div className="h-4 text-[9px] font-mono text-cyan-400 font-bold">
+                    {cellPointers.map((p) => p.name).join('/')}
+                  </div>
+                  <div
+                    data-testid={isSelected ? 'array-synced-selected' : undefined}
+                    className={`min-w-[46px] h-12 px-2 rounded-lg border flex flex-col items-center justify-center font-mono ${
+                      reducedMotion ? 'transition-none' : 'transition-all'
+                    } ${cellClass} ${isSelected ? 'ring-2 ring-cyan-400 ring-offset-1 ring-offset-[#0D1117]' : ''}`}
+                  >
+                    <div className="text-xs font-bold leading-none">
+                      {val}
+                      {cellTag && <sup className="text-[9px] text-cyan-400 ml-0.5">{cellTag}</sup>}
+                    </div>
+                    {statusSymbol && (
+                      <span className="text-[9px] mt-1 leading-none opacity-85">{statusSymbol}</span>
+                    )}
+                  </div>
+                  {showIndices && (
+                    <span className="text-[10px] font-mono text-[#8B949E]">[{idx}]</span>
                   )}
                 </div>
-                {showIndices && (
-                  <span className="text-[10px] font-mono text-[#8B949E]">[{idx}]</span>
+                {hasInsertionAfter && (
+                  <div
+                    data-testid={`insertion-boundary-marker-${array.length}`}
+                    className="flex flex-col items-center justify-center px-1 py-2 border-l-2 border-dashed border-emerald-400 text-emerald-400 font-mono text-[10px]"
+                    title={`Insertion Boundary at index ${array.length}`}
+                  >
+                    <span className="font-bold">⊢</span>
+                    <span>ins={array.length}</span>
+                  </div>
                 )}
               </div>
             );
@@ -948,11 +989,22 @@ export function ArrayVisualizer({
               !inActiveCallRange &&
               !finalizedIds.includes(idx);
 
-            const isComparison = isCompareTarget || comparisonIds.includes(idx);
+            const isComparison =
+              isCompareTarget ||
+              comparisonIds.includes(idx) ||
+              Boolean(searchMeta && searchMeta.probeIndex === idx);
             const isModified = isShiftedDest || modifiedIds.includes(idx);
             const isActive = activeIds.includes(idx);
             const isFinalized = finalizedIds.includes(idx);
             const isCandidate = candidateIds.includes(idx);
+            const isSearchEliminated = Boolean(
+              searchMeta &&
+                Array.isArray(searchMeta.eliminatedIndices) &&
+                searchMeta.eliminatedIndices.includes(idx) &&
+                !isFinalized &&
+                !isComparison &&
+                !isCandidate
+            );
             const tag = elementTags && elementTags[idx] ? elementTags[idx] : '';
 
             // Render Logical Hole (avoids misleading duplicate bar during key extraction/shifting)
@@ -1052,8 +1104,8 @@ export function ArrayVisualizer({
               strokeColor = '#7C3AED';
               accessibilityBadge = '◆';
             } else if (isCandidate) {
-              fillColor = '#22D3EE'; // Candidate cyan
-              strokeColor = '#06B6D4';
+              fillColor = searchMeta ? '#A78BFA' : '#22D3EE'; // Candidate purple in search mode, cyan in sort mode
+              strokeColor = searchMeta ? '#7C3AED' : '#06B6D4';
               accessibilityBadge = '★';
             } else if (isFinalizedPivot) {
               fillColor = '#34D399'; // Finalized pivot emerald
@@ -1084,8 +1136,8 @@ export function ArrayVisualizer({
               strokeColor = '#6366F1';
               accessibilityBadge = '⧉';
             } else if (isActive) {
-              fillColor = '#818CF8'; // Active indigo
-              strokeColor = '#6366F1';
+              fillColor = searchMeta ? '#3B82F6' : '#818CF8'; // Blue active search range / Indigo active sort
+              strokeColor = searchMeta ? '#2563EB' : '#6366F1';
               accessibilityBadge = '●';
             }
 
@@ -1110,7 +1162,7 @@ export function ArrayVisualizer({
                 onClick={() => onSelectIndex && onSelectIndex(idx)}
                 style={{
                   ...(motionStyle || {}),
-                  opacity: isOutsideActivePartition ? 0.42 : 1,
+                  opacity: isOutsideActivePartition || isSearchEliminated ? 0.42 : 1,
                   cursor: onSelectIndex ? 'pointer' : 'default',
                 }}
                 data-testid={
@@ -1599,6 +1651,43 @@ export function ArrayVisualizer({
                 ✓
               </span>
               <span className="text-[#8B949E] text-[11px]">Finalized Pivot / Sorted</span>
+            </div>
+          </div>
+        ) : searchMeta ? (
+          <div className="flex flex-wrap items-center gap-3.5">
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-blue-500/25 border border-blue-400 flex items-center justify-center text-[8px] font-bold text-blue-300">
+                ●
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Active Search Range</span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-amber-400 border border-amber-500 flex items-center justify-center text-[8px] font-bold text-black">
+                ?
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Current Probe</span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-purple-400 border border-purple-500 flex items-center justify-center text-[8px] font-bold text-black">
+                ★
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Candidate Match</span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-emerald-400 border border-emerald-500 flex items-center justify-center text-[8px] font-bold text-black">
+                ✓
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Confirmed Result</span>
+            </div>
+
+            <div className="flex items-center space-x-1.5">
+              <span className="w-3.5 h-3.5 rounded-sm bg-[#0D1117] border border-[#30363D] opacity-50 flex items-center justify-center text-[8px] font-bold text-[#8B949E]">
+                ×
+              </span>
+              <span className="text-[#8B949E] text-[11px]">Eliminated</span>
             </div>
           </div>
         ) : (

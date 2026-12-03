@@ -215,3 +215,14 @@ For new sorting modules across comparison, heap, gap, non-comparison, distributi
 3. **Reuse Engine Helpers:** Use `buildDuplicateTags()` (`src/engine/identityUtils.js`), `OperationType` (`src/engine/types.js`), and `recursionUtils.js` rather than duplicating frame validators or stability checkers.
 4. **Update Catalogue & Loader:** Mark the algorithm entry `'available'` in `src/algorithms/sorting/sortingCatalogue.js`, expose it via `ADAPTER_REGISTRY` (`src/algorithms/registry.js`) or code-split via `lazySortingLoader.js`, and wire its route in `src/App.jsx` (`LazySortingWorkspace`). All 25 sorting algorithms are completed as of v1.0.0; follow the same pattern for Phase 02+ DSA modules.
 5. **Run Contract Tests:** Import `assertAdapterContract`, `assertFrameContract`, `assertStandardSortingEdgeCases`, and `assertBoundedExecutionAtMaxSize` from `src/tests/helpers/sortingContractHelpers.js`.
+
+---
+
+## 5. Unified Searching Framework (Phase 02.1 Blueprint)
+
+Searching algorithms use `src/engine/searchingContract.js`, `src/algorithms/searching/SEARCHING_ADAPTER_TEMPLATE.js`, and `src/algorithms/searching/searchingAdapterHelpers.js` / `boundarySearchHelpers.js`:
+
+1. **Canonical C99 Reference:** Place strict C99 source (`gcc -std=c99 -Wall -Wextra -Werror -pedantic`) under `implementations/c/<searching_slug>.c` (Phase 02.1 implementations are documented as AI-authored for this educational milestone) and import it via `?raw`.
+2. **Searching Contract & Result Normalization:** Declare `resultSemantics` (`SearchResultType`: `'exact-match'`, `'first-occurrence'`, `'last-occurrence'`, `'insertion-boundary'`, `'matrix-coordinate'`, `'not-found'`), `inputConstraints` (`array` + `target` or `matrix` + `target`, `requiresSorted`, `requiresRotatedSorted`, `requiresNearlySorted`, `supportsStartHint`, `supportsBlockSize`), and `capabilities` (`searchRange`, `searchResult`, `searchBlocks`, `searchFormula`, `matrixView`, `recursionTree`, `callStack`). Return normalized results via `buildSearchResult()`.
+3. **Never Silently Mutate Input:** `validateSearchingInput()` rejects unsorted/invalid domain inputs and enables the UI's explicit `"Sort Input Ascending"` button rather than sorting user arrays behind the scenes.
+4. **Register & Verify:** Add metadata to `src/algorithms/searching/searchingCatalogue.js`, dynamic import mapping in `src/algorithms/searching/lazySearchingLoader.js`, and run both Vitest (`npm test`) and `node scripts/verify-algorithms.mjs`. See [SEARCHING_ARCHITECTURE.md](SEARCHING_ARCHITECTURE.md) for details.
