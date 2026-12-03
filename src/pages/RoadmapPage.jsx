@@ -37,12 +37,13 @@ const ROADMAP_TOPICS = [
   },
   {
     id: 'searching',
-    title: '4. Searching Algorithms',
+    title: '4. Searching Algorithms (20 / 20 Complete)',
     category: 'Fundamentals',
-    description: 'Linear search O(n), binary search O(log n), interval division, and two-pointer search.',
-    defaultStatus: 'planned',
-    link: '/workspace/searching',
-    actionText: 'View Planned Topic',
+    description:
+      'Complete Phase 02.1 searching curriculum: Linear, Sentinel Linear, Iterative/Recursive Binary, Jump, Interpolation, Exponential, Fibonacci, Ternary, Uniform Binary, Meta Binary, Galloping, Indexed Sequential, First/Last Occurrence, Lower/Upper Bound, Rotated, Nearly Sorted, and Sorted 2D Matrix Search. (Two-pointer, sliding-window, and string pattern matching remain planned.)',
+    defaultStatus: 'available',
+    link: '/workspace/searching/explorer',
+    actionText: 'Open Searching Explorer (20)',
   },
   {
     id: 'sorting',

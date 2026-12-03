@@ -17,6 +17,11 @@ import {
   SortingImplementationStatus,
 } from './sorting/sortingCatalogue.js';
 import { loadSortingAdapterById } from './sorting/lazySortingLoader.js';
+import {
+  SEARCHING_INDEX,
+  SearchingImplementationStatus,
+} from './searching/searchingIndex.js';
+import { loadSearchingAdapterById } from './searching/lazySearchingLoader.js';
 
 /**
  * Module Status
@@ -60,11 +65,12 @@ export const CATEGORIES = [
       {
         id: 'searching',
         name: 'Searching',
-        path: '/workspace/searching',
-        status: ModuleStatus.PLANNED,
-        description: 'Linear search, binary search, and interval division techniques across ordered sequences.',
-        availableAlgorithms: [],
-        plannedAlgorithms: ['Linear Search', 'Binary Search', 'Ternary Search'],
+        path: '/workspace/searching/explorer',
+        status: ModuleStatus.AVAILABLE,
+        adapterId: 'linear-search',
+        description: 'Sequential, binary, range/distribution, specialized binary, duplicate-boundary, modified-array, and 2D matrix searching.',
+        availableAlgorithms: SEARCHING_INDEX.map((entry) => entry.id),
+        plannedAlgorithms: [],
       },
         {
           id: 'sorting',
@@ -221,7 +227,9 @@ export function getAdapterById(id) {
  */
 export async function loadAdapterById(id) {
   if (ADAPTER_REGISTRY[id]) return ADAPTER_REGISTRY[id];
-  return loadSortingAdapterById(id);
+  const sorting = await loadSortingAdapterById(id);
+  if (sorting) return sorting;
+  return loadSearchingAdapterById(id);
 }
 
 /**
@@ -284,7 +292,31 @@ export function searchRegistry(query) {
     }
   }
 
-  // Also match interactive Sorting Explorer & Comparison Lab views
+  // Match all 20 implemented searching algorithms from lightweight searching index
+  for (const entry of SEARCHING_INDEX) {
+    if (results.some((r) => r.id === entry.id)) continue;
+    const matchName = entry.name.toLowerCase().includes(q);
+    const matchDesc = entry.description.toLowerCase().includes(q);
+    const matchTags = entry.categoryTags.some((tag) => tag.toLowerCase().includes(q));
+    const matchCategory = entry.primaryCategory.toLowerCase().includes(q);
+
+    if (matchName || matchDesc || matchTags || matchCategory) {
+      results.push({
+        id: entry.id,
+        name: entry.name,
+        path: `/workspace/searching/${entry.slug}`,
+        categoryName: `Searching • ${entry.primaryCategory}`,
+        status:
+          entry.status === SearchingImplementationStatus.AVAILABLE
+            ? ModuleStatus.AVAILABLE
+            : ModuleStatus.PLANNED,
+        description: entry.description,
+        categoryTags: entry.categoryTags,
+      });
+    }
+  }
+
+  // Also match interactive Explorer & Comparison Lab views
   for (const tool of [
     {
       id: 'sorting-explorer',
@@ -301,6 +333,22 @@ export function searchRegistry(query) {
       categoryName: 'Sorting Tools',
       status: ModuleStatus.AVAILABLE,
       description: 'Compare sorting algorithms side-by-side on identical inputs, counts, and stability.',
+    },
+    {
+      id: 'searching-explorer',
+      name: 'Searching Algorithm Explorer (All 20)',
+      path: '/workspace/searching/explorer',
+      categoryName: 'Searching Tools',
+      status: ModuleStatus.AVAILABLE,
+      description: 'Browse, filter, and launch all 20 searching algorithms and variants.',
+    },
+    {
+      id: 'searching-compare',
+      name: 'Searching Comparison Laboratory',
+      path: '/workspace/searching/compare',
+      categoryName: 'Searching Tools',
+      status: ModuleStatus.AVAILABLE,
+      description: 'Compare up to 3 compatible searching algorithms side-by-side on shared array and target.',
     },
   ]) {
     if (

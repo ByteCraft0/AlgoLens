@@ -64,9 +64,9 @@ AlgoLens is designed as a standalone, open-source educational learning environme
 |                          Algorithm Adapters                              |
 |  +--------------------------------------------------------------------+  |
 |  | Algorithm Registry (Curriculum Schema & Topic Index)               |  |
-|  | - Available: Array Engine Demo + 25 Sorting Algorithms              |  |
-|  | - Lazy Chunks: 18 Sorting Adapters + Explorer + Comparison Lab        |  |
-|  | - Planned: Searching, Lists, Stacks, Queues, Trees, Graphs, DP        |  |
+|  | - Available: Array Engine Demo + 25 Sorting + 20 Searching       |  |
+|  | - Lazy Chunks: 18 Sorting + 20 Searching Adapters + Explorers    |  |
+|  | - Planned: Two Pointers, Strings, Lists, Stacks, Queues, Trees   |  |
 |  +--------------------------------------------------------------------+  |
 +--------------------------------------------------------------------------+
                                      |
@@ -105,7 +105,7 @@ AlgoLens/
 │   ├── algorithms/
 │   │   ├── arrays/                # Phase 00 Engine Demonstration Adapter
 │   │   ├── sorting/               # Future sorting adapters
-│   │   ├── searching/             # Future searching adapters
+│   │   ├── searching/             # Phase 02.1 searching framework & 20 adapters
 │   │   ├── linkedLists/           # Future pointer-based data structures
 │   │   ├── stacks/                # Future LIFO adapters
 │   │   ├── queues/                # Future FIFO adapters
@@ -122,15 +122,16 @@ AlgoLens/
 │   │   ├── identityUtils.js       # Shared duplicate-tag identity & stability helpers
 │   │   ├── recursionUtils.js      # Safe recursive call-stack & tree cloning
 │   │   ├── sortingContract.js     # Capability resolver & input constraint validation
+│   │   ├── searchingContract.js   # Searching capability resolver, result normalization & validators
 │   │   ├── types.js               # JSDoc contracts, OperationType & taxonomy enums
 │   │   └── VisualizationEngine.js # Core playback controller class
 │   ├── hooks/
 │   │   └── useVisualizationEngine.js # React hook binding engine to UI
-│   ├── pages/                     # Overview, Roadmap, Complexity, Progress, About, PlannedModule, PlannedSorting
+│   ├── pages/                     # Overview, Roadmap, Complexity, Progress, About, Sorting/Searching Explorer & Compare, PlannedModule
 │   ├── services/                  # storageService with corruption fallback
 │   ├── styles/                    # Tailwind entry and Developer Dark tokens
 │   ├── tests/                     # Vitest and React Testing Library suites (+ helpers/)
-│   ├── visualizers/               # Array, TreeHeap, Auxiliary, Bucket, Network, RecursionTree, CallStack, PartitionInfo
+│   ├── visualizers/               # Array, Matrix, SearchRange/Result/Block/Formula, TreeHeap, Auxiliary, Bucket, Network, RecursionTree, CallStack, PartitionInfo
 │   ├── App.jsx                    # Root routing and layout
 │   └── main.jsx                   # React entry point
 ├── package.json
@@ -159,3 +160,8 @@ Inspired by professional IDEs (VS Code, JetBrains), AlgoLens avoids distracting 
 - `src/algorithms/sorting/lazySortingLoader.js` keeps the 7 core sorting adapters eager in the initial bundle while code-splitting the remaining 18 adapters, `SortingExplorerPage.jsx` (`/workspace/sorting/explorer`), and `SortingComparisonPage.jsx` (`/workspace/sorting/compare`) into on-demand Vite chunks.
 - `resolveAdapterCapabilities()` (`src/engine/sortingContract.js`) maps declared adapter capabilities (`arrayView`, `treeHeap`, `auxiliaryArrays`, `buckets`, `sortingNetwork`, `recursionTree`, `callStack`, `partitionInfo`, `comparisonLab`, `orderToggle`, `cellViewToggle`) onto modular workspace visualizers cleanly without algorithm-ID switch trees.
 - `src/algorithms/sorting/comparisonLab.js` provides both `compareAvailableSortingAdapters()` and `compareSortingAdaptersAsync()`, supporting all 25 algorithms with transparent domain-incompatibility explanations and optional synchronized playback preview.
+
+### 4.5. Phase 02.1 Complete Searching Suite (v1.1.0)
+- `src/algorithms/searching/searchingCatalogue.js` exposes all 20 searching algorithms as `available` with explicit variant provenance, input preconditions, and normalized result semantics (`SearchResultType`).
+- `src/algorithms/searching/lazySearchingLoader.js` lazy-loads all 20 searching adapters (`LazySearchingWorkspace.jsx`), `SearchingExplorerPage.jsx` (`/workspace/searching/explorer`), and `SearchingComparisonPage.jsx` (`/workspace/searching/compare`) as isolated chunks so initial load stays minimal.
+- `resolveSearchingCapabilities()` (`src/engine/searchingContract.js`) drives searching UI mounting across `ArrayVisualizer` (`metadata.search` semantic bands & `ins=k` insertion markers), `SearchRangePanel`, `SearchResultPanel`, `SearchBlockVisualizer`, `SearchFormulaPanel`, `MatrixVisualizer`, plus `RecursionTreeVisualizer` & `CallStackPanel` for Recursive Binary Search. See [SEARCHING_ARCHITECTURE.md](SEARCHING_ARCHITECTURE.md) for details.

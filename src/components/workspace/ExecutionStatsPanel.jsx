@@ -1,5 +1,6 @@
 import { Activity, Info, GitCompare, RefreshCw, Eye, Edit3, Layers, CheckCircle2 } from 'lucide-react';
 import { CUSTOM_STAT_DESCRIPTORS } from '../../engine/sortingContract.js';
+import { SEARCHING_STAT_DESCRIPTORS } from '../../engine/searchingDescriptors.js';
 
 const FRAMEWORK_CUSTOM_KEYS = [
   'heapifyOps',
@@ -20,14 +21,32 @@ const FRAMEWORK_CUSTOM_KEYS = [
   'insertionRanges',
 ];
 
+const SEARCHING_SPECIFIC_KEYS = [
+  'rangeReductions',
+  'eliminatedElements',
+  'candidateUpdates',
+  'sentinelWrites',
+  'blockJumps',
+  'indexTableComparisons',
+  'indexTableConstructionOps',
+  'fibonacciUpdates',
+  'recursiveCalls',
+  'maxRecursionDepth',
+  'bitwiseDecisions',
+  'matrixRowMoves',
+  'matrixColMoves',
+];
+
 export function ExecutionStatsPanel({
   stats = { comparisons: 0, swaps: 0, reads: 0, writes: 0 },
   complexity = {},
   currentStep = 0,
   totalSteps = 0,
+  capabilities = null,
 }) {
   const { comparisons = 0, swaps = 0, reads = 0, writes = 0, custom } = stats || {};
   const { time = {}, space = {}, explanation = '' } = complexity || {};
+  const isSearching = Boolean(capabilities?.isSearching);
   const hasExtendedCustomMetrics = Boolean(
     custom && FRAMEWORK_CUSTOM_KEYS.some((key) => custom[key] !== undefined)
   );
@@ -50,6 +69,71 @@ export function ExecutionStatsPanel({
         <div className="text-[11px] font-semibold text-[#8B949E] uppercase tracking-wider mb-2">
           Measured Discrete Operations
         </div>
+        {isSearching ? (
+          <>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="bg-[#1C2128] dark:bg-[#1C2128] light:bg-[#F6F8FA] border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] rounded-lg p-2.5">
+                <div className="flex items-center justify-between text-[#8B949E] text-[10px] mb-1">
+                  <span>Probes</span>
+                  <Activity className="w-3.5 h-3.5 text-indigo-400" />
+                </div>
+                <div className="text-lg font-bold font-mono text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
+                  {custom?.probes ?? 0}
+                </div>
+              </div>
+
+              <div className="bg-[#1C2128] dark:bg-[#1C2128] light:bg-[#F6F8FA] border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] rounded-lg p-2.5">
+                <div className="flex items-center justify-between text-[#8B949E] text-[10px] mb-1">
+                  <span>Target Comparisons</span>
+                  <GitCompare className="w-3.5 h-3.5 text-amber-400" />
+                </div>
+                <div className="text-lg font-bold font-mono text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
+                  {custom?.targetComparisons ?? comparisons}
+                </div>
+              </div>
+
+              <div className="bg-[#1C2128] dark:bg-[#1C2128] light:bg-[#F6F8FA] border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] rounded-lg p-2.5">
+                <div className="flex items-center justify-between text-[#8B949E] text-[10px] mb-1">
+                  <span>{capabilities?.matrixView ? 'Matrix Reads' : 'Array Reads'}</span>
+                  <Eye className="w-3.5 h-3.5 text-cyan-400" />
+                </div>
+                <div className="text-lg font-bold font-mono text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
+                  {reads}
+                </div>
+              </div>
+
+              <div className="bg-[#1C2128] dark:bg-[#1C2128] light:bg-[#F6F8FA] border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] rounded-lg p-2.5">
+                <div className="flex items-center justify-between text-[#8B949E] text-[10px] mb-1">
+                  <span>Iterations</span>
+                  <Layers className="w-3.5 h-3.5 text-purple-400" />
+                </div>
+                <div className="text-lg font-bold font-mono text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
+                  {custom?.iterations ?? 0}
+                </div>
+              </div>
+            </div>
+
+            {custom && SEARCHING_SPECIFIC_KEYS.some((key) => custom[key] !== undefined) && (
+              <div className="grid grid-cols-2 gap-2 mt-2">
+                {SEARCHING_SPECIFIC_KEYS.map((key) => {
+                  if (custom[key] === undefined) return null;
+                  const descriptor = SEARCHING_STAT_DESCRIPTORS[key] || { label: key };
+                  return (
+                    <div
+                      key={key}
+                      data-testid={`searching-stat-${key}`}
+                      className="bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] border border-[#30363D] rounded-lg px-2.5 py-1.5 flex items-center justify-between"
+                    >
+                      <span className="text-[11px] text-[#8B949E]">{descriptor.label}</span>
+                      <span className="font-mono font-bold text-xs text-cyan-300">{custom[key]}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </>
+        ) : (
+        <>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {/* Comparisons */}
           <div className="bg-[#1C2128] dark:bg-[#1C2128] light:bg-[#F6F8FA] border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] rounded-lg p-2.5">
@@ -352,6 +436,8 @@ export function ExecutionStatsPanel({
               </div>
             )}
           </div>
+        )}
+        </>
         )}
       </div>
 

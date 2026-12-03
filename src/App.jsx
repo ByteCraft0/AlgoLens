@@ -28,6 +28,17 @@ const SortingExplorerPage = lazy(() =>
 const SortingComparisonPage = lazy(() =>
   import('./pages/SortingComparisonPage.jsx').then((m) => ({ default: m.SortingComparisonPage }))
 );
+const LazySearchingWorkspace = lazy(() =>
+  import('./components/workspace/LazySearchingWorkspace.jsx').then((m) => ({
+    default: m.LazySearchingWorkspace,
+  }))
+);
+const SearchingExplorerPage = lazy(() =>
+  import('./pages/SearchingExplorerPage.jsx').then((m) => ({ default: m.SearchingExplorerPage }))
+);
+const SearchingComparisonPage = lazy(() =>
+  import('./pages/SearchingComparisonPage.jsx').then((m) => ({ default: m.SearchingComparisonPage }))
+);
 
 export function App() {
   return (
@@ -60,13 +71,33 @@ export function App() {
               <Route
                 path="/workspace/searching"
                 element={
-                  <PlannedModulePage
-                    category="Fundamentals"
-                    title="Searching Algorithms"
-                    description="Linear scan, interval division, binary search on sorted sequences, and ternary search."
-                    plannedAlgorithms={['Linear Search', 'Binary Search', 'Ternary Search', 'Jump Search']}
-                    targetPhase="Phase 02: Sequences & Searching"
-                  />
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Searching Workspace...</div>}>
+                    <LazySearchingWorkspace algorithmId="linear-search" />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/searching/explorer"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Searching Explorer...</div>}>
+                    <SearchingExplorerPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/searching/compare"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Searching Comparison Laboratory...</div>}>
+                    <SearchingComparisonPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/searching/:algorithmId"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Searching Workspace...</div>}>
+                    <LazySearchingWorkspace />
+                  </Suspense>
                 }
               />
               <Route

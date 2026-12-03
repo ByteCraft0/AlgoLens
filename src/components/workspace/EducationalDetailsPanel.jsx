@@ -21,6 +21,8 @@ export function EducationalDetailsPanel({ educationalDetails, complexity, name }
 
   const {
     definition = '',
+    coreIntuition = '',
+    inputRequirements = '',
     howItWorks = [],
     properties = [],
     comparisonWithOthers = '',
@@ -30,7 +32,9 @@ export function EducationalDetailsPanel({ educationalDetails, complexity, name }
     dryRunTable = null,
     advantages = [],
     limitations = [],
+    commonMistakes = [],
     useCases = [],
+    relatedAlgorithms = [],
   } = educationalDetails;
 
   return (
@@ -69,6 +73,24 @@ export function EducationalDetailsPanel({ educationalDetails, complexity, name }
               <p className="pl-3.5 text-xs text-[#8B949E] dark:text-[#8B949E] light:text-[#57606A]">
                 {definition}
               </p>
+            </div>
+          )}
+
+          {/* Core Intuition & Input Requirements */}
+          {(coreIntuition || inputRequirements) && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {coreIntuition && (
+                <div className="p-3 rounded-lg bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] space-y-1">
+                  <div className="text-[11px] font-semibold text-cyan-400">Core Intuition</div>
+                  <p className="text-[11px] text-[#8B949E] leading-relaxed">{coreIntuition}</p>
+                </div>
+              )}
+              {inputRequirements && (
+                <div className="p-3 rounded-lg bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] space-y-1">
+                  <div className="text-[11px] font-semibold text-amber-400">Input Requirements</div>
+                  <p className="text-[11px] text-[#8B949E] leading-relaxed">{inputRequirements}</p>
+                </div>
+              )}
             </div>
           )}
 
@@ -300,6 +322,38 @@ export function EducationalDetailsPanel({ educationalDetails, complexity, name }
                   <li key={idx}>{uc}</li>
                 ))}
               </ul>
+            </div>
+          )}
+
+          {/* Common Mistakes & Related Algorithms */}
+          {(commonMistakes.length > 0 || relatedAlgorithms.length > 0) && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {commonMistakes.length > 0 && (
+                <div className="p-3 rounded-lg bg-amber-500/5 border border-amber-500/20 space-y-1.5">
+                  <div className="flex items-center space-x-1.5 font-semibold text-xs text-amber-400">
+                    <AlertTriangle className="w-3.5 h-3.5" />
+                    <span>Common Mistakes</span>
+                  </div>
+                  <ul className="list-disc pl-4 space-y-1 text-[11px] text-[#8B949E]">
+                    {commonMistakes.map((cm, idx) => (
+                      <li key={idx}>{cm}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {relatedAlgorithms.length > 0 && (
+                <div className="p-3 rounded-lg bg-cyan-500/5 border border-cyan-500/20 space-y-1.5">
+                  <div className="flex items-center space-x-1.5 font-semibold text-xs text-cyan-400">
+                    <GitCompare className="w-3.5 h-3.5" />
+                    <span>Related Algorithms</span>
+                  </div>
+                  <ul className="list-disc pl-4 space-y-1 text-[11px] text-[#8B949E]">
+                    {relatedAlgorithms.map((ra, idx) => (
+                      <li key={idx}>{ra}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
 

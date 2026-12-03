@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useVisualizationEngine } from '../../hooks/useVisualizationEngine.js';
 import { PlaybackControls } from '../controls/PlaybackControls.jsx';
@@ -15,9 +15,14 @@ import {
   resolveInputConstraints,
 } from '../../engine/sortingContract.js';
 import {
+  resolveSearchingCapabilities,
+  resolveSearchingInputConstraints,
+} from '../../engine/searchingDescriptors.js';
+import {
   getAvailableSortingEntries,
   getPlannedSortingEntries,
 } from '../../algorithms/sorting/sortingCatalogue.js';
+import { getAvailableSearchingEntries } from '../../algorithms/searching/searchingIndex.js';
 import { SourceCodePanel } from './SourceCodePanel.jsx';
 import { ExecutionStatsPanel } from './ExecutionStatsPanel.jsx';
 import { InputConfigPanel } from './InputConfigPanel.jsx';
@@ -25,6 +30,37 @@ import { EducationalDetailsPanel } from './EducationalDetailsPanel.jsx';
 import { QuickSortComparisonPanel } from './QuickSortComparisonPanel.jsx';
 import { recordStoredActivity } from '../../services/storageService.js';
 import { AlertCircle, Info, Sparkles, Terminal } from 'lucide-react';
+
+const LazySearchingInputConfigPanel = lazy(() =>
+  import('./SearchingInputConfigPanel.jsx').then((m) => ({
+    default: m.SearchingInputConfigPanel,
+  }))
+);
+const LazySearchRangePanel = lazy(() =>
+  import('../../visualizers/SearchRangePanel.jsx').then((m) => ({
+    default: m.SearchRangePanel,
+  }))
+);
+const LazySearchResultPanel = lazy(() =>
+  import('../../visualizers/SearchResultPanel.jsx').then((m) => ({
+    default: m.SearchResultPanel,
+  }))
+);
+const LazySearchBlockVisualizer = lazy(() =>
+  import('../../visualizers/SearchBlockVisualizer.jsx').then((m) => ({
+    default: m.SearchBlockVisualizer,
+  }))
+);
+const LazySearchFormulaPanel = lazy(() =>
+  import('../../visualizers/SearchFormulaPanel.jsx').then((m) => ({
+    default: m.SearchFormulaPanel,
+  }))
+);
+const LazyMatrixVisualizer = lazy(() =>
+  import('../../visualizers/MatrixVisualizer.jsx').then((m) => ({
+    default: m.MatrixVisualizer,
+  }))
+);
 
 export function AlgorithmWorkspace({ adapter }) {
   const navigate = useNavigate();
@@ -66,21 +102,35 @@ export function AlgorithmWorkspace({ adapter }) {
   }
 
   const currentFrame = state?.currentFrame;
+  const isSearching = String(adapter.category || '').toLowerCase() === 'searching';
   const recursionMeta = currentFrame?.metadata?.recursion || null;
   const partitionMeta = currentFrame?.metadata?.partition || null;
   const treeHeapMeta = currentFrame?.metadata?.treeHeap || null;
   const bucketMeta = currentFrame?.metadata?.buckets || null;
   const networkMeta = currentFrame?.metadata?.sortingNetwork || null;
   const auxiliaryMeta = currentFrame?.metadata?.auxiliary || recursionMeta?.auxiliary || null;
-  const capabilities = resolveAdapterCapabilities(adapter, currentFrame);
-  const inputConstraints = resolveInputConstraints(adapter);
+  const searchMeta = currentFrame?.metadata?.search || null;
+  const searchResultMeta = currentFrame?.metadata?.searchResult || null;
+  const searchBlocksMeta = currentFrame?.metadata?.searchBlocks || null;
+  const searchFormulaMeta = currentFrame?.metadata?.searchFormula || null;
+  const matrixMeta = currentFrame?.metadata?.matrix || null;
+
+  const capabilities = isSearching
+    ? resolveSearchingCapabilities(adapter, currentFrame)
+    : resolveAdapterCapabilities(adapter, currentFrame);
+  const inputConstraints = isSearching
+    ? resolveSearchingInputConstraints(adapter)
+    : resolveInputConstraints(adapter);
   const availableSortingList = getAvailableSortingEntries();
   const plannedSortingList = getPlannedSortingEntries();
+  const availableSearchingList = getAvailableSearchingEntries();
 
   // Operation badge color mapping
   const getOpBadgeClass = (opType) => {
     switch (opType) {
       case 'compare':
+      case 'target-compare':
+      case 'probe':
         return 'bg-amber-400/15 text-amber-400 border-amber-400/30';
       case 'swap':
       case 'shift':
@@ -95,6 +145,9 @@ export function AlgorithmWorkspace({ adapter }) {
       case 'gap-change':
       case 'boundary-update':
       case 'stage-transition':
+      case 'range-update':
+      case 'block-jump':
+      case 'matrix-move':
         return 'bg-indigo-400/15 text-indigo-400 border-indigo-400/30';
       case 'write':
       case 'insert':
@@ -107,12 +160,16 @@ export function AlgorithmWorkspace({ adapter }) {
       case 'extract':
         return 'bg-cyan-400/15 text-cyan-400 border-cyan-400/30';
       case 'pivot':
+      case 'candidate-update':
         return 'bg-purple-400/15 text-purple-300 border-purple-400/30';
       case 'free':
+      case 'not-found':
         return 'bg-rose-400/15 text-rose-400 border-rose-400/30';
       case 'return':
       case 'finalize':
       case 'complete':
+      case 'found':
+      case 'boundary-found':
         return 'bg-emerald-400/15 text-emerald-400 border-emerald-400/30';
       default:
         return 'bg-[#30363D] text-[#E6EDF3] border-[#30363D]';
@@ -135,6 +192,77 @@ export function AlgorithmWorkspace({ adapter }) {
               </span>
             )}
           </div>
+
+          {isSearching && (
+            <div className="flex flex-wrap items-center gap-1 bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] p-1 rounded-lg border border-[#30363D]">
+              <span className="text-[11px] text-[#8B949E] px-2 hidden sm:inline">Module:</span>
+              <Link
+                to="/workspace/searching/linear-search"
+                className={`px-3 py-1 rounded-md text-xs font-mono font-medium transition-colors ${
+                  adapter.id === 'linear-search'
+                    ? 'bg-indigo-600 text-white font-bold shadow-xs'
+                    : 'text-[#8B949E] hover:text-[#E6EDF3] dark:hover:text-[#E6EDF3] light:hover:text-[#1F2328] hover:bg-[#1C2128]'
+                }`}
+              >
+                Linear
+              </Link>
+              <Link
+                to="/workspace/searching/binary-search-iterative"
+                className={`px-3 py-1 rounded-md text-xs font-mono font-medium transition-colors ${
+                  adapter.id === 'binary-search-iterative'
+                    ? 'bg-indigo-600 text-white font-bold shadow-xs'
+                    : 'text-[#8B949E] hover:text-[#E6EDF3] dark:hover:text-[#E6EDF3] light:hover:text-[#1F2328] hover:bg-[#1C2128]'
+                }`}
+              >
+                Binary (Iter)
+              </Link>
+              <Link
+                to="/workspace/searching/binary-search-recursive"
+                className={`px-3 py-1 rounded-md text-xs font-mono font-medium transition-colors ${
+                  adapter.id === 'binary-search-recursive'
+                    ? 'bg-indigo-600 text-white font-bold shadow-xs'
+                    : 'text-[#8B949E] hover:text-[#E6EDF3] dark:hover:text-[#E6EDF3] light:hover:text-[#1F2328] hover:bg-[#1C2128]'
+                }`}
+              >
+                Binary (Rec)
+              </Link>
+              <Link
+                to="/workspace/searching/sorted-matrix-search"
+                className={`px-3 py-1 rounded-md text-xs font-mono font-medium transition-colors ${
+                  adapter.id === 'sorted-matrix-search'
+                    ? 'bg-indigo-600 text-white font-bold shadow-xs'
+                    : 'text-[#8B949E] hover:text-[#E6EDF3] dark:hover:text-[#E6EDF3] light:hover:text-[#1F2328] hover:bg-[#1C2128]'
+                }`}
+              >
+                2D Matrix
+              </Link>
+              <select
+                aria-label="Switch searching algorithm"
+                data-testid="searching-algorithm-select"
+                value={adapter.id}
+                onChange={(e) => navigate(`/workspace/searching/${e.target.value}`)}
+                className="px-2 py-1 rounded-md text-xs font-mono bg-[#161B22] border border-[#30363D] text-[#E6EDF3] focus:border-indigo-500 focus:outline-hidden"
+              >
+                {availableSearchingList.map((entry) => (
+                  <option key={entry.id} value={entry.slug}>
+                    {entry.name}
+                  </option>
+                ))}
+              </select>
+              <Link
+                to="/workspace/searching/explorer"
+                className="px-2.5 py-1 rounded-md text-xs font-mono bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 hover:bg-emerald-500/20 transition-colors"
+              >
+                Explorer ({availableSearchingList.length})
+              </Link>
+              <Link
+                to="/workspace/searching/compare"
+                className="px-2.5 py-1 rounded-md text-xs font-mono bg-indigo-500/10 text-indigo-300 border border-indigo-500/25 hover:bg-indigo-500/20 transition-colors"
+              >
+                Compare Lab
+              </Link>
+            </div>
+          )}
 
           {adapter.category === 'Sorting' && (
             <div className="flex flex-wrap items-center gap-1 bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F0F2F5] p-1 rounded-lg border border-[#30363D]">
@@ -304,15 +432,28 @@ export function AlgorithmWorkspace({ adapter }) {
       )}
 
       {/* Input Configuration Panel */}
-      <InputConfigPanel
-        key={adapter.id}
-        currentInput={state?.input || adapter.defaultInput}
-        onApplyInput={(newInput) => setInput(newInput)}
-        disabled={state?.isPlaying}
-        presets={adapter.presets}
-        supportsOrder={capabilities.orderToggle}
-        inputConstraints={inputConstraints}
-      />
+      {isSearching ? (
+        <Suspense fallback={null}>
+          <LazySearchingInputConfigPanel
+            key={adapter.id}
+            currentInput={state?.input || adapter.defaultInput}
+            onApplyInput={(newInput) => setInput(newInput)}
+            disabled={state?.isPlaying}
+            presets={adapter.presets}
+            inputConstraints={inputConstraints}
+          />
+        </Suspense>
+      ) : (
+        <InputConfigPanel
+          key={adapter.id}
+          currentInput={state?.input || adapter.defaultInput}
+          onApplyInput={(newInput) => setInput(newInput)}
+          disabled={state?.isPlaying}
+          presets={adapter.presets}
+          supportsOrder={capabilities.orderToggle}
+          inputConstraints={inputConstraints}
+        />
+      )}
 
       {/* Current Step Explanation Banner */}
       <div className="p-3.5 rounded-xl bg-[#161B22] dark:bg-[#161B22] light:bg-[#FFFFFF] border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -410,6 +551,15 @@ export function AlgorithmWorkspace({ adapter }) {
             activeTab === 'visualizer' ? 'block' : 'hidden lg:block'
           }`}
         >
+          {capabilities.matrixView && (
+            <Suspense fallback={null}>
+              <LazyMatrixVisualizer
+                state={currentFrame?.state || []}
+                matrixMeta={matrixMeta}
+              />
+            </Suspense>
+          )}
+
           {capabilities.arrayView && (
             <ArrayVisualizer
               state={currentFrame?.state || []}
@@ -426,6 +576,33 @@ export function AlgorithmWorkspace({ adapter }) {
                 setHighlightedTreeArrayIndex((prev) => (prev === idx ? null : idx))
               }
             />
+          )}
+
+          {capabilities.searchResult && searchResultMeta && (
+            <Suspense fallback={null}>
+              <LazySearchResultPanel searchResult={searchResultMeta} stats={currentFrame?.stats} />
+            </Suspense>
+          )}
+
+          {capabilities.searchRange && searchMeta && (
+            <Suspense fallback={null}>
+              <LazySearchRangePanel
+                searchMeta={searchMeta}
+                arrayLength={Array.isArray(currentFrame?.state) ? currentFrame.state.length : 0}
+              />
+            </Suspense>
+          )}
+
+          {capabilities.searchBlocks && searchBlocksMeta && (
+            <Suspense fallback={null}>
+              <LazySearchBlockVisualizer searchBlocks={searchBlocksMeta} />
+            </Suspense>
+          )}
+
+          {capabilities.searchFormula && searchFormulaMeta && (
+            <Suspense fallback={null}>
+              <LazySearchFormulaPanel formula={searchFormulaMeta} />
+            </Suspense>
           )}
 
           {capabilities.partitionInfo && partitionMeta && (
