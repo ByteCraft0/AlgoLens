@@ -200,9 +200,7 @@ describe('Phase 01.COMPLETE Unified Sorting Framework & 25-Algorithm Architectur
     it('verifies all 25 canonical C99 source files exist in implementations/c', () => {
       const cDir = path.resolve(process.cwd(), 'implementations', 'c');
       const cFiles = fs.readdirSync(cDir).filter((f) => f.endsWith('.c')).sort();
-      const sortingCFiles = cFiles.filter((f) => !f.includes('search') && !f.includes('bound'));
-      expect(sortingCFiles).toHaveLength(25);
-      expect(sortingCFiles).toEqual([
+      const expectedSortingCFiles = [
         'bitonic_sort.c',
         'bubble_sort.c',
         'bucket_sort.c',
@@ -228,7 +226,10 @@ describe('Phase 01.COMPLETE Unified Sorting Framework & 25-Algorithm Architectur
         'strand_sort.c',
         'tim_sort.c',
         'tree_sort.c',
-      ]);
+      ];
+      const presentSortingCFiles = cFiles.filter((f) => expectedSortingCFiles.includes(f));
+      expect(presentSortingCFiles).toHaveLength(25);
+      expect(presentSortingCFiles).toEqual(expectedSortingCFiles);
     });
 
     it('indexes all 25 sorting algorithms and tools as AVAILABLE while keeping future DSA topics PLANNED', () => {

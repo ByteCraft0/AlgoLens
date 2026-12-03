@@ -49,6 +49,46 @@ const BASELINE_HASHES = {
   'tree_sort.c': '42F468BB9988F57937FF71D700FF2FB6C218314073C5FAC17CE132C0BA1D7609',
 };
 
+const BASELINE_SEARCHING_HASHES = {
+  'binary_search_iterative.c': 'D6D396E0BD87D15BB3F8AF232B17100C72AFC626BD98260E71186B6C8550D57E',
+  'binary_search_recursive.c': '10BD97D8CC2082EF5FC454D49E1C3017A2C20A3E6C29DE844775948445F0A34B',
+  'block_search.c': '5E2792FDA63638C6388B82F5DE83380B8CB6FA33E4E374143985BC1C63C8941D',
+  'exponential_search.c': '6470EB13C2B244ECDDDF1181C5306F888289182A136FC8A30988C45A37EDC979',
+  'fibonacci_search.c': 'CE69FEA6FC13EDC295C74F86577442EF80B47FE2BCAD79955744EDA4DE43457C',
+  'first_occurrence_search.c': '2ED1750A5030BC022DD916CA96AF3244285C5CE2D73DA0C48B776736E32CA5EC',
+  'galloping_search.c': 'FFAEFCBECD3032997C5177DC13B37E1D489CF3AC46ED97F83AF69D4D33C6800B',
+  'interpolation_search.c': '202059B79D13285D7778C7B63AFC51C96D64C3E4B0C1189FDE6BDEA5D2128B01',
+  'jump_search.c': '5D64E5D2ABBA100096FC5850506A2AD844489A9DF801D1119D570976F0726E69',
+  'last_occurrence_search.c': 'DD6D572D340A88EE46353E806416CD8899CDC57C9649264E14DFD62CDF22721A',
+  'linear_search.c': '32B05686C6A7A55A630269996E2059863CE233DC39C1DF02B96903533CC263E4',
+  'lower_bound.c': '9B3B46E5F37168B21DD6D0C9BC3F704632ACF7A88B30ADC8A0688E484862728D',
+  'meta_binary_search.c': 'C99497B0213B359452C2C042CB0FEA9DF554F93AAD4147BF1233848E9D66AC38',
+  'nearly_sorted_array_search.c': '6E7DD8E87F023D3AF29886015D056925C9EDD4598BDE5626D6468FED5CBB7037',
+  'rotated_array_search.c': '4EF45F71B1A325F02C454994338378DA1F1D8CC7C8F5C22977436300B680F207',
+  'sentinel_linear_search.c': '9434D548EC747C725247D277A6A65B202E14ACB437702D52B77428BFF1C908CA',
+  'sorted_matrix_search.c': '7669280AD756AEB4E4D19E9CD732E5C47864BDAF3812AC6B5FF7C5AED85FE74E',
+  'ternary_search.c': '7802A72424BD6A86D28BC0E5261C5D2C92941B71A6033F1B98F0F4DCB0557094',
+  'uniform_binary_search.c': '28709F3C846332AAEEDA49DAED6EC238D71DED91618B239BB0A44C35B5926EE7',
+  'upper_bound.c': 'A0A6ACCF832D7C1E52D09253E7095E247E0017FA49394DDC2A531FCEFBB0E92E',
+};
+
+const TWO_POINTER_ID_TO_FILE = {
+  'pair-with-target-sum': 'pair_with_target_sum.c',
+  'container-with-most-water': 'container_with_most_water.c',
+  'trapping-rain-water': 'trapping_rain_water.c',
+  'reverse-array': 'reverse_array.c',
+  'sorted-squares': 'sorted_squares.c',
+  'remove-duplicates-sorted-array': 'remove_duplicates_sorted_array.c',
+  'remove-element': 'remove_element.c',
+  'move-zeroes': 'move_zeroes.c',
+  'merge-two-sorted-arrays': 'merge_two_sorted_arrays.c',
+  'intersection-sorted-arrays': 'intersection_sorted_arrays.c',
+  'three-sum': 'three_sum.c',
+  'four-sum': 'four_sum.c',
+  'dutch-national-flag': 'dutch_national_flag.c',
+  'partition-array': 'partition_array.c',
+};
+
 const SEARCHING_C_SPECS = {
   'linear_search.c': { fn: 'linearSearch', kind: 'exact', unsorted: true },
   'sentinel_linear_search.c': { fn: 'sentinelLinearSearch', kind: 'exact', unsorted: true, mutable: true },
@@ -182,22 +222,31 @@ try {
   }
   console.log(`Sanitizers (-fsanitize=address,undefined): ${sanitizerSupported ? 'SUPPORTED' : 'NOT_SUPPORTED_BY_LOCAL_GCC'}`);
 
-  console.log('\n=== 2. ALL 45 C99 SHA-256 FINGERPRINTS (25 SORTING BASELINE + 20 SEARCHING) ===');
+  console.log('\n=== 2. ALL 59 C99 SHA-256 FINGERPRINTS (25 SORTING + 20 SEARCHING BASELINES + 14 TWO-POINTER) ===');
   const allCFiles = fs.readdirSync(cDir).filter((f) => f.endsWith('.c')).sort();
-  if (allCFiles.length !== 45) throw new Error(`Expected 45 C files (25 sorting + 20 searching), found ${allCFiles.length}`);
+  if (allCFiles.length !== 59) throw new Error(`Expected 59 C files (25 sorting + 20 searching + 14 two-pointer), found ${allCFiles.length}`);
 
   const cFiles = allCFiles.filter((f) => Object.prototype.hasOwnProperty.call(C_CALL_SPECS, f));
   const searchingCFiles = allCFiles.filter((f) => Object.prototype.hasOwnProperty.call(SEARCHING_C_SPECS, f));
+  const twoPointerCFiles = Object.values(TWO_POINTER_ID_TO_FILE).filter((f) => allCFiles.includes(f));
   if (cFiles.length !== 25) throw new Error(`Expected 25 sorting C files, found ${cFiles.length}`);
   if (searchingCFiles.length !== 20) throw new Error(`Expected 20 searching C files, found ${searchingCFiles.length}`);
+  if (twoPointerCFiles.length !== 14) throw new Error(`Expected 14 two-pointer C files, found ${twoPointerCFiles.length}`);
 
   for (const file of allCFiles) {
     const sha = crypto.createHash('sha256').update(fs.readFileSync(path.join(cDir, file))).digest('hex').toUpperCase();
-    const expected = BASELINE_HASHES[file];
+    const expectedSort = BASELINE_HASHES[file];
+    const expectedSearch = BASELINE_SEARCHING_HASHES[file];
+    const expected = expectedSort || expectedSearch;
     if (expected && sha !== expected) {
       throw new Error(`Baseline checksum mismatch for ${file}: ${sha} != ${expected}`);
     }
-    console.log(`${file.padEnd(30)} ${sha}${expected ? ' [SORTING BASELINE UNCHANGED]' : ' [PHASE 02.1 SEARCHING]'}`);
+    const label = expectedSort
+      ? ' [SORTING BASELINE UNCHANGED]'
+      : expectedSearch
+        ? ' [SEARCHING BASELINE UNCHANGED]'
+        : ' [PHASE 02.2 TWO-POINTER]';
+    console.log(`${file.padEnd(34)} ${sha}${label}`);
   }
 
   console.log('\n=== 3. C99 STRICT COMPILE + STANDALONE & MULTI-DISTRIBUTION HARNESS EXECUTION ===');
@@ -621,6 +670,76 @@ int main() {
       if (execFileSync(cppExe, [], { encoding: 'utf8' }).trim() !== 'CPP_SEARCH_OK') throw new Error(`C++ fail ${id}`);
 
       console.log(`PASS ${id.padEnd(28)} C++17=OK | JS=OK | Python=OK (${testCases.length} cases)`);
+    }
+
+    console.log('\n=== 6. PHASE 02.2 TWO-POINTER C99 STANDALONE + MULTI-LANGUAGE EXECUTION ===');
+    const { loadAllTwoPointerAdapters } = await vite.ssrLoadModule('/src/algorithms/twoPointers/lazyTwoPointerLoader.js');
+    const tpAdapters = await loadAllTwoPointerAdapters();
+
+    for (const [id, file] of Object.entries(TWO_POINTER_ID_TO_FILE)) {
+      const srcPath = path.join(cDir, file);
+      const exeStandalone = path.join(tmpDir, file.replace('.c', '_tp.exe'));
+      execFileSync('gcc', ['-std=c99', '-Wall', '-Wextra', '-Werror', '-pedantic', srcPath, '-o', exeStandalone], { stdio: 'pipe' });
+      const cOut = execFileSync(exeStandalone, [], { encoding: 'utf8' }).trim();
+      if (!cOut) throw new Error(`Empty standalone output from ${file}`);
+
+      const adapter = tpAdapters[id];
+      const topJsFns = [...adapter.code.javascript.matchAll(/^function\s+([a-zA-Z0-9_]+)\s*\(/gm)].map((m) => m[1]);
+      const mainJsFn = topJsFns[topJsFns.length - 1];
+      const topPyFns = [...adapter.code.python.matchAll(/^def\s+([a-zA-Z0-9_]+)\s*\(/gm)].map((m) => m[1]);
+      const mainPyFn = topPyFns[topPyFns.length - 1];
+
+      const def = adapter.defaultInput;
+      const lastFrame = adapter.generateFrames(def).at(-1);
+      const tpRes = lastFrame.metadata?.twoPointerResult;
+
+      let callJs = '';
+      let callPy = '';
+      if (id === 'pair-with-target-sum') {
+        callJs = `const r = ${mainJsFn}([...${JSON.stringify(def.array)}], ${def.target}); if (r[0] !== ${tpRes.pairIndices[0]} || r[1] !== ${tpRes.pairIndices[1]}) throw new Error('mismatch');`;
+        callPy = `r = ${mainPyFn}(list(${JSON.stringify(def.array)}), ${def.target}); assert tuple(r) == (${tpRes.pairIndices[0]}, ${tpRes.pairIndices[1]})`;
+      } else if (id === 'container-with-most-water') {
+        callJs = `if (${mainJsFn}([...${JSON.stringify(def.array)}]) !== ${tpRes.maxArea}) throw new Error('mismatch');`;
+        callPy = `assert ${mainPyFn}(list(${JSON.stringify(def.array)})) == ${tpRes.maxArea}`;
+      } else if (id === 'trapping-rain-water') {
+        callJs = `if (${mainJsFn}([...${JSON.stringify(def.array)}]) !== ${tpRes.totalWater}) throw new Error('mismatch');`;
+        callPy = `assert ${mainPyFn}(list(${JSON.stringify(def.array)})) == ${tpRes.totalWater}`;
+      } else if (id === 'reverse-array' || id === 'move-zeroes' || id === 'dutch-national-flag') {
+        callJs = `const a = [...${JSON.stringify(def.array)}]; ${mainJsFn}(a); if (JSON.stringify(a) !== ${JSON.stringify(JSON.stringify(lastFrame.state))}) throw new Error('mismatch');`;
+        callPy = `a = list(${JSON.stringify(def.array)}); ${mainPyFn}(a); assert a == ${JSON.stringify(lastFrame.state)}`;
+      } else if (id === 'sorted-squares') {
+        callJs = `if (JSON.stringify(${mainJsFn}([...${JSON.stringify(def.array)}])) !== ${JSON.stringify(JSON.stringify(tpRes.outputArray))}) throw new Error('mismatch');`;
+        callPy = `assert ${mainPyFn}(list(${JSON.stringify(def.array)})) == ${JSON.stringify(tpRes.outputArray)}`;
+      } else if (id === 'remove-duplicates-sorted-array') {
+        callJs = `const a = [...${JSON.stringify(def.array)}]; const k = ${mainJsFn}(a); if (k !== ${tpRes.logicalLength} || JSON.stringify(a.slice(0, k)) !== ${JSON.stringify(JSON.stringify(tpRes.outputArray))}) throw new Error('mismatch');`;
+        callPy = `a = list(${JSON.stringify(def.array)}); k = ${mainPyFn}(a); assert k == ${tpRes.logicalLength} and a[:k] == ${JSON.stringify(tpRes.outputArray)}`;
+      } else if (id === 'remove-element') {
+        callJs = `const a = [...${JSON.stringify(def.array)}]; const k = ${mainJsFn}(a, ${def.target}); if (k !== ${tpRes.logicalLength} || JSON.stringify(a.slice(0, k)) !== ${JSON.stringify(JSON.stringify(tpRes.outputArray))}) throw new Error('mismatch');`;
+        callPy = `a = list(${JSON.stringify(def.array)}); k = ${mainPyFn}(a, ${def.target}); assert k == ${tpRes.logicalLength} and a[:k] == ${JSON.stringify(tpRes.outputArray)}`;
+      } else if (id === 'merge-two-sorted-arrays' || id === 'intersection-sorted-arrays') {
+        callJs = `if (JSON.stringify(${mainJsFn}([...${JSON.stringify(def.arrayA)}], [...${JSON.stringify(def.arrayB)}])) !== ${JSON.stringify(JSON.stringify(tpRes.outputArray))}) throw new Error('mismatch');`;
+        callPy = `assert ${mainPyFn}(list(${JSON.stringify(def.arrayA)}), list(${JSON.stringify(def.arrayB)})) == ${JSON.stringify(tpRes.outputArray)}`;
+      } else if (id === 'three-sum') {
+        callJs = `if (JSON.stringify(${mainJsFn}([...${JSON.stringify(def.array)}], ${def.target})) !== ${JSON.stringify(JSON.stringify(tpRes.triplets))}) throw new Error('mismatch');`;
+        callPy = `assert ${mainPyFn}(list(${JSON.stringify(def.array)}), ${def.target}) == ${JSON.stringify(tpRes.triplets)}`;
+      } else if (id === 'four-sum') {
+        callJs = `if (JSON.stringify(${mainJsFn}([...${JSON.stringify(def.array)}], ${def.target})) !== ${JSON.stringify(JSON.stringify(tpRes.quadruplets))}) throw new Error('mismatch');`;
+        callPy = `assert ${mainPyFn}(list(${JSON.stringify(def.array)}), ${def.target}) == ${JSON.stringify(tpRes.quadruplets)}`;
+      } else if (id === 'partition-array') {
+        callJs = `const a = [...${JSON.stringify(def.array)}]; const b = ${mainJsFn}(a, ${def.pivot}); if (b !== ${tpRes.partitionBoundary}) throw new Error('mismatch');`;
+        callPy = `a = list(${JSON.stringify(def.array)}); b = ${mainPyFn}(a, ${def.pivot}); assert b == ${tpRes.partitionBoundary}`;
+      }
+
+      execFileSync('node', ['-e', `${adapter.code.javascript}\n${callJs}`], { stdio: 'pipe' });
+      execFileSync('python', ['-c', `${adapter.code.python}\n${callPy}`], { stdio: 'pipe' });
+
+      // Compile C++17 source syntax & warning cleanliness cleanly
+      const cppFile = path.join(tmpDir, `${id}_tp.cpp`);
+      const cppObj = path.join(tmpDir, `${id}_tp.o`);
+      fs.writeFileSync(cppFile, `${adapter.code.cpp}\n`, 'utf8');
+      execFileSync('g++', ['-std=c++17', '-Wall', '-Wextra', '-Werror', '-c', cppFile, '-o', cppObj], { stdio: 'pipe' });
+
+      console.log(`PASS ${id.padEnd(34)} C99=OK | C++17=OK | JS=OK | Python=OK`);
     }
 
     const javacPath = commandPath('javac');

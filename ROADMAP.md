@@ -13,7 +13,7 @@ This document outlines the phased milestone roadmap for AlgoLens from foundation
 | **Phase 00** | **Project Foundation, UI Architecture & Visualization Engine** | Core Infrastructure | **COMPLETED** |
 | **Phase 00.1** | **Security Hardening, Dependency Stabilization & Offline Monaco** | Zero Vulnerability Hardening | **COMPLETED** |
 | **Phase 01** | **Sorting Foundations (25 / 25 Algorithms)** | Comparison, distribution, hybrid, tree/heap & network sorting architecture | **COMPLETED** (v1.0.0 — All 25 Sorting Algorithms Implemented) |
-| **Phase 02** | **Sequences & Searching** | **Searching (20 / 20 COMPLETED — v1.1.0)**; Two Pointers, Sliding Window, Strings (Planned) | **IN PROGRESS** (Phase 02.1 Complete) |
+| **Phase 02** | **Sequences & Searching** | **Searching (20 / 20 COMPLETED — v1.1.0)**; **Two Pointers (14 / 14 COMPLETED — v1.2.0)**; Sliding Window (02.3), Strings (02.4), Phase 02.QA (Planned) | **IN PROGRESS** (Phase 02.1 & 02.2 Complete) |
 | Phase 03 | Pointer-Based Structures | Linked lists, stacks, queues | Planned |
 | Phase 04 | Trees & Hierarchical Structures | BST, AVL trees, traversals, hashing | Planned |
 | Phase 05 | Graphs & Network Algorithms | BFS, DFS, Dijkstra, MST | Planned |
@@ -57,15 +57,19 @@ This document outlines the phased milestone roadmap for AlgoLens from foundation
   - Integrated all 25 algorithms into `lazySortingLoader.js` (keeping initial bundle lean), added `SortingExplorerPage.jsx` (`/workspace/sorting/explorer`) with multi-tag search/filtering, and upgraded `SortingComparisonPage.jsx` (`/workspace/sorting/compare`) with multi-algorithm benchmarking, domain-incompatibility explanations, and synchronized side-by-side playback.
   - Zero planned sorting placeholders remain; Phases 02–06 remain queued on the roadmap.
 
-### Phase 02 — Sequences & Searching (In Progress — Phase 02.1 Complete at v1.1.0)
+### Phase 02 — Sequences & Searching (In Progress — Phase 02.1 & 02.2 Complete at v1.2.0)
 - **Phase 02.1 — Complete Searching Curriculum (Completed — v1.1.0):**
   - Unified searching framework (`searchingContract.js`, `searchingCatalogue.js`, `searchingAdapterHelpers.js`, `boundarySearchHelpers.js`, `lazySearchingLoader.js`, `searchingComparisonLab.js`).
   - 20 complete searching modules with 20 AI-authored canonical C99 implementations (`implementations/c/`, `gcc -std=c99 -Wall -Wextra -Werror -pedantic`) and 100 multi-language implementations: Linear Search, Sentinel Linear Search, Iterative & Recursive Binary Search, Jump Search, Interpolation Search, Exponential Search, Fibonacci Search, Ternary Search, Uniform Binary Search, Meta Binary Search, Galloping Search, Indexed Sequential (Block) Search, First & Last Occurrence Search, Lower & Upper Bound, Rotated Sorted Array Search, Nearly Sorted Array Search, and Sorted 2D Matrix Search.
   - Specialized searching visualizers (`SearchRangePanel`, `SearchResultPanel`, `SearchBlockVisualizer`, `SearchFormulaPanel`, `MatrixVisualizer`), explicit unsorted-input guard with user-triggered `"Sort Input Ascending"`, `SearchingExplorerPage` (`/workspace/searching/explorer`), and `SearchingComparisonPage` (`/workspace/searching/compare`).
-- **Phase 02.2+ — Remaining Sequences & Strings Topics (Planned):**
-  - Two-Pointer techniques: Pair with Target Sum, Container With Most Water.
-  - Sliding Window visualizer: Fixed-size and dynamic-size window mechanics.
-  - String algorithms: Pattern matching and palindrome verification.
+- **Phase 02.2 — Complete Two-Pointer Curriculum (Completed — v1.2.0):**
+  - Unified Two-Pointer contract & descriptors (`twoPointerDescriptors.js`, `twoPointerContract.js`, `twoPointerIndex.js`, `twoPointerCatalogue.js`, `twoPointerAdapterHelpers.js`, `lazyTwoPointerLoader.js`, `twoPointerComparisonLab.js`).
+  - 14 complete Two-Pointer modules across Opposite-Direction (5), Slow/Fast & Read/Write (3), Parallel Pointers (2), Multi-Pointer Sum (2), and Partitioning (2), backed by 14 AI-authored C99 implementations and 70 multi-language implementations (`59` total C files, `295` total code implementations).
+  - Specialized Two-Pointer visualizers (`ContainerVisualizer`, `RainWaterVisualizer`, `DualArrayVisualizer`, `CompactionVisualizer`, `CombinationResultsPanel`, `PartitionRegionVisualizer`, `TwoPointerResultPanel`, stacked pointer pills inside `ArrayVisualizer`), `TwoPointerExplorerPage` (`/workspace/two-pointers/explorer`), and `TwoPointerComparisonPage` (`/workspace/two-pointers/compare`).
+- **Phase 02.3+ — Remaining Sequences & Strings Topics (Planned):**
+  - Phase 02.3 — Sliding Window visualizer: Fixed-size and dynamic-size window mechanics.
+  - Phase 02.4 — String algorithms: Pattern matching and palindrome verification.
+  - Phase 02.QA — Combined Sequences & Searching release hardening.
 
 ### Phase 03 — Pointer-Based Data Structures
 - Responsive SVG Node-and-Pointer Visualizer Canvas.

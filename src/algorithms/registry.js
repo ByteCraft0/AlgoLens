@@ -22,6 +22,11 @@ import {
   SearchingImplementationStatus,
 } from './searching/searchingIndex.js';
 import { loadSearchingAdapterById } from './searching/lazySearchingLoader.js';
+import {
+  TWO_POINTER_INDEX,
+  TwoPointerImplementationStatus,
+} from './twoPointers/twoPointerIndex.js';
+import { loadTwoPointerAdapterById } from './twoPointers/lazyTwoPointerLoader.js';
 
 /**
  * Module Status
@@ -51,7 +56,18 @@ export const CATEGORIES = [
         adapterId: 'array-engine-demo',
         description: 'Fixed-size sequential memory structures, random access O(1), and visual operations.',
         availableAlgorithms: ['array-engine-demo'],
-        plannedAlgorithms: ['Prefix Sums', 'Two Pointers', 'Sliding Window'],
+        plannedAlgorithms: ['Prefix Sums', 'Sliding Window'],
+      },
+      {
+        id: 'two-pointers',
+        name: 'Two Pointers',
+        path: '/workspace/two-pointers/explorer',
+        status: ModuleStatus.AVAILABLE,
+        adapterId: 'pair-with-target-sum',
+        description:
+          'Opposite-direction convergence, slow/fast compaction, parallel array scans, multi-pointer sum reductions, and partitioning.',
+        availableAlgorithms: TWO_POINTER_INDEX.map((entry) => entry.id),
+        plannedAlgorithms: [],
       },
       {
         id: 'strings',
@@ -229,7 +245,9 @@ export async function loadAdapterById(id) {
   if (ADAPTER_REGISTRY[id]) return ADAPTER_REGISTRY[id];
   const sorting = await loadSortingAdapterById(id);
   if (sorting) return sorting;
-  return loadSearchingAdapterById(id);
+  const searching = await loadSearchingAdapterById(id);
+  if (searching) return searching;
+  return loadTwoPointerAdapterById(id);
 }
 
 /**
@@ -316,6 +334,30 @@ export function searchRegistry(query) {
     }
   }
 
+  // Match all 14 implemented Two-Pointer algorithms from lightweight index
+  for (const entry of TWO_POINTER_INDEX) {
+    if (results.some((r) => r.id === entry.id)) continue;
+    const matchName = entry.name.toLowerCase().includes(q);
+    const matchDesc = entry.description.toLowerCase().includes(q);
+    const matchTags = entry.categoryTags.some((tag) => tag.toLowerCase().includes(q));
+    const matchCategory = entry.primaryCategory.toLowerCase().includes(q);
+
+    if (matchName || matchDesc || matchTags || matchCategory) {
+      results.push({
+        id: entry.id,
+        name: entry.name,
+        path: `/workspace/two-pointers/${entry.slug}`,
+        categoryName: `Two-Pointers • ${entry.primaryCategory}`,
+        status:
+          entry.status === TwoPointerImplementationStatus.AVAILABLE
+            ? ModuleStatus.AVAILABLE
+            : ModuleStatus.PLANNED,
+        description: entry.description,
+        categoryTags: entry.categoryTags,
+      });
+    }
+  }
+
   // Also match interactive Explorer & Comparison Lab views
   for (const tool of [
     {
@@ -349,6 +391,22 @@ export function searchRegistry(query) {
       categoryName: 'Searching Tools',
       status: ModuleStatus.AVAILABLE,
       description: 'Compare up to 3 compatible searching algorithms side-by-side on shared array and target.',
+    },
+    {
+      id: 'two-pointer-explorer',
+      name: 'Two-Pointer Curriculum Explorer (All 14)',
+      path: '/workspace/two-pointers/explorer',
+      categoryName: 'Two-Pointer Tools',
+      status: ModuleStatus.AVAILABLE,
+      description: 'Browse and filter all 14 Two-Pointer algorithms across 5 pattern families.',
+    },
+    {
+      id: 'two-pointer-compare',
+      name: 'Two-Pointer Technique Laboratory',
+      path: '/workspace/two-pointers/compare',
+      categoryName: 'Two-Pointer Tools',
+      status: ModuleStatus.AVAILABLE,
+      description: 'Explore Two-Pointer invariants or execute compatible cohorts side-by-side.',
     },
   ]) {
     if (

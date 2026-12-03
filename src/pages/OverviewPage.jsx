@@ -15,6 +15,7 @@ import {
 import { CATEGORIES } from '../algorithms/registry.js';
 import { getAvailableSortingEntries } from '../algorithms/sorting/sortingCatalogue.js';
 import { getAvailableSearchingEntries } from '../algorithms/searching/searchingIndex.js';
+import { getImplementedTwoPointerIndexEntries } from '../algorithms/twoPointers/twoPointerIndex.js';
 import { getStoredProgress, getStoredActivity } from '../services/storageService.js';
 
 export function OverviewPage() {
@@ -32,7 +33,9 @@ export function OverviewPage() {
 
   const availableSortingCount = getAvailableSortingEntries().length;
   const availableSearchingCount = getAvailableSearchingEntries().length;
-  const totalAlgorithms = availableSortingCount + availableSearchingCount;
+  const availableTwoPointerCount = getImplementedTwoPointerIndexEntries().length;
+  const totalAlgorithms =
+    availableSortingCount + availableSearchingCount + availableTwoPointerCount;
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-10">
@@ -42,7 +45,7 @@ export function OverviewPage() {
           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-mono">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             <span>
-              Phase 02.1 Complete: Searching ({availableSearchingCount}/20) + Sorting ({availableSortingCount}/25) = {totalAlgorithms} Algorithms
+              Phase 02.2 Complete: Two-Pointers ({availableTwoPointerCount}/14) + Searching ({availableSearchingCount}/20) + Sorting ({availableSortingCount}/25) = {totalAlgorithms} Algorithms
             </span>
           </div>
 
@@ -58,11 +61,19 @@ export function OverviewPage() {
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
-              to="/workspace/searching/explorer"
+              to="/workspace/two-pointers/explorer"
               className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs sm:text-sm shadow-md transition-colors"
             >
               <Play className="w-4 h-4 fill-white" />
-              <span>Explore All {availableSearchingCount} Searching Algorithms</span>
+              <span>Two-Pointer Explorer ({availableTwoPointerCount})</span>
+            </Link>
+
+            <Link
+              to="/workspace/searching/explorer"
+              className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/35 text-emerald-300 font-medium text-xs sm:text-sm transition-colors"
+            >
+              <Layers className="w-4 h-4" />
+              <span>Searching Explorer ({availableSearchingCount})</span>
             </Link>
 
             <Link
@@ -101,10 +112,10 @@ export function OverviewPage() {
             <Sparkles className="w-4 h-4 text-amber-400" />
           </div>
           <div className="text-xl font-bold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
-            Phase 02.1 Complete (v1.1.0)
+            Phase 02.2 Complete (v1.2.0)
           </div>
           <p className="text-xs text-[#8B949E] leading-relaxed">
-            All {availableSearchingCount} searching and {availableSortingCount} sorting algorithms ({totalAlgorithms} total) are implemented across C, C++, JavaScript, Python, and Java with synchronized visualizers and Comparison Labs.
+            All {availableTwoPointerCount} Two-Pointer, {availableSearchingCount} Searching, and {availableSortingCount} Sorting algorithms ({totalAlgorithms} total) are implemented across C, C++, JavaScript, Python, and Java with synchronized visualizers and Labs.
           </p>
         </div>
 
@@ -136,7 +147,7 @@ export function OverviewPage() {
             {totalAlgorithms + 1} Available
           </div>
           <p className="text-xs text-[#8B949E] leading-relaxed">
-            {availableSearchingCount} searching visualizers (including 2D Matrix &amp; Recursive Binary Search), {availableSortingCount} sorting visualizers, and the Array Engine harness.
+            {availableTwoPointerCount} two-pointer visualizers, {availableSearchingCount} searching visualizers, {availableSortingCount} sorting visualizers, and the Array Engine harness.
           </p>
         </div>
       </div>
@@ -149,11 +160,49 @@ export function OverviewPage() {
             <span>Available Visualization Workspaces</span>
           </h2>
           <span className="text-xs text-emerald-400 font-mono">
-            Searching ({availableSearchingCount}/20) • Sorting ({availableSortingCount}/25)
+            Two-Pointers ({availableTwoPointerCount}/14) • Searching ({availableSearchingCount}/20) • Sorting ({availableSortingCount}/25)
           </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <Link
+            to="/workspace/two-pointers/explorer"
+            className="group block p-5 rounded-xl bg-[#161B22] dark:bg-[#161B22] light:bg-white border border-emerald-500/40 hover:border-emerald-400 shadow-xs transition-colors"
+          >
+            <div className="flex items-start justify-between">
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  <span>Phase 02.2 • All {availableTwoPointerCount} Two-Pointers</span>
+                </div>
+                <h3 className="text-sm font-semibold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] group-hover:text-emerald-400 transition-colors">
+                  Two-Pointer Curriculum Explorer
+                </h3>
+                <p className="text-xs text-[#8B949E] line-clamp-2">
+                  Explore Opposite-Direction, Slow/Fast Compaction, Parallel Merge/Intersection, 3Sum/4Sum, Dutch National Flag, and Partitioning.
+                </p>
+              </div>
+              <ArrowRight className="w-5 h-5 text-[#8B949E] group-hover:text-emerald-400 transition-colors shrink-0 ml-3 mt-1" />
+            </div>
+          </Link>
+          <Link
+            to="/workspace/two-pointers/compare"
+            className="group block p-5 rounded-xl bg-[#161B22] dark:bg-[#161B22] light:bg-white border border-purple-500/40 hover:border-purple-400 shadow-xs transition-colors"
+          >
+            <div className="flex items-start justify-between">
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded text-[10px] font-mono bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                  <span>Two-Pointer Technique Lab</span>
+                </div>
+                <h3 className="text-sm font-semibold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] group-hover:text-purple-400 transition-colors">
+                  Two-Pointer Technique Laboratory
+                </h3>
+                <p className="text-xs text-[#8B949E] line-clamp-2">
+                  Explore pointer invariants across all 14 techniques or benchmark shared-input cohorts side-by-side.
+                </p>
+              </div>
+              <ArrowRight className="w-5 h-5 text-[#8B949E] group-hover:text-purple-400 transition-colors shrink-0 ml-3 mt-1" />
+            </div>
+          </Link>
           <Link
             to="/workspace/searching/explorer"
             className="group block p-5 rounded-xl bg-[#161B22] dark:bg-[#161B22] light:bg-white border border-emerald-500/40 hover:border-emerald-400 shadow-xs transition-colors"

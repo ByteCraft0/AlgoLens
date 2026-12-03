@@ -193,6 +193,19 @@ export function validateFrameSemantics(frames) {
         }
       }
     }
+    const tpMeta = frame.metadata?.twoPointer;
+    if (tpMeta && typeof tpMeta === 'object') {
+      for (const arrayKey of ['outputArray', 'arrayA', 'arrayB', 'waterLevels']) {
+        const arr = tpMeta[arrayKey];
+        if (Array.isArray(arr)) {
+          for (let j = 0; j < arr.length; j++) {
+            if (typeof arr[j] === 'number' && !Number.isFinite(arr[j])) {
+              errors.push(`Frame[${idx}].metadata.twoPointer.${arrayKey}[${j}] is non-finite (${arr[j]}).`);
+            }
+          }
+        }
+      }
+    }
     const s = frame.stats || {};
     for (const metric of ['comparisons', 'swaps', 'reads', 'writes']) {
       const val = Number(s[metric]);

@@ -37,17 +37,27 @@ const ROADMAP_TOPICS = [
   },
   {
     id: 'searching',
-    title: '4. Searching Algorithms (20 / 20 Complete)',
+    title: '4. Searching Algorithms (20 / 20 Complete — Phase 02.1)',
     category: 'Fundamentals',
     description:
-      'Complete Phase 02.1 searching curriculum: Linear, Sentinel Linear, Iterative/Recursive Binary, Jump, Interpolation, Exponential, Fibonacci, Ternary, Uniform Binary, Meta Binary, Galloping, Indexed Sequential, First/Last Occurrence, Lower/Upper Bound, Rotated, Nearly Sorted, and Sorted 2D Matrix Search. (Two-pointer, sliding-window, and string pattern matching remain planned.)',
+      'Complete Phase 02.1 searching curriculum: Linear, Sentinel Linear, Iterative/Recursive Binary, Jump, Interpolation, Exponential, Fibonacci, Ternary, Uniform Binary, Meta Binary, Galloping, Indexed Sequential, First/Last Occurrence, Lower/Upper Bound, Rotated, Nearly Sorted, and Sorted 2D Matrix Search.',
     defaultStatus: 'available',
     link: '/workspace/searching/explorer',
     actionText: 'Open Searching Explorer (20)',
   },
   {
+    id: 'two-pointers',
+    title: '5. Two-Pointer Techniques (14 / 14 Complete — Phase 02.2)',
+    category: 'Fundamentals',
+    description:
+      'Complete Phase 02.2 curriculum: Pair with Target Sum, Container With Most Water, Trapping Rain Water, Reverse Array, Squares of Sorted Array, Remove Duplicates, Remove Element, Move Zeroes, Merge & Intersection of Sorted Arrays, Three Sum, Four Sum, Dutch National Flag, and Partition Array. (Sliding Window [02.3], Strings [02.4], and Phase 02.QA remain planned.)',
+    defaultStatus: 'available',
+    link: '/workspace/two-pointers/explorer',
+    actionText: 'Open Two-Pointer Explorer (14)',
+  },
+  {
     id: 'sorting',
-    title: '5. Sorting Algorithms (25 / 25 Complete)',
+    title: '6. Sorting Algorithms (25 / 25 Complete — Phase 01)',
     category: 'Fundamentals',
     description:
       'Complete Phase 01 sorting curriculum: all 25 algorithms across Comparison, Non-Comparison (Counting, Radix, Pigeonhole), Distribution (Bucket), Networks (Bitonic, Odd-Even), Tree Sort, and Hybrids (TimSort, IntroSort).',

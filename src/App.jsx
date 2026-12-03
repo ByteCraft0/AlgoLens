@@ -39,6 +39,19 @@ const SearchingExplorerPage = lazy(() =>
 const SearchingComparisonPage = lazy(() =>
   import('./pages/SearchingComparisonPage.jsx').then((m) => ({ default: m.SearchingComparisonPage }))
 );
+const LazyTwoPointerWorkspace = lazy(() =>
+  import('./components/workspace/LazyTwoPointerWorkspace.jsx').then((m) => ({
+    default: m.LazyTwoPointerWorkspace,
+  }))
+);
+const TwoPointerExplorerPage = lazy(() =>
+  import('./pages/TwoPointerExplorerPage.jsx').then((m) => ({ default: m.TwoPointerExplorerPage }))
+);
+const TwoPointerComparisonPage = lazy(() =>
+  import('./pages/TwoPointerComparisonPage.jsx').then((m) => ({
+    default: m.TwoPointerComparisonPage,
+  }))
+);
 
 export function App() {
   return (
@@ -97,6 +110,38 @@ export function App() {
                 element={
                   <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Searching Workspace...</div>}>
                     <LazySearchingWorkspace />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/two-pointers"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Two-Pointer Workspace...</div>}>
+                    <LazyTwoPointerWorkspace algorithmId="pair-with-target-sum" />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/two-pointers/explorer"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Two-Pointer Explorer...</div>}>
+                    <TwoPointerExplorerPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/two-pointers/compare"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Two-Pointer Technique Lab...</div>}>
+                    <TwoPointerComparisonPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/two-pointers/:algorithmId"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Two-Pointer Workspace...</div>}>
+                    <LazyTwoPointerWorkspace />
                   </Suspense>
                 }
               />
