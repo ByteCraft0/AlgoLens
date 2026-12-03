@@ -16,65 +16,10 @@ import {
   makeCodeLines,
 } from './twoPointerAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/move_zeroes.c?raw';
-
-const CPP_SOURCE = `#include <vector>
-
-void moveZeroes(std::vector<int>& arr) {
-    int write = 0;
-    for (int read = 0; read < static_cast<int>(arr.size()); read++) {
-        if (arr[read] != 0) {
-            arr[write] = arr[read];
-            write++;
-        }
-    }
-    while (write < static_cast<int>(arr.size())) {
-        arr[write] = 0;
-        write++;
-    }
-}`;
-
-const JS_SOURCE = `function moveZeroes(arr) {
-    let write = 0;
-    for (let read = 0; read < arr.length; read++) {
-        if (arr[read] !== 0) {
-            arr[write] = arr[read];
-            write++;
-        }
-    }
-    while (write < arr.length) {
-        arr[write] = 0;
-        write++;
-    }
-    return arr;
-}`;
-
-const PYTHON_SOURCE = `def move_zeroes(arr):
-    write = 0
-    for read in range(len(arr)):
-        if arr[read] != 0:
-            arr[write] = arr[read]
-            write += 1
-    while write < len(arr):
-        arr[write] = 0
-        write += 1
-    return arr`;
-
-const JAVA_SOURCE = `public class MoveZeroes {
-    public static void moveZeroes(int[] arr) {
-        if (arr == null || arr.length <= 1) return;
-        int write = 0;
-        for (int read = 0; read < arr.length; read++) {
-            if (arr[read] != 0) {
-                arr[write] = arr[read];
-                write++;
-            }
-        }
-        while (write < arr.length) {
-            arr[write] = 0;
-            write++;
-        }
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/move_zeroes.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/move_zeroes.js?raw';
+import pythonSourceRaw from '../../../implementations/python/move_zeroes.py?raw';
+import javaSourceRaw from '../../../implementations/java/MoveZeroes.java?raw';
 
 const CODE_LINES = {
   init: makeCodeLines(14, 4, 2, 2, 4),
@@ -467,9 +412,9 @@ export const moveZeroesAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

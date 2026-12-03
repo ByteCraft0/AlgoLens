@@ -18,136 +18,10 @@ import {
   makeSearchRange,
 } from './searchingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/block_search.c?raw';
-
-const CPP_SOURCE = `#include <algorithm>
-#include <cmath>
-#include <vector>
-
-struct BlockIndexEntry {
-    int start;
-    int end;
-    int maxVal;
-};
-
-int blockSearch(const std::vector<int>& arr, int target, int blockSize = 0) {
-    int n = static_cast<int>(arr.size());
-    if (n <= 0) return -1;
-    int bSize = blockSize >= 1 ? blockSize : std::max(1, static_cast<int>(std::sqrt(n)));
-    int numBlocks = (n + bSize - 1) / bSize;
-
-    std::vector<BlockIndexEntry> indexTable(numBlocks);
-    for (int b = 0; b < numBlocks; b++) {
-        int start = b * bSize;
-        int end = std::min(start + bSize - 1, n - 1);
-        indexTable[b] = {start, end, arr[end]};
-    }
-
-    int targetBlock = -1;
-    for (int b = 0; b < numBlocks; b++) {
-        if (target <= indexTable[b].maxVal) {
-            targetBlock = b;
-            break;
-        }
-    }
-    if (targetBlock == -1) return -1;
-
-    for (int i = indexTable[targetBlock].start; i <= indexTable[targetBlock].end; i++) {
-        if (arr[i] == target) return i;
-        if (arr[i] > target) return -1;
-    }
-    return -1;
-}`;
-
-const JS_SOURCE = `function blockSearch(arr, target, blockSize = 0) {
-    const n = arr.length;
-    if (n === 0) return -1;
-    const bSize = blockSize >= 1 ? blockSize : Math.max(1, Math.floor(Math.sqrt(n)));
-    const indexTable = [];
-    for (let start = 0; start < n; start += bSize) {
-        const end = Math.min(start + bSize - 1, n - 1);
-        indexTable.push({ start, end, maxVal: arr[end] });
-    }
-
-    let targetBlock = -1;
-    for (let b = 0; b < indexTable.length; b++) {
-        if (target <= indexTable[b].maxVal) {
-            targetBlock = b;
-            break;
-        }
-    }
-    if (targetBlock === -1) return -1;
-
-    const block = indexTable[targetBlock];
-    for (let i = block.start; i <= block.end; i++) {
-        if (arr[i] === target) return i;
-        if (arr[i] > target) return -1;
-    }
-    return -1;
-}`;
-
-const PYTHON_SOURCE = `import math
-
-def block_search(arr, target, block_size=0):
-    n = len(arr)
-    if n == 0:
-        return -1
-    b_size = block_size if block_size >= 1 else max(1, math.isqrt(n))
-    index_table = []
-    for start in range(0, n, b_size):
-        end = min(start + b_size - 1, n - 1)
-        index_table.append((start, end, arr[end]))
-
-    target_block = None
-    for b, (start, end, max_val) in enumerate(index_table):
-        if target <= max_val:
-            target_block = (start, end)
-            break
-    if target_block is None:
-        return -1
-
-    for i in range(target_block[0], target_block[1] + 1):
-        if arr[i] == target:
-            return i
-        if arr[i] > target:
-            return -1
-    return -1`;
-
-const JAVA_SOURCE = `public class IndexedSequentialSearch {
-    public static int blockSearch(int[] arr, int target, int blockSize) {
-        if (arr == null || arr.length == 0) return -1;
-        int n = arr.length;
-        int bSize = blockSize >= 1 ? blockSize : Math.max(1, (int) Math.sqrt(n));
-        int numBlocks = (n + bSize - 1) / bSize;
-        int[] starts = new int[numBlocks];
-        int[] ends = new int[numBlocks];
-        int[] maxVals = new int[numBlocks];
-
-        for (int b = 0; b < numBlocks; b++) {
-            starts[b] = b * bSize;
-            ends[b] = Math.min(starts[b] + bSize - 1, n - 1);
-            maxVals[b] = arr[ends[b]];
-        }
-
-        int targetBlock = -1;
-        for (int b = 0; b < numBlocks; b++) {
-            if (target <= maxVals[b]) {
-                targetBlock = b;
-                break;
-            }
-        }
-        if (targetBlock == -1) return -1;
-
-        for (int i = starts[targetBlock]; i <= ends[targetBlock]; i++) {
-            if (arr[i] == target) return i;
-            if (arr[i] > target) return -1;
-        }
-        return -1;
-    }
-
-    public static int blockSearch(int[] arr, int target) {
-        return blockSearch(arr, target, 0);
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/block_search.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/block_search.js?raw';
+import pythonSourceRaw from '../../../implementations/python/block_search.py?raw';
+import javaSourceRaw from '../../../implementations/java/IndexedSequentialSearch.java?raw';
 
 const CODE_LINES = {
   init: { c: 17, cpp: 11, javascript: 1, python: 3, java: 2 },
@@ -170,6 +44,7 @@ const INPUT_CONSTRAINTS = {
 
 export const blockSearchAdapter = {
   id: 'block-search',
+  canonicalCPath: 'implementations/c/block_search.c',
   name: 'Indexed Sequential Search',
   category: 'Searching',
   subCategory: 'Block & Index Search (Variant of Jump Search)',
@@ -729,9 +604,9 @@ export const blockSearchAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

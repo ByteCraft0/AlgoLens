@@ -14,260 +14,24 @@ import {
   validateConfiguredSortingInput,
 } from './sortingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/tim_sort.c?raw';
+import cppSourceRaw from '../../../implementations/cpp/tim_sort.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/tim_sort.js?raw';
+import pythonSourceRaw from '../../../implementations/python/tim_sort.py?raw';
+import javaSourceRaw from '../../../implementations/java/EducationalTimSort.java?raw';
 
 const TIM_MIN_MERGE = 6;
-const C_SOURCE = cSourceRaw;
-
-const CPP_SOURCE = `#include <algorithm>
-#include <vector>
-
-struct TimRun { int start; int len; };
-
-int computeMinRun(int n) {
-    int r = 0;
-    while (n >= 6) { r |= (n & 1); n >>= 1; }
-    return n + r;
-}
-
-void insertionSortRange(std::vector<int>& arr, int lo, int start, int hi) {
-    for (int i = start; i <= hi; i++) {
-        int key = arr[i], j = i - 1;
-        while (j >= lo && arr[j] > key) { arr[j + 1] = arr[j]; j--; }
-        arr[j + 1] = key;
-    }
-}
-
-void mergeRuns(std::vector<int>& arr, int s1, int l1, int l2) {
-    std::vector<int> left(arr.begin() + s1, arr.begin() + s1 + l1);
-    int i = 0, j = s1 + l1, end2 = j + l2, k = s1;
-    while (i < l1 && j < end2) arr[k++] = (left[i] <= arr[j]) ? left[i++] : arr[j++];
-    while (i < l1) arr[k++] = left[i++];
-}
-
-void timSort(std::vector<int>& arr) {
-    int n = static_cast<int>(arr.size());
-    if (n <= 1) return;
-    int minRun = computeMinRun(n);
-    std::vector<TimRun> stack;
-    for (int lo = 0; lo < n; ) {
-        int hi = lo + 1;
-        if (hi < n && arr[hi] < arr[lo]) {
-            while (hi < n && arr[hi] < arr[hi - 1]) hi++;
-            std::reverse(arr.begin() + lo, arr.begin() + hi);
-        } else {
-            while (hi < n && arr[hi] >= arr[hi - 1]) hi++;
-        }
-        int runLen = hi - lo;
-        int targetLen = std::min(minRun, n - lo);
-        if (runLen < targetLen) {
-            insertionSortRange(arr, lo, lo + runLen, lo + targetLen - 1);
-            runLen = targetLen;
-        }
-        stack.push_back({lo, runLen});
-        lo += runLen;
-        while (stack.size() > 1) {
-            int k = static_cast<int>(stack.size()) - 2;
-            if ((k > 0 && stack[k - 1].len <= stack[k].len + stack[k + 1].len) ||
-                stack[k].len <= stack[k + 1].len) {
-                if (k > 0 && stack[k - 1].len < stack[k + 1].len) k--;
-                mergeRuns(arr, stack[k].start, stack[k].len, stack[k + 1].len);
-                stack[k].len += stack[k + 1].len;
-                stack.erase(stack.begin() + k + 1);
-            } else break;
-        }
-    }
-    while (stack.size() > 1) {
-        int k = static_cast<int>(stack.size()) - 2;
-        if (k > 0 && stack[k - 1].len < stack[k + 1].len) k--;
-        mergeRuns(arr, stack[k].start, stack[k].len, stack[k + 1].len);
-        stack[k].len += stack[k + 1].len;
-        stack.erase(stack.begin() + k + 1);
-    }
-}`;
-
-const JS_SOURCE = `function timSort(arr) {
-    const n = arr.length;
-    if (n <= 1) return arr;
-    let r = 0, m = n;
-    while (m >= 6) { r |= (m & 1); m >>= 1; }
-    const minRun = m + r;
-    const stack = [];
-    const mergeRuns = (s1, l1, l2) => {
-        const left = arr.slice(s1, s1 + l1);
-        let i = 0, j = s1 + l1, end2 = j + l2, k = s1;
-        while (i < l1 && j < end2) arr[k++] = left[i] <= arr[j] ? left[i++] : arr[j++];
-        while (i < l1) arr[k++] = left[i++];
-    };
-    for (let lo = 0; lo < n; ) {
-        let hi = lo + 1;
-        if (hi < n && arr[hi] < arr[lo]) {
-            while (hi < n && arr[hi] < arr[hi - 1]) hi++;
-            for (let a = lo, b = hi - 1; a < b; a++, b--) [arr[a], arr[b]] = [arr[b], arr[a]];
-        } else {
-            while (hi < n && arr[hi] >= arr[hi - 1]) hi++;
-        }
-        const target = Math.min(minRun, n - lo);
-        if (hi - lo < target) {
-            for (let i = hi; i < lo + target; i++) {
-                const key = arr[i]; let j = i - 1;
-                while (j >= lo && arr[j] > key) { arr[j + 1] = arr[j]; j--; }
-                arr[j + 1] = key;
-            }
-            hi = lo + target;
-        }
-        stack.push({ start: lo, len: hi - lo });
-        lo = hi;
-        while (stack.length > 1) {
-            let k = stack.length - 2;
-            if ((k > 0 && stack[k - 1].len <= stack[k].len + stack[k + 1].len) ||
-                stack[k].len <= stack[k + 1].len) {
-                if (k > 0 && stack[k - 1].len < stack[k + 1].len) k--;
-                mergeRuns(stack[k].start, stack[k].len, stack[k + 1].len);
-                stack[k].len += stack[k + 1].len;
-                stack.splice(k + 1, 1);
-            } else break;
-        }
-    }
-    while (stack.length > 1) {
-        let k = stack.length - 2;
-        if (k > 0 && stack[k - 1].len < stack[k + 1].len) k--;
-        mergeRuns(stack[k].start, stack[k].len, stack[k + 1].len);
-        stack[k].len += stack[k + 1].len;
-        stack.splice(k + 1, 1);
-    }
-    return arr;
-}`;
-
-const PYTHON_SOURCE = `def tim_sort_edu(arr):
-    n = len(arr)
-    if n <= 1:
-        return arr
-    r, m = 0, n
-    while m >= 6:
-        r |= (m & 1)
-        m >>= 1
-    min_run = m + r
-    stack = []
-    def merge_runs(s1, l1, l2):
-        left = arr[s1:s1 + l1]
-        i, j, end2, k = 0, s1 + l1, s1 + l1 + l2, s1
-        while i < l1 and j < end2:
-            if left[i] <= arr[j]:
-                arr[k] = left[i]; i += 1
-            else:
-                arr[k] = arr[j]; j += 1
-            k += 1
-        while i < l1:
-            arr[k] = left[i]; i += 1; k += 1
-    lo = 0
-    while lo < n:
-        hi = lo + 1
-        if hi < n and arr[hi] < arr[lo]:
-            while hi < n and arr[hi] < arr[hi - 1]: hi += 1
-            arr[lo:hi] = arr[lo:hi][::-1]
-        else:
-            while hi < n and arr[hi] >= arr[hi - 1]: hi += 1
-        target = min(min_run, n - lo)
-        if hi - lo < target:
-            for i in range(hi, lo + target):
-                key = arr[i]; j = i - 1
-                while j >= lo and arr[j] > key:
-                    arr[j + 1] = arr[j]; j -= 1
-                arr[j + 1] = key
-            hi = lo + target
-        stack.append([lo, hi - lo])
-        lo = hi
-        while len(stack) > 1:
-            k = len(stack) - 2
-            if (k > 0 and stack[k - 1][1] <= stack[k][1] + stack[k + 1][1]) or stack[k][1] <= stack[k + 1][1]:
-                if k > 0 and stack[k - 1][1] < stack[k + 1][1]: k -= 1
-                merge_runs(stack[k][0], stack[k][1], stack[k + 1][1])
-                stack[k][1] += stack[k + 1][1]
-                stack.pop(k + 1)
-            else:
-                break
-    while len(stack) > 1:
-        k = len(stack) - 2
-        if k > 0 and stack[k - 1][1] < stack[k + 1][1]: k -= 1
-        merge_runs(stack[k][0], stack[k][1], stack[k + 1][1])
-        stack[k][1] += stack[k + 1][1]
-        stack.pop(k + 1)
-    return arr`;
-
-const JAVA_SOURCE = `public class EducationalTimSort {
-    static int computeMinRun(int n) {
-        int r = 0;
-        while (n >= 6) { r |= (n & 1); n >>= 1; }
-        return n + r;
-    }
-
-    static void mergeRuns(int[] arr, int s1, int l1, int l2) {
-        int[] left = new int[l1];
-        System.arraycopy(arr, s1, left, 0, l1);
-        int i = 0, j = s1 + l1, end2 = j + l2, k = s1;
-        while (i < l1 && j < end2) arr[k++] = (left[i] <= arr[j]) ? left[i++] : arr[j++];
-        while (i < l1) arr[k++] = left[i++];
-    }
-
-    public static void timSort(int[] arr) {
-        int n = arr.length;
-        if (n <= 1) return;
-        int minRun = computeMinRun(n);
-        int[][] stack = new int[n][2];
-        int top = 0;
-        for (int lo = 0; lo < n; ) {
-            int hi = lo + 1;
-            if (hi < n && arr[hi] < arr[lo]) {
-                while (hi < n && arr[hi] < arr[hi - 1]) hi++;
-                for (int a = lo, b = hi - 1; a < b; a++, b--) {
-                    int t = arr[a]; arr[a] = arr[b]; arr[b] = t;
-                }
-            } else {
-                while (hi < n && arr[hi] >= arr[hi - 1]) hi++;
-            }
-            int target = Math.min(minRun, n - lo);
-            if (hi - lo < target) {
-                for (int i = hi; i < lo + target; i++) {
-                    int key = arr[i], j = i - 1;
-                    while (j >= lo && arr[j] > key) { arr[j + 1] = arr[j]; j--; }
-                    arr[j + 1] = key;
-                }
-                hi = lo + target;
-            }
-            stack[top][0] = lo; stack[top][1] = hi - lo; top++; lo = hi;
-            while (top > 1) {
-                int k = top - 2;
-                if ((k > 0 && stack[k - 1][1] <= stack[k][1] + stack[k + 1][1]) || stack[k][1] <= stack[k + 1][1]) {
-                    if (k > 0 && stack[k - 1][1] < stack[k + 1][1]) k--;
-                    mergeRuns(arr, stack[k][0], stack[k][1], stack[k + 1][1]);
-                    stack[k][1] += stack[k + 1][1];
-                    if (k + 1 < top - 1) stack[k + 1] = stack[k + 2];
-                    top--;
-                } else break;
-            }
-        }
-        while (top > 1) {
-            int k = top - 2;
-            if (k > 0 && stack[k - 1][1] < stack[k + 1][1]) k--;
-            mergeRuns(arr, stack[k][0], stack[k][1], stack[k + 1][1]);
-            stack[k][1] += stack[k + 1][1];
-            if (k + 1 < top - 1) stack[k + 1] = stack[k + 2];
-            top--;
-        }
-    }
-}`;
-
 const CODE_LINES = Object.freeze({
-  init: { c: 92, cpp: 27, javascript: 1, python: 1, java: 15 },
-  detectRun: { c: 44, cpp: 33, javascript: 15, python: 23, java: 22 },
-  reverseRun: { c: 54, cpp: 36, javascript: 18, python: 26, java: 25 },
+  init: { c: 93, cpp: 27, javascript: 1, python: 1, java: 16 },
+  detectRun: { c: 45, cpp: 33, javascript: 15, python: 23, java: 22 },
+  reverseRun: { c: 55, cpp: 36, javascript: 18, python: 26, java: 25 },
   extendRun: { c: 108, cpp: 42, javascript: 22, python: 31, java: 31 },
-  mergeRun: { c: 63, cpp: 51, javascript: 37, python: 43, java: 43 },
+  mergeRun: { c: 64, cpp: 51, javascript: 37, python: 43, java: 43 },
   complete: { c: 162, cpp: 65, javascript: 49, python: 54, java: 57 },
 });
 
 export const timSortAdapter = {
   id: 'tim-sort',
+  canonicalCPath: 'implementations/c/tim_sort.c',
   name: 'TimSort',
   category: 'Sorting',
   categoryTags: [
@@ -732,5 +496,5 @@ export const timSortAdapter = {
     advantages: ['Adaptive O(n) on sorted/reverse-sorted runs while keeping worst-case O(n log n) stability.'],
     limitations: ['Educational variant omits binary-search insertion and galloping mode used in production CPython/OpenJDK.'],
   },
-  code: { c: C_SOURCE, cpp: CPP_SOURCE, javascript: JS_SOURCE, python: PYTHON_SOURCE, java: JAVA_SOURCE },
+  code: { c: cSourceRaw, cpp: cppSourceRaw, javascript: jsSourceRaw, python: pythonSourceRaw, java: javaSourceRaw },
 };

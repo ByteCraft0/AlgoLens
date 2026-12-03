@@ -13,120 +13,13 @@ import {
   validateConfiguredSortingInput,
 } from './sortingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/strand_sort.c?raw';
-
-const C_SOURCE = cSourceRaw;
-const CPP_SOURCE = `#include <cstddef>
-#include <utility>
-#include <vector>
-
-void strandSort(std::vector<int>& arr) {
-    int n = static_cast<int>(arr.size());
-    if (n <= 1) return;
-    std::vector<int> remaining = arr, result;
-
-    while (!remaining.empty()) {
-        std::vector<int> strand, nextRemaining;
-        strand.push_back(remaining[0]);
-        for (std::size_t i = 1; i < remaining.size(); i++) {
-            if (remaining[i] >= strand.back()) strand.push_back(remaining[i]);
-            else nextRemaining.push_back(remaining[i]);
-        }
-        remaining = std::move(nextRemaining);
-
-        std::vector<int> merged;
-        std::size_t i = 0, j = 0;
-        while (i < result.size() && j < strand.size()) {
-            if (result[i] <= strand[j]) merged.push_back(result[i++]);
-            else merged.push_back(strand[j++]);
-        }
-        while (i < result.size()) merged.push_back(result[i++]);
-        while (j < strand.size()) merged.push_back(strand[j++]);
-        result = std::move(merged);
-    }
-    arr = std::move(result);
-}`;
-
-const JS_SOURCE = `function strandSort(arr) {
-    let remaining = [...arr];
-    let result = [];
-    while (remaining.length > 0) {
-        const strand = [remaining[0]];
-        const nextRem = [];
-        for (let i = 1; i < remaining.length; i++) {
-            if (remaining[i] >= strand[strand.length - 1]) strand.push(remaining[i]);
-            else nextRem.push(remaining[i]);
-        }
-        remaining = nextRem;
-        const merged = [];
-        let i = 0, j = 0;
-        while (i < result.length && j < strand.length) {
-            merged.push(result[i] <= strand[j] ? result[i++] : strand[j++]);
-        }
-        while (i < result.length) merged.push(result[i++]);
-        while (j < strand.length) merged.push(strand[j++]);
-        result = merged;
-    }
-    for (let k = 0; k < arr.length; k++) arr[k] = result[k];
-    return arr;
-}`;
-
-const PYTHON_SOURCE = `def strand_sort(arr):
-    remaining = list(arr)
-    result = []
-    while remaining:
-        strand = [remaining[0]]
-        next_rem = []
-        for x in remaining[1:]:
-            if x >= strand[-1]:
-                strand.append(x)
-            else:
-                next_rem.append(x)
-        remaining = next_rem
-        merged, i, j = [], 0, 0
-        while i < len(result) and j < len(strand):
-            if result[i] <= strand[j]:
-                merged.append(result[i]); i += 1
-            else:
-                merged.append(strand[j]); j += 1
-        merged.extend(result[i:])
-        merged.extend(strand[j:])
-        result = merged
-    arr[:] = result
-    return arr`;
-
-const JAVA_SOURCE = `import java.util.ArrayList;
-import java.util.List;
-
-public class StrandSort {
-    public static void strandSort(int[] arr) {
-        List<Integer> remaining = new ArrayList<>();
-        for (int v : arr) remaining.add(v);
-        List<Integer> result = new ArrayList<>();
-        while (!remaining.isEmpty()) {
-            List<Integer> strand = new ArrayList<>();
-            List<Integer> nextRem = new ArrayList<>();
-            strand.add(remaining.get(0));
-            for (int i = 1; i < remaining.size(); i++) {
-                int v = remaining.get(i);
-                if (v >= strand.get(strand.size() - 1)) strand.add(v);
-                else nextRem.add(v);
-            }
-            remaining = nextRem;
-            List<Integer> merged = new ArrayList<>();
-            int i = 0, j = 0;
-            while (i < result.size() && j < strand.size()) {
-                merged.add(result.get(i) <= strand.get(j) ? result.get(i++) : strand.get(j++));
-            }
-            while (i < result.size()) merged.add(result.get(i++));
-            while (j < strand.size()) merged.add(strand.get(j++));
-            result = merged;
-        }
-        for (int k = 0; k < arr.length; k++) arr[k] = result.get(k);
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/strand_sort.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/strand_sort.js?raw';
+import pythonSourceRaw from '../../../implementations/python/strand_sort.py?raw';
+import javaSourceRaw from '../../../implementations/java/StrandSort.java?raw';
 
 const CODE_LINES = Object.freeze({
-  init: { c: 5, cpp: 3, javascript: 1, python: 1, java: 5 },
+  init: { c: 6, cpp: 3, javascript: 1, python: 1, java: 5 },
   extract: { c: 30, cpp: 11, javascript: 7, python: 7, java: 13 },
   merge: { c: 44, cpp: 19, javascript: 14, python: 14, java: 21 },
   complete: { c: 63, cpp: 27, javascript: 21, python: 22, java: 28 },
@@ -134,6 +27,7 @@ const CODE_LINES = Object.freeze({
 
 export const strandSortAdapter = {
   id: 'strand-sort',
+  canonicalCPath: 'implementations/c/strand_sort.c',
   name: 'Strand Sort',
   category: 'Sorting',
   categoryTags: [
@@ -429,5 +323,5 @@ export const strandSortAdapter = {
     advantages: ['Adaptive O(n) on ordered inputs, strictly stable.'],
     limitations: ['Quadratic O(n²) worst case on descending inputs and O(n) buffer space.'],
   },
-  code: { c: C_SOURCE, cpp: CPP_SOURCE, javascript: JS_SOURCE, python: PYTHON_SOURCE, java: JAVA_SOURCE },
+  code: { c: cSourceRaw, cpp: cppSourceRaw, javascript: jsSourceRaw, python: pythonSourceRaw, java: javaSourceRaw },
 };

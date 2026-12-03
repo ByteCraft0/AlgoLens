@@ -10,137 +10,10 @@ import { buildDuplicateTags } from '../../engine/identityUtils.js';
 import { validateSortingInput } from '../../engine/sortingContract.js';
 import { makeRange, parseSortingPayload } from './sortingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/tree_sort.c?raw';
-
-const C_SOURCE = cSourceRaw;
-const CPP_SOURCE = `#include <memory>
-#include <vector>
-
-struct Node {
-    int val;
-    std::unique_ptr<Node> left, right;
-    explicit Node(int v) : val(v) {}
-};
-
-void inorder(const Node* node, std::vector<int>& out) {
-    if (!node) return;
-    inorder(node->left.get(), out);
-    out.push_back(node->val);
-    inorder(node->right.get(), out);
-}
-
-void treeSort(std::vector<int>& arr) {
-    if (arr.size() <= 1) return;
-    std::unique_ptr<Node> root;
-    for (int v : arr) {
-        if (!root) { root = std::make_unique<Node>(v); continue; }
-        Node* curr = root.get();
-        while (true) {
-            if (v < curr->val) {
-                if (!curr->left) { curr->left = std::make_unique<Node>(v); break; }
-                curr = curr->left.get();
-            } else {
-                if (!curr->right) { curr->right = std::make_unique<Node>(v); break; }
-                curr = curr->right.get();
-            }
-        }
-    }
-    arr.clear();
-    inorder(root.get(), arr);
-}`;
-
-const JS_SOURCE = `function treeSort(arr) {
-    if (arr.length <= 1) return arr;
-    let root = null;
-    for (const val of arr) {
-        const node = { val, left: null, right: null };
-        if (!root) { root = node; continue; }
-        let curr = root;
-        while (true) {
-            if (val < curr.val) {
-                if (!curr.left) { curr.left = node; break; }
-                curr = curr.left;
-            } else {
-                if (!curr.right) { curr.right = node; break; }
-                curr = curr.right;
-            }
-        }
-    }
-    let idx = 0;
-    (function inorder(node) {
-        if (!node) return;
-        inorder(node.left);
-        arr[idx++] = node.val;
-        inorder(node.right);
-    })(root);
-    return arr;
-}`;
-
-const PYTHON_SOURCE = `class Node:
-    def __init__(self, val):
-        self.val = val
-        self.left = None
-        self.right = None
-
-def tree_sort(arr):
-    if len(arr) <= 1:
-        return arr
-    root = None
-    for val in arr:
-        node = Node(val)
-        if root is None:
-            root = node
-            continue
-        curr = root
-        while True:
-            if val < curr.val:
-                if curr.left is None:
-                    curr.left = node; break
-                curr = curr.left
-            else:
-                if curr.right is None:
-                    curr.right = node; break
-                curr = curr.right
-    out = []
-    def inorder(n):
-        if n:
-            inorder(n.left); out.append(n.val); inorder(n.right)
-    inorder(root)
-    arr[:] = out
-    return arr`;
-
-const JAVA_SOURCE = `public class TreeSort {
-    static class Node {
-        int val; Node left, right;
-        Node(int v) { val = v; }
-    }
-    private static int idx;
-    private static void inorder(Node node, int[] arr) {
-        if (node == null) return;
-        inorder(node.left, arr);
-        arr[idx++] = node.val;
-        inorder(node.right, arr);
-    }
-    public static void treeSort(int[] arr) {
-        if (arr.length <= 1) return;
-        Node root = null;
-        for (int v : arr) {
-            Node fresh = new Node(v);
-            if (root == null) { root = fresh; continue; }
-            Node curr = root;
-            while (true) {
-                if (v < curr.val) {
-                    if (curr.left == null) { curr.left = fresh; break; }
-                    curr = curr.left;
-                } else {
-                    if (curr.right == null) { curr.right = fresh; break; }
-                    curr = curr.right;
-                }
-            }
-        }
-        idx = 0;
-        inorder(root, arr);
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/tree_sort.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/tree_sort.js?raw';
+import pythonSourceRaw from '../../../implementations/python/tree_sort.py?raw';
+import javaSourceRaw from '../../../implementations/java/TreeSort.java?raw';
 
 const CODE_LINES = Object.freeze({
   init: { c: 70, cpp: 17, javascript: 1, python: 7, java: 13 },
@@ -152,6 +25,7 @@ const CODE_LINES = Object.freeze({
 
 export const treeSortAdapter = {
   id: 'tree-sort',
+  canonicalCPath: 'implementations/c/tree_sort.c',
   name: 'Tree Sort',
   category: 'Sorting',
   categoryTags: [SortingCategoryTag.COMPARISON_BASED, SortingCategoryTag.STABLE],
@@ -435,5 +309,5 @@ export const treeSortAdapter = {
     advantages: ['Online insertions and strictly stable under right-branch tie policy.'],
     limitations: ['Degenerates to O(n²) on already sorted or reverse-sorted inputs without self-balancing rotations.'],
   },
-  code: { c: C_SOURCE, cpp: CPP_SOURCE, javascript: JS_SOURCE, python: PYTHON_SOURCE, java: JAVA_SOURCE },
+  code: { c: cSourceRaw, cpp: cppSourceRaw, javascript: jsSourceRaw, python: pythonSourceRaw, java: javaSourceRaw },
 };

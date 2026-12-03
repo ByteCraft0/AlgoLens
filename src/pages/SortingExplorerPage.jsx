@@ -72,18 +72,18 @@ export function SortingExplorerPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       {/* Header */}
-      <div className="border-b border-[#30363D] pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="border-b border-[#30363D] light:border-[#D0D7DE] pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+            <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono bg-emerald-500/10 text-emerald-400 light:text-emerald-700 border border-emerald-500/25">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>Phase 01.COMPLETE • {availableCount} / {catalogue.length} Implemented</span>
             </span>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-mono bg-[#161B22] text-[#8B949E] border border-[#30363D]">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-mono bg-[#161B22] light:bg-white text-[#8B949E] border border-[#30363D] light:border-[#D0D7DE]">
               {plannedCount} Planned Sorting Remaining
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#E6EDF3]">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#E6EDF3] light:text-[#1F2328]">
             Sorting Algorithm Explorer
           </h1>
           <p className="text-sm text-[#8B949E] max-w-3xl">
@@ -102,7 +102,7 @@ export function SortingExplorerPage() {
       </div>
 
       {/* Search & Filter Controls */}
-      <div className="bg-[#161B22] border border-[#30363D] rounded-xl p-4 space-y-3">
+      <div className="bg-[#161B22] light:bg-white border border-[#30363D] light:border-[#D0D7DE] rounded-xl p-4 space-y-3">
         <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
           <div className="relative flex-1 max-w-md">
             <Search className="w-4 h-4 text-[#8B949E] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -112,13 +112,13 @@ export function SortingExplorerPage() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by algorithm, technique, or category..."
               aria-label="Search sorting algorithms"
-              className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-[#0D1117] border border-[#30363D] text-xs font-mono text-[#E6EDF3] placeholder-[#8B949E] focus:border-indigo-500 focus:outline-hidden"
+              className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] light:border-[#D0D7DE] text-xs font-mono text-[#E6EDF3] light:text-[#1F2328] placeholder-[#8B949E] focus:border-indigo-500 focus:outline-hidden"
             />
           </div>
           <div className="flex items-center space-x-2 text-xs font-mono text-[#8B949E]">
             <Filter className="w-3.5 h-3.5 text-indigo-400" />
             <span>
-              Showing <strong className="text-[#E6EDF3]">{filteredEntries.length}</strong> of{' '}
+              Showing <strong className="text-[#E6EDF3] light:text-[#1F2328]">{filteredEntries.length}</strong> of{' '}
               {catalogue.length} algorithms
             </span>
           </div>
@@ -133,7 +133,7 @@ export function SortingExplorerPage() {
               className={`px-2.5 py-1 rounded-md text-xs font-mono transition-colors border ${
                 activeFilter === option.id
                   ? 'bg-indigo-600 text-white border-indigo-500 font-semibold'
-                  : 'bg-[#0D1117] text-[#8B949E] border-[#30363D] hover:text-[#E6EDF3] hover:border-indigo-500/40'
+                  : 'bg-[#0D1117] light:bg-[#F6F8FA] text-[#8B949E] border-[#30363D] light:border-[#D0D7DE] hover:text-[#E6EDF3] light:hover:text-[#1F2328] hover:border-indigo-500/40'
               }`}
             >
               {option.label}
@@ -144,7 +144,7 @@ export function SortingExplorerPage() {
 
       {/* Algorithm Cards */}
       {filteredEntries.length === 0 ? (
-        <div className="bg-[#161B22] border border-[#30363D] rounded-xl p-8 text-center text-sm text-[#8B949E]">
+        <div className="bg-[#161B22] light:bg-white border border-[#30363D] light:border-[#D0D7DE] rounded-xl p-8 text-center text-sm text-[#8B949E]">
           No sorting algorithms matched your search and filter selection.
         </div>
       ) : (
@@ -155,17 +155,17 @@ export function SortingExplorerPage() {
               <div
                 key={entry.id}
                 data-testid={`explorer-card-${entry.id}`}
-                className="bg-[#161B22] border border-[#30363D] hover:border-indigo-500/50 rounded-xl p-4 flex flex-col justify-between space-y-4 transition-colors"
+                className="bg-[#161B22] light:bg-white border border-[#30363D] light:border-[#D0D7DE] hover:border-indigo-500/50 rounded-xl p-4 flex flex-col justify-between space-y-4 transition-colors"
               >
                 <div className="space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="text-[11px] font-mono text-indigo-400">
+                      <span className="text-[11px] font-mono text-indigo-400 light:text-indigo-600">
                         {entry.primaryCategory}
                       </span>
-                      <h2 className="text-base font-bold text-[#E6EDF3]">{entry.name}</h2>
+                      <h2 className="text-base font-bold text-[#E6EDF3] light:text-[#1F2328]">{entry.name}</h2>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-400 light:text-emerald-700 border border-emerald-500/30 shrink-0">
                       Available
                     </span>
                   </div>
@@ -173,22 +173,22 @@ export function SortingExplorerPage() {
                   <p className="text-xs text-[#8B949E] leading-relaxed">{entry.description}</p>
 
                   {/* Complexity Metrics Strip */}
-                  <div className="grid grid-cols-2 gap-1.5 text-[11px] font-mono bg-[#0D1117] border border-[#30363D] rounded-lg p-2">
+                  <div className="grid grid-cols-2 gap-1.5 text-[11px] font-mono bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] light:border-[#D0D7DE] rounded-lg p-2">
                     <div>
                       <span className="text-[#8B949E]">Avg: </span>
-                      <span className="text-amber-300">{entry.complexity?.average}</span>
+                      <span className="text-amber-300 light:text-amber-700">{entry.complexity?.average}</span>
                     </div>
                     <div>
                       <span className="text-[#8B949E]">Worst: </span>
-                      <span className="text-rose-400">{entry.complexity?.worst}</span>
+                      <span className="text-rose-400 light:text-rose-700">{entry.complexity?.worst}</span>
                     </div>
                     <div>
                       <span className="text-[#8B949E]">Best: </span>
-                      <span className="text-emerald-400">{entry.complexity?.best}</span>
+                      <span className="text-emerald-400 light:text-emerald-700">{entry.complexity?.best}</span>
                     </div>
                     <div>
                       <span className="text-[#8B949E]">Space: </span>
-                      <span className="text-cyan-300">{entry.complexity?.space}</span>
+                      <span className="text-cyan-300 light:text-cyan-700">{entry.complexity?.space}</span>
                     </div>
                   </div>
 
@@ -197,23 +197,23 @@ export function SortingExplorerPage() {
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-mono border ${
                         entry.complexity?.stable
-                          ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25'
-                          : 'bg-[#0D1117] text-[#8B949E] border-[#30363D]'
+                          ? 'bg-emerald-500/10 text-emerald-300 light:text-emerald-700 border-emerald-500/25'
+                          : 'bg-[#0D1117] light:bg-[#F6F8FA] text-[#8B949E] border-[#30363D] light:border-[#D0D7DE]'
                       }`}
                     >
                       {entry.complexity?.stable ? 'Stable' : 'Unstable'}
                     </span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#0D1117] text-[#8B949E] border border-[#30363D]">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#0D1117] light:bg-[#F6F8FA] text-[#8B949E] border border-[#30363D] light:border-[#D0D7DE]">
                       {entry.complexity?.inPlace ? 'In-Place' : 'Auxiliary Memory'}
                     </span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#0D1117] text-indigo-300 border border-[#30363D] inline-flex items-center space-x-1">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#0D1117] light:bg-[#F6F8FA] text-indigo-300 light:text-indigo-700 border border-[#30363D] light:border-[#D0D7DE] inline-flex items-center space-x-1">
                       <Cpu className="w-2.5 h-2.5" />
                       <span>{isBaselineHuman ? 'Canonical C' : 'Phase 01.COMPLETE C'}</span>
                     </span>
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-[#30363D]/70 flex items-center justify-between gap-2">
+                <div className="pt-2 border-t border-[#30363D]/70 light:border-[#D0D7DE] flex items-center justify-between gap-2">
                   <span className="text-[10px] font-mono text-[#8B949E] truncate flex items-center space-x-1">
                     <Layers className="w-3 h-3 shrink-0" />
                     <span>{entry.expectedPanels?.length || 2} Panels</span>

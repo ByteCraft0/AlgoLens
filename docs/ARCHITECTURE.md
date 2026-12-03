@@ -112,7 +112,8 @@ AlgoLens/
 │   │   ├── queues/                # Future FIFO adapters
 │   │   ├── trees/                 # Future tree adapters
 │   │   ├── graphs/                # Future graph adapters
-│   │   └── registry.js            # Central algorithm registry & catalog
+│   │   └── registry.js            # Central algorithm & native source registry
+│   │   ├── sourceRegistry.js      # Unified 295-file native source registry & loader
 │   ├── components/
 │   │   ├── controls/              # PlaybackControls, scrubbers, speed dials
 │   │   ├── layout/                # AppShell, Header, Sidebar, SearchModal, SettingsModal
@@ -171,5 +172,10 @@ Inspired by professional IDEs (VS Code, JetBrains), AlgoLens avoids distracting 
 
 ### 4.6. Phase 02.2 Complete Two-Pointer Suite (v1.2.0)
 - `src/algorithms/twoPointers/twoPointerCatalogue.js` exposes all 14 Two-Pointer algorithms across Opposite-Direction, Slow/Fast Compaction, Parallel Pointers, Multi-Pointer Sum, and Partitioning groups.
-- `src/algorithms/twoPointers/lazyTwoPointerLoader.js` lazy-loads all 14 adapters (`LazyTwoPointerWorkspace.jsx`), while `TwoPointerWorkspaceAddon.jsx`, `TwoPointerInputConfigPanel.jsx`, `TwoPointerExplorerPage.jsx`, and `TwoPointerComparisonPage.jsx` load on demand to keep the main JS chunk compact (`521.47 kB` raw).
+- `src/algorithms/twoPointers/lazyTwoPointerLoader.js` lazy-loads all 14 adapters (`LazyTwoPointerWorkspace.jsx`), while `TwoPointerWorkspaceAddon.jsx`, `TwoPointerInputConfigPanel.jsx`, `TwoPointerExplorerPage.jsx`, and `TwoPointerComparisonPage.jsx` load on demand to keep the main JS chunk compact (`521.47 kB` raw at v1.2.0).
 - See [TWO_POINTER_ARCHITECTURE.md](TWO_POINTER_ARCHITECTURE.md) for full details.
+
+### 4.7. Phase 02.2.1 Native Multilingual Source Architecture (v1.2.1)
+- All `59` implemented algorithms now resolve **295 standalone native files** (`59` each in `implementations/c/`, `implementations/cpp/`, `implementations/python/`, `implementations/java/`, and `implementations/javascript/`), with zero embedded multiline source strings inside `*Adapter.js`.
+- `src/algorithms/sourceRegistry.js` maps every `(algorithmId, language)` pair to its native path, filename, language metadata, and lazy `?raw` loader, integrated into `SourceCodePanel.jsx` with download, race-condition protection, and explicit error reporting. Note: browser visualization remains JS-adapter driven rather than executing native C/C++/Python/Java binaries in-browser.
+- See [NATIVE_MULTILINGUAL_ARCHITECTURE.md](NATIVE_MULTILINGUAL_ARCHITECTURE.md) for full details.

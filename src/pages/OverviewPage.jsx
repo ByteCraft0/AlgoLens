@@ -112,7 +112,7 @@ export function OverviewPage() {
             <Sparkles className="w-4 h-4 text-amber-400" />
           </div>
           <div className="text-xl font-bold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
-            Phase 02.2 Complete (v1.2.0)
+            Phase 02.2.1 Native Architecture (v1.2.1)
           </div>
           <p className="text-xs text-[#8B949E] leading-relaxed">
             All {availableTwoPointerCount} Two-Pointer, {availableSearchingCount} Searching, and {availableSortingCount} Sorting algorithms ({totalAlgorithms} total) are implemented across C, C++, JavaScript, Python, and Java with synchronized visualizers and Labs.

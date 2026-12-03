@@ -13,79 +13,10 @@ import {
   validateConfiguredSortingInput,
 } from './sortingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/odd_even_sort.c?raw';
-
-const C_SOURCE = cSourceRaw;
-const CPP_SOURCE = `#include <utility>
-#include <vector>
-
-void oddEvenSort(std::vector<int>& arr) {
-    int n = static_cast<int>(arr.size());
-    bool sorted = false;
-    while (!sorted) {
-        sorted = true;
-        for (int i = 1; i <= n - 2; i += 2) {
-            if (arr[i] > arr[i + 1]) { std::swap(arr[i], arr[i + 1]); sorted = false; }
-        }
-        for (int i = 0; i <= n - 2; i += 2) {
-            if (arr[i] > arr[i + 1]) { std::swap(arr[i], arr[i + 1]); sorted = false; }
-        }
-    }
-}`;
-
-const JS_SOURCE = `function oddEvenSort(arr) {
-    let sorted = false;
-    while (!sorted) {
-        sorted = true;
-        for (let i = 1; i <= arr.length - 2; i += 2) {
-            if (arr[i] > arr[i + 1]) {
-                [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]];
-                sorted = false;
-            }
-        }
-        for (let i = 0; i <= arr.length - 2; i += 2) {
-            if (arr[i] > arr[i + 1]) {
-                [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]];
-                sorted = false;
-            }
-        }
-    }
-    return arr;
-}`;
-
-const PYTHON_SOURCE = `def odd_even_sort(arr):
-    sorted_flag = False
-    while not sorted_flag:
-        sorted_flag = True
-        for i in range(1, len(arr) - 1, 2):
-            if arr[i] > arr[i + 1]:
-                arr[i], arr[i + 1] = arr[i + 1], arr[i]
-                sorted_flag = False
-        for i in range(0, len(arr) - 1, 2):
-            if arr[i] > arr[i + 1]:
-                arr[i], arr[i + 1] = arr[i + 1], arr[i]
-                sorted_flag = False
-    return arr`;
-
-const JAVA_SOURCE = `public class OddEvenSort {
-    public static void oddEvenSort(int[] arr) {
-        boolean sorted = false;
-        while (!sorted) {
-            sorted = true;
-            for (int i = 1; i <= arr.length - 2; i += 2) {
-                if (arr[i] > arr[i + 1]) {
-                    int t = arr[i]; arr[i] = arr[i + 1]; arr[i + 1] = t;
-                    sorted = false;
-                }
-            }
-            for (int i = 0; i <= arr.length - 2; i += 2) {
-                if (arr[i] > arr[i + 1]) {
-                    int t = arr[i]; arr[i] = arr[i + 1]; arr[i + 1] = t;
-                    sorted = false;
-                }
-            }
-        }
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/odd_even_sort.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/odd_even_sort.js?raw';
+import pythonSourceRaw from '../../../implementations/python/odd_even_sort.py?raw';
+import javaSourceRaw from '../../../implementations/java/OddEvenSort.java?raw';
 
 const CODE_LINES = Object.freeze({
   init: { c: 11, cpp: 4, javascript: 1, python: 1, java: 2 },
@@ -98,6 +29,7 @@ const CODE_LINES = Object.freeze({
 
 export const oddEvenSortAdapter = {
   id: 'odd-even-sort',
+  canonicalCPath: 'implementations/c/odd_even_sort.c',
   name: 'Odd-Even Sort',
   category: 'Sorting',
   categoryTags: [
@@ -294,5 +226,5 @@ export const oddEvenSortAdapter = {
     advantages: ['Neighbor-only communication topology, stable, adaptive O(n) best case.'],
     limitations: ['Quadratic sequential work O(n²) vs O(n log² n) Bitonic Merge/Sort networks.'],
   },
-  code: { c: C_SOURCE, cpp: CPP_SOURCE, javascript: JS_SOURCE, python: PYTHON_SOURCE, java: JAVA_SOURCE },
+  code: { c: cSourceRaw, cpp: cppSourceRaw, javascript: jsSourceRaw, python: pythonSourceRaw, java: javaSourceRaw },
 };

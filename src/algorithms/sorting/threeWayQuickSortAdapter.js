@@ -14,82 +14,10 @@ import {
   validateConfiguredSortingInput,
 } from './sortingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/quick_sort_three_way.c?raw';
-
-const C_SOURCE = cSourceRaw;
-const CPP_SOURCE = `#include <utility>
-#include <vector>
-
-void threeWayQuickSort(std::vector<int>& arr, int low, int high) {
-    if (low >= high) return;
-    int pivot = arr[low], lt = low, gt = high, i = low + 1;
-    while (i <= gt) {
-        if (arr[i] < pivot) std::swap(arr[lt++], arr[i++]);
-        else if (arr[i] > pivot) std::swap(arr[i], arr[gt--]);
-        else i++;
-    }
-    threeWayQuickSort(arr, low, lt - 1);
-    threeWayQuickSort(arr, gt + 1, high);
-}`;
-
-const JS_SOURCE = `function threeWayQuickSort(arr, low = 0, high = arr.length - 1) {
-    if (low >= high) return arr;
-    const pivot = arr[low];
-    let lt = low, gt = high, i = low + 1;
-    while (i <= gt) {
-        if (arr[i] < pivot) {
-            [arr[lt], arr[i]] = [arr[i], arr[lt]];
-            lt++; i++;
-        } else if (arr[i] > pivot) {
-            [arr[i], arr[gt]] = [arr[gt], arr[i]];
-            gt--;
-        } else {
-            i++;
-        }
-    }
-    threeWayQuickSort(arr, low, lt - 1);
-    threeWayQuickSort(arr, gt + 1, high);
-    return arr;
-}`;
-
-const PYTHON_SOURCE = `def three_way_quick_sort(arr, low=0, high=None):
-    if high is None:
-        high = len(arr) - 1
-    if low >= high:
-        return arr
-    pivot = arr[low]
-    lt, gt, i = low, high, low + 1
-    while i <= gt:
-        if arr[i] < pivot:
-            arr[lt], arr[i] = arr[i], arr[lt]
-            lt += 1; i += 1
-        elif arr[i] > pivot:
-            arr[i], arr[gt] = arr[gt], arr[i]
-            gt -= 1
-        else:
-            i += 1
-    three_way_quick_sort(arr, low, lt - 1)
-    three_way_quick_sort(arr, gt + 1, high)
-    return arr`;
-
-const JAVA_SOURCE = `public class ThreeWayQuickSort {
-    public static void sort(int[] arr, int low, int high) {
-        if (low >= high) return;
-        int pivot = arr[low], lt = low, gt = high, i = low + 1;
-        while (i <= gt) {
-            if (arr[i] < pivot) {
-                int t = arr[lt]; arr[lt] = arr[i]; arr[i] = t;
-                lt++; i++;
-            } else if (arr[i] > pivot) {
-                int t = arr[i]; arr[i] = arr[gt]; arr[gt] = t;
-                gt--;
-            } else {
-                i++;
-            }
-        }
-        sort(arr, low, lt - 1);
-        sort(arr, gt + 1, high);
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/quick_sort_three_way.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/quick_sort_three_way.js?raw';
+import pythonSourceRaw from '../../../implementations/python/quick_sort_three_way.py?raw';
+import javaSourceRaw from '../../../implementations/java/ThreeWayQuickSort.java?raw';
 
 const CODE_LINES = Object.freeze({
   init: { c: 11, cpp: 4, javascript: 1, python: 1, java: 2 },
@@ -105,6 +33,7 @@ const CODE_LINES = Object.freeze({
 
 export const threeWayQuickSortAdapter = {
   id: 'three-way-quick-sort',
+  canonicalCPath: 'implementations/c/quick_sort_three_way.c',
   name: 'Three-Way Quick Sort',
   category: 'Sorting',
   categoryTags: [
@@ -468,5 +397,5 @@ export const threeWayQuickSortAdapter = {
     advantages: ['Linear O(n) on all-equal arrays and immune to duplicate-induced quadratic slowdowns.'],
     limitations: ['Still O(n²) worst case on adversarial strictly monotonic unique sequences.'],
   },
-  code: { c: C_SOURCE, cpp: CPP_SOURCE, javascript: JS_SOURCE, python: PYTHON_SOURCE, java: JAVA_SOURCE },
+  code: { c: cSourceRaw, cpp: cppSourceRaw, javascript: jsSourceRaw, python: pythonSourceRaw, java: javaSourceRaw },
 };

@@ -18,76 +18,14 @@ import {
   makeSearchRange,
 } from './searchingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/sentinel_linear_search.c?raw';
-
-const CPP_SOURCE = `#include <vector>
-
-int sentinelLinearSearch(std::vector<int>& arr, int target) {
-    int n = static_cast<int>(arr.size());
-    if (n <= 0) return -1;
-    int last = arr[n - 1];
-    arr[n - 1] = target;
-    int i = 0;
-    while (arr[i] != target) {
-        i++;
-    }
-    arr[n - 1] = last;
-    if (i < n - 1 || arr[n - 1] == target) {
-        return i;
-    }
-    return -1;
-}`;
-
-const JS_SOURCE = `function sentinelLinearSearch(arr, target) {
-    const n = arr.length;
-    if (n === 0) return -1;
-    const last = arr[n - 1];
-    arr[n - 1] = target;
-    let i = 0;
-    while (arr[i] !== target) {
-        i++;
-    }
-    arr[n - 1] = last;
-    if (i < n - 1 || arr[n - 1] === target) {
-        return i;
-    }
-    return -1;
-}`;
-
-const PYTHON_SOURCE = `def sentinel_linear_search(arr, target):
-    n = len(arr)
-    if n == 0:
-        return -1
-    last = arr[n - 1]
-    arr[n - 1] = target
-    i = 0
-    while arr[i] != target:
-        i += 1
-    arr[n - 1] = last
-    if i < n - 1 or arr[n - 1] == target:
-        return i
-    return -1`;
-
-const JAVA_SOURCE = `public class SentinelLinearSearch {
-    public static int sentinelLinearSearch(int[] arr, int target) {
-        if (arr == null || arr.length == 0) return -1;
-        int n = arr.length;
-        int last = arr[n - 1];
-        arr[n - 1] = target;
-        int i = 0;
-        while (arr[i] != target) {
-            i++;
-        }
-        arr[n - 1] = last;
-        if (i < n - 1 || arr[n - 1] == target) {
-            return i;
-        }
-        return -1;
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/sentinel_linear_search.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/sentinel_linear_search.js?raw';
+import pythonSourceRaw from '../../../implementations/python/sentinel_linear_search.py?raw';
+import javaSourceRaw from '../../../implementations/java/SentinelLinearSearch.java?raw';
 
 const CODE_LINES = {
   init: { c: 12, cpp: 3, javascript: 1, python: 1, java: 2 },
-  writeSentinel: { c: 17, cpp: 7, javascript: 5, python: 6, java: 6 },
+  writeSentinel: { c: 16, cpp: 7, javascript: 5, python: 6, java: 6 },
   probe: { c: 20, cpp: 9, javascript: 7, python: 8, java: 8 },
   restore: { c: 24, cpp: 12, javascript: 10, python: 10, java: 11 },
   verify: { c: 25, cpp: 13, javascript: 11, python: 11, java: 12 },
@@ -106,6 +44,7 @@ const INPUT_CONSTRAINTS = {
 
 export const sentinelLinearSearchAdapter = {
   id: 'sentinel-linear-search',
+  canonicalCPath: 'implementations/c/sentinel_linear_search.c',
   name: 'Sentinel Linear Search',
   category: 'Searching',
   subCategory: 'Sequential Search (Variant of Linear Search)',
@@ -547,9 +486,9 @@ export const sentinelLinearSearchAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

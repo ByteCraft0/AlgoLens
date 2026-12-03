@@ -476,3 +476,15 @@ export function searchRegistry(query) {
 
   return results;
 }
+
+export {
+  SOURCE_LANGUAGES,
+  SUPPORTED_SOURCE_LANGUAGE_IDS,
+  REGISTERED_SOURCE_ALGORITHM_IDS,
+  SOURCE_REGISTRY,
+  getSourceEntry,
+  getAlgorithmSourceEntries,
+  getAllSourceEntries,
+  loadNativeSource,
+  getSourceRegistrySummary,
+} from './sourceRegistry.js';

@@ -44,19 +44,19 @@ export function MatrixVisualizer({ state = [], matrixMeta = null }) {
 
         <div className="flex items-center space-x-2 text-[11px]">
           {direction === 'left' && (
-            <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 light:text-amber-800 border border-amber-500/30">
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>col-- (Col Eliminated)</span>
             </span>
           )}
           {direction === 'down' && (
-            <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+            <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 light:text-cyan-800 border border-cyan-500/30">
               <ArrowDown className="w-3.5 h-3.5" />
               <span>row++ (Row Eliminated)</span>
             </span>
           )}
           {direction === 'found' && foundCoord && (
-            <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 light:text-emerald-800 border border-emerald-500/30">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>
                 Found ({foundCoord.row}, {foundCoord.col})
@@ -102,13 +102,13 @@ export function MatrixVisualizer({ state = [], matrixMeta = null }) {
                     'bg-[#1C2128] dark:bg-[#1C2128] light:bg-white border-[#30363D] text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]';
                   if (isFound) {
                     cellClass =
-                      'bg-emerald-500/25 border-emerald-400 text-emerald-300 ring-2 ring-emerald-400/60 font-bold';
+                      'bg-emerald-500/25 light:bg-emerald-100 border-emerald-400 light:border-emerald-600 text-emerald-300 light:text-emerald-900 ring-2 ring-emerald-400/60 font-bold';
                   } else if (isActive) {
                     cellClass =
-                      'bg-amber-400/25 border-amber-400 text-amber-200 ring-2 ring-amber-400/60 font-bold';
+                      'bg-amber-400/25 light:bg-amber-100 border-amber-400 light:border-amber-600 text-amber-200 light:text-amber-900 ring-2 ring-amber-400/60 font-bold';
                   } else if (isElim) {
                     cellClass =
-                      'bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#E1E4E8]/60 border-[#30363D]/40 text-[#8B949E]/45 opacity-55';
+                      'bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#E1E4E8]/60 border-[#30363D]/40 light:border-[#D0D7DE] text-[#8B949E]/45 opacity-55';
                   } else {
                     cellClass =
                       'bg-blue-500/10 border-blue-500/35 text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]';
@@ -122,9 +122,9 @@ export function MatrixVisualizer({ state = [], matrixMeta = null }) {
                       >
                         <span>{val}</span>
                         {isFound ? (
-                          <span className="text-[9px] leading-none text-emerald-300">✓</span>
+                          <span className="text-[9px] leading-none text-emerald-300 light:text-emerald-800">✓</span>
                         ) : isActive ? (
-                          <span className="text-[9px] leading-none text-amber-300">?</span>
+                          <span className="text-[9px] leading-none text-amber-300 light:text-amber-800">?</span>
                         ) : isElim ? (
                           <span className="text-[9px] leading-none opacity-60">×</span>
                         ) : null}
@@ -153,7 +153,7 @@ export function MatrixVisualizer({ state = [], matrixMeta = null }) {
           <span>Confirmed Match (✓)</span>
         </span>
         <span className="inline-flex items-center space-x-1.5">
-          <span className="w-3 h-3 rounded-sm bg-[#0D1117] border border-[#30363D] opacity-55 inline-block" />
+          <span className="w-3 h-3 rounded-sm bg-[#0D1117] light:bg-[#E1E4E8] border border-[#30363D] light:border-[#D0D7DE] opacity-55 inline-block" />
           <span>Eliminated Row/Col (×)</span>
         </span>
       </div>

@@ -13,134 +13,13 @@ import {
   validateConfiguredSortingInput,
 } from './sortingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/bucket_sort.c?raw';
-
-const C_SOURCE = cSourceRaw;
-
-const CPP_SOURCE = `#include <algorithm>
-#include <vector>
-
-void bucketSort(std::vector<int>& arr, int bucketCount = 5) {
-    int n = static_cast<int>(arr.size());
-    if (n <= 1) return;
-    int minVal = *std::min_element(arr.begin(), arr.end());
-    int maxVal = *std::max_element(arr.begin(), arr.end());
-    if (minVal == maxVal) return;
-
-    std::vector<std::vector<int>> buckets(bucketCount);
-    long long span = static_cast<long long>(maxVal) - minVal;
-    for (int x : arr) {
-        int b = static_cast<int>(((static_cast<long long>(x) - minVal) * (bucketCount - 1)) / span);
-        buckets[b].push_back(x);
-    }
-
-    int k = 0;
-    for (auto& bucket : buckets) {
-        for (size_t i = 1; i < bucket.size(); i++) {
-            int key = bucket[i], j = static_cast<int>(i) - 1;
-            while (j >= 0 && bucket[j] > key) {
-                bucket[j + 1] = bucket[j];
-                j--;
-            }
-            bucket[j + 1] = key;
-        }
-        for (int v : bucket) arr[k++] = v;
-    }
-}`;
-
-const JS_SOURCE = `function bucketSort(arr, bucketCount = 5) {
-    if (arr.length <= 1) return arr;
-    const minVal = Math.min(...arr);
-    const maxVal = Math.max(...arr);
-    if (minVal === maxVal) return arr;
-
-    const buckets = Array.from({ length: bucketCount }, () => []);
-    const span = maxVal - minVal;
-    for (const x of arr) {
-        const b = Math.floor(((x - minVal) * (bucketCount - 1)) / span);
-        buckets[b].push(x);
-    }
-
-    let k = 0;
-    for (const bucket of buckets) {
-        for (let i = 1; i < bucket.length; i++) {
-            const key = bucket[i];
-            let j = i - 1;
-            while (j >= 0 && bucket[j] > key) {
-                bucket[j + 1] = bucket[j];
-                j--;
-            }
-            bucket[j + 1] = key;
-        }
-        for (const v of bucket) arr[k++] = v;
-    }
-    return arr;
-}`;
-
-const PYTHON_SOURCE = `def bucket_sort(arr, bucket_count=5):
-    if len(arr) <= 1:
-        return arr
-    min_val, max_val = min(arr), max(arr)
-    if min_val == max_val:
-        return arr
-
-    buckets = [[] for _ in range(bucket_count)]
-    span = max_val - min_val
-    for x in arr:
-        b = ((x - min_val) * (bucket_count - 1)) // span
-        buckets[b].append(x)
-
-    k = 0
-    for bucket in buckets:
-        for i in range(1, len(bucket)):
-            key = bucket[i]
-            j = i - 1
-            while j >= 0 and bucket[j] > key:
-                bucket[j + 1] = bucket[j]
-                j -= 1
-            bucket[j + 1] = key
-        for v in bucket:
-            arr[k] = v
-            k += 1
-    return arr`;
-
-const JAVA_SOURCE = `import java.util.ArrayList;
-import java.util.List;
-
-public class BucketSort {
-    public static void bucketSort(int[] arr, int bucketCount) {
-        if (arr.length <= 1) return;
-        int minVal = arr[0], maxVal = arr[0];
-        for (int v : arr) {
-            if (v < minVal) minVal = v;
-            if (v > maxVal) maxVal = v;
-        }
-        if (minVal == maxVal) return;
-
-        List<List<Integer>> buckets = new ArrayList<>();
-        for (int b = 0; b < bucketCount; b++) buckets.add(new ArrayList<>());
-        long span = (long) maxVal - minVal;
-        for (int v : arr) {
-            int b = (int) (((long) (v - minVal) * (bucketCount - 1)) / span);
-            buckets.get(b).add(v);
-        }
-
-        int k = 0;
-        for (List<Integer> bucket : buckets) {
-            for (int i = 1; i < bucket.size(); i++) {
-                int key = bucket.get(i), j = i - 1;
-                while (j >= 0 && bucket.get(j) > key) {
-                    bucket.set(j + 1, bucket.get(j));
-                    j--;
-                }
-                bucket.set(j + 1, key);
-            }
-            for (int v : bucket) arr[k++] = v;
-        }
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/bucket_sort.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/bucket_sort.js?raw';
+import pythonSourceRaw from '../../../implementations/python/bucket_sort.py?raw';
+import javaSourceRaw from '../../../implementations/java/BucketSort.java?raw';
 
 const CODE_LINES = Object.freeze({
-  init: { c: 17, cpp: 4, javascript: 1, python: 1, java: 5 },
+  init: { c: 18, cpp: 4, javascript: 1, python: 1, java: 5 },
   scatter: { c: 51, cpp: 13, javascript: 9, python: 10, java: 17 },
   sortBucket: { c: 6, cpp: 20, javascript: 16, python: 16, java: 24 },
   collect: { c: 60, cpp: 27, javascript: 25, python: 23, java: 31 },
@@ -149,6 +28,7 @@ const CODE_LINES = Object.freeze({
 
 export const bucketSortAdapter = {
   id: 'bucket-sort',
+  canonicalCPath: 'implementations/c/bucket_sort.c',
   name: 'Bucket Sort',
   category: 'Sorting',
   categoryTags: [
@@ -450,10 +330,10 @@ export const bucketSortAdapter = {
   },
 
   code: {
-    c: C_SOURCE,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    c: cSourceRaw,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

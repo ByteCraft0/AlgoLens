@@ -17,154 +17,15 @@ import {
   makeSearchRange,
 } from './searchingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/fibonacci_search.c?raw';
-
-const CPP_SOURCE = `#include <algorithm>
-#include <vector>
-
-int fibonacciSearch(const std::vector<int>& arr, int target) {
-    int n = static_cast<int>(arr.size());
-    if (n <= 0) return -1;
-
-    int fibM2 = 0;
-    int fibM1 = 1;
-    int fibM = fibM2 + fibM1;
-    while (fibM < n) {
-        fibM2 = fibM1;
-        fibM1 = fibM;
-        fibM = fibM2 + fibM1;
-    }
-
-    int offset = -1;
-    while (fibM > 1) {
-        int i = std::min(offset + fibM2, n - 1);
-        if (arr[i] < target) {
-            fibM = fibM1;
-            fibM1 = fibM2;
-            fibM2 = fibM - fibM1;
-            offset = i;
-        } else if (arr[i] > target) {
-            fibM = fibM2;
-            fibM1 = fibM1 - fibM2;
-            fibM2 = fibM - fibM1;
-        } else {
-            return i;
-        }
-    }
-
-    if (fibM1 > 0 && offset + 1 < n && arr[offset + 1] == target) {
-        return offset + 1;
-    }
-    return -1;
-}`;
-
-const JS_SOURCE = `function fibonacciSearch(arr, target) {
-    const n = arr.length;
-    if (n === 0) return -1;
-
-    let fibM2 = 0;
-    let fibM1 = 1;
-    let fibM = fibM2 + fibM1;
-    while (fibM < n) {
-        fibM2 = fibM1;
-        fibM1 = fibM;
-        fibM = fibM2 + fibM1;
-    }
-
-    let offset = -1;
-    while (fibM > 1) {
-        const i = Math.min(offset + fibM2, n - 1);
-        if (arr[i] < target) {
-            fibM = fibM1;
-            fibM1 = fibM2;
-            fibM2 = fibM - fibM1;
-            offset = i;
-        } else if (arr[i] > target) {
-            fibM = fibM2;
-            fibM1 = fibM1 - fibM2;
-            fibM2 = fibM - fibM1;
-        } else {
-            return i;
-        }
-    }
-
-    if (fibM1 > 0 && offset + 1 < n && arr[offset + 1] === target) {
-        return offset + 1;
-    }
-    return -1;
-}`;
-
-const PYTHON_SOURCE = `def fibonacci_search(arr, target):
-    n = len(arr)
-    if n == 0:
-        return -1
-
-    fib_m2, fib_m1 = 0, 1
-    fib_m = fib_m2 + fib_m1
-    while fib_m < n:
-        fib_m2, fib_m1 = fib_m1, fib_m
-        fib_m = fib_m2 + fib_m1
-
-    offset = -1
-    while fib_m > 1:
-        i = min(offset + fib_m2, n - 1)
-        if arr[i] < target:
-            fib_m = fib_m1
-            fib_m1 = fib_m2
-            fib_m2 = fib_m - fib_m1
-            offset = i
-        elif arr[i] > target:
-            fib_m = fib_m2
-            fib_m1 = fib_m1 - fib_m2
-            fib_m2 = fib_m - fib_m1
-        else:
-            return i
-
-    if fib_m1 and offset + 1 < n and arr[offset + 1] == target:
-        return offset + 1
-    return -1`;
-
-const JAVA_SOURCE = `public class FibonacciSearch {
-    public static int fibonacciSearch(int[] arr, int target) {
-        if (arr == null || arr.length == 0) return -1;
-        int n = arr.length;
-
-        int fibM2 = 0;
-        int fibM1 = 1;
-        int fibM = fibM2 + fibM1;
-        while (fibM < n) {
-            fibM2 = fibM1;
-            fibM1 = fibM;
-            fibM = fibM2 + fibM1;
-        }
-
-        int offset = -1;
-        while (fibM > 1) {
-            int i = Math.min(offset + fibM2, n - 1);
-            if (arr[i] < target) {
-                fibM = fibM1;
-                fibM1 = fibM2;
-                fibM2 = fibM - fibM1;
-                offset = i;
-            } else if (arr[i] > target) {
-                fibM = fibM2;
-                fibM1 = fibM1 - fibM2;
-                fibM2 = fibM - fibM1;
-            } else {
-                return i;
-            }
-        }
-
-        if (fibM1 > 0 && offset + 1 < n && arr[offset + 1] == target) {
-            return offset + 1;
-        }
-        return -1;
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/fibonacci_search.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/fibonacci_search.js?raw';
+import pythonSourceRaw from '../../../implementations/python/fibonacci_search.py?raw';
+import javaSourceRaw from '../../../implementations/java/FibonacciSearch.java?raw';
 
 const CODE_LINES = {
   init: { c: 15, cpp: 8, javascript: 5, python: 6, java: 6 },
   probe: { c: 26, cpp: 19, javascript: 16, python: 14, java: 17 },
-  shiftRight: { c: 29, cpp: 21, javascript: 18, python: 16, java: 19 },
+  shiftRight: { c: 30, cpp: 21, javascript: 18, python: 16, java: 19 },
   shiftLeft: { c: 34, cpp: 26, javascript: 23, python: 21, java: 24 },
   found: { c: 38, cpp: 30, javascript: 27, python: 25, java: 28 },
   postCheck: { c: 42, cpp: 34, javascript: 31, python: 27, java: 32 },
@@ -181,6 +42,7 @@ const INPUT_CONSTRAINTS = {
 
 export const fibonacciSearchAdapter = {
   id: 'fibonacci-search',
+  canonicalCPath: 'implementations/c/fibonacci_search.c',
   name: 'Fibonacci Search',
   category: 'Searching',
   subCategory: 'Range & Interval Search',
@@ -686,9 +548,9 @@ export const fibonacciSearchAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

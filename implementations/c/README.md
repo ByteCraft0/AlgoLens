@@ -93,3 +93,9 @@ All 20 canonical searching C99 files (`linear_search.c`, `sentinel_linear_search
 ## Phase 02.2 Two-Pointer Implementations (`v1.2.0`)
 
 All 14 canonical Two-Pointer C99 files (`pair_with_target_sum.c`, `container_with_most_water.c`, `trapping_rain_water.c`, `reverse_array.c`, `sorted_squares.c`, `remove_duplicates_sorted_array.c`, `remove_element.c`, `move_zeroes.c`, `merge_two_sorted_arrays.c`, `intersection_sorted_arrays.c`, `three_sum.c`, `four_sum.c`, `dutch_national_flag.c`, and `partition_array.c`) were AI-authored for the Phase 02.2 Complete Two-Pointer Curriculum while preserving all 45 pre-existing sorting and searching `.c` files unchanged (SHA-256 verified). All 59 C99 files compile cleanly under `gcc -std=c99 -Wall -Wextra -Werror -pedantic` (`-lm` for math-dependent searches) and are verified by `node scripts/verify-algorithms.mjs`.
+
+---
+
+## Phase 02.2.1 Native Multilingual Architecture (`v1.2.1`)
+
+All 59 canonical C99 files in `implementations/c/` remain **byte-for-byte unchanged** (verified via SHA-256 checksums in `scripts/verify-algorithms.mjs`). Standalone native sibling implementations now live alongside `implementations/c/` under `implementations/cpp/`, `implementations/python/`, `implementations/java/`, and `implementations/javascript/` (see [implementations/README.md](../README.md)).

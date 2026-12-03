@@ -15,81 +15,10 @@ import {
   makeCodeLines,
 } from './twoPointerAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/intersection_sorted_arrays.c?raw';
-
-const CPP_SOURCE = `#include <cstddef>
-#include <vector>
-
-std::vector<int> intersectionSortedArrays(const std::vector<int>& a, const std::vector<int>& b) {
-    std::vector<int> out;
-    std::size_t i = 0, j = 0;
-    while (i < a.size() && j < b.size()) {
-        if (a[i] < b[j]) {
-            i++;
-        } else if (a[i] > b[j]) {
-            j++;
-        } else {
-            out.push_back(a[i]);
-            i++;
-            j++;
-        }
-    }
-    return out;
-}`;
-
-const JS_SOURCE = `function intersectionSortedArrays(a, b) {
-    const out = [];
-    let i = 0;
-    let j = 0;
-    while (i < a.length && j < b.length) {
-        if (a[i] < b[j]) {
-            i++;
-        } else if (a[i] > b[j]) {
-            j++;
-        } else {
-            out.push(a[i]);
-            i++;
-            j++;
-        }
-    }
-    return out;
-}`;
-
-const PYTHON_SOURCE = `def intersection_sorted_arrays(a, b):
-    out = []
-    i, j = 0, 0
-    while i < len(a) and j < len(b):
-        if a[i] < b[j]:
-            i += 1
-        elif a[i] > b[j]:
-            j += 1
-        else:
-            out.append(a[i])
-            i += 1
-            j += 1
-    return out`;
-
-const JAVA_SOURCE = `import java.util.ArrayList;
-import java.util.List;
-
-public class IntersectionSortedArrays {
-    public static int[] intersectionSortedArrays(int[] a, int[] b) {
-        if (a == null || b == null) return new int[0];
-        List<Integer> list = new ArrayList<>();
-        int i = 0, j = 0;
-        while (i < a.length && j < b.length) {
-            if (a[i] < b[j]) {
-                i++;
-            } else if (a[i] > b[j]) {
-                j++;
-            } else {
-                list.add(a[i]);
-                i++;
-                j++;
-            }
-        }
-        return list.stream().mapToInt(Integer::intValue).toArray();
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/intersection_sorted_arrays.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/intersection_sorted_arrays.js?raw';
+import pythonSourceRaw from '../../../implementations/python/intersection_sorted_arrays.py?raw';
+import javaSourceRaw from '../../../implementations/java/IntersectionSortedArrays.java?raw';
 
 const CODE_LINES = {
   init: makeCodeLines(15, 6, 3, 3, 8),
@@ -387,9 +316,9 @@ export const intersectionSortedArraysAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

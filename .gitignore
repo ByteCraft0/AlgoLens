@@ -29,3 +29,11 @@ coverage/
 *.sln
 *.sw?
 Thumbs.db
+
+# Native compiler & bytecode artifacts
+__pycache__/
+*.py[cod]
+*.class
+*.o
+*.obj
+*.exe

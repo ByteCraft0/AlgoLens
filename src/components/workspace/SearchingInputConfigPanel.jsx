@@ -284,7 +284,7 @@ export function SearchingInputConfigPanel({
                     value={matrixRows}
                     onChange={(e) => setMatrixRows(Number(e.target.value))}
                     disabled={disabled}
-                    className="w-12 bg-[#0D1117] border border-[#30363D] rounded px-1.5 py-0.5 text-[#E6EDF3]"
+                    className="w-12 bg-[#0D1117] light:bg-white border border-[#30363D] light:border-[#D0D7DE] rounded px-1.5 py-0.5 text-[#E6EDF3] light:text-[#1F2328]"
                   />
                 </label>
                 <label className="flex items-center space-x-1">
@@ -296,7 +296,7 @@ export function SearchingInputConfigPanel({
                     value={matrixCols}
                     onChange={(e) => setMatrixCols(Number(e.target.value))}
                     disabled={disabled}
-                    className="w-12 bg-[#0D1117] border border-[#30363D] rounded px-1.5 py-0.5 text-[#E6EDF3]"
+                    className="w-12 bg-[#0D1117] light:bg-white border border-[#30363D] light:border-[#D0D7DE] rounded px-1.5 py-0.5 text-[#E6EDF3] light:text-[#1F2328]"
                   />
                 </label>
               </>
@@ -310,7 +310,7 @@ export function SearchingInputConfigPanel({
                   value={genSize}
                   onChange={(e) => setGenSize(Number(e.target.value))}
                   disabled={disabled}
-                  className="w-14 bg-[#0D1117] border border-[#30363D] rounded px-1.5 py-0.5 text-[#E6EDF3]"
+                  className="w-14 bg-[#0D1117] light:bg-white border border-[#30363D] light:border-[#D0D7DE] rounded px-1.5 py-0.5 text-[#E6EDF3] light:text-[#1F2328]"
                 />
               </label>
             )}
@@ -322,7 +322,7 @@ export function SearchingInputConfigPanel({
                 value={genSeed}
                 onChange={(e) => setGenSeed(Number(e.target.value))}
                 disabled={disabled}
-                className="w-16 bg-[#0D1117] border border-[#30363D] rounded px-1.5 py-0.5 text-[#E6EDF3]"
+                className="w-16 bg-[#0D1117] light:bg-white border border-[#30363D] light:border-[#D0D7DE] rounded px-1.5 py-0.5 text-[#E6EDF3] light:text-[#1F2328]"
               />
             </label>
 
@@ -336,7 +336,7 @@ export function SearchingInputConfigPanel({
                   value={rotationAmount}
                   onChange={(e) => setRotationAmount(Number(e.target.value))}
                   disabled={disabled}
-                  className="w-14 bg-[#0D1117] border border-[#30363D] rounded px-1.5 py-0.5 text-[#E6EDF3]"
+                  className="w-14 bg-[#0D1117] light:bg-white border border-[#30363D] light:border-[#D0D7DE] rounded px-1.5 py-0.5 text-[#E6EDF3] light:text-[#1F2328]"
                 />
               </label>
             )}
@@ -352,7 +352,7 @@ export function SearchingInputConfigPanel({
                   value={blockSize}
                   onChange={(e) => setBlockSize(e.target.value)}
                   disabled={disabled}
-                  className="w-16 bg-[#0D1117] border border-[#30363D] rounded px-1.5 py-0.5 text-[#E6EDF3]"
+                  className="w-16 bg-[#0D1117] light:bg-white border border-[#30363D] light:border-[#D0D7DE] rounded px-1.5 py-0.5 text-[#E6EDF3] light:text-[#1F2328]"
                 />
               </label>
             )}
@@ -367,7 +367,7 @@ export function SearchingInputConfigPanel({
                   value={startHint}
                   onChange={(e) => setStartHint(e.target.value)}
                   disabled={disabled}
-                  className="w-14 bg-[#0D1117] border border-[#30363D] rounded px-1.5 py-0.5 text-[#E6EDF3]"
+                  className="w-14 bg-[#0D1117] light:bg-white border border-[#30363D] light:border-[#D0D7DE] rounded px-1.5 py-0.5 text-[#E6EDF3] light:text-[#1F2328]"
                 />
               </label>
             )}
@@ -376,7 +376,7 @@ export function SearchingInputConfigPanel({
               type="button"
               onClick={handleSeededGenerate}
               disabled={disabled}
-              className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-[#0D1117] border border-[#30363D] text-indigo-300 hover:border-indigo-500/50 transition-colors"
+              className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-[#0D1117] light:bg-white border border-[#30363D] light:border-[#D0D7DE] text-indigo-300 light:text-indigo-700 hover:border-indigo-500/50 transition-colors"
             >
               <Shuffle className="w-3 h-3" />
               <span>Generate Valid Input</span>

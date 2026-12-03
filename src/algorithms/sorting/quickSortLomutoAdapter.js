@@ -17,140 +17,10 @@ import {
   clonePartitionState,
 } from '../../engine/recursionUtils.js';
 import cSourceRaw from '../../../implementations/c/quick_sort_lomuto.c?raw';
-
-/**
- * Raw C reference implementation loaded verbatim from implementations/c/quick_sort_lomuto.c
- */
-const C_SOURCE = cSourceRaw;
-
-const CPP_SOURCE = `#include <iostream>
-#include <vector>
-
-void swap(int& a, int& b) {
-    int temp = a;
-    a = b;
-    b = temp;
-}
-
-int partition(std::vector<int>& arr, int low, int high) {
-    int pivot = arr[high]; // Canonical ascending (<=); descending uses >=
-    int i = low - 1;
-
-    for (int j = low; j < high; j++) {
-        if (arr[j] <= pivot) {
-            i++;
-            swap(arr[i], arr[j]);
-        }
-    }
-    swap(arr[i + 1], arr[high]);
-    return i + 1;
-}
-
-void quickSort(std::vector<int>& arr, int low, int high) {
-    if (low < high) {
-        int pi = partition(arr, low, high);
-
-        quickSort(arr, low, pi - 1);
-        quickSort(arr, pi + 1, high);
-    }
-}
-
-int main() {
-    std::vector<int> arr = {38, 27, 43, 3, 9, 82, 10};
-    quickSort(arr, 0, static_cast<int>(arr.size()) - 1);
-    return 0;
-}`;
-
-const JS_SOURCE = `function swap(arr, i, j) {
-    const temp = arr[i];
-    arr[i] = arr[j];
-    arr[j] = temp;
-}
-
-function partition(arr, low, high) {
-    const pivot = arr[high]; // Canonical ascending (<=); descending uses >=
-    let i = low - 1;
-
-    for (let j = low; j < high; j++) {
-        if (arr[j] <= pivot) {
-            i++;
-            swap(arr, i, j);
-        }
-    }
-    swap(arr, i + 1, high);
-    return i + 1;
-}
-
-function quickSort(arr, low, high) {
-    if (low < high) {
-        const pi = partition(arr, low, high);
-
-        quickSort(arr, low, pi - 1);
-        quickSort(arr, pi + 1, high);
-    }
-}
-
-const arr = [38, 27, 43, 3, 9, 82, 10];
-quickSort(arr, 0, arr.length - 1);`;
-
-const PYTHON_SOURCE = `def partition(arr, low, high):
-    pivot = arr[high]  # Canonical ascending (<=); descending uses >=
-    i = low - 1
-
-    for j in range(low, high):
-        if arr[j] <= pivot:
-            i += 1
-            arr[i], arr[j] = arr[j], arr[i]
-
-    arr[i + 1], arr[high] = arr[high], arr[i + 1]
-    return i + 1
-
-def quick_sort(arr, low, high):
-    if low < high:
-        pi = partition(arr, low, high)
-
-        quick_sort(arr, low, pi - 1)
-        quick_sort(arr, pi + 1, high)
-
-if __name__ == "__main__":
-    arr = [38, 27, 43, 3, 9, 82, 10]
-    quick_sort(arr, 0, len(arr) - 1)`;
-
-const JAVA_SOURCE = `public class QuickSortLomuto {
-    public static void swap(int[] arr, int i, int j) {
-        int temp = arr[i];
-        arr[i] = arr[j];
-        arr[j] = temp;
-    }
-
-    public static int partition(int[] arr, int low, int high) {
-        int pivot = arr[high]; // Canonical ascending (<=); descending uses >=
-        int i = low - 1;
-
-        for (int j = low; j < high; j++) {
-            if (arr[j] <= pivot) {
-                i++;
-                swap(arr, i, j);
-            }
-        }
-        swap(arr, i + 1, high);
-        return i + 1;
-    }
-
-    public static void quickSort(int[] arr, int low, int high) {
-        if (low < high) {
-            int pi = partition(arr, low, high);
-
-            quickSort(arr, low, pi - 1);
-            quickSort(arr, pi + 1, high);
-        }
-    }
-
-    public static void main(String[] args) {
-        int[] arr = {38, 27, 43, 3, 9, 82, 10};
-        quickSort(arr, 0, arr.length - 1);
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/quick_sort_lomuto.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/quick_sort_lomuto.js?raw';
+import pythonSourceRaw from '../../../implementations/python/quick_sort_lomuto.py?raw';
+import javaSourceRaw from '../../../implementations/java/QuickSortLomuto.java?raw';
 
 const CODE_LINES = {
   init: { c: 46, cpp: 34, javascript: 30, python: 21, java: 32 },
@@ -257,6 +127,7 @@ export function sortWithIdentityTags(items, order = 'asc') {
 
 export const quickSortLomutoAdapter = {
   id: 'quick-sort-lomuto',
+  canonicalCPath: 'implementations/c/quick_sort_lomuto.c',
   name: 'Quick Sort (Lomuto Partition)',
   category: 'Sorting',
   subCategory: 'Divide & Conquer Sorts',
@@ -1219,10 +1090,10 @@ PARTITION(A, low, high)
   },
 
   code: {
-    c: C_SOURCE,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    c: cSourceRaw,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

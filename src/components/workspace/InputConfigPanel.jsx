@@ -245,7 +245,7 @@ export function InputConfigPanel({
                   value={gapSequence}
                   onChange={(e) => setGapSequence(e.target.value)}
                   disabled={disabled}
-                  className="bg-[#0D1117] border border-[#30363D] rounded px-1.5 py-0.5 text-[#E6EDF3]"
+                  className="bg-[#0D1117] light:bg-white border border-[#30363D] light:border-[#D0D7DE] rounded px-1.5 py-0.5 text-[#E6EDF3] light:text-[#1F2328]"
                 >
                   {(inputConstraints.gapSequences || ['shell', 'hibbard', 'knuth']).map((seq) => (
                     <option key={seq} value={seq}>
@@ -262,7 +262,7 @@ export function InputConfigPanel({
                   value={radixBase}
                   onChange={(e) => setRadixBase(Number(e.target.value))}
                   disabled={disabled}
-                  className="bg-[#0D1117] border border-[#30363D] rounded px-1.5 py-0.5 text-[#E6EDF3]"
+                  className="bg-[#0D1117] light:bg-white border border-[#30363D] light:border-[#D0D7DE] rounded px-1.5 py-0.5 text-[#E6EDF3] light:text-[#1F2328]"
                 >
                   {(inputConstraints.radixBases || [2, 8, 10, 16]).map((b) => (
                     <option key={b} value={b}>
@@ -282,7 +282,7 @@ export function InputConfigPanel({
                   value={bucketCount}
                   onChange={(e) => setBucketCount(Number(e.target.value))}
                   disabled={disabled}
-                  className="w-14 bg-[#0D1117] border border-[#30363D] rounded px-1.5 py-0.5 text-[#E6EDF3]"
+                  className="w-14 bg-[#0D1117] light:bg-white border border-[#30363D] light:border-[#D0D7DE] rounded px-1.5 py-0.5 text-[#E6EDF3] light:text-[#1F2328]"
                 />
               </label>
             )}
@@ -294,7 +294,7 @@ export function InputConfigPanel({
                   value={randomSeed}
                   onChange={(e) => setRandomSeed(Number(e.target.value))}
                   disabled={disabled}
-                  className="w-16 bg-[#0D1117] border border-[#30363D] rounded px-1.5 py-0.5 text-[#E6EDF3]"
+                  className="w-16 bg-[#0D1117] light:bg-white border border-[#30363D] light:border-[#D0D7DE] rounded px-1.5 py-0.5 text-[#E6EDF3] light:text-[#1F2328]"
                 />
               </label>
             )}

@@ -14,72 +14,10 @@ import {
   validateConfiguredSortingInput,
 } from './sortingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/shell_sort.c?raw';
-
-const C_SOURCE = cSourceRaw;
-
-const CPP_SOURCE = `#include <vector>
-
-void shellSort(std::vector<int>& arr) {
-    int n = static_cast<int>(arr.size());
-    for (int gap = n / 2; gap > 0; gap /= 2) {
-        for (int i = gap; i < n; i++) {
-            int key = arr[i];
-            int j = i;
-            while (j >= gap && arr[j - gap] > key) {
-                arr[j] = arr[j - gap];
-                j -= gap;
-            }
-            arr[j] = key;
-        }
-    }
-}`;
-
-const JS_SOURCE = `function shellSort(arr) {
-    const n = arr.length;
-    for (let gap = Math.floor(n / 2); gap > 0; gap = Math.floor(gap / 2)) {
-        for (let i = gap; i < n; i++) {
-            const key = arr[i];
-            let j = i;
-            while (j >= gap && arr[j - gap] > key) {
-                arr[j] = arr[j - gap];
-                j -= gap;
-            }
-            arr[j] = key;
-        }
-    }
-    return arr;
-}`;
-
-const PYTHON_SOURCE = `def shell_sort(arr):
-    n = len(arr)
-    gap = n // 2
-    while gap > 0:
-        for i in range(gap, n):
-            key = arr[i]
-            j = i
-            while j >= gap and arr[j - gap] > key:
-                arr[j] = arr[j - gap]
-                j -= gap
-            arr[j] = key
-        gap //= 2
-    return arr`;
-
-const JAVA_SOURCE = `public class ShellSort {
-    public static void shellSort(int[] arr) {
-        int n = arr.length;
-        for (int gap = n / 2; gap > 0; gap /= 2) {
-            for (int i = gap; i < n; i++) {
-                int key = arr[i];
-                int j = i;
-                while (j >= gap && arr[j - gap] > key) {
-                    arr[j] = arr[j - gap];
-                    j -= gap;
-                }
-                arr[j] = key;
-            }
-        }
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/shell_sort.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/shell_sort.js?raw';
+import pythonSourceRaw from '../../../implementations/python/shell_sort.py?raw';
+import javaSourceRaw from '../../../implementations/java/ShellSort.java?raw';
 
 const CODE_LINES = Object.freeze({
   init: { c: 5, cpp: 3, javascript: 1, python: 1, java: 2 },
@@ -105,6 +43,7 @@ function buildGapGroupsForIndex(n, gap, targetIdx) {
 
 export const shellSortAdapter = {
   id: 'shell-sort',
+  canonicalCPath: 'implementations/c/shell_sort.c',
   name: 'Shell Sort',
   category: 'Sorting',
   categoryTags: [
@@ -451,10 +390,10 @@ export const shellSortAdapter = {
   },
 
   code: {
-    c: C_SOURCE,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    c: cSourceRaw,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

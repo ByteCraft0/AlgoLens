@@ -16,87 +16,10 @@ import {
   makeSearchRange,
 } from './searchingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/nearly_sorted_array_search.c?raw';
-
-const CPP_SOURCE = `#include <vector>
-
-int nearlySortedArraySearch(const std::vector<int>& arr, int target) {
-    int low = 0;
-    int high = static_cast<int>(arr.size()) - 1;
-
-    while (low <= high) {
-        int mid = low + (high - low) / 2;
-        if (arr[mid] == target) return mid;
-        if (mid - 1 >= low && arr[mid - 1] == target) return mid - 1;
-        if (mid + 1 <= high && arr[mid + 1] == target) return mid + 1;
-
-        if (arr[mid] > target) {
-            high = mid - 2;
-        } else {
-            low = mid + 2;
-        }
-    }
-    return -1;
-}`;
-
-const JS_SOURCE = `function nearlySortedArraySearch(arr, target) {
-    let low = 0;
-    let high = arr.length - 1;
-
-    while (low <= high) {
-        const mid = low + Math.floor((high - low) / 2);
-        if (arr[mid] === target) return mid;
-        if (mid - 1 >= low && arr[mid - 1] === target) return mid - 1;
-        if (mid + 1 <= high && arr[mid + 1] === target) return mid + 1;
-
-        if (arr[mid] > target) {
-            high = mid - 2;
-        } else {
-            low = mid + 2;
-        }
-    }
-    return -1;
-}`;
-
-const PYTHON_SOURCE = `def nearly_sorted_array_search(arr, target):
-    low = 0
-    high = len(arr) - 1
-
-    while low <= high:
-        mid = low + (high - low) // 2
-        if arr[mid] == target:
-            return mid
-        if mid - 1 >= low and arr[mid - 1] == target:
-            return mid - 1
-        if mid + 1 <= high and arr[mid + 1] == target:
-            return mid + 1
-
-        if arr[mid] > target:
-            high = mid - 2
-        else:
-            low = mid + 2
-    return -1`;
-
-const JAVA_SOURCE = `public class NearlySortedArraySearch {
-    public static int nearlySortedArraySearch(int[] arr, int target) {
-        if (arr == null) return -1;
-        int low = 0;
-        int high = arr.length - 1;
-
-        while (low <= high) {
-            int mid = low + (high - low) / 2;
-            if (arr[mid] == target) return mid;
-            if (mid - 1 >= low && arr[mid - 1] == target) return mid - 1;
-            if (mid + 1 <= high && arr[mid + 1] == target) return mid + 1;
-
-            if (arr[mid] > target) {
-                high = mid - 2;
-            } else {
-                low = mid + 2;
-            }
-        }
-        return -1;
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/nearly_sorted_array_search.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/nearly_sorted_array_search.js?raw';
+import pythonSourceRaw from '../../../implementations/python/nearly_sorted_array_search.py?raw';
+import javaSourceRaw from '../../../implementations/java/NearlySortedArraySearch.java?raw';
 
 const CODE_LINES = {
   init: { c: 13, cpp: 4, javascript: 2, python: 2, java: 4 },
@@ -119,6 +42,7 @@ const INPUT_CONSTRAINTS = {
 
 export const nearlySortedArraySearchAdapter = {
   id: 'nearly-sorted-array-search',
+  canonicalCPath: 'implementations/c/nearly_sorted_array_search.c',
   name: 'Search in Nearly Sorted Array',
   category: 'Searching',
   subCategory: 'Modified-Array Search (Variant of Binary Search)',
@@ -628,9 +552,9 @@ export const nearlySortedArraySearchAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

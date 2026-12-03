@@ -15,111 +15,10 @@ import {
   makeCodeLines,
 } from './twoPointerAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/trapping_rain_water.c?raw';
-
-const CPP_SOURCE = `#include <vector>
-
-long long trappingRainWater(const std::vector<int>& height) {
-    if (height.size() < 3) return 0LL;
-    int left = 0;
-    int right = static_cast<int>(height.size()) - 1;
-    long long leftMax = 0LL;
-    long long rightMax = 0LL;
-    long long totalWater = 0LL;
-    while (left < right) {
-        if (height[left] <= height[right]) {
-            if (height[left] >= leftMax) {
-                leftMax = height[left];
-            } else {
-                totalWater += leftMax - height[left];
-            }
-            left++;
-        } else {
-            if (height[right] >= rightMax) {
-                rightMax = height[right];
-            } else {
-                totalWater += rightMax - height[right];
-            }
-            right--;
-        }
-    }
-    return totalWater;
-}`;
-
-const JS_SOURCE = `function trappingRainWater(height) {
-    if (!Array.isArray(height) || height.length < 3) return 0;
-    let left = 0;
-    let right = height.length - 1;
-    let leftMax = 0;
-    let rightMax = 0;
-    let totalWater = 0;
-    while (left < right) {
-        if (height[left] <= height[right]) {
-            if (height[left] >= leftMax) {
-                leftMax = height[left];
-            } else {
-                totalWater += leftMax - height[left];
-            }
-            left++;
-        } else {
-            if (height[right] >= rightMax) {
-                rightMax = height[right];
-            } else {
-                totalWater += rightMax - height[right];
-            }
-            right--;
-        }
-    }
-    return totalWater;
-}`;
-
-const PYTHON_SOURCE = `def trapping_rain_water(height):
-    if len(height) < 3:
-        return 0
-    left, right = 0, len(height) - 1
-    left_max = right_max = total_water = 0
-    while left < right:
-        if height[left] <= height[right]:
-            if height[left] >= left_max:
-                left_max = height[left]
-            else:
-                total_water += left_max - height[left]
-            left += 1
-        else:
-            if height[right] >= right_max:
-                right_max = height[right]
-            else:
-                total_water += right_max - height[right]
-            right -= 1
-    return total_water`;
-
-const JAVA_SOURCE = `public class TrappingRainWater {
-    public static long trappingRainWater(int[] height) {
-        if (height == null || height.length < 3) return 0L;
-        int left = 0;
-        int right = height.length - 1;
-        long leftMax = 0L;
-        long rightMax = 0L;
-        long totalWater = 0L;
-        while (left < right) {
-            if (height[left] <= height[right]) {
-                if (height[left] >= leftMax) {
-                    leftMax = height[left];
-                } else {
-                    totalWater += leftMax - height[left];
-                }
-                left++;
-            } else {
-                if (height[right] >= rightMax) {
-                    rightMax = height[right];
-                } else {
-                    totalWater += rightMax - height[right];
-                }
-                right--;
-            }
-        }
-        return totalWater;
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/trapping_rain_water.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/trapping_rain_water.js?raw';
+import pythonSourceRaw from '../../../implementations/python/trapping_rain_water.py?raw';
+import javaSourceRaw from '../../../implementations/java/TrappingRainWater.java?raw';
 
 const CODE_LINES = {
   init: makeCodeLines(18, 6, 4, 4, 4),
@@ -484,9 +383,9 @@ export const trappingRainWaterAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

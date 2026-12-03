@@ -15,79 +15,10 @@ import {
   makeCodeLines,
 } from './twoPointerAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/container_with_most_water.c?raw';
-
-const CPP_SOURCE = `#include <algorithm>
-#include <vector>
-
-long long containerWithMostWater(const std::vector<int>& height) {
-    if (height.size() < 2) return 0LL;
-    int left = 0;
-    int right = static_cast<int>(height.size()) - 1;
-    long long maxArea = 0LL;
-    while (left < right) {
-        long long minH = std::min(static_cast<long long>(height[left]), static_cast<long long>(height[right]));
-        long long area = minH * static_cast<long long>(right - left);
-        maxArea = std::max(maxArea, area);
-        if (height[left] <= height[right]) {
-            left++;
-        } else {
-            right--;
-        }
-    }
-    return maxArea;
-}`;
-
-const JS_SOURCE = `function containerWithMostWater(height) {
-    if (!Array.isArray(height) || height.length < 2) return 0;
-    let left = 0;
-    let right = height.length - 1;
-    let maxArea = 0;
-    while (left < right) {
-        const minH = Math.min(height[left], height[right]);
-        const area = minH * (right - left);
-        if (area > maxArea) maxArea = area;
-        if (height[left] <= height[right]) {
-            left++;
-        } else {
-            right--;
-        }
-    }
-    return maxArea;
-}`;
-
-const PYTHON_SOURCE = `def container_with_most_water(height):
-    left, right = 0, len(height) - 1
-    max_area = 0
-    while left < right:
-        min_h = min(height[left], height[right])
-        area = min_h * (right - left)
-        if area > max_area:
-            max_area = area
-        if height[left] <= height[right]:
-            left += 1
-        else:
-            right -= 1
-    return max_area`;
-
-const JAVA_SOURCE = `public class ContainerWithMostWater {
-    public static long containerWithMostWater(int[] height) {
-        if (height == null || height.length < 2) return 0L;
-        int left = 0;
-        int right = height.length - 1;
-        long maxArea = 0L;
-        while (left < right) {
-            long minH = Math.min((long) height[left], (long) height[right]);
-            long area = minH * (long) (right - left);
-            maxArea = Math.max(maxArea, area);
-            if (height[left] <= height[right]) {
-                left++;
-            } else {
-                right--;
-            }
-        }
-        return maxArea;
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/container_with_most_water.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/container_with_most_water.js?raw';
+import pythonSourceRaw from '../../../implementations/python/container_with_most_water.py?raw';
+import javaSourceRaw from '../../../implementations/java/ContainerWithMostWater.java?raw';
 
 const CODE_LINES = {
   init: makeCodeLines(18, 6, 3, 2, 4),
@@ -469,9 +400,9 @@ export const containerWithMostWaterAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

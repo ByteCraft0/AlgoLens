@@ -17,55 +17,10 @@ import {
   makeCodeLines,
 } from './twoPointerAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/reverse_array.c?raw';
-
-const CPP_SOURCE = `#include <utility>
-#include <vector>
-
-void reverseArray(std::vector<int>& arr) {
-    int left = 0;
-    int right = static_cast<int>(arr.size()) - 1;
-    while (left < right) {
-        std::swap(arr[left], arr[right]);
-        left++;
-        right--;
-    }
-}`;
-
-const JS_SOURCE = `function reverseArray(arr) {
-    let left = 0;
-    let right = arr.length - 1;
-    while (left < right) {
-        const tmp = arr[left];
-        arr[left] = arr[right];
-        arr[right] = tmp;
-        left++;
-        right--;
-    }
-    return arr;
-}`;
-
-const PYTHON_SOURCE = `def reverse_array(arr):
-    left, right = 0, len(arr) - 1
-    while left < right:
-        arr[left], arr[right] = arr[right], arr[left]
-        left += 1
-        right -= 1
-    return arr`;
-
-const JAVA_SOURCE = `public class ReverseArray {
-    public static void reverseArray(int[] arr) {
-        if (arr == null || arr.length <= 1) return;
-        int left = 0;
-        int right = arr.length - 1;
-        while (left < right) {
-            int tmp = arr[left];
-            arr[left] = arr[right];
-            arr[right] = tmp;
-            left++;
-            right--;
-        }
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/reverse_array.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/reverse_array.js?raw';
+import pythonSourceRaw from '../../../implementations/python/reverse_array.py?raw';
+import javaSourceRaw from '../../../implementations/java/ReverseArray.java?raw';
 
 const CODE_LINES = {
   init: makeCodeLines(13, 5, 2, 2, 4),
@@ -340,9 +295,9 @@ export const reverseArrayAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

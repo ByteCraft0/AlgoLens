@@ -11,71 +11,22 @@ import {
   validateConfiguredSortingInput,
 } from './sortingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/gnome_sort.c?raw';
-
-const C_SOURCE = cSourceRaw;
-const CPP_SOURCE = `#include <utility>
-#include <vector>
-
-void gnomeSort(std::vector<int>& arr) {
-    int n = static_cast<int>(arr.size());
-    int index = 0;
-    while (index < n) {
-        if (index == 0 || arr[index] >= arr[index - 1]) {
-            index++;
-        } else {
-            std::swap(arr[index], arr[index - 1]);
-            index--;
-        }
-    }
-}`;
-
-const JS_SOURCE = `function gnomeSort(arr) {
-    let index = 0;
-    while (index < arr.length) {
-        if (index === 0 || arr[index] >= arr[index - 1]) {
-            index++;
-        } else {
-            [arr[index], arr[index - 1]] = [arr[index - 1], arr[index]];
-            index--;
-        }
-    }
-    return arr;
-}`;
-
-const PYTHON_SOURCE = `def gnome_sort(arr):
-    index = 0
-    while index < len(arr):
-        if index == 0 or arr[index] >= arr[index - 1]:
-            index += 1
-        else:
-            arr[index], arr[index - 1] = arr[index - 1], arr[index]
-            index -= 1
-    return arr`;
-
-const JAVA_SOURCE = `public class GnomeSort {
-    public static void gnomeSort(int[] arr) {
-        int index = 0;
-        while (index < arr.length) {
-            if (index == 0 || arr[index] >= arr[index - 1]) {
-                index++;
-            } else {
-                int t = arr[index]; arr[index] = arr[index - 1]; arr[index - 1] = t;
-                index--;
-            }
-        }
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/gnome_sort.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/gnome_sort.js?raw';
+import pythonSourceRaw from '../../../implementations/python/gnome_sort.py?raw';
+import javaSourceRaw from '../../../implementations/java/GnomeSort.java?raw';
 
 const CODE_LINES = Object.freeze({
   init: { c: 11, cpp: 4, javascript: 1, python: 1, java: 2 },
   advance: { c: 15, cpp: 8, javascript: 4, python: 4, java: 5 },
   compare: { c: 17, cpp: 8, javascript: 4, python: 4, java: 5 },
   backtrackSwap: { c: 20, cpp: 11, javascript: 7, python: 7, java: 8 },
-  complete: { c: 24, cpp: 15, javascript: 11, python: 9, java: 12 },
+  complete: { c: 23, cpp: 15, javascript: 11, python: 9, java: 12 },
 });
 
 export const gnomeSortAdapter = {
   id: 'gnome-sort',
+  canonicalCPath: 'implementations/c/gnome_sort.c',
   name: 'Gnome Sort',
   category: 'Sorting',
   categoryTags: [
@@ -237,5 +188,5 @@ export const gnomeSortAdapter = {
     advantages: ['Ultra-compact single loop, adaptive O(n) best case, stable.'],
     limitations: ['Quadratic swaps on reversed arrays.'],
   },
-  code: { c: C_SOURCE, cpp: CPP_SOURCE, javascript: JS_SOURCE, python: PYTHON_SOURCE, java: JAVA_SOURCE },
+  code: { c: cSourceRaw, cpp: cppSourceRaw, javascript: jsSourceRaw, python: pythonSourceRaw, java: javaSourceRaw },
 };

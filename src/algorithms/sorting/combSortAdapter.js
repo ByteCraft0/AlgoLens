@@ -11,78 +11,10 @@ import {
   validateConfiguredSortingInput,
 } from './sortingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/comb_sort.c?raw';
-
-const C_SOURCE = cSourceRaw;
-const CPP_SOURCE = `#include <utility>
-#include <vector>
-
-void combSort(std::vector<int>& arr) {
-    int n = static_cast<int>(arr.size());
-    int gap = n;
-    bool swapped = true;
-    while (gap != 1 || swapped) {
-        gap = (gap * 10) / 13;
-        if (gap < 1) gap = 1;
-        swapped = false;
-        for (int i = 0; i + gap < n; i++) {
-            if (arr[i] > arr[i + gap]) {
-                std::swap(arr[i], arr[i + gap]);
-                swapped = true;
-            }
-        }
-    }
-}`;
-
-const JS_SOURCE = `function combSort(arr) {
-    const n = arr.length;
-    let gap = n;
-    let swapped = true;
-    while (gap !== 1 || swapped) {
-        gap = Math.floor((gap * 10) / 13);
-        if (gap < 1) gap = 1;
-        swapped = false;
-        for (let i = 0; i + gap < n; i++) {
-            if (arr[i] > arr[i + gap]) {
-                [arr[i], arr[i + gap]] = [arr[i + gap], arr[i]];
-                swapped = true;
-            }
-        }
-    }
-    return arr;
-}`;
-
-const PYTHON_SOURCE = `def comb_sort(arr):
-    n = len(arr)
-    gap = n
-    swapped = True
-    while gap != 1 or swapped:
-        gap = (gap * 10) // 13
-        if gap < 1:
-            gap = 1
-        swapped = False
-        for i in range(0, n - gap):
-            if arr[i] > arr[i + gap]:
-                arr[i], arr[i + gap] = arr[i + gap], arr[i]
-                swapped = True
-    return arr`;
-
-const JAVA_SOURCE = `public class CombSort {
-    public static void combSort(int[] arr) {
-        int n = arr.length, gap = n;
-        boolean swapped = true;
-        while (gap != 1 || swapped) {
-            gap = (gap * 10) / 13;
-            if (gap < 1) gap = 1;
-            swapped = false;
-            for (int i = 0; i + gap < n; i++) {
-                if (arr[i] > arr[i + gap]) {
-                    int t = arr[i]; arr[i] = arr[i + gap]; arr[i + gap] = t;
-                    swapped = true;
-                }
-            }
-        }
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/comb_sort.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/comb_sort.js?raw';
+import pythonSourceRaw from '../../../implementations/python/comb_sort.py?raw';
+import javaSourceRaw from '../../../implementations/java/CombSort.java?raw';
 
 const CODE_LINES = Object.freeze({
   init: { c: 11, cpp: 4, javascript: 1, python: 1, java: 2 },
@@ -94,6 +26,7 @@ const CODE_LINES = Object.freeze({
 
 export const combSortAdapter = {
   id: 'comb-sort',
+  canonicalCPath: 'implementations/c/comb_sort.c',
   name: 'Comb Sort',
   category: 'Sorting',
   categoryTags: [SortingCategoryTag.COMPARISON_BASED, SortingCategoryTag.IN_PLACE],
@@ -271,5 +204,5 @@ export const combSortAdapter = {
     advantages: ['Eliminates turtles simply with O(1) space.'],
     limitations: ['Unstable and O(n²) theoretical worst case.'],
   },
-  code: { c: C_SOURCE, cpp: CPP_SOURCE, javascript: JS_SOURCE, python: PYTHON_SOURCE, java: JAVA_SOURCE },
+  code: { c: cSourceRaw, cpp: cppSourceRaw, javascript: jsSourceRaw, python: pythonSourceRaw, java: javaSourceRaw },
 };

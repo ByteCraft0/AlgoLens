@@ -10,136 +10,14 @@
 
 import { OperationType } from '../../engine/types.js';
 import cSourceRaw from '../../../implementations/c/selection_sort.c?raw';
-
-/**
- * Raw C reference implementation loaded directly from implementations/c/selection_sort.c
- */
-const C_SOURCE = cSourceRaw;
-
-const CPP_SOURCE = `#include <iostream>
-#include <vector>
-
-void selectionSort(std::vector<int>& arr) {
-    int n = arr.size();
-    for (int i = 0; i < n - 1; i++) {
-        // Assume the current position holds the minimum element
-        int min_idx = i;
-
-        // Find the actual minimum element in the remaining unsorted array
-        for (int j = i + 1; j < n; j++) {
-            if (arr[j] < arr[min_idx]) {
-                min_idx = j;
-            }
-        }
-
-        // Swap the found minimum element with the first unsorted element
-        if (min_idx != i) {
-            int temp = arr[min_idx];
-            arr[min_idx] = arr[i];
-            arr[i] = temp;
-        }
-    }
-}
-
-int main() {
-    std::vector<int> arr = {64, 25, 12, 22, 11};
-    selectionSort(arr);
-
-    std::cout << "Sorted array: ";
-    for (int val : arr) {
-        std::cout << val << " ";
-    }
-    std::cout << "\\n";
-    return 0;
-}`;
-
-const JS_SOURCE = `function selectionSort(arr) {
-    const n = arr.length;
-    for (let i = 0; i < n - 1; i++) {
-        // Assume the current position holds the minimum element
-        let min_idx = i;
-
-        // Find the actual minimum element in the remaining unsorted array
-        for (let j = i + 1; j < n; j++) {
-            if (arr[j] < arr[min_idx]) {
-                min_idx = j;
-            }
-        }
-
-        // Swap the found minimum element with the first unsorted element
-        if (min_idx !== i) {
-            const temp = arr[min_idx];
-            arr[min_idx] = arr[i];
-            arr[i] = temp;
-        }
-    }
-    return arr;
-}
-
-const arr = [64, 25, 12, 22, 11];
-selectionSort(arr);
-console.log("Sorted array:", arr.join(" "));`;
-
-const PYTHON_SOURCE = `def selection_sort(arr):
-    n = len(arr)
-    for i in range(n - 1):
-        # Assume the current position holds the minimum element
-        min_idx = i
-
-        # Find the actual minimum element in the remaining unsorted array
-        for j in range(i + 1, n):
-            if arr[j] < arr[min_idx]:
-                min_idx = j
-
-        # Swap the found minimum element with the first unsorted element
-        if min_idx != i:
-            temp = arr[min_idx]
-            arr[min_idx] = arr[i]
-            arr[i] = temp
-    return arr
-
-if __name__ == "__main__":
-    arr = [64, 25, 12, 22, 11]
-    selection_sort(arr)
-    print("Sorted array:", " ".join(map(str, arr)))`;
-
-const JAVA_SOURCE = `public class SelectionSort {
-    public static void selectionSort(int[] arr) {
-        int n = arr.length;
-        for (int i = 0; i < n - 1; i++) {
-            // Assume the current position holds the minimum element
-            int min_idx = i;
-
-            // Find the actual minimum element in the remaining unsorted array
-            for (int j = i + 1; j < n; j++) {
-                if (arr[j] < arr[min_idx]) {
-                    min_idx = j;
-                }
-            }
-
-            // Swap the found minimum element with the first unsorted element
-            if (min_idx != i) {
-                int temp = arr[min_idx];
-                arr[min_idx] = arr[i];
-                arr[i] = temp;
-            }
-        }
-    }
-
-    public static void main(String[] args) {
-        int[] arr = {64, 25, 12, 22, 11};
-        selectionSort(arr);
-
-        System.out.print("Sorted array: ");
-        for (int val : arr) {
-            System.out.print(val + " ");
-        }
-        System.out.println();
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/selection_sort.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/selection_sort.js?raw';
+import pythonSourceRaw from '../../../implementations/python/selection_sort.py?raw';
+import javaSourceRaw from '../../../implementations/java/SelectionSort.java?raw';
 
 export const selectionSortAdapter = {
   id: 'selection-sort',
+  canonicalCPath: 'implementations/c/selection_sort.c',
   name: 'Selection Sort',
   category: 'Sorting',
   subCategory: 'Comparison Sorts',
@@ -315,7 +193,7 @@ export const selectionSortAdapter = {
         ? 'Selection Sort initialized with single-element array. Already sorted.'
         : `Selection Sort initialized with ${n} elements. Preparing ${order === 'desc' ? 'descending (maximum selection)' : 'ascending (minimum selection)'} sorting.`,
       codeLine: 5,
-      codeLines: { c: 5, cpp: 6, javascript: 3, python: 3, java: 5 },
+      codeLines: { c: 5, cpp: 6, javascript: 3, python: 3, java: 4 },
     });
 
     // Handle edge cases (empty or single element)
@@ -347,7 +225,7 @@ export const selectionSortAdapter = {
         candidateIds: [min_idx],
         explanation: `Pass ${i + 1} of ${n - 1}: Target position index ${i}. Initialized candidate ${order === 'desc' ? 'maximum' : 'minimum'} at index ${i} with value ${arr[i]}.`,
         codeLine: 8,
-        codeLines: { c: 8, cpp: 8, javascript: 5, python: 5, java: 7 },
+        codeLines: { c: 8, cpp: 8, javascript: 5, python: 5, java: 6 },
         customMetadata: { isCandidateInit: true },
       });
 
@@ -420,7 +298,7 @@ export const selectionSortAdapter = {
           candidateIds: [i],
           explanation: `Pass ${i + 1}: Candidate index ${min_idx} is already at target position ${i}. No swap needed (self-swap avoided).`,
           codeLine: 20,
-          codeLines: { c: 20, cpp: 19, javascript: 14, python: 13, java: 16 },
+          codeLines: { c: 20, cpp: 19, javascript: 15, python: 13, java: 16 },
           customMetadata: { swapAvoided: true },
         });
       }
@@ -436,7 +314,7 @@ export const selectionSortAdapter = {
         finalizedIds: [...finalized],
         explanation: `Pass ${i + 1} Complete: Position ${i} (value ${arr[i]}) is now permanently sorted. Prefix [0..${i}] is sorted.`,
         codeLine: 5,
-        codeLines: { c: 5, cpp: 6, javascript: 3, python: 3, java: 5 },
+        codeLines: { c: 5, cpp: 6, javascript: 3, python: 3, java: 4 },
       });
     }
 
@@ -577,10 +455,10 @@ export const selectionSortAdapter = {
   },
 
   code: {
-    c: C_SOURCE,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    c: cSourceRaw,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

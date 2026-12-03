@@ -74,16 +74,14 @@ export function AboutPage() {
       <div className="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/20 text-xs text-[#8B949E] space-y-2">
         <div className="font-semibold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] flex items-center space-x-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <span>Milestone Status — v1.2.0 (Phase 02.2 Complete Two-Pointer + Searching + Sorting)</span>
+          <span>Milestone Status — v1.2.1 (Phase 02.2.1 Native Multilingual Architecture)</span>
         </div>
         <p className="leading-relaxed">
-          AlgoLens v1.2.0 expands the platform to 59 complete algorithm modules and 295 multilingual
-          implementations across C99, C++, JavaScript, Python, and Java: 25 Sorting algorithms
-          (Phase 01), 20 Searching algorithms (Phase 02.1), and 14 Two-Pointer techniques (Phase
-          02.2) with synchronized `ArrayVisualizer`, `ContainerVisualizer`, `RainWaterVisualizer`,
-          `DualArrayVisualizer`, `CompactionVisualizer`, `CombinationResultsPanel`,
-          `PartitionRegionVisualizer`, and dedicated Explorer &amp; Technique Laboratories. Sliding
-          window, string pattern matching, and Phases 03–06 remain planned.
+          AlgoLens v1.2.1 establishes a standalone native source tree (`implementations/`) of 295
+          files across 59 complete algorithm modules (25 Sorting, 20 Searching, and 14 Two-Pointer
+          techniques) in C99, C++17, JavaScript ESM, Python 3, and Java 17, paired with a unified
+          source registry and synchronized Monaco viewer. Sliding window, string pattern matching,
+          and Phases 03–06 remain planned.
         </p>
       </div>
     </div>

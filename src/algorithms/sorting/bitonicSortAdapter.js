@@ -13,106 +13,10 @@ import {
   validateConfiguredSortingInput,
 } from './sortingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/bitonic_sort.c?raw';
-
-const C_SOURCE = cSourceRaw;
-const CPP_SOURCE = `#include <algorithm>
-#include <vector>
-
-void compareAndSwap(std::vector<int>& arr, int i, int j, bool dir) {
-    if ((dir && arr[i] > arr[j]) || (!dir && arr[i] < arr[j])) {
-        std::swap(arr[i], arr[j]);
-    }
-}
-
-void bitonicMerge(std::vector<int>& arr, int low, int cnt, bool dir) {
-    if (cnt > 1) {
-        int k = cnt / 2;
-        for (int i = low; i < low + k; i++) compareAndSwap(arr, i, i + k, dir);
-        bitonicMerge(arr, low, k, dir);
-        bitonicMerge(arr, low + k, k, dir);
-    }
-}
-
-void bitonicSortRange(std::vector<int>& arr, int low, int cnt, bool dir) {
-    if (cnt > 1) {
-        int k = cnt / 2;
-        bitonicSortRange(arr, low, k, true);
-        bitonicSortRange(arr, low + k, k, false);
-        bitonicMerge(arr, low, cnt, dir);
-    }
-}`;
-
-const JS_SOURCE = `function bitonicSort(arr) {
-    const n = arr.length;
-    if (n <= 1) return arr;
-    function cas(i, j, dir) {
-        if ((dir && arr[i] > arr[j]) || (!dir && arr[i] < arr[j])) {
-            [arr[i], arr[j]] = [arr[j], arr[i]];
-        }
-    }
-    function merge(low, cnt, dir) {
-        if (cnt > 1) {
-            const k = cnt >> 1;
-            for (let i = low; i < low + k; i++) cas(i, i + k, dir);
-            merge(low, k, dir);
-            merge(low + k, k, dir);
-        }
-    }
-    function sortRange(low, cnt, dir) {
-        if (cnt > 1) {
-            const k = cnt >> 1;
-            sortRange(low, k, true);
-            sortRange(low + k, k, false);
-            merge(low, cnt, dir);
-        }
-    }
-    sortRange(0, n, true);
-    return arr;
-}`;
-
-const PYTHON_SOURCE = `def bitonic_sort(arr):
-    def cas(i, j, direction):
-        if (direction and arr[i] > arr[j]) or (not direction and arr[i] < arr[j]):
-            arr[i], arr[j] = arr[j], arr[i]
-    def merge(low, cnt, direction):
-        if cnt > 1:
-            k = cnt // 2
-            for i in range(low, low + k):
-                cas(i, i + k, direction)
-            merge(low, k, direction)
-            merge(low + k, k, direction)
-    def sort_range(low, cnt, direction):
-        if cnt > 1:
-            k = cnt // 2
-            sort_range(low, k, True)
-            sort_range(low + k, k, False)
-            merge(low, cnt, direction)
-    sort_range(0, len(arr), True)
-    return arr`;
-
-const JAVA_SOURCE = `public class BitonicSort {
-    private static void cas(int[] arr, int i, int j, boolean dir) {
-        if ((dir && arr[i] > arr[j]) || (!dir && arr[i] < arr[j])) {
-            int t = arr[i]; arr[i] = arr[j]; arr[j] = t;
-        }
-    }
-    private static void merge(int[] arr, int low, int cnt, boolean dir) {
-        if (cnt > 1) {
-            int k = cnt / 2;
-            for (int i = low; i < low + k; i++) cas(arr, i, i + k, dir);
-            merge(arr, low, k, dir);
-            merge(arr, low + k, k, dir);
-        }
-    }
-    public static void bitonicSort(int[] arr, int low, int cnt, boolean dir) {
-        if (cnt > 1) {
-            int k = cnt / 2;
-            bitonicSort(arr, low, k, true);
-            bitonicSort(arr, low + k, k, false);
-            merge(arr, low, cnt, dir);
-        }
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/bitonic_sort.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/bitonic_sort.js?raw';
+import pythonSourceRaw from '../../../implementations/python/bitonic_sort.py?raw';
+import javaSourceRaw from '../../../implementations/java/BitonicSort.java?raw';
 
 const CODE_LINES = Object.freeze({
   init: { c: 34, cpp: 19, javascript: 1, python: 1, java: 15 },
@@ -123,6 +27,7 @@ const CODE_LINES = Object.freeze({
 
 export const bitonicSortAdapter = {
   id: 'bitonic-sort',
+  canonicalCPath: 'implementations/c/bitonic_sort.c',
   name: 'Bitonic Sort',
   category: 'Sorting',
   categoryTags: [
@@ -338,5 +243,5 @@ export const bitonicSortAdapter = {
     advantages: ['Data-oblivious memory access pattern and parallelizable O(log² n) stage depth.'],
     limitations: ['Strictly requires power-of-two size (or padded sentinels) and performs O(n log² n) comparisons even on sorted inputs.'],
   },
-  code: { c: C_SOURCE, cpp: CPP_SOURCE, javascript: JS_SOURCE, python: PYTHON_SOURCE, java: JAVA_SOURCE },
+  code: { c: cSourceRaw, cpp: cppSourceRaw, javascript: jsSourceRaw, python: pythonSourceRaw, java: javaSourceRaw },
 };

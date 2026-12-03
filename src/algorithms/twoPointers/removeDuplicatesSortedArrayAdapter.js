@@ -15,56 +15,10 @@ import {
   makeCodeLines,
 } from './twoPointerAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/remove_duplicates_sorted_array.c?raw';
-
-const CPP_SOURCE = `#include <vector>
-
-int removeDuplicatesSortedArray(std::vector<int>& arr) {
-    if (arr.empty()) return 0;
-    int slow = 0;
-    for (int fast = 1; fast < static_cast<int>(arr.size()); fast++) {
-        if (arr[fast] != arr[slow]) {
-            slow++;
-            arr[slow] = arr[fast];
-        }
-    }
-    return slow + 1;
-}`;
-
-const JS_SOURCE = `function removeDuplicatesSortedArray(arr) {
-    if (arr.length === 0) return 0;
-    let slow = 0;
-    for (let fast = 1; fast < arr.length; fast++) {
-        if (arr[fast] !== arr[slow]) {
-            slow++;
-            arr[slow] = arr[fast];
-        }
-    }
-    return slow + 1;
-}`;
-
-const PYTHON_SOURCE = `def remove_duplicates_sorted_array(arr):
-    if not arr:
-        return 0
-    slow = 0
-    for fast in range(1, len(arr)):
-        if arr[fast] != arr[slow]:
-            slow += 1
-            arr[slow] = arr[fast]
-    return slow + 1`;
-
-const JAVA_SOURCE = `public class RemoveDuplicatesSortedArray {
-    public static int removeDuplicatesSortedArray(int[] arr) {
-        if (arr == null || arr.length == 0) return 0;
-        int slow = 0;
-        for (int fast = 1; fast < arr.length; fast++) {
-            if (arr[fast] != arr[slow]) {
-                slow++;
-                arr[slow] = arr[fast];
-            }
-        }
-        return slow + 1;
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/remove_duplicates_sorted_array.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/remove_duplicates_sorted_array.js?raw';
+import pythonSourceRaw from '../../../implementations/python/remove_duplicates_sorted_array.py?raw';
+import javaSourceRaw from '../../../implementations/java/RemoveDuplicatesSortedArray.java?raw';
 
 const CODE_LINES = {
   init: makeCodeLines(14, 5, 3, 4, 4),
@@ -357,9 +311,9 @@ export const removeDuplicatesSortedArrayAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

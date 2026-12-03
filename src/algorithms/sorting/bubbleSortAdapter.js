@@ -9,142 +9,15 @@
  */
 
 import { OperationType } from '../../engine/types.js';
-
-/**
- * Raw C reference implementation matching implementations/c/bubble_sort.c verbatim.
- */
-const C_SOURCE = `#include <stdio.h>
-#include <stdbool.h>
-
-void bubbleSort(int arr[], int n) {
-    for (int i = 0; i < n - 1; i++) {
-        bool swapped = false;
-
-        // Last i elements are already in place
-        for (int j = 0; j < n - i - 1; j++) {
-            if (arr[j] > arr[j + 1]) {
-                // Swap adjacent elements
-                int temp = arr[j];
-                arr[j] = arr[j + 1];
-                arr[j + 1] = temp;
-                swapped = true;
-            }
-        }
-
-        // Stop early if no swaps occurred during this pass
-        if (!swapped) {
-            break;
-        }
-    }
-}
-
-int main() {
-    int arr[] = {64, 34, 25, 12, 22, 11, 90};
-    int n = sizeof(arr) / sizeof(arr[0]);
-
-    bubbleSort(arr, n);
-
-    printf("Sorted array: ");
-    for (int i = 0; i < n; i++) {
-        printf("%d ", arr[i]);
-    }
-    printf("\\n");
-
-    return 0;
-}`;
-
-const JS_SOURCE = `function bubbleSort(arr) {
-  const n = arr.length;
-  for (let i = 0; i < n - 1; i++) {
-    let swapped = false;
-
-    // Last i elements are already in place
-    for (let j = 0; j < n - i - 1; j++) {
-      if (arr[j] > arr[j + 1]) {
-        // Swap adjacent elements
-        const temp = arr[j];
-        arr[j] = arr[j + 1];
-        arr[j + 1] = temp;
-        swapped = true;
-      }
-    }
-
-    // Stop early if no swaps occurred during this pass
-    if (!swapped) {
-      break;
-    }
-  }
-  return arr;
-}`;
-
-const PYTHON_SOURCE = `def bubble_sort(arr):
-    n = len(arr)
-    for i in range(n - 1):
-        swapped = False
-
-        # Last i elements are already in place
-        for j in range(n - i - 1):
-            if arr[j] > arr[j + 1]:
-                # Swap adjacent elements
-                arr[j], arr[j + 1] = arr[j + 1], arr[j]
-                swapped = True
-
-        # Stop early if no swaps occurred during this pass
-        if not swapped:
-            break
-    return arr`;
-
-const CPP_SOURCE = `#include <vector>
-#include <utility>
-
-void bubbleSort(std::vector<int>& arr) {
-    int n = arr.size();
-    for (int i = 0; i < n - 1; i++) {
-        bool swapped = false;
-
-        // Last i elements are already in place
-        for (int j = 0; j < n - i - 1; j++) {
-            if (arr[j] > arr[j + 1]) {
-                // Swap adjacent elements
-                std::swap(arr[j], arr[j + 1]);
-                swapped = true;
-            }
-        }
-
-        // Stop early if no swaps occurred during this pass
-        if (!swapped) {
-            break;
-        }
-    }
-}`;
-
-const JAVA_SOURCE = `public class BubbleSort {
-    public static void bubbleSort(int[] arr) {
-        int n = arr.length;
-        for (int i = 0; i < n - 1; i++) {
-            boolean swapped = false;
-
-            // Last i elements are already in place
-            for (int j = 0; j < n - i - 1; j++) {
-                if (arr[j] > arr[j + 1]) {
-                    // Swap adjacent elements
-                    int temp = arr[j];
-                    arr[j] = arr[j + 1];
-                    arr[j + 1] = temp;
-                    swapped = true;
-                }
-            }
-
-            // Stop early if no swaps occurred during this pass
-            if (!swapped) {
-                break;
-            }
-        }
-    }
-}`;
+import cSourceRaw from '../../../implementations/c/bubble_sort.c?raw';
+import cppSourceRaw from '../../../implementations/cpp/bubble_sort.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/bubble_sort.js?raw';
+import pythonSourceRaw from '../../../implementations/python/bubble_sort.py?raw';
+import javaSourceRaw from '../../../implementations/java/BubbleSort.java?raw';
 
 export const bubbleSortAdapter = {
   id: 'bubble-sort',
+  canonicalCPath: 'implementations/c/bubble_sort.c',
   name: 'Bubble Sort',
   category: 'Sorting',
   subCategory: 'Comparison Sorts',
@@ -604,10 +477,10 @@ export const bubbleSortAdapter = {
   },
 
   code: {
-    c: C_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    cpp: CPP_SOURCE,
-    java: JAVA_SOURCE,
+    c: cSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    cpp: cppSourceRaw,
+    java: javaSourceRaw,
   },
 };

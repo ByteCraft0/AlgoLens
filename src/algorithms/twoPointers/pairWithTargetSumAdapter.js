@@ -15,83 +15,18 @@ import {
   makeCodeLines,
 } from './twoPointerAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/pair_with_target_sum.c?raw';
-
-const CPP_SOURCE = `#include <utility>
-#include <vector>
-
-std::pair<int, int> pairWithTargetSum(const std::vector<int>& arr, long long target) {
-    int left = 0;
-    int right = static_cast<int>(arr.size()) - 1;
-    while (left < right) {
-        long long sum = static_cast<long long>(arr[left]) + static_cast<long long>(arr[right]);
-        if (sum == target) {
-            return {left, right};
-        }
-        if (sum < target) {
-            left++;
-        } else {
-            right--;
-        }
-    }
-    return {-1, -1};
-}`;
-
-const JS_SOURCE = `function pairWithTargetSum(arr, target) {
-    let left = 0;
-    let right = arr.length - 1;
-    while (left < right) {
-        const sum = arr[left] + arr[right];
-        if (sum === target) {
-            return [left, right];
-        }
-        if (sum < target) {
-            left++;
-        } else {
-            right--;
-        }
-    }
-    return [-1, -1];
-}`;
-
-const PYTHON_SOURCE = `def pair_with_target_sum(arr, target):
-    left, right = 0, len(arr) - 1
-    while left < right:
-        current_sum = arr[left] + arr[right]
-        if current_sum == target:
-            return (left, right)
-        if current_sum < target:
-            left += 1
-        else:
-            right -= 1
-    return (-1, -1)`;
-
-const JAVA_SOURCE = `public class PairWithTargetSum {
-    public static int[] pairWithTargetSum(int[] arr, long target) {
-        if (arr == null || arr.length < 2) return new int[] { -1, -1 };
-        int left = 0;
-        int right = arr.length - 1;
-        while (left < right) {
-            long sum = (long) arr[left] + (long) arr[right];
-            if (sum == target) {
-                return new int[] { left, right };
-            }
-            if (sum < target) {
-                left++;
-            } else {
-                right--;
-            }
-        }
-        return new int[] { -1, -1 };
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/pair_with_target_sum.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/pair_with_target_sum.js?raw';
+import pythonSourceRaw from '../../../implementations/python/pair_with_target_sum.py?raw';
+import javaSourceRaw from '../../../implementations/java/PairWithTargetSum.java?raw';
 
 const CODE_LINES = {
-  init: makeCodeLines(17, 5, 2, 2, 4),
-  evalSum: makeCodeLines(20, 8, 5, 4, 7),
-  found: makeCodeLines(24, 10, 7, 6, 9),
-  moveLeft: makeCodeLines(27, 13, 10, 8, 12),
-  moveRight: makeCodeLines(29, 15, 12, 10, 14),
-  notFound: makeCodeLines(32, 18, 15, 11, 17),
+  init: makeCodeLines(18, 5, 2, 2, 4),
+  evalSum: makeCodeLines(21, 8, 5, 4, 7),
+  found: makeCodeLines(25, 10, 7, 6, 9),
+  moveLeft: makeCodeLines(28, 13, 10, 8, 12),
+  moveRight: makeCodeLines(30, 15, 12, 10, 14),
+  notFound: makeCodeLines(33, 18, 15, 11, 17),
 };
 
 const INPUT_CONSTRAINTS = {
@@ -547,9 +482,9 @@ export const pairWithTargetSumAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

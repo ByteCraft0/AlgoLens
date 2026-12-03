@@ -241,19 +241,19 @@ export function ExecutionStatsPanel({
             data-testid="tp-preprocessing-stats"
             className="mt-2 pt-2 border-t border-[#30363D]/40"
           >
-            <div className="text-[10px] font-semibold text-amber-300 uppercase tracking-wider mb-1.5">
+            <div className="text-[10px] font-semibold text-amber-300 light:text-amber-700 uppercase tracking-wider mb-1.5">
               Stage 1 Preprocessing Sort Costs (Separate from Search)
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <div className="bg-[#0D1117] border border-amber-500/30 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+              <div className="bg-[#0D1117] light:bg-[#F6F8FA] border border-amber-500/30 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
                 <span className="text-[11px] text-[#8B949E]">Sort Comparisons</span>
-                <span className="font-mono font-bold text-xs text-amber-300">
+                <span className="font-mono font-bold text-xs text-amber-300 light:text-amber-700">
                   {custom.preprocessingComparisons ?? 0}
                 </span>
               </div>
-              <div className="bg-[#0D1117] border border-amber-500/30 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+              <div className="bg-[#0D1117] light:bg-[#F6F8FA] border border-amber-500/30 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
                 <span className="text-[11px] text-[#8B949E]">Sort Swaps / Shifts</span>
-                <span className="font-mono font-bold text-xs text-amber-300">
+                <span className="font-mono font-bold text-xs text-amber-300 light:text-amber-700">
                   {custom.preprocessingSwaps ?? 0}
                 </span>
               </div>

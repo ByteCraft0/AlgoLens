@@ -15,94 +15,13 @@ import {
   validateConfiguredSortingInput,
 } from './sortingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/quick_sort_randomized.c?raw';
-
-const C_SOURCE = cSourceRaw;
-const CPP_SOURCE = `#include <random>
-#include <utility>
-#include <vector>
-
-int partitionLomuto(std::vector<int>& arr, int low, int high) {
-    int pivot = arr[high], i = low - 1;
-    for (int j = low; j < high; j++) {
-        if (arr[j] <= pivot) std::swap(arr[++i], arr[j]);
-    }
-    std::swap(arr[i + 1], arr[high]);
-    return i + 1;
-}
-
-void randomizedQuickSort(std::vector<int>& arr, int low, int high, std::mt19937& rng) {
-    if (low < high) {
-        std::uniform_int_distribution<int> dist(low, high);
-        std::swap(arr[dist(rng)], arr[high]);
-        int pi = partitionLomuto(arr, low, high);
-        randomizedQuickSort(arr, low, pi - 1, rng);
-        randomizedQuickSort(arr, pi + 1, high, rng);
-    }
-}`;
-
-const JS_SOURCE = `function randomizedQuickSort(arr, low = 0, high = arr.length - 1, rng = Math.random) {
-    if (low < high) {
-        const randIdx = low + Math.floor(rng() * (high - low + 1));
-        [arr[randIdx], arr[high]] = [arr[high], arr[randIdx]];
-        const pivot = arr[high];
-        let i = low - 1;
-        for (let j = low; j < high; j++) {
-            if (arr[j] <= pivot) {
-                i++;
-                [arr[i], arr[j]] = [arr[j], arr[i]];
-            }
-        }
-        [arr[i + 1], arr[high]] = [arr[high], arr[i + 1]];
-        const pi = i + 1;
-        randomizedQuickSort(arr, low, pi - 1, rng);
-        randomizedQuickSort(arr, pi + 1, high, rng);
-    }
-    return arr;
-}`;
-
-const PYTHON_SOURCE = `import random
-
-def randomized_quick_sort(arr, low=0, high=None):
-    if high is None:
-        high = len(arr) - 1
-    if low < high:
-        r = random.randint(low, high)
-        arr[r], arr[high] = arr[high], arr[r]
-        pivot, i = arr[high], low - 1
-        for j in range(low, high):
-            if arr[j] <= pivot:
-                i += 1
-                arr[i], arr[j] = arr[j], arr[i]
-        arr[i + 1], arr[high] = arr[high], arr[i + 1]
-        pi = i + 1
-        randomized_quick_sort(arr, low, pi - 1)
-        randomized_quick_sort(arr, pi + 1, high)
-    return arr`;
-
-const JAVA_SOURCE = `import java.util.Random;
-
-public class RandomizedQuickSort {
-    public static void sort(int[] arr, int low, int high, Random rng) {
-        if (low < high) {
-            int r = low + rng.nextInt(high - low + 1);
-            int tmp = arr[r]; arr[r] = arr[high]; arr[high] = tmp;
-            int pivot = arr[high], i = low - 1;
-            for (int j = low; j < high; j++) {
-                if (arr[j] <= pivot) {
-                    i++;
-                    int t = arr[i]; arr[i] = arr[j]; arr[j] = t;
-                }
-            }
-            int t = arr[i + 1]; arr[i + 1] = arr[high]; arr[high] = t;
-            int pi = i + 1;
-            sort(arr, low, pi - 1, rng);
-            sort(arr, pi + 1, high, rng);
-        }
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/quick_sort_randomized.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/quick_sort_randomized.js?raw';
+import pythonSourceRaw from '../../../implementations/python/quick_sort_randomized.py?raw';
+import javaSourceRaw from '../../../implementations/java/RandomizedQuickSort.java?raw';
 
 const CODE_LINES = Object.freeze({
-  init: { c: 31, cpp: 14, javascript: 1, python: 3, java: 4 },
+  init: { c: 32, cpp: 14, javascript: 1, python: 3, java: 4 },
   randPick: { c: 25, cpp: 16, javascript: 3, python: 7, java: 6 },
   randSwap: { c: 26, cpp: 17, javascript: 4, python: 8, java: 7 },
   compare: { c: 13, cpp: 7, javascript: 8, python: 11, java: 10 },
@@ -113,6 +32,7 @@ const CODE_LINES = Object.freeze({
 
 export const randomizedQuickSortAdapter = {
   id: 'randomized-quick-sort',
+  canonicalCPath: 'implementations/c/quick_sort_randomized.c',
   name: 'Randomized Quick Sort',
   category: 'Sorting',
   categoryTags: [
@@ -419,5 +339,5 @@ export const randomizedQuickSortAdapter = {
     advantages: ['Eliminates deterministic sorted/reverse O(n²) pathology with O(n log n) expected work.'],
     limitations: ['O(n²) remains possible on all-equal inputs under Lomuto tie handling and vanishingly rare seeds.'],
   },
-  code: { c: C_SOURCE, cpp: CPP_SOURCE, javascript: JS_SOURCE, python: PYTHON_SOURCE, java: JAVA_SOURCE },
+  code: { c: cSourceRaw, cpp: cppSourceRaw, javascript: jsSourceRaw, python: pythonSourceRaw, java: javaSourceRaw },
 };

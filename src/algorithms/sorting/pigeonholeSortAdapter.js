@@ -8,81 +8,12 @@ import { buildDuplicateTags } from '../../engine/identityUtils.js';
 import { validateSortingInput } from '../../engine/sortingContract.js';
 import { makeRange, parseSortingPayload } from './sortingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/pigeonhole_sort.c?raw';
+import cppSourceRaw from '../../../implementations/cpp/pigeonhole_sort.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/pigeonhole_sort.js?raw';
+import pythonSourceRaw from '../../../implementations/python/pigeonhole_sort.py?raw';
+import javaSourceRaw from '../../../implementations/java/PigeonholeSort.java?raw';
 
 const MAX_PIGEONHOLE_RANGE = 250;
-const C_SOURCE = cSourceRaw;
-const CPP_SOURCE = `#include <algorithm>
-#include <vector>
-
-void pigeonholeSort(std::vector<int>& arr) {
-    int n = static_cast<int>(arr.size());
-    if (n <= 1) return;
-    int minVal = *std::min_element(arr.begin(), arr.end());
-    int maxVal = *std::max_element(arr.begin(), arr.end());
-    int range = maxVal - minVal + 1;
-
-    std::vector<std::vector<int>> holes(range);
-    for (int x : arr) holes[x - minVal].push_back(x);
-
-    int idx = 0;
-    for (const auto& hole : holes) {
-        for (int v : hole) arr[idx++] = v;
-    }
-}`;
-
-const JS_SOURCE = `function pigeonholeSort(arr) {
-    if (arr.length <= 1) return arr;
-    const minVal = Math.min(...arr);
-    const maxVal = Math.max(...arr);
-    const range = maxVal - minVal + 1;
-    const holes = Array.from({ length: range }, () => []);
-
-    for (const x of arr) holes[x - minVal].push(x);
-
-    let idx = 0;
-    for (const hole of holes) {
-        for (const v of hole) arr[idx++] = v;
-    }
-    return arr;
-}`;
-
-const PYTHON_SOURCE = `def pigeonhole_sort(arr):
-    if len(arr) <= 1:
-        return arr
-    min_val, max_val = min(arr), max(arr)
-    rng = max_val - min_val + 1
-    holes = [[] for _ in range(rng)]
-    for x in arr:
-        holes[x - min_val].append(x)
-    idx = 0
-    for hole in holes:
-        for v in hole:
-            arr[idx] = v
-            idx += 1
-    return arr`;
-
-const JAVA_SOURCE = `import java.util.ArrayList;
-import java.util.List;
-
-public class PigeonholeSort {
-    public static void pigeonholeSort(int[] arr) {
-        if (arr.length <= 1) return;
-        int minVal = arr[0], maxVal = arr[0];
-        for (int v : arr) {
-            if (v < minVal) minVal = v;
-            if (v > maxVal) maxVal = v;
-        }
-        int range = maxVal - minVal + 1;
-        List<List<Integer>> holes = new ArrayList<>();
-        for (int i = 0; i < range; i++) holes.add(new ArrayList<>());
-        for (int v : arr) holes.get(v - minVal).add(v);
-        int idx = 0;
-        for (List<Integer> hole : holes) {
-            for (int v : hole) arr[idx++] = v;
-        }
-    }
-}`;
-
 const CODE_LINES = Object.freeze({
   init: { c: 8, cpp: 4, javascript: 1, python: 1, java: 5 },
   distribute: { c: 53, cpp: 12, javascript: 8, python: 7, java: 15 },
@@ -92,6 +23,7 @@ const CODE_LINES = Object.freeze({
 
 export const pigeonholeSortAdapter = {
   id: 'pigeonhole-sort',
+  canonicalCPath: 'implementations/c/pigeonhole_sort.c',
   name: 'Pigeonhole Sort',
   category: 'Sorting',
   categoryTags: [
@@ -292,5 +224,5 @@ export const pigeonholeSortAdapter = {
     advantages: ['Stable, zero element comparisons, linear O(n + k) when range is small.'],
     limitations: ['Memory scales with max - min + 1 regardless of n.'],
   },
-  code: { c: C_SOURCE, cpp: CPP_SOURCE, javascript: JS_SOURCE, python: PYTHON_SOURCE, java: JAVA_SOURCE },
+  code: { c: cSourceRaw, cpp: cppSourceRaw, javascript: jsSourceRaw, python: pythonSourceRaw, java: javaSourceRaw },
 };
