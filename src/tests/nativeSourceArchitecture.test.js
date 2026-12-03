@@ -1,6 +1,13 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+  BASELINE_C_LF_HASHES,
+  normalizeCrlfToLfBuffer,
+  computeNormalizedSha256,
+  verifyCanonicalCDirectory,
+} from '../../scripts/canonicalIntegrity.mjs';
 import {
   SOURCE_LANGUAGES,
   SUPPORTED_SOURCE_LANGUAGE_IDS,
@@ -226,5 +233,69 @@ describe('Phase 02.2.1 Native Multilingual Source Architecture & Line Mapping In
       fallbackCodeMap: { python: '# custom-native-override' },
     });
     expect(inlineOverride.code).toBe('# custom-native-override');
+  });
+
+  it('enforces cross-platform canonical C99 integrity (LF == CRLF) while rejecting source, whitespace, missing, and extra-file drift', () => {
+    const cDir = path.resolve(process.cwd(), 'implementations', 'c');
+    expect(Object.keys(BASELINE_C_LF_HASHES)).toHaveLength(59);
+
+    // 1. Live workspace canonical directory passes against trusted 452e396 LF baseline hashes
+    const liveCheck = verifyCanonicalCDirectory(cDir);
+    expect(liveCheck.verifiedCount).toBe(59);
+
+    // 2. Identical LF vs CRLF content produces identical normalized SHA-256
+    const samplePath = path.join(cDir, 'binary_search_iterative.c');
+    const lfText = fs.readFileSync(samplePath, 'utf8').replace(/\r\n/g, '\n');
+    const crlfText = lfText.replace(/\n/g, '\r\n');
+    expect(computeNormalizedSha256(lfText)).toBe(BASELINE_C_LF_HASHES['binary_search_iterative.c']);
+    expect(computeNormalizedSha256(crlfText)).toBe(BASELINE_C_LF_HASHES['binary_search_iterative.c']);
+
+    // 3. Whitespace changes OTHER than CRLF->LF must be detected cleanly
+    expect(computeNormalizedSha256(`${lfText} `)).not.toBe(BASELINE_C_LF_HASHES['binary_search_iterative.c']);
+    expect(computeNormalizedSha256(`${lfText}\n`)).not.toBe(BASELINE_C_LF_HASHES['binary_search_iterative.c']);
+    expect(computeNormalizedSha256(lfText.replace('return mid;', 'return  mid;'))).not.toBe(
+      BASELINE_C_LF_HASHES['binary_search_iterative.c']
+    );
+    expect(computeNormalizedSha256(Buffer.from('a\rb\n'))).not.toBe(
+      computeNormalizedSha256(Buffer.from('a\nb\n'))
+    );
+    expect(normalizeCrlfToLfBuffer(Buffer.from('x\r\ny\rz')).toString('utf8')).toBe('x\ny\rz');
+
+    // 4. Temp directory tests: simulated Linux LF checkout passes; modified/missing/extra file fails
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'algolens-c-integrity-'));
+    try {
+      for (const file of Object.keys(BASELINE_C_LF_HASHES)) {
+        const lfBuf = normalizeCrlfToLfBuffer(fs.readFileSync(path.join(cDir, file)));
+        fs.writeFileSync(path.join(tmpRoot, file), lfBuf);
+      }
+      expect(verifyCanonicalCDirectory(tmpRoot).verifiedCount).toBe(59);
+
+      // Extra unexpected .c file
+      fs.writeFileSync(path.join(tmpRoot, 'unexpected_algo.c'), 'int main(void){return 0;}\n');
+      expect(() => verifyCanonicalCDirectory(tmpRoot)).toThrow(/Unexpected canonical C file\(s\): unexpected_algo\.c/);
+      fs.unlinkSync(path.join(tmpRoot, 'unexpected_algo.c'));
+
+      // Missing canonical file
+      const savedBytes = fs.readFileSync(path.join(tmpRoot, 'bubble_sort.c'));
+      fs.unlinkSync(path.join(tmpRoot, 'bubble_sort.c'));
+      expect(() => verifyCanonicalCDirectory(tmpRoot)).toThrow(/Missing canonical C file\(s\): bubble_sort\.c/);
+      fs.writeFileSync(path.join(tmpRoot, 'bubble_sort.c'), savedBytes);
+
+      // Genuine source modification & trailing-space mutation
+      fs.writeFileSync(
+        path.join(tmpRoot, 'binary_search_iterative.c'),
+        lfText.replace('int binarySearchIterative', 'int binarySearchModified')
+      );
+      expect(() => verifyCanonicalCDirectory(tmpRoot)).toThrow(
+        /Canonical C LF-normalized hash mismatch for binary_search_iterative\.c/
+      );
+
+      fs.writeFileSync(path.join(tmpRoot, 'binary_search_iterative.c'), `${lfText} `);
+      expect(() => verifyCanonicalCDirectory(tmpRoot)).toThrow(
+        /Canonical C LF-normalized hash mismatch for binary_search_iterative\.c/
+      );
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
   });
 });

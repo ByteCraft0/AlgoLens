@@ -59,4 +59,4 @@ jobs:
           java-version: '17'
 
       - name: Verify 59 Java 17 implementations and all native C/C++/JS/Python harnesses
-        run: node scripts/verify-algorithms.mjs
+        run: node scripts/verify-algorithms.mjs --require-all

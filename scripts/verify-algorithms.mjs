@@ -15,7 +15,6 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
@@ -23,75 +22,20 @@ import {
   getAlgorithmSourceEntries,
   getAllSourceEntries,
 } from '../src/algorithms/sourceRegistry.js';
+import {
+  BASELINE_C_LF_HASHES,
+  TRUSTED_BASELINE_COMMIT,
+  verifyCanonicalCDirectory,
+} from './canonicalIntegrity.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
 const cDir = path.join(repoRoot, 'implementations', 'c');
-
-const BASELINE_C_HASHES = {
-  // Sorting (25)
-  'bitonic_sort.c': 'AC50812E69AE734373B81802F2C564200B3D407C3794362D9BFC18A97EB24196',
-  'bubble_sort.c': '2D1F8E2F68970A461B43BD104CFE1DF93523D556924FDE41D5BDBE6760154007',
-  'bucket_sort.c': 'F6415441D2523CFE0FD768CAF4F6728BE2456F659C22D5E654D5D1B6A53574F5',
-  'cocktail_shaker_sort.c': '8662250D047573CDBE1EC7875F20E95C344AD6CACD4B2F4673E07690776C3576',
-  'comb_sort.c': 'DC38FEB5E11816AB18DA3C72B4198632FE06D006C61873C5FDE431F19408DB63',
-  'counting_sort.c': 'F076D5DEB3236CEEE3C54968DEFE39258D5B4D76151AC902D151BBC4FA2D24BC',
-  'cycle_sort.c': '7673224CCC7DA56E1C662C12F8D54F484397CD3C8676D578AEBE92B5E73B7C06',
-  'gnome_sort.c': '8E4104989B46E612BE7FE6F36C7E46666F0BB6F2C8617306C92E338A83C81696',
-  'heap_sort.c': '4072CCAC38FB845BBB9DE6B9C2469C49EE613F3A231159425FF20EEA6CCC9E8C',
-  'insertion_sort.c': '0A4C071712C7491CCC1B95F03DECABFA989553C0E7DEBB7A161E9F488088CC04',
-  'intro_sort.c': '294B1B692EC72497ABE813684A3168CAFF528DC210D332F11862CE713B634C2E',
-  'merge_sort.c': '84B2D402E65A6F058E907F36E2596CC28D402B3CB6518BB6A03784CD17978A43',
-  'odd_even_sort.c': '83B8C2C917905D26623DBC0D527128BBEFDC1549C518EC02982D4490E1496FA3',
-  'pancake_sort.c': '0F40C03372413F0829A536FCEDD779CEE072E5251D3CA36631BFBB43C5192010',
-  'pigeonhole_sort.c': 'FDD81D8A31536AC778C949A7BC3B4E648EA784397E7CA6B231EEC0D1299A752D',
-  'quick_sort_hoare.c': '86CF6A81F069C53D0C8A06D68601F588372086AF09B21BDF79BA5030CEA2FBF8',
-  'quick_sort_lomuto.c': '9432363675B26C47C1C0B6CB2D6344791B15A9B0840BCA58A05517A328F461B0',
-  'quick_sort_randomized.c': '1DDE4F19E1F0867E30AE4AF3CA61A0E6559F5A831DA63995D5F4468852FBE061',
-  'quick_sort_three_way.c': 'BF5C98237CCA29EE386C6B27940D5337A54EE0B5629E2A2BF231BE654F34B9FB',
-  'radix_sort.c': 'FC69D26DEB17A3F036193ACA59F523B1940365E80CBAD73BC9546A13DF81ABE7',
-  'selection_sort.c': 'D7C001A560EFB504F146DF07498ABB3186288767AF65FBDE00D6CC968C52B3DD',
-  'shell_sort.c': '30E10530DAF46E547D2A723238860D12932B5DE7A01ECF006D8DA33413DE7209',
-  'strand_sort.c': 'F7BC26C93EC0197AE5A34E2396B4DC05F276D42AEDD33781398C06CF47F393A2',
-  'tim_sort.c': 'DBE4F8C4719F19A25831FD22AC8275D26F22B52F5BDD26A8E552EFA945ECB124',
-  'tree_sort.c': '42F468BB9988F57937FF71D700FF2FB6C218314073C5FAC17CE132C0BA1D7609',
-  // Searching (20)
-  'binary_search_iterative.c': 'D6D396E0BD87D15BB3F8AF232B17100C72AFC626BD98260E71186B6C8550D57E',
-  'binary_search_recursive.c': '10BD97D8CC2082EF5FC454D49E1C3017A2C20A3E6C29DE844775948445F0A34B',
-  'block_search.c': '5E2792FDA63638C6388B82F5DE83380B8CB6FA33E4E374143985BC1C63C8941D',
-  'exponential_search.c': '6470EB13C2B244ECDDDF1181C5306F888289182A136FC8A30988C45A37EDC979',
-  'fibonacci_search.c': 'CE69FEA6FC13EDC295C74F86577442EF80B47FE2BCAD79955744EDA4DE43457C',
-  'first_occurrence_search.c': '2ED1750A5030BC022DD916CA96AF3244285C5CE2D73DA0C48B776736E32CA5EC',
-  'galloping_search.c': 'FFAEFCBECD3032997C5177DC13B37E1D489CF3AC46ED97F83AF69D4D33C6800B',
-  'interpolation_search.c': '202059B79D13285D7778C7B63AFC51C96D64C3E4B0C1189FDE6BDEA5D2128B01',
-  'jump_search.c': '5D64E5D2ABBA100096FC5850506A2AD844489A9DF801D1119D570976F0726E69',
-  'last_occurrence_search.c': 'DD6D572D340A88EE46353E806416CD8899CDC57C9649264E14DFD62CDF22721A',
-  'linear_search.c': '32B05686C6A7A55A630269996E2059863CE233DC39C1DF02B96903533CC263E4',
-  'lower_bound.c': '9B3B46E5F37168B21DD6D0C9BC3F704632ACF7A88B30ADC8A0688E484862728D',
-  'meta_binary_search.c': 'C99497B0213B359452C2C042CB0FEA9DF554F93AAD4147BF1233848E9D66AC38',
-  'nearly_sorted_array_search.c': '6E7DD8E87F023D3AF29886015D056925C9EDD4598BDE5626D6468FED5CBB7037',
-  'rotated_array_search.c': '4EF45F71B1A325F02C454994338378DA1F1D8CC7C8F5C22977436300B680F207',
-  'sentinel_linear_search.c': '9434D548EC747C725247D277A6A65B202E14ACB437702D52B77428BFF1C908CA',
-  'sorted_matrix_search.c': '7669280AD756AEB4E4D19E9CD732E5C47864BDAF3812AC6B5FF7C5AED85FE74E',
-  'ternary_search.c': '7802A72424BD6A86D28BC0E5261C5D2C92941B71A6033F1B98F0F4DCB0557094',
-  'uniform_binary_search.c': '28709F3C846332AAEEDA49DAED6EC238D71DED91618B239BB0A44C35B5926EE7',
-  'upper_bound.c': 'A0A6ACCF832D7C1E52D09253E7095E247E0017FA49394DDC2A531FCEFBB0E92E',
-  // Two Pointers (14)
-  'container_with_most_water.c': '0650B4BDC4608DA91D6D862A2E949C69912F4D6532F713EB67F4BFB214FFD986',
-  'dutch_national_flag.c': '87DF1BC7E0CE564EAAA106B3CA19C9CAF9709411375CCC212E81F4BE5D14B58E',
-  'four_sum.c': '5CC71F20CEDBAA295B32943C736323151E74FEF7992E7ED0095128FD37A1298F',
-  'intersection_sorted_arrays.c': '138A014F1B42416A4029383693A465AE61DAD43EAF9B142643A03F9C75051404',
-  'merge_two_sorted_arrays.c': '171CCCC3A072FA43F0E939D28008F60459C05AAE8065301FB6A998BC2F124229',
-  'move_zeroes.c': '0F4978E847E9DC6802F7D0402D877C423F522404A3818E0AFE81D6626E76292A',
-  'pair_with_target_sum.c': '7E25FE569636A44A27FC3C4D25DB6D52245660225ED44B92D83C00EB19728EB9',
-  'partition_array.c': 'F4DA9EDEF56CC7EFBBA61E896608C4C37B51BFA667077750AEE145F70040F5FE',
-  'remove_duplicates_sorted_array.c': 'FF9BC4415F9F3C00E8E637EC592849AB7478BF2F0CF1E1E06F38250EEB292293',
-  'remove_element.c': '2C01880964B291829998704C80B30B3AAECF2C61153AE51DEBA67AD41CDE4B1F',
-  'reverse_array.c': '6408618541F97949B756357DC8C1C4D089325BA6DD368F0F741B5F418023FE11',
-  'sorted_squares.c': 'F0ECD5E2E33A529A1456714B9330CC6CDDA3EF0EEC27CD9D86A1B55E192BA3D2',
-  'three_sum.c': 'B7484E76ADABA74B1C29FCB72B796723EF6A5A649BC6CE0B460A302C82E08549',
-  'trapping_rain_water.c': 'E16F23362AAA74E75A711380E51A164014DFB50FAED7B732F012D7A7465B2DBF',
-};
+const EXE_EXT = process.platform === 'win32' ? '.exe' : '';
+const requireAllToolchains =
+  process.argv.includes('--require-all') ||
+  process.argv.includes('--require-java') ||
+  process.env.CI === 'true';
 
 const SORTING_SPECS = {
   'bubble-sort': { cCall: 'bubbleSort(a, n)', cppCall: 'bubbleSort(a);', jsFn: 'bubbleSort', pyFn: 'bubble_sort' },
@@ -182,7 +126,7 @@ function resolveWorkingPython() {
       // Skip Windows Store alias or broken wrapper
     }
   }
-  return 'python';
+  return null;
 }
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'algolens-qa-'));
@@ -190,15 +134,20 @@ const pythonBin = resolveWorkingPython();
 
 try {
   console.log('=== 1. TOOLCHAIN & SANITIZER INVENTORY ===');
-  for (const tool of ['gcc', 'g++', 'node', 'python', 'javac']) {
+  for (const tool of ['gcc', 'g++', 'node', 'python', 'javac', 'java']) {
     const loc = commandPath(tool);
     console.log(`${tool.padEnd(7)}: ${loc ? `${loc} (${tool === 'node' ? process.version : getCompilerVersion(tool)})` : 'NOT_FOUND'}`);
   }
-  console.log(`python3: ${pythonBin}`);
+  console.log(`python3: ${pythonBin || 'NOT_FOUND'}`);
+  console.log(`Strict CI mode (--require-all / CI): ${requireAllToolchains ? 'ENABLED' : 'LOCAL_OPTIONAL_JAVA'}`);
+
+  if (!commandPath('gcc') || !commandPath('g++') || !pythonBin) {
+    throw new Error('Missing mandatory compiler/runtime: gcc, g++, and Python 3 are required.');
+  }
 
   let sanitizerSupported = false;
   const probeFile = path.join(tmpDir, 'san_probe.c');
-  const probeExe = path.join(tmpDir, 'san_probe.exe');
+  const probeExe = path.join(tmpDir, `san_probe${EXE_EXT}`);
   fs.writeFileSync(probeFile, 'int main(void){int a[2]={1,2};return a[0]-1;}\n', 'utf8');
   try {
     execFileSync('gcc', ['-std=c99', '-fsanitize=address,undefined', probeFile, '-o', probeExe], { stdio: 'pipe' });
@@ -209,7 +158,7 @@ try {
   console.log(`Sanitizers (-fsanitize=address,undefined): ${sanitizerSupported ? 'SUPPORTED' : 'NOT_SUPPORTED_BY_LOCAL_GCC'}`);
 
   const cppProbeFile = path.join(tmpDir, 'cpp17_probe.cpp');
-  const cppProbeExe = path.join(tmpDir, 'cpp17_probe.exe');
+  const cppProbeExe = path.join(tmpDir, `cpp17_probe${EXE_EXT}`);
   fs.writeFileSync(cppProbeFile, '#include <optional>\nint main(){ std::optional<int> v = 1; return v.value() - 1; }\n', 'utf8');
   let cpp17OptionalSupported = false;
   try {
@@ -220,7 +169,7 @@ try {
   }
   console.log(`C++17 -std=c++17 flag: ACCEPTED | <optional> header: ${cpp17OptionalSupported ? 'SUPPORTED' : 'NOT_IN_LOCAL_LIBSTDCXX_6_3'}`);
 
-  console.log('\n=== 2. 295 NATIVE SOURCE REGISTRY & 59 C99 SHA-256 INTEGRITY ===');
+  console.log(`\n=== 2. 295 NATIVE SOURCE REGISTRY & 59 CANONICAL C99 LF-NORMALIZED INTEGRITY (vs ${TRUSTED_BASELINE_COMMIT.slice(0, 7)}) ===`);
   const allEntries = getAllSourceEntries();
   if (allEntries.length !== 295) throw new Error(`Expected 295 source entries, found ${allEntries.length}`);
   for (const entry of allEntries) {
@@ -230,14 +179,9 @@ try {
     if (!content.trim()) throw new Error(`Empty native source file: ${entry.relativePath}`);
   }
 
-  const allCFiles = fs.readdirSync(cDir).filter((f) => f.endsWith('.c')).sort();
-  if (allCFiles.length !== 59) throw new Error(`Expected 59 C files, found ${allCFiles.length}`);
-  for (const file of allCFiles) {
-    const sha = crypto.createHash('sha256').update(fs.readFileSync(path.join(cDir, file))).digest('hex').toUpperCase();
-    const expected = BASELINE_C_HASHES[file];
-    if (!expected) throw new Error(`Unexpected C file without recorded baseline hash: ${file}`);
-    if (sha !== expected) throw new Error(`Canonical C hash mismatch for ${file}: ${sha} != ${expected}`);
-    console.log(`${file.padEnd(34)} ${sha} [OK]`);
+  const cIntegrity = verifyCanonicalCDirectory(cDir, BASELINE_C_LF_HASHES);
+  for (const { file, sha256Lf } of cIntegrity.verified) {
+    console.log(`${file.padEnd(34)} ${sha256Lf} [LF-OK]`);
   }
 
   console.log('\n=== 3. ALL 25 SORTING ALGORITHMS (C99, C++17, JS ESM, PYTHON 3) ===');
@@ -266,7 +210,7 @@ try {
 
     // C99 standalone + harness
     const cPath = path.join(repoRoot, entries.languages.c.relativePath);
-    const cStandaloneExe = path.join(tmpDir, `${id}_c.exe`);
+    const cStandaloneExe = path.join(tmpDir, `${id}_c${EXE_EXT}`);
     execFileSync('gcc', ['-std=c99', '-Wall', '-Wextra', '-Werror', '-pedantic', cPath, '-o', cStandaloneExe], { stdio: 'pipe' });
     execFileSync(cStandaloneExe, [], { stdio: 'pipe' });
     const rawC = fs.readFileSync(cPath, 'utf8').replace(/\bint\s+main\s*\(/g, 'int algolens_orig_main(');
@@ -279,7 +223,7 @@ int main(void) {
   return 0;
 }`;
     const cHPath = path.join(tmpDir, `${id}_ch.c`);
-    const cHExe = path.join(tmpDir, `${id}_ch.exe`);
+    const cHExe = path.join(tmpDir, `${id}_ch${EXE_EXT}`);
     fs.writeFileSync(cHPath, cHarnessSrc, 'utf8');
     execFileSync('gcc', ['-std=c99', '-Wall', '-Wextra', '-Werror', '-Wno-unused-function', '-pedantic', cHPath, '-o', cHExe], { stdio: 'pipe' });
     execFileSync(cHExe, [], { stdio: 'pipe' });
@@ -305,7 +249,7 @@ int main() {
   return 0;
 }`;
     const cppHPath = path.join(tmpDir, `${id}_cpp.cpp`);
-    const cppHExe = path.join(tmpDir, `${id}_cpp.exe`);
+    const cppHExe = path.join(tmpDir, `${id}_cpp${EXE_EXT}`);
     fs.writeFileSync(cppHPath, cppHarness, 'utf8');
     execFileSync('g++', ['-std=c++17', '-Wall', '-Wextra', '-Werror', '-pedantic', cppHPath, '-o', cppHExe], { stdio: 'pipe' });
     execFileSync(cppHExe, [], { stdio: 'pipe' });
@@ -357,7 +301,7 @@ for inp in cases:
 
     // C99 standalone + harness
     const cPath = path.join(repoRoot, entries.languages.c.relativePath);
-    const cExe = path.join(tmpDir, `${id}_c.exe`);
+    const cExe = path.join(tmpDir, `${id}_c${EXE_EXT}`);
     execFileSync('gcc', ['-std=c99', '-Wall', '-Wextra', '-Werror', '-pedantic', cPath, '-o', cExe, ...mathFlags], { stdio: 'pipe' });
     execFileSync(cExe, [], { stdio: 'pipe' });
 
@@ -391,7 +335,7 @@ for inp in cases:
         int dup[5]={7,7,7,7,7}; int dh=${spec.fn}(dup,5,7); assert(dh>=0 && dh<5);`;
     }
     const cHPath = path.join(tmpDir, `${id}_ch.c`);
-    const cHExe = path.join(tmpDir, `${id}_ch.exe`);
+    const cHExe = path.join(tmpDir, `${id}_ch${EXE_EXT}`);
     fs.writeFileSync(cHPath, `${rawC}\n#include <assert.h>\nint main(void){ ${cBody} return 0; }\n`, 'utf8');
     execFileSync('gcc', ['-std=c99', '-Wall', '-Wextra', '-Werror', '-Wno-unused-function', '-pedantic', cHPath, '-o', cHExe, ...mathFlags], { stdio: 'pipe' });
     execFileSync(cHExe, [], { stdio: 'pipe' });
@@ -453,8 +397,8 @@ for inp in cases:
       }).join('\n  ');
     }
     const cppHPath = path.join(tmpDir, `${id}_cpp.cpp`);
-    const cppHExe = path.join(tmpDir, `${id}_cpp.exe`);
-    fs.writeFileSync(cppHPath, `${rawCpp}\n#include <cassert>\n#include <vector>\nint main(){ ${cppCases} return 0; }\n`, 'utf8');
+    const cppHExe = path.join(tmpDir, `${id}_cpp${EXE_EXT}`);
+    fs.writeFileSync(cppHPath, `${rawCpp}\n#include <cassert>\n#include <utility>\n#include <vector>\nint main(){ ${cppCases} return 0; }\n`, 'utf8');
     execFileSync('g++', ['-std=c++17', '-Wall', '-Wextra', '-Werror', '-pedantic', cppHPath, '-o', cppHExe], { stdio: 'pipe' });
     execFileSync(cppHExe, [], { stdio: 'pipe' });
     summary.cpp.algos++; summary.cpp.cases += testCases.length; summary.cpp.passed += testCases.length;
@@ -614,12 +558,12 @@ for tc in ${JSON.stringify(testCases)}:
 
     // C99 standalone + harness
     const cPath = path.join(repoRoot, entries.languages.c.relativePath);
-    const cExe = path.join(tmpDir, `${id}_c.exe`);
+    const cExe = path.join(tmpDir, `${id}_c${EXE_EXT}`);
     execFileSync('gcc', ['-std=c99', '-Wall', '-Wextra', '-Werror', '-pedantic', cPath, '-o', cExe], { stdio: 'pipe' });
     execFileSync(cExe, [], { stdio: 'pipe' });
     const rawC = fs.readFileSync(cPath, 'utf8').replace(/\bint\s+main\s*\(/g, 'int algolens_orig_main(');
     const cHPath = path.join(tmpDir, `${id}_ch.c`);
-    const cHExe = path.join(tmpDir, `${id}_ch.exe`);
+    const cHExe = path.join(tmpDir, `${id}_ch${EXE_EXT}`);
     fs.writeFileSync(cHPath, `${rawC}\n#include <assert.h>\nint main(void){ ${h.c} return 0; }\n`, 'utf8');
     execFileSync('gcc', ['-std=c99', '-Wall', '-Wextra', '-Werror', '-Wno-unused-function', '-pedantic', cHPath, '-o', cHExe], { stdio: 'pipe' });
     execFileSync(cHExe, [], { stdio: 'pipe' });
@@ -629,7 +573,7 @@ for tc in ${JSON.stringify(testCases)}:
     const cppPath = path.join(repoRoot, entries.languages.cpp.relativePath);
     const rawCpp = fs.readFileSync(cppPath, 'utf8');
     const cppHPath = path.join(tmpDir, `${id}_cpp.cpp`);
-    const cppHExe = path.join(tmpDir, `${id}_cpp.exe`);
+    const cppHExe = path.join(tmpDir, `${id}_cpp${EXE_EXT}`);
     fs.writeFileSync(cppHPath, `${rawCpp}\n#include <cassert>\n#include <vector>\nint main(){ ${h.cpp} return 0; }\n`, 'utf8');
     execFileSync('g++', ['-std=c++17', '-Wall', '-Wextra', '-Werror', '-pedantic', cppHPath, '-o', cppHExe], { stdio: 'pipe' });
     execFileSync(cppHExe, [], { stdio: 'pipe' });
@@ -683,7 +627,9 @@ ${h.py}
 import java.util.*;
 
 public class AlgoLensJavaVerifier {
+    private static int executedCases = 0;
     private static void check(boolean cond, String msg) {
+        executedCases++;
         if (!cond) throw new AssertionError("Java verification failed: " + msg);
     }
     private static void checkSorted(int[] actual, int[] input, String name) {
@@ -692,7 +638,7 @@ public class AlgoLensJavaVerifier {
         check(Arrays.equals(actual, exp), name + " mismatch on " + Arrays.toString(input));
     }
     @FunctionalInterface interface IntSorter { void sort(int[] arr); }
-    private static int runSortSuite(String name, IntSorter sorter, boolean powerOfTwo, boolean nonNeg) {
+    private static void runSortSuite(String name, IntSorter sorter, boolean powerOfTwo, boolean nonNeg) {
         int[][] cases = powerOfTwo
             ? new int[][]{{}, {42}, {7, 3}, {8, 4, 2, 1}, {1, 2, 3, 4}, {5, 1, 5, 1}, {38, 27, 43, 3, 9, 82, 10, 19}}
             : new int[][]{
@@ -704,12 +650,10 @@ public class AlgoLensJavaVerifier {
             sorter.sort(a);
             checkSorted(a, inp, name);
         }
-        return cases.length;
     }
     @FunctionalInterface interface ArraySearcher { int search(int[] arr, int target); }
-    private static int runExactSearch(String name, ArraySearcher s, int[] unsorted) {
-        int[] a1 = new int[]{};
-        check(s.search(a1, 5) == -1, name + " empty");
+    private static void runExactSearch(String name, ArraySearcher s, int[] unsorted) {
+        check(s.search(new int[]{}, 5) == -1, name + " empty");
         check(s.search(new int[]{42}, 42) == 0, name + " single");
         int[] base = {-20, -5, 0, 9, 14, 21, 27, 34, 42, 81};
         check(s.search(Arrays.copyOf(base, base.length), -20) == 0, name + " first");
@@ -721,83 +665,145 @@ public class AlgoLensJavaVerifier {
         if (unsorted != null) {
             check(s.search(Arrays.copyOf(unsorted, unsorted.length), 27) == 6, name + " unsorted");
         }
-        return 7;
     }
     public static void main(String[] args) {
-        int cases = 0;
         Random rng = new Random(42L);
-        cases += runSortSuite("BubbleSort", BubbleSort::bubbleSort, false, false);
-        cases += runSortSuite("SelectionSort", SelectionSort::selectionSort, false, false);
-        cases += runSortSuite("InsertionSort", InsertionSort::insertionSort, false, false);
-        cases += runSortSuite("MergeSort", a -> { if (a.length > 1) MergeSort.mergeSort(a, 0, a.length - 1); }, false, false);
-        cases += runSortSuite("QuickSortLomuto", a -> { if (a.length > 1) QuickSortLomuto.quickSort(a, 0, a.length - 1); }, false, false);
-        cases += runSortSuite("QuickSortHoare", a -> { if (a.length > 1) QuickSortHoare.quickSort(a, 0, a.length - 1); }, false, false);
-        cases += runSortSuite("HeapSort", HeapSort::heapSort, false, false);
-        cases += runSortSuite("ShellSort", ShellSort::shellSort, false, false);
-        cases += runSortSuite("CountingSort", CountingSort::countingSort, false, false);
-        cases += runSortSuite("RadixSort", RadixSort::radixSort, false, true);
-        cases += runSortSuite("BucketSort", a -> BucketSort.bucketSort(a, 5), false, false);
-        cases += runSortSuite("CocktailShakerSort", CocktailShakerSort::cocktailShakerSort, false, false);
-        cases += runSortSuite("CombSort", CombSort::combSort, false, false);
-        cases += runSortSuite("GnomeSort", GnomeSort::gnomeSort, false, false);
-        cases += runSortSuite("CycleSort", CycleSort::cycleSort, false, false);
-        cases += runSortSuite("PigeonholeSort", PigeonholeSort::pigeonholeSort, false, false);
-        cases += runSortSuite("EducationalTimSort", EducationalTimSort::timSort, false, false);
-        cases += runSortSuite("IntroSort", IntroSort::introSort, false, false);
-        cases += runSortSuite("ThreeWayQuickSort", a -> { if (a.length > 1) ThreeWayQuickSort.sort(a, 0, a.length - 1); }, false, false);
-        cases += runSortSuite("RandomizedQuickSort", a -> { if (a.length > 1) RandomizedQuickSort.sort(a, 0, a.length - 1, rng); }, false, false);
-        cases += runSortSuite("BitonicSort", a -> { if (a.length > 1) BitonicSort.bitonicSort(a, 0, a.length, true); }, true, false);
-        cases += runSortSuite("OddEvenSort", OddEvenSort::oddEvenSort, false, false);
-        cases += runSortSuite("PancakeSort", PancakeSort::pancakeSort, false, false);
-        cases += runSortSuite("StrandSort", StrandSort::strandSort, false, false);
-        cases += runSortSuite("TreeSort", TreeSort::treeSort, false, false);
+        runSortSuite("BubbleSort", BubbleSort::bubbleSort, false, false);
+        runSortSuite("SelectionSort", SelectionSort::selectionSort, false, false);
+        runSortSuite("InsertionSort", InsertionSort::insertionSort, false, false);
+        runSortSuite("MergeSort", a -> { if (a.length > 1) MergeSort.mergeSort(a, 0, a.length - 1); }, false, false);
+        runSortSuite("QuickSortLomuto", a -> { if (a.length > 1) QuickSortLomuto.quickSort(a, 0, a.length - 1); }, false, false);
+        runSortSuite("QuickSortHoare", a -> { if (a.length > 1) QuickSortHoare.quickSort(a, 0, a.length - 1); }, false, false);
+        runSortSuite("HeapSort", HeapSort::heapSort, false, false);
+        runSortSuite("ShellSort", ShellSort::shellSort, false, false);
+        runSortSuite("CountingSort", CountingSort::countingSort, false, false);
+        runSortSuite("RadixSort", RadixSort::radixSort, false, true);
+        runSortSuite("BucketSort", a -> BucketSort.bucketSort(a, 5), false, false);
+        runSortSuite("CocktailShakerSort", CocktailShakerSort::cocktailShakerSort, false, false);
+        runSortSuite("CombSort", CombSort::combSort, false, false);
+        runSortSuite("GnomeSort", GnomeSort::gnomeSort, false, false);
+        runSortSuite("CycleSort", CycleSort::cycleSort, false, false);
+        runSortSuite("PigeonholeSort", PigeonholeSort::pigeonholeSort, false, false);
+        runSortSuite("EducationalTimSort", EducationalTimSort::timSort, false, false);
+        runSortSuite("IntroSort", IntroSort::introSort, false, false);
+        runSortSuite("ThreeWayQuickSort", a -> { if (a.length > 1) ThreeWayQuickSort.sort(a, 0, a.length - 1); }, false, false);
+        runSortSuite("RandomizedQuickSort", a -> { if (a.length > 1) RandomizedQuickSort.sort(a, 0, a.length - 1, rng); }, false, false);
+        runSortSuite("BitonicSort", a -> { if (a.length > 1) BitonicSort.bitonicSort(a, 0, a.length, true); }, true, false);
+        runSortSuite("OddEvenSort", OddEvenSort::oddEvenSort, false, false);
+        runSortSuite("PancakeSort", PancakeSort::pancakeSort, false, false);
+        runSortSuite("StrandSort", StrandSort::strandSort, false, false);
+        runSortSuite("TreeSort", TreeSort::treeSort, false, false);
 
         int[] us = {42, 9, -20, 81, 0, 14, 27, -5, 34, 21};
-        cases += runExactSearch("LinearSearch", LinearSearch::linearSearch, us);
-        cases += runExactSearch("SentinelLinearSearch", SentinelLinearSearch::sentinelLinearSearch, us);
-        cases += runExactSearch("BinarySearchIterative", BinarySearchIterative::binarySearchIterative, null);
-        cases += runExactSearch("BinarySearchRecursive", BinarySearchRecursive::binarySearchRecursive, null);
-        cases += runExactSearch("JumpSearch", JumpSearch::jumpSearch, null);
-        cases += runExactSearch("InterpolationSearch", InterpolationSearch::interpolationSearch, null);
-        cases += runExactSearch("ExponentialSearch", ExponentialSearch::exponentialSearch, null);
-        cases += runExactSearch("FibonacciSearch", FibonacciSearch::fibonacciSearch, null);
-        cases += runExactSearch("TernarySearch", TernarySearch::ternarySearch, null);
-        cases += runExactSearch("UniformBinarySearch", UniformBinarySearch::uniformBinarySearch, null);
-        cases += runExactSearch("MetaBinarySearch", MetaBinarySearch::metaBinarySearch, null);
-        cases += runExactSearch("GallopingSearch", GallopingSearch::gallopingSearch, null);
-        cases += runExactSearch("IndexedSequentialSearch", IndexedSequentialSearch::blockSearch, null);
-        int[] bnd = {2, 5, 5, 5, 8, 12, 12, 18, 25};
-        check(FirstOccurrenceSearch.firstOccurrenceSearch(new int[]{}, 5) == -1 && FirstOccurrenceSearch.firstOccurrenceSearch(bnd, 5) == 1 && FirstOccurrenceSearch.firstOccurrenceSearch(bnd, 99) == -1, "FirstOccurrenceSearch");
-        check(LastOccurrenceSearch.lastOccurrenceSearch(new int[]{}, 5) == -1 && LastOccurrenceSearch.lastOccurrenceSearch(bnd, 5) == 3 && LastOccurrenceSearch.lastOccurrenceSearch(bnd, 99) == -1, "LastOccurrenceSearch");
-        check(LowerBound.lowerBound(new int[]{}, 5) == 0 && LowerBound.lowerBound(bnd, 5) == 1 && LowerBound.lowerBound(bnd, 99) == 9, "LowerBound");
-        check(UpperBound.upperBound(new int[]{}, 5) == 0 && UpperBound.upperBound(bnd, 5) == 4 && UpperBound.upperBound(bnd, 99) == 9, "UpperBound");
-        cases += 12;
-        int[] rot = {34, 42, 56, 68, 81, 3, 9, 14, 21, 27};
-        check(RotatedArraySearch.rotatedArraySearch(new int[]{}, 5) == -1 && RotatedArraySearch.rotatedArraySearch(new int[]{42}, 42) == 0 && RotatedArraySearch.rotatedArraySearch(rot, 14) == 7 && RotatedArraySearch.rotatedArraySearch(rot, 50) == -1, "RotatedArraySearch");
-        int[] ns = {10, 3, 40, 20, 50, 80, 70};
-        check(NearlySortedArraySearch.nearlySortedArraySearch(new int[]{}, 5) == -1 && NearlySortedArraySearch.nearlySortedArraySearch(new int[]{42}, 42) == 0 && NearlySortedArraySearch.nearlySortedArraySearch(ns, 40) == 2 && NearlySortedArraySearch.nearlySortedArraySearch(ns, 35) == -1, "NearlySortedArraySearch");
-        int[][] mat = {{10,20,30,40},{15,25,35,45},{27,29,37,48},{32,33,39,50}};
-        check(Arrays.equals(SortedMatrixSearch.sortedMatrixSearch(mat, 29), new int[]{2, 1}) && Arrays.equals(SortedMatrixSearch.sortedMatrixSearch(mat, 26), new int[]{-1, -1}) && Arrays.equals(SortedMatrixSearch.sortedMatrixSearch(new int[][]{}, 5), new int[]{-1, -1}), "SortedMatrixSearch");
-        cases += 11;
+        runExactSearch("LinearSearch", LinearSearch::linearSearch, us);
+        runExactSearch("SentinelLinearSearch", SentinelLinearSearch::sentinelLinearSearch, us);
+        runExactSearch("BinarySearchIterative", BinarySearchIterative::binarySearchIterative, null);
+        runExactSearch("BinarySearchRecursive", BinarySearchRecursive::binarySearchRecursive, null);
+        runExactSearch("JumpSearch", JumpSearch::jumpSearch, null);
+        runExactSearch("InterpolationSearch", InterpolationSearch::interpolationSearch, null);
+        runExactSearch("ExponentialSearch", ExponentialSearch::exponentialSearch, null);
+        runExactSearch("FibonacciSearch", FibonacciSearch::fibonacciSearch, null);
+        runExactSearch("TernarySearch", TernarySearch::ternarySearch, null);
+        runExactSearch("UniformBinarySearch", UniformBinarySearch::uniformBinarySearch, null);
+        runExactSearch("MetaBinarySearch", MetaBinarySearch::metaBinarySearch, null);
+        runExactSearch("GallopingSearch", GallopingSearch::gallopingSearch, null);
+        runExactSearch("IndexedSequentialSearch", IndexedSequentialSearch::blockSearch, null);
 
-        check(Arrays.equals(PairWithTargetSum.pairWithTargetSum(new int[]{-4,-1,2,5,7,11,15}, 10), new int[]{1, 5}) && PairWithTargetSum.pairWithTargetSum(new int[]{}, 5)[0] == -1, "PairWithTargetSum");
-        check(ContainerWithMostWater.containerWithMostWater(new int[]{1,8,6,2,5,4,8,3,7}) == 49L && ContainerWithMostWater.containerWithMostWater(new int[]{}) == 0L, "ContainerWithMostWater");
-        check(TrappingRainWater.trappingRainWater(new int[]{0,1,0,2,1,0,1,3,2,1,2,1}) == 6L && TrappingRainWater.trappingRainWater(new int[]{}) == 0L, "TrappingRainWater");
+        int[] bnd = {2, 5, 5, 5, 8, 12, 12, 18, 25};
+        check(FirstOccurrenceSearch.firstOccurrenceSearch(new int[]{}, 5) == -1, "FirstOccurrence empty");
+        check(FirstOccurrenceSearch.firstOccurrenceSearch(bnd, 5) == 1, "FirstOccurrence match");
+        check(FirstOccurrenceSearch.firstOccurrenceSearch(bnd, 99) == -1, "FirstOccurrence missing");
+        check(LastOccurrenceSearch.lastOccurrenceSearch(new int[]{}, 5) == -1, "LastOccurrence empty");
+        check(LastOccurrenceSearch.lastOccurrenceSearch(bnd, 5) == 3, "LastOccurrence match");
+        check(LastOccurrenceSearch.lastOccurrenceSearch(bnd, 99) == -1, "LastOccurrence missing");
+        check(LowerBound.lowerBound(new int[]{}, 5) == 0, "LowerBound empty");
+        check(LowerBound.lowerBound(bnd, 5) == 1, "LowerBound match");
+        check(LowerBound.lowerBound(bnd, 99) == 9, "LowerBound tail");
+        check(UpperBound.upperBound(new int[]{}, 5) == 0, "UpperBound empty");
+        check(UpperBound.upperBound(bnd, 5) == 4, "UpperBound match");
+        check(UpperBound.upperBound(bnd, 99) == 9, "UpperBound tail");
+
+        int[] rot = {34, 42, 56, 68, 81, 3, 9, 14, 21, 27};
+        check(RotatedArraySearch.rotatedArraySearch(new int[]{}, 5) == -1, "Rotated empty");
+        check(RotatedArraySearch.rotatedArraySearch(new int[]{42}, 42) == 0, "Rotated single");
+        check(RotatedArraySearch.rotatedArraySearch(rot, 14) == 7, "Rotated match");
+        check(RotatedArraySearch.rotatedArraySearch(rot, 50) == -1, "Rotated missing");
+
+        int[] ns = {10, 3, 40, 20, 50, 80, 70};
+        check(NearlySortedArraySearch.nearlySortedArraySearch(new int[]{}, 5) == -1, "NearlySorted empty");
+        check(NearlySortedArraySearch.nearlySortedArraySearch(new int[]{42}, 42) == 0, "NearlySorted single");
+        check(NearlySortedArraySearch.nearlySortedArraySearch(ns, 40) == 2, "NearlySorted match");
+        check(NearlySortedArraySearch.nearlySortedArraySearch(ns, 35) == -1, "NearlySorted missing");
+
+        int[][] mat = {{10,20,30,40},{15,25,35,45},{27,29,37,48},{32,33,39,50}};
+        check(Arrays.equals(SortedMatrixSearch.sortedMatrixSearch(mat, 29), new int[]{2, 1}), "Matrix match");
+        check(Arrays.equals(SortedMatrixSearch.sortedMatrixSearch(mat, 26), new int[]{-1, -1}), "Matrix missing");
+        check(Arrays.equals(SortedMatrixSearch.sortedMatrixSearch(new int[][]{}, 5), new int[]{-1, -1}), "Matrix empty");
+
+        check(Arrays.equals(PairWithTargetSum.pairWithTargetSum(new int[]{-4,-1,2,5,7,11,15}, 10), new int[]{1, 5}), "PairSum match");
+        check(PairWithTargetSum.pairWithTargetSum(new int[]{1,2,3}, 99)[0] == -1, "PairSum missing");
+        check(PairWithTargetSum.pairWithTargetSum(new int[]{}, 5)[0] == -1, "PairSum empty");
+
+        check(ContainerWithMostWater.containerWithMostWater(new int[]{1,8,6,2,5,4,8,3,7}) == 49L, "Container match");
+        check(ContainerWithMostWater.containerWithMostWater(new int[]{}) == 0L, "Container empty");
+        check(ContainerWithMostWater.containerWithMostWater(new int[]{5}) == 0L, "Container single");
+
+        check(TrappingRainWater.trappingRainWater(new int[]{0,1,0,2,1,0,1,3,2,1,2,1}) == 6L, "RainWater match");
+        check(TrappingRainWater.trappingRainWater(new int[]{}) == 0L, "RainWater empty");
+        check(TrappingRainWater.trappingRainWater(new int[]{4,2}) == 0L, "RainWater small");
+
         int[] rev = {10, 20, 30, 40}; ReverseArray.reverseArray(rev);
-        check(Arrays.equals(rev, new int[]{40, 30, 20, 10}), "ReverseArray");
-        check(Arrays.equals(SortedSquares.sortedSquares(new int[]{-7,-3,0,2,5,11}), new long[]{0,4,9,25,49,121}) && SortedSquares.sortedSquares(new int[]{-10000000,10000000})[0] == 100000000000000L, "SortedSquares");
-        int[] dupArr = {1,1,2,2,2,5}; check(RemoveDuplicatesSortedArray.removeDuplicatesSortedArray(dupArr) == 3 && dupArr[2] == 5, "RemoveDuplicatesSortedArray");
-        int[] remArr = {3,2,2,3,4}; check(RemoveElement.removeElement(remArr, 3) == 3 && remArr[2] == 4, "RemoveElement");
-        int[] mz = {0,1,0,3,12}; MoveZeroes.moveZeroes(mz); check(Arrays.equals(mz, new int[]{1,3,12,0,0}), "MoveZeroes");
-        check(Arrays.equals(MergeTwoSortedArrays.mergeTwoSortedArrays(new int[]{1,4,7}, new int[]{2,4,8}), new int[]{1,2,4,4,7,8}), "MergeTwoSortedArrays");
-        check(Arrays.equals(IntersectionSortedArrays.intersectionSortedArrays(new int[]{1,2,2,4,6}, new int[]{2,2,3,4,8}), new int[]{2,2,4}), "IntersectionSortedArrays");
-        check(ThreeSum.threeSum(new int[]{-1,0,1,2,-1,-4}, 0L).size() == 2, "ThreeSum");
-        check(FourSum.fourSum(new int[]{1,0,-1,0,-2,2}, 0L).size() == 3, "FourSum");
-        int[] dnf = {2,0,2,1,1,0}; DutchNationalFlag.dutchNationalFlag(dnf); check(Arrays.equals(dnf, new int[]{0,0,1,1,2,2}), "DutchNationalFlag");
+        check(Arrays.equals(rev, new int[]{40, 30, 20, 10}), "Reverse even");
+        int[] rev1 = {7}; ReverseArray.reverseArray(rev1);
+        check(rev1[0] == 7, "Reverse single");
+        int[] rev0 = {}; ReverseArray.reverseArray(rev0);
+        check(rev0.length == 0, "Reverse empty");
+
+        check(Arrays.equals(SortedSquares.sortedSquares(new int[]{-7,-3,0,2,5,11}), new long[]{0,4,9,25,49,121}), "Squares mixed");
+        check(SortedSquares.sortedSquares(new int[]{-10000000,10000000})[0] == 100000000000000L, "Squares overflow guard");
+        check(SortedSquares.sortedSquares(new int[]{}).length == 0, "Squares empty");
+
+        int[] dupArr = {1,1,2,2,2,5}; check(RemoveDuplicatesSortedArray.removeDuplicatesSortedArray(dupArr) == 3 && dupArr[2] == 5, "RemoveDup match");
+        check(RemoveDuplicatesSortedArray.removeDuplicatesSortedArray(new int[]{4,4,4}) == 1, "RemoveDup uniform");
+        check(RemoveDuplicatesSortedArray.removeDuplicatesSortedArray(new int[]{}) == 0, "RemoveDup empty");
+
+        int[] remArr = {3,2,2,3,4}; check(RemoveElement.removeElement(remArr, 3) == 3 && remArr[2] == 4, "RemoveElem match");
+        check(RemoveElement.removeElement(new int[]{5,5}, 5) == 0, "RemoveElem all");
+        check(RemoveElement.removeElement(new int[]{}, 5) == 0, "RemoveElem empty");
+
+        int[] mz = {0,1,0,3,12}; MoveZeroes.moveZeroes(mz); check(Arrays.equals(mz, new int[]{1,3,12,0,0}), "MoveZeroes match");
+        int[] mzz = {0,0}; MoveZeroes.moveZeroes(mzz); check(mzz[0] == 0 && mzz[1] == 0, "MoveZeroes all zero");
+        int[] mze = {}; MoveZeroes.moveZeroes(mze); check(mze.length == 0, "MoveZeroes empty");
+
+        check(Arrays.equals(MergeTwoSortedArrays.mergeTwoSortedArrays(new int[]{1,4,7}, new int[]{2,4,8}), new int[]{1,2,4,4,7,8}), "MergeArrays match");
+        check(Arrays.equals(MergeTwoSortedArrays.mergeTwoSortedArrays(new int[]{}, new int[]{2,4}), new int[]{2,4}), "MergeArrays left empty");
+        check(MergeTwoSortedArrays.mergeTwoSortedArrays(new int[]{}, new int[]{}).length == 0, "MergeArrays both empty");
+
+        check(Arrays.equals(IntersectionSortedArrays.intersectionSortedArrays(new int[]{1,2,2,4,6}, new int[]{2,2,3,4,8}), new int[]{2,2,4}), "Intersection match");
+        check(IntersectionSortedArrays.intersectionSortedArrays(new int[]{1,3}, new int[]{2,4}).length == 0, "Intersection disjoint");
+        check(IntersectionSortedArrays.intersectionSortedArrays(new int[]{}, new int[]{1}).length == 0, "Intersection empty");
+
+        check(ThreeSum.threeSum(new int[]{-1,0,1,2,-1,-4}, 0L).size() == 2, "ThreeSum match");
+        check(ThreeSum.threeSum(new int[]{-3,-3,-3,-3}, -9L).size() == 1, "ThreeSum dups");
+        check(ThreeSum.threeSum(new int[]{1,2}, 3L).isEmpty(), "ThreeSum short");
+
+        check(FourSum.fourSum(new int[]{1,0,-1,0,-2,2}, 0L).size() == 3, "FourSum match");
+        check(FourSum.fourSum(new int[]{2,2,2,2,2}, 8L).size() == 1, "FourSum dups");
+        check(FourSum.fourSum(new int[]{1,2,3}, 6L).isEmpty(), "FourSum short");
+
+        int[] dnf = {2,0,2,1,1,0}; DutchNationalFlag.dutchNationalFlag(dnf); check(Arrays.equals(dnf, new int[]{0,0,1,1,2,2}), "DNF match");
+        int[] dnfs = {1}; DutchNationalFlag.dutchNationalFlag(dnfs); check(dnfs[0] == 1, "DNF single");
+        int[] dnfe = {}; DutchNationalFlag.dutchNationalFlag(dnfe); check(dnfe.length == 0, "DNF empty");
+
         int[] part = {9,3,7,1,8,2,5,4}; int bp = PartitionArray.partitionArray(part, 5);
-        check(bp == 4, "PartitionArray");
-        cases += 42;
-        System.out.println("JAVA_HARNESS_PASS cases=" + cases);
+        boolean okPart = (bp == 4);
+        for (int i = 0; i < bp; i++) okPart &= (part[i] < 5);
+        for (int i = bp; i < part.length; i++) okPart &= (part[i] >= 5);
+        check(okPart, "Partition match");
+        check(PartitionArray.partitionArray(new int[]{1,2}, 10) == 2, "Partition all lt");
+        check(PartitionArray.partitionArray(new int[]{}, 5) == 0, "Partition empty");
+
+        System.out.println("JAVA_HARNESS_PASS cases=" + executedCases);
     }
 }
 `;
@@ -812,8 +818,13 @@ public class AlgoLensJavaVerifier {
     summary.java.skipped = 0;
     console.log(`Java 17 compilation + harness PASSED: 59/59 classes, ${executedCases}/${executedCases} cases via ${javacPath}`);
   } else {
+    if (requireAllToolchains) {
+      throw new Error(
+        'Java 17 toolchain (javac/java) is missing while --require-all / CI mode is enabled.'
+      );
+    }
     console.log('Java Verification: UNAVAILABLE locally (javac NOT_FOUND; 59/59 static syntax/class audits passed, 59 compilation/execution checks skipped; JDK 17 job configured in .github/workflows/ci.yml).');
-    console.log('Reproducible JDK 17 command: javac -d out implementations/java/*.java && node scripts/verify-algorithms.mjs');
+    console.log('Reproducible JDK 17 command: javac -d out implementations/java/*.java && node scripts/verify-algorithms.mjs --require-all');
   }
 
   console.log('\n=== 7. CROSS-LANGUAGE VERIFICATION SUMMARY ===');
