@@ -19,82 +19,10 @@ import {
   makeSearchRange,
 } from './searchingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/binary_search_recursive.c?raw';
-
-const CPP_SOURCE = `#include <vector>
-
-int binarySearchRange(const std::vector<int>& arr, int low, int high, int target) {
-    if (low > high) {
-        return -1;
-    }
-    int mid = low + (high - low) / 2;
-    if (arr[mid] == target) {
-        return mid;
-    }
-    if (arr[mid] < target) {
-        return binarySearchRange(arr, mid + 1, high, target);
-    }
-    return binarySearchRange(arr, low, mid - 1, target);
-}
-
-int binarySearchRecursive(const std::vector<int>& arr, int target) {
-    if (arr.empty()) return -1;
-    return binarySearchRange(arr, 0, static_cast<int>(arr.size()) - 1, target);
-}`;
-
-const JS_SOURCE = `function binarySearchRange(arr, low, high, target) {
-    if (low > high) {
-        return -1;
-    }
-    const mid = low + Math.floor((high - low) / 2);
-    if (arr[mid] === target) {
-        return mid;
-    }
-    if (arr[mid] < target) {
-        return binarySearchRange(arr, mid + 1, high, target);
-    }
-    return binarySearchRange(arr, low, mid - 1, target);
-}
-
-function binarySearchRecursive(arr, target) {
-    if (arr.length === 0) return -1;
-    return binarySearchRange(arr, 0, arr.length - 1, target);
-}`;
-
-const PYTHON_SOURCE = `def binary_search_range(arr, low, high, target):
-    if low > high:
-        return -1
-    mid = low + (high - low) // 2
-    if arr[mid] == target:
-        return mid
-    if arr[mid] < target:
-        return binary_search_range(arr, mid + 1, high, target)
-    return binary_search_range(arr, low, mid - 1, target)
-
-def binary_search_recursive(arr, target):
-    if not arr:
-        return -1
-    return binary_search_range(arr, 0, len(arr) - 1, target)`;
-
-const JAVA_SOURCE = `public class BinarySearchRecursive {
-    private static int binarySearchRange(int[] arr, int low, int high, int target) {
-        if (low > high) {
-            return -1;
-        }
-        int mid = low + (high - low) / 2;
-        if (arr[mid] == target) {
-            return mid;
-        }
-        if (arr[mid] < target) {
-            return binarySearchRange(arr, mid + 1, high, target);
-        }
-        return binarySearchRange(arr, low, mid - 1, target);
-    }
-
-    public static int binarySearchRecursive(int[] arr, int target) {
-        if (arr == null || arr.length == 0) return -1;
-        return binarySearchRange(arr, 0, arr.length - 1, target);
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/binary_search_recursive.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/binary_search_recursive.js?raw';
+import pythonSourceRaw from '../../../implementations/python/binary_search_recursive.py?raw';
+import javaSourceRaw from '../../../implementations/java/BinarySearchRecursive.java?raw';
 
 const CODE_LINES = {
   entry: { c: 25, cpp: 17, javascript: 15, python: 11, java: 16 },
@@ -117,6 +45,7 @@ const INPUT_CONSTRAINTS = {
 
 export const binarySearchRecursiveAdapter = {
   id: 'binary-search-recursive',
+  canonicalCPath: 'implementations/c/binary_search_recursive.c',
   name: 'Recursive Binary Search',
   category: 'Searching',
   subCategory: 'Interval Search (Variant of Binary Search)',
@@ -657,9 +586,9 @@ export const binarySearchRecursiveAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

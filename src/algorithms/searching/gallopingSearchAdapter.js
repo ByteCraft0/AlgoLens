@@ -18,160 +18,17 @@ import {
   makeSearchRange,
 } from './searchingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/galloping_search.c?raw';
-
-const CPP_SOURCE = `#include <algorithm>
-#include <vector>
-
-int gallopingSearch(const std::vector<int>& arr, int target, int startHint = 0) {
-    int n = static_cast<int>(arr.size());
-    if (n <= 0) return -1;
-    int hint = std::max(0, std::min(startHint, n - 1));
-    if (arr[hint] == target) return hint;
-
-    int low = 0, high = n - 1;
-    if (arr[hint] < target) {
-        int prevOffset = 0, offset = 1;
-        while (hint + offset < n && arr[hint + offset] < target) {
-            prevOffset = offset;
-            offset *= 2;
-        }
-        low = hint + prevOffset + 1;
-        high = std::min(hint + offset, n - 1);
-    } else {
-        int prevOffset = 0, offset = 1;
-        while (hint - offset >= 0 && arr[hint - offset] > target) {
-            prevOffset = offset;
-            offset *= 2;
-        }
-        low = std::max(hint - offset, 0);
-        high = hint - prevOffset - 1;
-    }
-
-    while (low <= high) {
-        int mid = low + (high - low) / 2;
-        if (arr[mid] == target) return mid;
-        if (arr[mid] < target) low = mid + 1;
-        else high = mid - 1;
-    }
-    return -1;
-}`;
-
-const JS_SOURCE = `function gallopingSearch(arr, target, startHint = 0) {
-    const n = arr.length;
-    if (n === 0) return -1;
-    const hint = Math.max(0, Math.min(startHint, n - 1));
-    if (arr[hint] === target) return hint;
-
-    let low = 0;
-    let high = n - 1;
-    if (arr[hint] < target) {
-        let prevOffset = 0;
-        let offset = 1;
-        while (hint + offset < n && arr[hint + offset] < target) {
-            prevOffset = offset;
-            offset *= 2;
-        }
-        low = hint + prevOffset + 1;
-        high = Math.min(hint + offset, n - 1);
-    } else {
-        let prevOffset = 0;
-        let offset = 1;
-        while (hint - offset >= 0 && arr[hint - offset] > target) {
-            prevOffset = offset;
-            offset *= 2;
-        }
-        low = Math.max(hint - offset, 0);
-        high = hint - prevOffset - 1;
-    }
-
-    while (low <= high) {
-        const mid = low + Math.floor((high - low) / 2);
-        if (arr[mid] === target) return mid;
-        if (arr[mid] < target) low = mid + 1;
-        else high = mid - 1;
-    }
-    return -1;
-}`;
-
-const PYTHON_SOURCE = `def galloping_search(arr, target, start_hint=0):
-    n = len(arr)
-    if n == 0:
-        return -1
-    hint = max(0, min(start_hint, n - 1))
-    if arr[hint] == target:
-        return hint
-
-    if arr[hint] < target:
-        prev_offset, offset = 0, 1
-        while hint + offset < n and arr[hint + offset] < target:
-            prev_offset = offset
-            offset *= 2
-        low = hint + prev_offset + 1
-        high = min(hint + offset, n - 1)
-    else:
-        prev_offset, offset = 0, 1
-        while hint - offset >= 0 and arr[hint - offset] > target:
-            prev_offset = offset
-            offset *= 2
-        low = max(hint - offset, 0)
-        high = hint - prev_offset - 1
-
-    while low <= high:
-        mid = low + (high - low) // 2
-        if arr[mid] == target:
-            return mid
-        if arr[mid] < target:
-            low = mid + 1
-        else:
-            high = mid - 1
-    return -1`;
-
-const JAVA_SOURCE = `public class GallopingSearch {
-    public static int gallopingSearch(int[] arr, int target, int startHint) {
-        if (arr == null || arr.length == 0) return -1;
-        int n = arr.length;
-        int hint = Math.max(0, Math.min(startHint, n - 1));
-        if (arr[hint] == target) return hint;
-
-        int low, high;
-        if (arr[hint] < target) {
-            int prevOffset = 0, offset = 1;
-            while (hint + offset < n && arr[hint + offset] < target) {
-                prevOffset = offset;
-                offset *= 2;
-            }
-            low = hint + prevOffset + 1;
-            high = Math.min(hint + offset, n - 1);
-        } else {
-            int prevOffset = 0, offset = 1;
-            while (hint - offset >= 0 && arr[hint - offset] > target) {
-                prevOffset = offset;
-                offset *= 2;
-            }
-            low = Math.max(hint - offset, 0);
-            high = hint - prevOffset - 1;
-        }
-
-        while (low <= high) {
-            int mid = low + (high - low) / 2;
-            if (arr[mid] == target) return mid;
-            if (arr[mid] < target) low = mid + 1;
-            else high = mid - 1;
-        }
-        return -1;
-    }
-
-    public static int gallopingSearch(int[] arr, int target) {
-        return gallopingSearch(arr, target, 0);
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/galloping_search.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/galloping_search.js?raw';
+import pythonSourceRaw from '../../../implementations/python/galloping_search.py?raw';
+import javaSourceRaw from '../../../implementations/java/GallopingSearch.java?raw';
 
 const CODE_LINES = {
   init: { c: 11, cpp: 4, javascript: 1, python: 1, java: 2 },
   checkHint: { c: 18, cpp: 8, javascript: 5, python: 6, java: 6 },
   gallopForward: { c: 27, cpp: 13, javascript: 12, python: 11, java: 11 },
   gallopBackward: { c: 36, cpp: 21, javascript: 21, python: 18, java: 19 },
-  binaryRange: { c: 44, cpp: 29, javascript: 29, python: 24, java: 27 },
+  binaryRange: { c: 45, cpp: 29, javascript: 29, python: 24, java: 27 },
   binaryProbe: { c: 45, cpp: 30, javascript: 30, python: 25, java: 28 },
   found: { c: 47, cpp: 31, javascript: 31, python: 27, java: 29 },
   notFound: { c: 55, cpp: 35, javascript: 35, python: 32, java: 33 },
@@ -189,6 +46,7 @@ const INPUT_CONSTRAINTS = {
 
 export const gallopingSearchAdapter = {
   id: 'galloping-search',
+  canonicalCPath: 'implementations/c/galloping_search.c',
   name: 'Galloping Search',
   category: 'Searching',
   subCategory: 'Specialized Binary Search (Variant of Exponential Search)',
@@ -753,9 +611,9 @@ export const gallopingSearchAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

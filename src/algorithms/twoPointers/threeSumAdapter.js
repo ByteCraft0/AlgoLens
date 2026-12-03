@@ -17,149 +17,10 @@ import {
   runSortPreprocessingWithFrames,
 } from './twoPointerAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/three_sum.c?raw';
-
-const CPP_SOURCE = `#include <vector>
-
-static void insertionSort(std::vector<int>& arr) {
-    for (int i = 1; i < static_cast<int>(arr.size()); i++) {
-        int key = arr[i], j = i - 1;
-        while (j >= 0 && arr[j] > key) { arr[j + 1] = arr[j]; j--; }
-        arr[j + 1] = key;
-    }
-}
-
-std::vector<std::vector<int>> threeSum(std::vector<int> arr, long long target) {
-    insertionSort(arr);
-    std::vector<std::vector<int>> res;
-    int n = static_cast<int>(arr.size());
-    for (int i = 0; i < n - 2; i++) {
-        if (i > 0 && arr[i] == arr[i - 1]) continue;
-        int left = i + 1, right = n - 1;
-        while (left < right) {
-            long long sum = static_cast<long long>(arr[i]) + arr[left] + arr[right];
-            if (sum == target) {
-                res.push_back({arr[i], arr[left], arr[right]});
-                while (left < right && arr[left] == arr[left + 1]) left++;
-                while (left < right && arr[right] == arr[right - 1]) right--;
-                left++; right--;
-            } else if (sum < target) {
-                left++;
-            } else {
-                right--;
-            }
-        }
-    }
-    return res;
-}`;
-
-const JS_SOURCE = `function insertionSortAscending(arr) {
-    for (let i = 1; i < arr.length; i++) {
-        const key = arr[i];
-        let j = i - 1;
-        while (j >= 0 && arr[j] > key) {
-            arr[j + 1] = arr[j];
-            j--;
-        }
-        arr[j + 1] = key;
-    }
-}
-
-function threeSum(nums, target = 0) {
-    const arr = [...nums];
-    insertionSortAscending(arr);
-    const res = [];
-    for (let i = 0; i < arr.length - 2; i++) {
-        if (i > 0 && arr[i] === arr[i - 1]) continue;
-        let left = i + 1;
-        let right = arr.length - 1;
-        while (left < right) {
-            const sum = arr[i] + arr[left] + arr[right];
-            if (sum === target) {
-                res.push([arr[i], arr[left], arr[right]]);
-                while (left < right && arr[left] === arr[left + 1]) left++;
-                while (left < right && arr[right] === arr[right - 1]) right--;
-                left++;
-                right--;
-            } else if (sum < target) {
-                left++;
-            } else {
-                right--;
-            }
-        }
-    }
-    return res;
-}`;
-
-const PYTHON_SOURCE = `def _insertion_sort(arr):
-    for i in range(1, len(arr)):
-        key = arr[i]
-        j = i - 1
-        while j >= 0 and arr[j] > key:
-            arr[j + 1] = arr[j]
-            j -= 1
-        arr[j + 1] = key
-
-def three_sum(nums, target=0):
-    arr = list(nums)
-    _insertion_sort(arr)
-    res = []
-    for i in range(len(arr) - 2):
-        if i > 0 and arr[i] == arr[i - 1]:
-            continue
-        left, right = i + 1, len(arr) - 1
-        while left < right:
-            s = arr[i] + arr[left] + arr[right]
-            if s == target:
-                res.append([arr[i], arr[left], arr[right]])
-                while left < right and arr[left] == arr[left + 1]:
-                    left += 1
-                while left < right and arr[right] == arr[right - 1]:
-                    right -= 1
-                left += 1
-                right -= 1
-            elif s < target:
-                left += 1
-            else:
-                right -= 1
-    return res`;
-
-const JAVA_SOURCE = `import java.util.ArrayList;
-import java.util.List;
-
-public class ThreeSum {
-    private static void insertionSort(int[] arr) {
-        for (int i = 1; i < arr.length; i++) {
-            int key = arr[i], j = i - 1;
-            while (j >= 0 && arr[j] > key) { arr[j + 1] = arr[j]; j--; }
-            arr[j + 1] = key;
-        }
-    }
-
-    public static List<int[]> threeSum(int[] nums, long target) {
-        List<int[]> res = new ArrayList<>();
-        if (nums == null || nums.length < 3) return res;
-        int[] arr = nums.clone();
-        insertionSort(arr);
-        for (int i = 0; i < arr.length - 2; i++) {
-            if (i > 0 && arr[i] == arr[i - 1]) continue;
-            int left = i + 1, right = arr.length - 1;
-            while (left < right) {
-                long sum = (long) arr[i] + arr[left] + arr[right];
-                if (sum == target) {
-                    res.add(new int[] { arr[i], arr[left], arr[right] });
-                    while (left < right && arr[left] == arr[left + 1]) left++;
-                    while (left < right && arr[right] == arr[right - 1]) right--;
-                    left++; right--;
-                } else if (sum < target) {
-                    left++;
-                } else {
-                    right--;
-                }
-            }
-        }
-        return res;
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/three_sum.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/three_sum.js?raw';
+import pythonSourceRaw from '../../../implementations/python/three_sum.py?raw';
+import javaSourceRaw from '../../../implementations/java/ThreeSum.java?raw';
 
 const CODE_LINES = {
   init: makeCodeLines(35, 13, 15, 12, 16),
@@ -585,9 +446,9 @@ export const threeSumAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

@@ -17,95 +17,10 @@ import {
   makeSearchRange,
 } from './searchingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/meta_binary_search.c?raw';
-
-const CPP_SOURCE = `#include <vector>
-
-int metaBinarySearch(const std::vector<int>& arr, int target) {
-    int n = static_cast<int>(arr.size());
-    if (n <= 0) return -1;
-
-    int lg = 0;
-    int temp = n - 1;
-    while (temp > 0) {
-        lg++;
-        temp >>= 1;
-    }
-    if (lg == 0) lg = 1;
-
-    int pos = 0;
-    for (int bit = lg - 1; bit >= 0; bit--) {
-        if (arr[pos] == target) return pos;
-        int newPos = pos | (1 << bit);
-        if (newPos < n && arr[newPos] <= target) {
-            pos = newPos;
-        }
-    }
-    return (arr[pos] == target) ? pos : -1;
-}`;
-
-const JS_SOURCE = `function metaBinarySearch(arr, target) {
-    const n = arr.length;
-    if (n === 0) return -1;
-
-    let lg = 0;
-    let temp = n - 1;
-    while (temp > 0) {
-        lg++;
-        temp >>= 1;
-    }
-    if (lg === 0) lg = 1;
-
-    let pos = 0;
-    for (let bit = lg - 1; bit >= 0; bit--) {
-        if (arr[pos] === target) return pos;
-        const newPos = pos | (1 << bit);
-        if (newPos < n && arr[newPos] <= target) {
-            pos = newPos;
-        }
-    }
-    return arr[pos] === target ? pos : -1;
-}`;
-
-const PYTHON_SOURCE = `def meta_binary_search(arr, target):
-    n = len(arr)
-    if n == 0:
-        return -1
-
-    lg = max(1, (n - 1).bit_length())
-    pos = 0
-    for bit in range(lg - 1, -1, -1):
-        if arr[pos] == target:
-            return pos
-        new_pos = pos | (1 << bit)
-        if new_pos < n and arr[new_pos] <= target:
-            pos = new_pos
-
-    return pos if arr[pos] == target else -1`;
-
-const JAVA_SOURCE = `public class MetaBinarySearch {
-    public static int metaBinarySearch(int[] arr, int target) {
-        if (arr == null || arr.length == 0) return -1;
-        int n = arr.length;
-
-        int lg = 0;
-        int temp = n - 1;
-        while (temp > 0) {
-            lg++;
-            temp >>= 1;
-        }
-        if (lg == 0) lg = 1;
-
-        int pos = 0;
-        for (int bit = lg - 1; bit >= 0; bit--) {
-            if (arr[pos] == target) return pos;
-            int newPos = pos | (1 << bit);
-            if (newPos < n && arr[newPos] <= target) {
-                pos = newPos;
-            }
-        }
-        return arr[pos] == target ? pos : -1;
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/meta_binary_search.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/meta_binary_search.js?raw';
+import pythonSourceRaw from '../../../implementations/python/meta_binary_search.py?raw';
+import javaSourceRaw from '../../../implementations/java/MetaBinarySearch.java?raw';
 
 const CODE_LINES = {
   init: { c: 15, cpp: 7, javascript: 5, python: 6, java: 6 },
@@ -126,6 +41,7 @@ const INPUT_CONSTRAINTS = {
 
 export const metaBinarySearchAdapter = {
   id: 'meta-binary-search',
+  canonicalCPath: 'implementations/c/meta_binary_search.c',
   name: 'Meta Binary Search',
   category: 'Searching',
   subCategory: 'Specialized Binary Search (Variant of Binary Search)',
@@ -594,9 +510,9 @@ export const metaBinarySearchAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

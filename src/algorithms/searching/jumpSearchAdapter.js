@@ -17,102 +17,10 @@ import {
   makeSearchRange,
 } from './searchingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/jump_search.c?raw';
-
-const CPP_SOURCE = `#include <algorithm>
-#include <cmath>
-#include <vector>
-
-int jumpSearch(const std::vector<int>& arr, int target, int blockSize = 0) {
-    int n = static_cast<int>(arr.size());
-    if (n <= 0) return -1;
-    int step = blockSize >= 1 ? blockSize : std::max(1, static_cast<int>(std::sqrt(n)));
-    int stride = step;
-    int prev = 0;
-
-    while (arr[std::min(step, n) - 1] < target) {
-        prev = step;
-        step += stride;
-        if (prev >= n) return -1;
-    }
-
-    int limit = std::min(step, n);
-    for (int i = prev; i < limit; i++) {
-        if (arr[i] == target) return i;
-        if (arr[i] > target) return -1;
-    }
-    return -1;
-}`;
-
-const JS_SOURCE = `function jumpSearch(arr, target, blockSize = 0) {
-    const n = arr.length;
-    if (n === 0) return -1;
-    const stride = blockSize >= 1 ? blockSize : Math.max(1, Math.floor(Math.sqrt(n)));
-    let step = stride;
-    let prev = 0;
-
-    while (arr[Math.min(step, n) - 1] < target) {
-        prev = step;
-        step += stride;
-        if (prev >= n) return -1;
-    }
-
-    const limit = Math.min(step, n);
-    for (let i = prev; i < limit; i++) {
-        if (arr[i] === target) return i;
-        if (arr[i] > target) return -1;
-    }
-    return -1;
-}`;
-
-const PYTHON_SOURCE = `import math
-
-def jump_search(arr, target, block_size=0):
-    n = len(arr)
-    if n == 0:
-        return -1
-    stride = block_size if block_size >= 1 else max(1, math.isqrt(n))
-    step = stride
-    prev = 0
-
-    while arr[min(step, n) - 1] < target:
-        prev = step
-        step += stride
-        if prev >= n:
-            return -1
-
-    for i in range(prev, min(step, n)):
-        if arr[i] == target:
-            return i
-        if arr[i] > target:
-            return -1
-    return -1`;
-
-const JAVA_SOURCE = `public class JumpSearch {
-    public static int jumpSearch(int[] arr, int target, int blockSize) {
-        if (arr == null || arr.length == 0) return -1;
-        int n = arr.length;
-        int stride = blockSize >= 1 ? blockSize : Math.max(1, (int) Math.sqrt(n));
-        int step = stride;
-        int prev = 0;
-
-        while (arr[Math.min(step, n) - 1] < target) {
-            prev = step;
-            step += stride;
-            if (prev >= n) return -1;
-        }
-
-        int limit = Math.min(step, n);
-        for (int i = prev; i < limit; i++) {
-            if (arr[i] == target) return i;
-            if (arr[i] > target) return -1;
-        }
-        return -1;
-    }
-
-    public static int jumpSearch(int[] arr, int target) {
-        return jumpSearch(arr, target, 0);
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/jump_search.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/jump_search.js?raw';
+import pythonSourceRaw from '../../../implementations/python/jump_search.py?raw';
+import javaSourceRaw from '../../../implementations/java/JumpSearch.java?raw';
 
 const CODE_LINES = {
   init: { c: 11, cpp: 5, javascript: 1, python: 3, java: 2 },
@@ -159,6 +67,7 @@ function buildJumpBlocks(arr, stride, activeBlockIdx, phase, eliminatedUpTo = -1
 
 export const jumpSearchAdapter = {
   id: 'jump-search',
+  canonicalCPath: 'implementations/c/jump_search.c',
   name: 'Jump Search',
   category: 'Searching',
   subCategory: 'Block & Range Search',
@@ -762,9 +671,9 @@ export const jumpSearchAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

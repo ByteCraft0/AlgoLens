@@ -55,11 +55,11 @@ export function TwoPointerExplorerPage() {
       <div className="border-b border-[#30363D] pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+            <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono bg-emerald-500/10 text-emerald-400 light:text-emerald-700 border border-emerald-500/25">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>Phase 02.2 • {availableCount} / {TWO_POINTER_CATALOGUE.length} Two-Pointer Modules</span>
             </span>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-mono bg-[#161B22] text-[#8B949E] border border-[#30363D]">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-mono bg-[#161B22] light:bg-white text-[#8B949E] border border-[#30363D] light:border-[#D0D7DE]">
               Sliding Window &amp; String Matching Remain Planned
             </span>
           </div>
@@ -112,7 +112,7 @@ export function TwoPointerExplorerPage() {
               className={`px-3 py-1 rounded-lg text-xs font-mono border transition-colors ${
                 activeFilter === opt.id
                   ? 'bg-indigo-600 text-white border-indigo-500 font-semibold'
-                  : 'bg-[#161B22] dark:bg-[#161B22] light:bg-[#F6F8FA] text-[#8B949E] border-[#30363D] hover:text-[#E6EDF3]'
+                  : 'bg-[#161B22] dark:bg-[#161B22] light:bg-[#F6F8FA] text-[#8B949E] border-[#30363D] light:border-[#D0D7DE] hover:text-[#E6EDF3] light:hover:text-[#1F2328]'
               }`}
             >
               {opt.label}
@@ -139,7 +139,7 @@ export function TwoPointerExplorerPage() {
                     {entry.name}
                   </h2>
                 </div>
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+                <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-300 light:text-emerald-700 border border-emerald-500/30 shrink-0">
                   {entry.complexity.worst}
                 </span>
               </div>
@@ -147,10 +147,10 @@ export function TwoPointerExplorerPage() {
               <p className="text-xs text-[#8B949E] leading-relaxed">{entry.description}</p>
 
               <div className="flex flex-wrap gap-1.5 text-[10px] font-mono">
-                <span className="px-2 py-0.5 rounded bg-[#0D1117] border border-[#30363D] text-cyan-300">
+                <span className="px-2 py-0.5 rounded bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] light:border-[#D0D7DE] text-cyan-300 light:text-cyan-700">
                   Space: {entry.complexity.space}
                 </span>
-                <span className="px-2 py-0.5 rounded bg-[#0D1117] border border-[#30363D] text-purple-300">
+                <span className="px-2 py-0.5 rounded bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] light:border-[#D0D7DE] text-purple-300 light:text-purple-700">
                   {entry.inputConstraints?.requiresSorted ? 'Sorted Required' : 'Unsorted Allowed'}
                 </span>
               </div>

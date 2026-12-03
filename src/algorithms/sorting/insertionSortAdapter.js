@@ -11,111 +11,10 @@
 
 import { OperationType } from '../../engine/types.js';
 import cSourceRaw from '../../../implementations/c/insertion_sort.c?raw';
-
-/**
- * Raw C reference implementation loaded directly from implementations/c/insertion_sort.c
- */
-const C_SOURCE = cSourceRaw;
-
-const CPP_SOURCE = `#include <iostream>
-#include <vector>
-
-void insertionSort(std::vector<int>& arr) {
-    int n = static_cast<int>(arr.size());
-    for (int i = 1; i < n; i++) {
-        int key = arr[i];
-        int j = i - 1;
-
-        // Shift elements of arr[0..i-1] that are greater than key
-        // one position ahead of their current position
-        while (j >= 0 && arr[j] > key) {
-            arr[j + 1] = arr[j];
-            j--;
-        }
-        arr[j + 1] = key;
-    }
-}
-
-int main() {
-    std::vector<int> arr = {12, 11, 13, 5, 6};
-    insertionSort(arr);
-
-    std::cout << "Sorted array: ";
-    for (int val : arr) {
-        std::cout << val << " ";
-    }
-    std::cout << "\\n";
-    return 0;
-}`;
-
-const JS_SOURCE = `function insertionSort(arr) {
-    const n = arr.length;
-    for (let i = 1; i < n; i++) {
-        const key = arr[i];
-        let j = i - 1;
-
-        // Shift elements of arr[0..i-1] that are greater than key
-        // one position ahead of their current position
-        while (j >= 0 && arr[j] > key) {
-            arr[j + 1] = arr[j];
-            j--;
-        }
-        arr[j + 1] = key;
-    }
-    return arr;
-}
-
-const arr = [12, 11, 13, 5, 6];
-insertionSort(arr);
-console.log("Sorted array:", arr.join(" "));`;
-
-const PYTHON_SOURCE = `def insertion_sort(arr):
-    n = len(arr)
-    for i in range(1, n):
-        key = arr[i]
-        j = i - 1
-
-        # Shift elements of arr[0..i-1] that are greater than key
-        # one position ahead of their current position
-        while j >= 0 and arr[j] > key:
-            arr[j + 1] = arr[j]
-            j -= 1
-        arr[j + 1] = key
-    return arr
-
-if __name__ == "__main__":
-    arr = [12, 11, 13, 5, 6]
-    insertion_sort(arr)
-    print("Sorted array:", " ".join(map(str, arr)))`;
-
-const JAVA_SOURCE = `public class InsertionSort {
-    public static void insertionSort(int[] arr) {
-        int n = arr.length;
-        for (int i = 1; i < n; i++) {
-            int key = arr[i];
-            int j = i - 1;
-
-            // Shift elements of arr[0..i-1] that are greater than key
-            // one position ahead of their current position
-            while (j >= 0 && arr[j] > key) {
-                arr[j + 1] = arr[j];
-                j--;
-            }
-            arr[j + 1] = key;
-        }
-    }
-
-    public static void main(String[] args) {
-        int[] arr = {12, 11, 13, 5, 6};
-        insertionSort(arr);
-
-        System.out.print("Sorted array: ");
-        for (int val : arr) {
-            System.out.print(val + " ");
-        }
-        System.out.println();
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/insertion_sort.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/insertion_sort.js?raw';
+import pythonSourceRaw from '../../../implementations/python/insertion_sort.py?raw';
+import javaSourceRaw from '../../../implementations/java/InsertionSort.java?raw';
 
 /**
  * Computes duplicate identity labels (e.g., 'A', 'B') for values occurring more than once.
@@ -167,6 +66,7 @@ export function sortWithIdentityTags(items, order = 'asc') {
 
 export const insertionSortAdapter = {
   id: 'insertion-sort',
+  canonicalCPath: 'implementations/c/insertion_sort.c',
   name: 'Insertion Sort',
   category: 'Sorting',
   subCategory: 'Comparison Sorts',
@@ -715,10 +615,10 @@ export const insertionSortAdapter = {
   },
 
   code: {
-    c: C_SOURCE,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    c: cSourceRaw,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

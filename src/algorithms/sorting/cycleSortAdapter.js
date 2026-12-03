@@ -11,110 +11,10 @@ import {
   validateConfiguredSortingInput,
 } from './sortingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/cycle_sort.c?raw';
-
-const C_SOURCE = cSourceRaw;
-const CPP_SOURCE = `#include <vector>
-
-void cycleSort(std::vector<int>& arr) {
-    int n = static_cast<int>(arr.size());
-    for (int cycleStart = 0; cycleStart <= n - 2; cycleStart++) {
-        int item = arr[cycleStart];
-        int pos = cycleStart;
-        for (int i = cycleStart + 1; i < n; i++) {
-            if (arr[i] < item) pos++;
-        }
-        if (pos == cycleStart) continue;
-        while (item == arr[pos]) pos++;
-        if (pos != cycleStart) {
-            int temp = item; item = arr[pos]; arr[pos] = temp;
-        }
-        while (pos != cycleStart) {
-            pos = cycleStart;
-            for (int i = cycleStart + 1; i < n; i++) {
-                if (arr[i] < item) pos++;
-            }
-            while (item == arr[pos]) pos++;
-            if (item != arr[pos]) {
-                int temp = item; item = arr[pos]; arr[pos] = temp;
-            }
-        }
-    }
-}`;
-
-const JS_SOURCE = `function cycleSort(arr) {
-    const n = arr.length;
-    for (let cycleStart = 0; cycleStart <= n - 2; cycleStart++) {
-        let item = arr[cycleStart];
-        let pos = cycleStart;
-        for (let i = cycleStart + 1; i < n; i++) {
-            if (arr[i] < item) pos++;
-        }
-        if (pos === cycleStart) continue;
-        while (item === arr[pos]) pos++;
-        if (pos !== cycleStart) [arr[pos], item] = [item, arr[pos]];
-        while (pos !== cycleStart) {
-            pos = cycleStart;
-            for (let i = cycleStart + 1; i < n; i++) {
-                if (arr[i] < item) pos++;
-            }
-            while (item === arr[pos]) pos++;
-            if (item !== arr[pos]) [arr[pos], item] = [item, arr[pos]];
-        }
-    }
-    return arr;
-}`;
-
-const PYTHON_SOURCE = `def cycle_sort(arr):
-    n = len(arr)
-    for cycle_start in range(0, n - 1):
-        item = arr[cycle_start]
-        pos = cycle_start
-        for i in range(cycle_start + 1, n):
-            if arr[i] < item:
-                pos += 1
-        if pos == cycle_start:
-            continue
-        while item == arr[pos]:
-            pos += 1
-        if pos != cycle_start:
-            arr[pos], item = item, arr[pos]
-        while pos != cycle_start:
-            pos = cycle_start
-            for i in range(cycle_start + 1, n):
-                if arr[i] < item:
-                    pos += 1
-            while item == arr[pos]:
-                pos += 1
-            if item != arr[pos]:
-                arr[pos], item = item, arr[pos]
-    return arr`;
-
-const JAVA_SOURCE = `public class CycleSort {
-    public static void cycleSort(int[] arr) {
-        int n = arr.length;
-        for (int cycleStart = 0; cycleStart <= n - 2; cycleStart++) {
-            int item = arr[cycleStart], pos = cycleStart;
-            for (int i = cycleStart + 1; i < n; i++) {
-                if (arr[i] < item) pos++;
-            }
-            if (pos == cycleStart) continue;
-            while (item == arr[pos]) pos++;
-            if (pos != cycleStart) {
-                int t = item; item = arr[pos]; arr[pos] = t;
-            }
-            while (pos != cycleStart) {
-                pos = cycleStart;
-                for (int i = cycleStart + 1; i < n; i++) {
-                    if (arr[i] < item) pos++;
-                }
-                while (item == arr[pos]) pos++;
-                if (item != arr[pos]) {
-                    int t = item; item = arr[pos]; arr[pos] = t;
-                }
-            }
-        }
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/cycle_sort.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/cycle_sort.js?raw';
+import pythonSourceRaw from '../../../implementations/python/cycle_sort.py?raw';
+import javaSourceRaw from '../../../implementations/java/CycleSort.java?raw';
 
 const CODE_LINES = Object.freeze({
   init: { c: 5, cpp: 3, javascript: 1, python: 1, java: 2 },
@@ -127,6 +27,7 @@ const CODE_LINES = Object.freeze({
 
 export const cycleSortAdapter = {
   id: 'cycle-sort',
+  canonicalCPath: 'implementations/c/cycle_sort.c',
   name: 'Cycle Sort',
   category: 'Sorting',
   categoryTags: [SortingCategoryTag.COMPARISON_BASED, SortingCategoryTag.IN_PLACE],
@@ -364,5 +265,5 @@ export const cycleSortAdapter = {
     advantages: ['Theoretical minimum number of array writes for general permutation sorting.'],
     limitations: ['Always Θ(n²) comparisons; not stable.'],
   },
-  code: { c: C_SOURCE, cpp: CPP_SOURCE, javascript: JS_SOURCE, python: PYTHON_SOURCE, java: JAVA_SOURCE },
+  code: { c: cSourceRaw, cpp: cppSourceRaw, javascript: jsSourceRaw, python: pythonSourceRaw, java: javaSourceRaw },
 };

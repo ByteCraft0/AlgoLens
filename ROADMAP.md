@@ -13,7 +13,7 @@ This document outlines the phased milestone roadmap for AlgoLens from foundation
 | **Phase 00** | **Project Foundation, UI Architecture & Visualization Engine** | Core Infrastructure | **COMPLETED** |
 | **Phase 00.1** | **Security Hardening, Dependency Stabilization & Offline Monaco** | Zero Vulnerability Hardening | **COMPLETED** |
 | **Phase 01** | **Sorting Foundations (25 / 25 Algorithms)** | Comparison, distribution, hybrid, tree/heap & network sorting architecture | **COMPLETED** (v1.0.0 — All 25 Sorting Algorithms Implemented) |
-| **Phase 02** | **Sequences & Searching** | **Searching (20 / 20 COMPLETED — v1.1.0)**; **Two Pointers (14 / 14 COMPLETED — v1.2.0)**; Sliding Window (02.3), Strings (02.4), Phase 02.QA (Planned) | **IN PROGRESS** (Phase 02.1 & 02.2 Complete) |
+| **Phase 02** | **Sequences & Searching** | **Searching (20 / 20 COMPLETED — v1.1.0)**; **Two Pointers (14 / 14 COMPLETED — v1.2.0)**; **Native Multilingual Architecture (02.2.1 COMPLETED — v1.2.1)**; Standalone Native Libraries (02.2.2), Sliding Window (02.3), Strings (02.4), WebAssembly Pilot (02.W), Phase 02.QA (Planned) | **IN PROGRESS** (Phase 02.1, 02.2 & 02.2.1 Complete) |
 | Phase 03 | Pointer-Based Structures | Linked lists, stacks, queues | Planned |
 | Phase 04 | Trees & Hierarchical Structures | BST, AVL trees, traversals, hashing | Planned |
 | Phase 05 | Graphs & Network Algorithms | BFS, DFS, Dijkstra, MST | Planned |
@@ -57,7 +57,7 @@ This document outlines the phased milestone roadmap for AlgoLens from foundation
   - Integrated all 25 algorithms into `lazySortingLoader.js` (keeping initial bundle lean), added `SortingExplorerPage.jsx` (`/workspace/sorting/explorer`) with multi-tag search/filtering, and upgraded `SortingComparisonPage.jsx` (`/workspace/sorting/compare`) with multi-algorithm benchmarking, domain-incompatibility explanations, and synchronized side-by-side playback.
   - Zero planned sorting placeholders remain; Phases 02–06 remain queued on the roadmap.
 
-### Phase 02 — Sequences & Searching (In Progress — Phase 02.1 & 02.2 Complete at v1.2.0)
+### Phase 02 — Sequences & Searching (In Progress — Phase 02.1, 02.2 & 02.2.1 Complete at v1.2.1)
 - **Phase 02.1 — Complete Searching Curriculum (Completed — v1.1.0):**
   - Unified searching framework (`searchingContract.js`, `searchingCatalogue.js`, `searchingAdapterHelpers.js`, `boundarySearchHelpers.js`, `lazySearchingLoader.js`, `searchingComparisonLab.js`).
   - 20 complete searching modules with 20 AI-authored canonical C99 implementations (`implementations/c/`, `gcc -std=c99 -Wall -Wextra -Werror -pedantic`) and 100 multi-language implementations: Linear Search, Sentinel Linear Search, Iterative & Recursive Binary Search, Jump Search, Interpolation Search, Exponential Search, Fibonacci Search, Ternary Search, Uniform Binary Search, Meta Binary Search, Galloping Search, Indexed Sequential (Block) Search, First & Last Occurrence Search, Lower & Upper Bound, Rotated Sorted Array Search, Nearly Sorted Array Search, and Sorted 2D Matrix Search.
@@ -66,10 +66,19 @@ This document outlines the phased milestone roadmap for AlgoLens from foundation
   - Unified Two-Pointer contract & descriptors (`twoPointerDescriptors.js`, `twoPointerContract.js`, `twoPointerIndex.js`, `twoPointerCatalogue.js`, `twoPointerAdapterHelpers.js`, `lazyTwoPointerLoader.js`, `twoPointerComparisonLab.js`).
   - 14 complete Two-Pointer modules across Opposite-Direction (5), Slow/Fast & Read/Write (3), Parallel Pointers (2), Multi-Pointer Sum (2), and Partitioning (2), backed by 14 AI-authored C99 implementations and 70 multi-language implementations (`59` total C files, `295` total code implementations).
   - Specialized Two-Pointer visualizers (`ContainerVisualizer`, `RainWaterVisualizer`, `DualArrayVisualizer`, `CompactionVisualizer`, `CombinationResultsPanel`, `PartitionRegionVisualizer`, `TwoPointerResultPanel`, stacked pointer pills inside `ArrayVisualizer`), `TwoPointerExplorerPage` (`/workspace/two-pointers/explorer`), and `TwoPointerComparisonPage` (`/workspace/two-pointers/compare`).
-- **Phase 02.3+ — Remaining Sequences & Strings Topics (Planned):**
-  - Phase 02.3 — Sliding Window visualizer: Fixed-size and dynamic-size window mechanics.
-  - Phase 02.4 — String algorithms: Pattern matching and palindrome verification.
-  - Phase 02.QA — Combined Sequences & Searching release hardening.
+- **Phase 02.2.1 — Native Multilingual Source Architecture (Completed — v1.2.1):**
+  - Extracted 236 standalone native implementations (`59` each in `implementations/cpp/`, `implementations/python/`, `implementations/java/`, `implementations/javascript/`) while preserving all 59 canonical C99 files byte-for-byte (`295` standalone native files total).
+  - Introduced `src/algorithms/sourceRegistry.js`, refactored all 59 adapters to load native files via `?raw`, upgraded `SourceCodePanel.jsx` (metadata, download, race-condition guard, explicit error state), repaired 17 line-mapping defects, and expanded `scripts/verify-algorithms.mjs` across C99, C++17, JS ESM, Python 3, and Java 17.
+- **Phase 02.2.2 — Standalone Native Algorithm Libraries (Planned):**
+  - Reusable native library interfaces, dedicated examples, broader native test harnesses, and standalone benchmarks.
+- **Phase 02.3 — Complete Sliding Window (Planned):**
+  - Fixed-size and dynamic-size window mechanics.
+- **Phase 02.4 — String Algorithms (Planned):**
+  - Pattern matching and palindrome verification.
+- **Phase 02.W — WebAssembly Pilot (Planned):**
+  - Limited instrumented C-to-WebAssembly execution pilot decoupled from the JS visualization baseline.
+- **Phase 02.QA — Final Integration (Planned):**
+  - Combined Sequences & Searching release hardening.
 
 ### Phase 03 — Pointer-Based Data Structures
 - Responsive SVG Node-and-Pointer Visualizer Canvas.

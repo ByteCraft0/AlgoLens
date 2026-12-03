@@ -17,75 +17,10 @@ import {
   makeSearchRange,
 } from './searchingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/binary_search_iterative.c?raw';
-
-const CPP_SOURCE = `#include <vector>
-
-int binarySearchIterative(const std::vector<int>& arr, int target) {
-    int low = 0;
-    int high = static_cast<int>(arr.size()) - 1;
-    while (low <= high) {
-        int mid = low + (high - low) / 2;
-        if (arr[mid] == target) {
-            return mid;
-        }
-        if (arr[mid] < target) {
-            low = mid + 1;
-        } else {
-            high = mid - 1;
-        }
-    }
-    return -1;
-}`;
-
-const JS_SOURCE = `function binarySearchIterative(arr, target) {
-    let low = 0;
-    let high = arr.length - 1;
-    while (low <= high) {
-        const mid = low + Math.floor((high - low) / 2);
-        if (arr[mid] === target) {
-            return mid;
-        }
-        if (arr[mid] < target) {
-            low = mid + 1;
-        } else {
-            high = mid - 1;
-        }
-    }
-    return -1;
-}`;
-
-const PYTHON_SOURCE = `def binary_search_iterative(arr, target):
-    low = 0
-    high = len(arr) - 1
-    while low <= high:
-        mid = low + (high - low) // 2
-        if arr[mid] == target:
-            return mid
-        if arr[mid] < target:
-            low = mid + 1
-        else:
-            high = mid - 1
-    return -1`;
-
-const JAVA_SOURCE = `public class BinarySearchIterative {
-    public static int binarySearchIterative(int[] arr, int target) {
-        if (arr == null) return -1;
-        int low = 0;
-        int high = arr.length - 1;
-        while (low <= high) {
-            int mid = low + (high - low) / 2;
-            if (arr[mid] == target) {
-                return mid;
-            }
-            if (arr[mid] < target) {
-                low = mid + 1;
-            } else {
-                high = mid - 1;
-            }
-        }
-        return -1;
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/binary_search_iterative.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/binary_search_iterative.js?raw';
+import pythonSourceRaw from '../../../implementations/python/binary_search_iterative.py?raw';
+import javaSourceRaw from '../../../implementations/java/BinarySearchIterative.java?raw';
 
 const CODE_LINES = {
   init: { c: 14, cpp: 4, javascript: 2, python: 2, java: 4 },
@@ -107,6 +42,7 @@ const INPUT_CONSTRAINTS = {
 
 export const binarySearchIterativeAdapter = {
   id: 'binary-search-iterative',
+  canonicalCPath: 'implementations/c/binary_search_iterative.c',
   name: 'Iterative Binary Search',
   category: 'Searching',
   subCategory: 'Interval Search',
@@ -493,9 +429,9 @@ export const binarySearchIterativeAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

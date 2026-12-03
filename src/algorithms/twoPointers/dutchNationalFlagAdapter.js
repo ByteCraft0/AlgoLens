@@ -15,83 +15,10 @@ import {
   makeCodeLines,
 } from './twoPointerAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/dutch_national_flag.c?raw';
-
-const CPP_SOURCE = `#include <utility>
-#include <vector>
-
-void dutchNationalFlag(std::vector<int>& arr) {
-    int low = 0;
-    int mid = 0;
-    int high = static_cast<int>(arr.size()) - 1;
-    while (mid <= high) {
-        if (arr[mid] == 0) {
-            std::swap(arr[low], arr[mid]);
-            low++;
-            mid++;
-        } else if (arr[mid] == 1) {
-            mid++;
-        } else {
-            std::swap(arr[mid], arr[high]);
-            high--;
-        }
-    }
-}`;
-
-const JS_SOURCE = `function dutchNationalFlag(arr) {
-    let low = 0;
-    let mid = 0;
-    let high = arr.length - 1;
-    while (mid <= high) {
-        if (arr[mid] === 0) {
-            [arr[low], arr[mid]] = [arr[mid], arr[low]];
-            low++;
-            mid++;
-        } else if (arr[mid] === 1) {
-            mid++;
-        } else {
-            [arr[mid], arr[high]] = [arr[high], arr[mid]];
-            high--;
-        }
-    }
-    return arr;
-}`;
-
-const PYTHON_SOURCE = `def dutch_national_flag(arr):
-    low, mid, high = 0, 0, len(arr) - 1
-    while mid <= high:
-        if arr[mid] == 0:
-            arr[low], arr[mid] = arr[mid], arr[low]
-            low += 1
-            mid += 1
-        elif arr[mid] == 1:
-            mid += 1
-        else:
-            arr[mid], arr[high] = arr[high], arr[mid]
-            high -= 1
-    return arr`;
-
-const JAVA_SOURCE = `public class DutchNationalFlag {
-    public static void dutchNationalFlag(int[] arr) {
-        if (arr == null) return;
-        int low = 0, mid = 0, high = arr.length - 1;
-        while (mid <= high) {
-            if (arr[mid] == 0) {
-                int tmp = arr[low];
-                arr[low] = arr[mid];
-                arr[mid] = tmp;
-                low++;
-                mid++;
-            } else if (arr[mid] == 1) {
-                mid++;
-            } else {
-                int tmp = arr[mid];
-                arr[mid] = arr[high];
-                arr[high] = tmp;
-                high--;
-            }
-        }
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/dutch_national_flag.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/dutch_national_flag.js?raw';
+import pythonSourceRaw from '../../../implementations/python/dutch_national_flag.py?raw';
+import javaSourceRaw from '../../../implementations/java/DutchNationalFlag.java?raw';
 
 const CODE_LINES = {
   init: makeCodeLines(18, 5, 2, 2, 4),
@@ -409,9 +336,9 @@ export const dutchNationalFlagAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

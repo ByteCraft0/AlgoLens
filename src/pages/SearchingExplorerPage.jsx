@@ -60,14 +60,14 @@ export function SearchingExplorerPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       {/* Header */}
-      <div className="border-b border-[#30363D] pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="border-b border-[#30363D] light:border-[#D0D7DE] pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+            <span className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono bg-emerald-500/10 text-emerald-400 light:text-emerald-700 border border-emerald-500/25">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>Phase 02.1 • {availableCount} / {catalogue.length} Searching Modules</span>
             </span>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-mono bg-[#161B22] text-[#8B949E] border border-[#30363D]">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-mono bg-[#161B22] light:bg-white text-[#8B949E] border border-[#30363D] light:border-[#D0D7DE]">
               Sliding Window &amp; String Matching Remain Planned
             </span>
           </div>
@@ -198,19 +198,19 @@ export function SearchingExplorerPage() {
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-mono border ${
                         requiresSorted
-                          ? 'bg-indigo-500/10 text-indigo-300 border-indigo-500/25'
-                          : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25'
+                          ? 'bg-indigo-500/10 text-indigo-300 light:text-indigo-700 border-indigo-500/25'
+                          : 'bg-emerald-500/10 text-emerald-300 light:text-emerald-700 border-emerald-500/25'
                       }`}
                     >
                       {requiresSorted ? 'Sorted Required' : 'Unsorted / Modified'}
                     </span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#0D1117] text-[#8B949E] border border-[#30363D]">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#0D1117] light:bg-[#F6F8FA] text-[#8B949E] border border-[#30363D] light:border-[#D0D7DE]">
                       {isRecursive ? 'Recursive' : 'Iterative'}
                     </span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#0D1117] text-[#8B949E] border border-[#30363D]">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#0D1117] light:bg-[#F6F8FA] text-[#8B949E] border border-[#30363D] light:border-[#D0D7DE]">
                       {isMatrix ? '2D Matrix' : isBoundary ? 'Boundary Search' : 'Exact Match'}
                     </span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#0D1117] text-indigo-300 border border-[#30363D] inline-flex items-center space-x-1">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#0D1117] light:bg-[#F6F8FA] text-indigo-300 light:text-indigo-700 border border-[#30363D] light:border-[#D0D7DE] inline-flex items-center space-x-1">
                       <Cpu className="w-2.5 h-2.5" />
                       <span>Phase 02.1 C99</span>
                     </span>

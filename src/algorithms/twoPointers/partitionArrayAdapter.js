@@ -16,65 +16,13 @@ import {
   makeCodeLines,
 } from './twoPointerAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/partition_array.c?raw';
-
-const CPP_SOURCE = `#include <utility>
-#include <vector>
-
-int partitionArray(std::vector<int>& arr, int pivot) {
-    int boundary = 0;
-    for (int scan = 0; scan < static_cast<int>(arr.size()); scan++) {
-        if (arr[scan] < pivot) {
-            if (boundary != scan) {
-                std::swap(arr[boundary], arr[scan]);
-            }
-            boundary++;
-        }
-    }
-    return boundary;
-}`;
-
-const JS_SOURCE = `function partitionArray(arr, pivot) {
-    let boundary = 0;
-    for (let scan = 0; scan < arr.length; scan++) {
-        if (arr[scan] < pivot) {
-            if (boundary !== scan) {
-                [arr[boundary], arr[scan]] = [arr[scan], arr[boundary]];
-            }
-            boundary++;
-        }
-    }
-    return boundary;
-}`;
-
-const PYTHON_SOURCE = `def partition_array(arr, pivot):
-    boundary = 0
-    for scan in range(len(arr)):
-        if arr[scan] < pivot:
-            if boundary != scan:
-                arr[boundary], arr[scan] = arr[scan], arr[boundary]
-            boundary += 1
-    return boundary`;
-
-const JAVA_SOURCE = `public class PartitionArray {
-    public static int partitionArray(int[] arr, int pivot) {
-        if (arr == null) return 0;
-        int boundary = 0;
-        for (int scan = 0; scan < arr.length; scan++) {
-            if (arr[scan] < pivot) {
-                if (boundary != scan) {
-                    int tmp = arr[boundary];
-                    arr[boundary] = arr[scan];
-                    arr[scan] = tmp;
-                }
-                boundary++;
-            }
-        }
-        return boundary;
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/partition_array.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/partition_array.js?raw';
+import pythonSourceRaw from '../../../implementations/python/partition_array.py?raw';
+import javaSourceRaw from '../../../implementations/java/PartitionArray.java?raw';
 
 const CODE_LINES = {
-  init: makeCodeLines(14, 4, 2, 2, 4),
+  init: makeCodeLines(15, 4, 2, 2, 4),
   compare: makeCodeLines(16, 6, 4, 4, 6),
   swap: makeCodeLines(18, 8, 6, 6, 8),
   complete: makeCodeLines(24, 13, 11, 8, 15),
@@ -374,9 +322,9 @@ export const partitionArrayAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

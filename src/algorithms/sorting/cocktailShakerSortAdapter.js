@@ -10,103 +10,10 @@ import {
   validateConfiguredSortingInput,
 } from './sortingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/cocktail_shaker_sort.c?raw';
-
-const C_SOURCE = cSourceRaw;
-const CPP_SOURCE = `#include <utility>
-#include <vector>
-
-void cocktailShakerSort(std::vector<int>& arr) {
-    int start = 0, end = static_cast<int>(arr.size()) - 1;
-    bool swapped = true;
-    while (swapped && start < end) {
-        swapped = false;
-        for (int i = start; i < end; i++) {
-            if (arr[i] > arr[i + 1]) {
-                std::swap(arr[i], arr[i + 1]);
-                swapped = true;
-            }
-        }
-        if (!swapped) break;
-        end--;
-        swapped = false;
-        for (int i = end - 1; i >= start; i--) {
-            if (arr[i] > arr[i + 1]) {
-                std::swap(arr[i], arr[i + 1]);
-                swapped = true;
-            }
-        }
-        start++;
-    }
-}`;
-
-const JS_SOURCE = `function cocktailShakerSort(arr) {
-    let start = 0, end = arr.length - 1, swapped = true;
-    while (swapped && start < end) {
-        swapped = false;
-        for (let i = start; i < end; i++) {
-            if (arr[i] > arr[i + 1]) {
-                [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]];
-                swapped = true;
-            }
-        }
-        if (!swapped) break;
-        end--;
-        swapped = false;
-        for (let i = end - 1; i >= start; i--) {
-            if (arr[i] > arr[i + 1]) {
-                [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]];
-                swapped = true;
-            }
-        }
-        start++;
-    }
-    return arr;
-}`;
-
-const PYTHON_SOURCE = `def cocktail_shaker_sort(arr):
-    start, end, swapped = 0, len(arr) - 1, True
-    while swapped and start < end:
-        swapped = False
-        for i in range(start, end):
-            if arr[i] > arr[i + 1]:
-                arr[i], arr[i + 1] = arr[i + 1], arr[i]
-                swapped = True
-        if not swapped:
-            break
-        end -= 1
-        swapped = False
-        for i in range(end - 1, start - 1, -1):
-            if arr[i] > arr[i + 1]:
-                arr[i], arr[i + 1] = arr[i + 1], arr[i]
-                swapped = True
-        start += 1
-    return arr`;
-
-const JAVA_SOURCE = `public class CocktailShakerSort {
-    public static void cocktailShakerSort(int[] arr) {
-        int start = 0, end = arr.length - 1;
-        boolean swapped = true;
-        while (swapped && start < end) {
-            swapped = false;
-            for (int i = start; i < end; i++) {
-                if (arr[i] > arr[i + 1]) {
-                    int t = arr[i]; arr[i] = arr[i + 1]; arr[i + 1] = t;
-                    swapped = true;
-                }
-            }
-            if (!swapped) break;
-            end--;
-            swapped = false;
-            for (int i = end - 1; i >= start; i--) {
-                if (arr[i] > arr[i + 1]) {
-                    int t = arr[i]; arr[i] = arr[i + 1]; arr[i + 1] = t;
-                    swapped = true;
-                }
-            }
-            start++;
-        }
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/cocktail_shaker_sort.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/cocktail_shaker_sort.js?raw';
+import pythonSourceRaw from '../../../implementations/python/cocktail_shaker_sort.py?raw';
+import javaSourceRaw from '../../../implementations/java/CocktailShakerSort.java?raw';
 
 const CODE_LINES = Object.freeze({
   init: { c: 11, cpp: 4, javascript: 1, python: 1, java: 2 },
@@ -119,6 +26,7 @@ const CODE_LINES = Object.freeze({
 
 export const cocktailShakerSortAdapter = {
   id: 'cocktail-shaker-sort',
+  canonicalCPath: 'implementations/c/cocktail_shaker_sort.c',
   name: 'Cocktail Shaker Sort',
   category: 'Sorting',
   categoryTags: [
@@ -368,5 +276,5 @@ export const cocktailShakerSortAdapter = {
     limitations: ['Still quadratic O(n²) worst and average case.'],
   },
 
-  code: { c: C_SOURCE, cpp: CPP_SOURCE, javascript: JS_SOURCE, python: PYTHON_SOURCE, java: JAVA_SOURCE },
+  code: { c: cSourceRaw, cpp: cppSourceRaw, javascript: jsSourceRaw, python: pythonSourceRaw, java: javaSourceRaw },
 };

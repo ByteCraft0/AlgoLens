@@ -13,89 +13,10 @@ import {
 } from '../../engine/searchingContract.js';
 import { createSearchFrame } from './searchingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/sorted_matrix_search.c?raw';
-
-const CPP_SOURCE = `#include <utility>
-#include <vector>
-
-std::pair<int, int> sortedMatrixSearch(const std::vector<std::vector<int>>& matrix, int target) {
-    if (matrix.empty() || matrix[0].empty()) return {-1, -1};
-    int rows = static_cast<int>(matrix.size());
-    int cols = static_cast<int>(matrix[0].size());
-
-    int row = 0;
-    int col = cols - 1;
-    while (row < rows && col >= 0) {
-        if (matrix[row][col] == target) {
-            return {row, col};
-        }
-        if (matrix[row][col] > target) {
-            col--;
-        } else {
-            row++;
-        }
-    }
-    return {-1, -1};
-}`;
-
-const JS_SOURCE = `function sortedMatrixSearch(matrix, target) {
-    if (!matrix.length || !matrix[0].length) return [-1, -1];
-    const rows = matrix.length;
-    const cols = matrix[0].length;
-
-    let row = 0;
-    let col = cols - 1;
-    while (row < rows && col >= 0) {
-        if (matrix[row][col] === target) {
-            return [row, col];
-        }
-        if (matrix[row][col] > target) {
-            col--;
-        } else {
-            row++;
-        }
-    }
-    return [-1, -1];
-}`;
-
-const PYTHON_SOURCE = `def sorted_matrix_search(matrix, target):
-    if not matrix or not matrix[0]:
-        return (-1, -1)
-    rows = len(matrix)
-    cols = len(matrix[0])
-
-    row, col = 0, cols - 1
-    while row < rows and col >= 0:
-        if matrix[row][col] == target:
-            return (row, col)
-        if matrix[row][col] > target:
-            col -= 1
-        else:
-            row += 1
-    return (-1, -1)`;
-
-const JAVA_SOURCE = `public class SortedMatrixSearch {
-    public static int[] sortedMatrixSearch(int[][] matrix, int target) {
-        if (matrix == null || matrix.length == 0 || matrix[0].length == 0) {
-            return new int[]{-1, -1};
-        }
-        int rows = matrix.length;
-        int cols = matrix[0].length;
-
-        int row = 0;
-        int col = cols - 1;
-        while (row < rows && col >= 0) {
-            if (matrix[row][col] == target) {
-                return new int[]{row, col};
-            }
-            if (matrix[row][col] > target) {
-                col--;
-            } else {
-                row++;
-            }
-        }
-        return new int[]{-1, -1};
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/sorted_matrix_search.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/sorted_matrix_search.js?raw';
+import pythonSourceRaw from '../../../implementations/python/sorted_matrix_search.py?raw';
+import javaSourceRaw from '../../../implementations/java/SortedMatrixSearch.java?raw';
 
 const CODE_LINES = {
   init: { c: 22, cpp: 9, javascript: 6, python: 7, java: 9 },
@@ -117,6 +38,7 @@ const INPUT_CONSTRAINTS = {
 
 export const sortedMatrixSearchAdapter = {
   id: 'sorted-matrix-search',
+  canonicalCPath: 'implementations/c/sorted_matrix_search.c',
   name: 'Search in Sorted 2D Matrix',
   category: 'Searching',
   subCategory: '2D Matrix Search',
@@ -629,9 +551,9 @@ export const sortedMatrixSearchAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

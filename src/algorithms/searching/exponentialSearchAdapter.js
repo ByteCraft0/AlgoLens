@@ -17,97 +17,10 @@ import {
   makeSearchRange,
 } from './searchingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/exponential_search.c?raw';
-
-const CPP_SOURCE = `#include <algorithm>
-#include <vector>
-
-int exponentialSearch(const std::vector<int>& arr, int target) {
-    int n = static_cast<int>(arr.size());
-    if (n <= 0) return -1;
-    if (arr[0] == target) return 0;
-
-    int bound = 1;
-    while (bound < n && arr[bound] < target) {
-        bound *= 2;
-    }
-
-    int low = bound / 2;
-    int high = std::min(bound, n - 1);
-    while (low <= high) {
-        int mid = low + (high - low) / 2;
-        if (arr[mid] == target) return mid;
-        if (arr[mid] < target) low = mid + 1;
-        else high = mid - 1;
-    }
-    return -1;
-}`;
-
-const JS_SOURCE = `function exponentialSearch(arr, target) {
-    const n = arr.length;
-    if (n === 0) return -1;
-    if (arr[0] === target) return 0;
-
-    let bound = 1;
-    while (bound < n && arr[bound] < target) {
-        bound *= 2;
-    }
-
-    let low = Math.floor(bound / 2);
-    let high = Math.min(bound, n - 1);
-    while (low <= high) {
-        const mid = low + Math.floor((high - low) / 2);
-        if (arr[mid] === target) return mid;
-        if (arr[mid] < target) low = mid + 1;
-        else high = mid - 1;
-    }
-    return -1;
-}`;
-
-const PYTHON_SOURCE = `def exponential_search(arr, target):
-    n = len(arr)
-    if n == 0:
-        return -1
-    if arr[0] == target:
-        return 0
-
-    bound = 1
-    while bound < n and arr[bound] < target:
-        bound *= 2
-
-    low = bound // 2
-    high = min(bound, n - 1)
-    while low <= high:
-        mid = low + (high - low) // 2
-        if arr[mid] == target:
-            return mid
-        if arr[mid] < target:
-            low = mid + 1
-        else:
-            high = mid - 1
-    return -1`;
-
-const JAVA_SOURCE = `public class ExponentialSearch {
-    public static int exponentialSearch(int[] arr, int target) {
-        if (arr == null || arr.length == 0) return -1;
-        int n = arr.length;
-        if (arr[0] == target) return 0;
-
-        int bound = 1;
-        while (bound < n && arr[bound] < target) {
-            bound *= 2;
-        }
-
-        int low = bound / 2;
-        int high = Math.min(bound, n - 1);
-        while (low <= high) {
-            int mid = low + (high - low) / 2;
-            if (arr[mid] == target) return mid;
-            if (arr[mid] < target) low = mid + 1;
-            else high = mid - 1;
-        }
-        return -1;
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/exponential_search.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/exponential_search.js?raw';
+import pythonSourceRaw from '../../../implementations/python/exponential_search.py?raw';
+import javaSourceRaw from '../../../implementations/java/ExponentialSearch.java?raw';
 
 const CODE_LINES = {
   init: { c: 11, cpp: 4, javascript: 1, python: 1, java: 2 },
@@ -131,6 +44,7 @@ const INPUT_CONSTRAINTS = {
 
 export const exponentialSearchAdapter = {
   id: 'exponential-search',
+  canonicalCPath: 'implementations/c/exponential_search.c',
   name: 'Exponential Search',
   category: 'Searching',
   subCategory: 'Range & Interval Search',
@@ -623,9 +537,9 @@ export const exponentialSearchAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

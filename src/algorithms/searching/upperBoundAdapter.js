@@ -8,68 +8,10 @@ import { SearchResultType, validateSearchingInput } from '../../engine/searching
 import { buildStandardSearchPresets } from './searchingAdapterHelpers.js';
 import { generateBoundFrames } from './boundarySearchHelpers.js';
 import cSourceRaw from '../../../implementations/c/upper_bound.c?raw';
-
-const CPP_SOURCE = `#include <vector>
-
-int upperBound(const std::vector<int>& arr, int target) {
-    int low = 0;
-    int high = static_cast<int>(arr.size());
-
-    while (low < high) {
-        int mid = low + (high - low) / 2;
-        if (arr[mid] <= target) {
-            low = mid + 1;
-        } else {
-            high = mid;
-        }
-    }
-    return low;
-}`;
-
-const JS_SOURCE = `function upperBound(arr, target) {
-    let low = 0;
-    let high = arr.length;
-
-    while (low < high) {
-        const mid = low + Math.floor((high - low) / 2);
-        if (arr[mid] <= target) {
-            low = mid + 1;
-        } else {
-            high = mid;
-        }
-    }
-    return low;
-}`;
-
-const PYTHON_SOURCE = `def upper_bound(arr, target):
-    low = 0
-    high = len(arr)
-
-    while low < high:
-        mid = low + (high - low) // 2
-        if arr[mid] <= target:
-            low = mid + 1
-        else:
-            high = mid
-    return low`;
-
-const JAVA_SOURCE = `public class UpperBound {
-    public static int upperBound(int[] arr, int target) {
-        if (arr == null) return 0;
-        int low = 0;
-        int high = arr.length;
-
-        while (low < high) {
-            int mid = low + (high - low) / 2;
-            if (arr[mid] <= target) {
-                low = mid + 1;
-            } else {
-                high = mid;
-            }
-        }
-        return low;
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/upper_bound.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/upper_bound.js?raw';
+import pythonSourceRaw from '../../../implementations/python/upper_bound.py?raw';
+import javaSourceRaw from '../../../implementations/java/UpperBound.java?raw';
 
 const CODE_LINES = {
   init: { c: 14, cpp: 4, javascript: 2, python: 2, java: 4 },
@@ -90,6 +32,7 @@ const INPUT_CONSTRAINTS = {
 
 export const upperBoundAdapter = {
   id: 'upper-bound',
+  canonicalCPath: 'implementations/c/upper_bound.c',
   name: 'Upper Bound',
   category: 'Searching',
   subCategory: 'Boundary Search (Variant of Binary Search)',
@@ -199,9 +142,9 @@ export const upperBoundAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

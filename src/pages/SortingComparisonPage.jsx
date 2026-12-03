@@ -123,13 +123,13 @@ export function SortingComparisonPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       {/* Header */}
-      <div className="border-b border-[#30363D] pb-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="border-b border-[#30363D] light:border-[#D0D7DE] pb-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center space-x-2 px-2.5 py-0.5 rounded-full text-xs font-mono bg-indigo-500/10 text-indigo-400 border border-indigo-500/25">
+          <div className="inline-flex items-center space-x-2 px-2.5 py-0.5 rounded-full text-xs font-mono bg-indigo-500/10 text-indigo-400 light:text-indigo-700 border border-indigo-500/25">
             <GitCompare className="w-3.5 h-3.5" />
             <span>AlgoLens Comparison Laboratory • 25 Sorting Algorithms</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#E6EDF3]">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#E6EDF3] light:text-[#1F2328]">
             Sorting Comparison Laboratory
           </h1>
           <p className="text-sm text-[#8B949E] max-w-3xl">
@@ -140,23 +140,23 @@ export function SortingComparisonPage() {
 
         <Link
           to="/workspace/sorting/explorer"
-          className="px-3.5 py-2 rounded-lg bg-[#161B22] border border-[#30363D] hover:border-indigo-500/50 text-xs font-mono text-[#E6EDF3] shrink-0 self-start"
+          className="px-3.5 py-2 rounded-lg bg-[#161B22] light:bg-white border border-[#30363D] light:border-[#D0D7DE] hover:border-indigo-500/50 text-xs font-mono text-[#E6EDF3] light:text-[#1F2328] shrink-0 self-start"
         >
           Browse All 25 Algorithms
         </Link>
       </div>
 
       {/* Algorithm Selector & Shared Input */}
-      <div className="bg-[#161B22] border border-[#30363D] rounded-xl p-4 space-y-4">
+      <div className="bg-[#161B22] light:bg-white border border-[#30363D] light:border-[#D0D7DE] rounded-xl p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#E6EDF3]">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#E6EDF3] light:text-[#1F2328]">
             1. Select Algorithms ({selectedIds.length} selected)
           </span>
           <div className="flex flex-wrap gap-1.5 text-[11px] font-mono">
             <button
               type="button"
               onClick={() => applyQuickGroup(DEFAULT_SELECTION)}
-              className="px-2 py-0.5 rounded bg-[#0D1117] border border-[#30363D] text-[#8B949E] hover:text-[#E6EDF3]"
+              className="px-2 py-0.5 rounded bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] light:border-[#D0D7DE] text-[#8B949E] hover:text-[#E6EDF3] light:hover:text-[#1F2328]"
             >
               Classic + Hybrid (7)
             </button>
@@ -171,7 +171,7 @@ export function SortingComparisonPage() {
                   'intro-sort',
                 ])
               }
-              className="px-2 py-0.5 rounded bg-[#0D1117] border border-[#30363D] text-[#8B949E] hover:text-[#E6EDF3]"
+              className="px-2 py-0.5 rounded bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] light:border-[#D0D7DE] text-[#8B949E] hover:text-[#E6EDF3] light:hover:text-[#1F2328]"
             >
               Quick Variants (5)
             </button>
@@ -185,21 +185,21 @@ export function SortingComparisonPage() {
                   'pigeonhole-sort',
                 ])
               }
-              className="px-2 py-0.5 rounded bg-[#0D1117] border border-[#30363D] text-[#8B949E] hover:text-[#E6EDF3]"
+              className="px-2 py-0.5 rounded bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] light:border-[#D0D7DE] text-[#8B949E] hover:text-[#E6EDF3] light:hover:text-[#1F2328]"
             >
               Non-Comparison / Distribution (4)
             </button>
             <button
               type="button"
               onClick={() => applyQuickGroup(profiles.map((p) => p.id))}
-              className="px-2 py-0.5 rounded bg-[#0D1117] border border-[#30363D] text-indigo-300 hover:text-indigo-200"
+              className="px-2 py-0.5 rounded bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] light:border-[#D0D7DE] text-indigo-300 light:text-indigo-700 hover:text-indigo-200 light:hover:text-indigo-800"
             >
               Select All 25
             </button>
             <button
               type="button"
               onClick={() => setSelectedIds([])}
-              className="px-2 py-0.5 rounded bg-[#0D1117] border border-[#30363D] text-rose-400 hover:text-rose-300"
+              className="px-2 py-0.5 rounded bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] light:border-[#D0D7DE] text-rose-400 light:text-rose-700 hover:text-rose-300 light:hover:text-rose-800"
             >
               Clear
             </button>
@@ -217,7 +217,7 @@ export function SortingComparisonPage() {
                 className={`px-2.5 py-1 rounded-md text-xs font-mono transition-colors border ${
                   active
                     ? 'bg-indigo-600 text-white border-indigo-500 font-semibold'
-                    : 'bg-[#0D1117] text-[#8B949E] border-[#30363D] hover:text-[#E6EDF3]'
+                    : 'bg-[#0D1117] light:bg-[#F6F8FA] text-[#8B949E] border-[#30363D] light:border-[#D0D7DE] hover:text-[#E6EDF3] light:hover:text-[#1F2328]'
                 }`}
               >
                 {profile.name}
@@ -226,8 +226,8 @@ export function SortingComparisonPage() {
           })}
         </div>
 
-        <div className="pt-3 border-t border-[#30363D]/70 space-y-2.5">
-          <div className="text-xs font-semibold uppercase tracking-wider text-[#E6EDF3]">
+        <div className="pt-3 border-t border-[#30363D]/70 light:border-[#D0D7DE] space-y-2.5">
+          <div className="text-xs font-semibold uppercase tracking-wider text-[#E6EDF3] light:text-[#1F2328]">
             2. Shared Input Dataset & Order
           </div>
           <div className="flex flex-col sm:flex-row gap-2">
@@ -236,9 +236,9 @@ export function SortingComparisonPage() {
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               aria-label="Shared comparison input array"
-              className="flex-1 px-3 py-1.5 rounded-lg bg-[#0D1117] border border-[#30363D] text-xs font-mono text-[#E6EDF3] focus:border-indigo-500 focus:outline-hidden"
+              className="flex-1 px-3 py-1.5 rounded-lg bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] light:border-[#D0D7DE] text-xs font-mono text-[#E6EDF3] light:text-[#1F2328] focus:border-indigo-500 focus:outline-hidden"
             />
-            <div className="flex items-center space-x-1 bg-[#0D1117] border border-[#30363D] rounded-lg p-0.5">
+            <div className="flex items-center space-x-1 bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] light:border-[#D0D7DE] rounded-lg p-0.5">
               <button
                 type="button"
                 onClick={() => setOrder('asc')}
@@ -280,7 +280,7 @@ export function SortingComparisonPage() {
                   setInputText(preset.value);
                   runComparison(selectedIds, preset.value, order);
                 }}
-                className="px-2 py-0.5 rounded text-[11px] font-mono bg-[#0D1117] border border-[#30363D] text-[#8B949E] hover:text-[#E6EDF3]"
+                className="px-2 py-0.5 rounded text-[11px] font-mono bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] light:border-[#D0D7DE] text-[#8B949E] hover:text-[#E6EDF3] light:hover:text-[#1F2328]"
               >
                 {preset.label}
               </button>
@@ -288,7 +288,7 @@ export function SortingComparisonPage() {
           </div>
 
           {parseError && (
-            <div className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/25 rounded-lg px-3 py-2">
+            <div className="text-xs text-rose-400 light:text-rose-700 bg-rose-500/10 border border-rose-500/25 rounded-lg px-3 py-2">
               {parseError}
             </div>
           )}
@@ -301,13 +301,13 @@ export function SortingComparisonPage() {
           data-testid="comparison-skipped-box"
           className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 space-y-1.5"
         >
-          <div className="flex items-center space-x-2 text-xs font-semibold text-amber-300">
+          <div className="flex items-center space-x-2 text-xs font-semibold text-amber-300 light:text-amber-700">
             <AlertTriangle className="w-4 h-4" />
             <span>
               Skipped Algorithms ({comparison.skipped.length} incompatible with current input domain)
             </span>
           </div>
-          <ul className="text-xs text-[#E6EDF3]/90 space-y-1 pl-6 list-disc">
+          <ul className="text-xs text-[#E6EDF3]/90 light:text-[#1F2328] space-y-1 pl-6 list-disc">
             {comparison.skipped.map((item) => (
               <li key={item.id}>
                 <strong>{item.name}:</strong> {item.reason}
@@ -318,8 +318,8 @@ export function SortingComparisonPage() {
       )}
 
       {/* Honest Timing Note */}
-      <div className="flex items-start space-x-2 text-xs text-[#8B949E] bg-[#161B22] border border-[#30363D] rounded-xl px-4 py-2.5">
-        <Info className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
+      <div className="flex items-start space-x-2 text-xs text-[#8B949E] bg-[#161B22] light:bg-white border border-[#30363D] light:border-[#D0D7DE] rounded-xl px-4 py-2.5">
+        <Info className="w-4 h-4 text-indigo-400 light:text-indigo-600 shrink-0 mt-0.5" />
         <span>
           <strong>Measurement Note:</strong> Operation counters (Comparisons, Swaps, Reads, Writes,
           Frames) reflect exact deterministic step counts across each algorithm&apos;s trace.
@@ -329,11 +329,11 @@ export function SortingComparisonPage() {
       </div>
 
       {/* Results Matrix Table */}
-      <div className="bg-[#161B22] border border-[#30363D] rounded-xl overflow-hidden">
+      <div className="bg-[#161B22] light:bg-white border border-[#30363D] light:border-[#D0D7DE] rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#30363D] bg-[#0D1117] text-[#8B949E] font-mono">
+              <tr className="border-b border-[#30363D] light:border-[#D0D7DE] bg-[#0D1117] light:bg-[#F6F8FA] text-[#8B949E] font-mono">
                 <th className="py-2.5 px-3">Algorithm</th>
                 <th className="py-2.5 px-3 text-right">Comparisons</th>
                 <th className="py-2.5 px-3 text-right">Swaps</th>
@@ -347,36 +347,36 @@ export function SortingComparisonPage() {
                 <th className="py-2.5 px-3">Properties</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#30363D]/60">
+            <tbody className="divide-y divide-[#30363D]/60 light:divide-[#D0D7DE]">
               {comparison.results.map((row) => (
-                <tr key={row.id} className="hover:bg-[#1C2128]/70">
+                <tr key={row.id} className="hover:bg-[#1C2128]/70 light:hover:bg-[#F6F8FA]">
                   <td className="py-2.5 px-3 font-medium">
                     <Link
                       to={`/workspace/sorting/${row.id}`}
-                      className="text-indigo-300 hover:underline font-mono"
+                      className="text-indigo-300 light:text-indigo-700 hover:underline font-mono"
                     >
                       {row.name}
                     </Link>
                   </td>
-                  <td className="py-2.5 px-3 text-right font-mono text-amber-300">
+                  <td className="py-2.5 px-3 text-right font-mono text-amber-300 light:text-amber-700">
                     {typeof row.comparisons === 'number' ? row.comparisons : '—'}
                   </td>
-                  <td className="py-2.5 px-3 text-right font-mono text-pink-300">
+                  <td className="py-2.5 px-3 text-right font-mono text-pink-300 light:text-pink-700">
                     {typeof row.swaps === 'number' ? row.swaps : '—'}
                   </td>
-                  <td className="py-2.5 px-3 text-right font-mono text-sky-300" title="Array shifts (N/A shown as — for non-shifting algorithms)">
+                  <td className="py-2.5 px-3 text-right font-mono text-sky-300 light:text-sky-700" title="Array shifts (N/A shown as — for non-shifting algorithms)">
                     {typeof row.shifts === 'number' ? row.shifts : '—'}
                   </td>
-                  <td className="py-2.5 px-3 text-right font-mono text-indigo-300">
+                  <td className="py-2.5 px-3 text-right font-mono text-indigo-300 light:text-indigo-700">
                     {typeof row.reads === 'number' ? row.reads : '—'}
                   </td>
-                  <td className="py-2.5 px-3 text-right font-mono text-cyan-300">
+                  <td className="py-2.5 px-3 text-right font-mono text-cyan-300 light:text-cyan-700">
                     {typeof row.writes === 'number' ? row.writes : '—'}
                   </td>
-                  <td className="py-2.5 px-3 text-right font-mono text-purple-300" title="Peak recursion depth (— for iterative algorithms)">
+                  <td className="py-2.5 px-3 text-right font-mono text-purple-300 light:text-purple-700" title="Peak recursion depth (— for iterative algorithms)">
                     {typeof row.maxRecursionDepth === 'number' ? row.maxRecursionDepth : '—'}
                   </td>
-                  <td className="py-2.5 px-3 text-right font-mono text-[#E6EDF3]">
+                  <td className="py-2.5 px-3 text-right font-mono text-[#E6EDF3] light:text-[#1F2328]">
                     {row.steps}
                   </td>
                   <td className="py-2.5 px-3 text-right font-mono text-[#8B949E]">
@@ -386,7 +386,7 @@ export function SortingComparisonPage() {
                     {row.average} / {row.worst}
                   </td>
                   <td className="py-2.5 px-3 font-mono text-[11px]">
-                    <span className={row.stable ? 'text-emerald-400' : 'text-[#8B949E]'}>
+                    <span className={row.stable ? 'text-emerald-400 light:text-emerald-700' : 'text-[#8B949E]'}>
                       {row.stable ? 'Stable' : 'Unstable'}
                     </span>
                     <span className="text-[#8B949E]">
@@ -410,10 +410,10 @@ export function SortingComparisonPage() {
 
       {/* Synchronized Playback Preview (Up to 3 Algorithms) */}
       {previewRuns.length > 0 && (
-        <div className="bg-[#161B22] border border-[#30363D] rounded-xl p-4 space-y-4">
+        <div className="bg-[#161B22] light:bg-white border border-[#30363D] light:border-[#D0D7DE] rounded-xl p-4 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-sm font-bold text-[#E6EDF3]">
+              <h2 className="text-sm font-bold text-[#E6EDF3] light:text-[#1F2328]">
                 Synchronized Side-by-Side Execution Preview (First {previewRuns.length})
               </h2>
               <p className="text-xs text-[#8B949E]">
@@ -428,7 +428,7 @@ export function SortingComparisonPage() {
                   setIsSyncPlaying(false);
                   setSyncStep(0);
                 }}
-                className="p-2 rounded-lg bg-[#0D1117] border border-[#30363D] text-[#E6EDF3] hover:border-indigo-500"
+                className="p-2 rounded-lg bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] light:border-[#D0D7DE] text-[#E6EDF3] light:text-[#1F2328] hover:border-indigo-500"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
@@ -439,7 +439,7 @@ export function SortingComparisonPage() {
                   setIsSyncPlaying(false);
                   setSyncStep((s) => Math.max(0, s - 1));
                 }}
-                className="p-2 rounded-lg bg-[#0D1117] border border-[#30363D] text-[#E6EDF3] hover:border-indigo-500"
+                className="p-2 rounded-lg bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] light:border-[#D0D7DE] text-[#E6EDF3] light:text-[#1F2328] hover:border-indigo-500"
               >
                 <SkipBack className="w-3.5 h-3.5" />
               </button>
@@ -459,7 +459,7 @@ export function SortingComparisonPage() {
                   setIsSyncPlaying(false);
                   setSyncStep((s) => Math.min(maxSyncSteps - 1, s + 1));
                 }}
-                className="p-2 rounded-lg bg-[#0D1117] border border-[#30363D] text-[#E6EDF3] hover:border-indigo-500"
+                className="p-2 rounded-lg bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] light:border-[#D0D7DE] text-[#E6EDF3] light:text-[#1F2328] hover:border-indigo-500"
               >
                 <SkipForward className="w-3.5 h-3.5" />
               </button>
@@ -473,10 +473,10 @@ export function SortingComparisonPage() {
               return (
                 <div
                   key={run.id}
-                  className="bg-[#0D1117] border border-[#30363D] rounded-xl p-3 space-y-2"
+                  className="bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] light:border-[#D0D7DE] rounded-xl p-3 space-y-2"
                 >
                   <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="font-bold text-indigo-300">{run.name}</span>
+                    <span className="font-bold text-indigo-300 light:text-indigo-700">{run.name}</span>
                     <span className="text-[#8B949E]">
                       Step {clampedIdx + 1} / {run.frames.length}
                     </span>

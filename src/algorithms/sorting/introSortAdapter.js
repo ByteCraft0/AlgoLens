@@ -14,213 +14,23 @@ import {
   validateConfiguredSortingInput,
 } from './sortingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/intro_sort.c?raw';
+import cppSourceRaw from '../../../implementations/cpp/intro_sort.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/intro_sort.js?raw';
+import pythonSourceRaw from '../../../implementations/python/intro_sort.py?raw';
+import javaSourceRaw from '../../../implementations/java/IntroSort.java?raw';
 
 const INTRO_SIZE_THRESHOLD = 4;
-const C_SOURCE = cSourceRaw;
-
-const CPP_SOURCE = `#include <utility>
-#include <vector>
-
-void insertionSortRange(std::vector<int>& arr, int low, int high) {
-    for (int i = low + 1; i <= high; i++) {
-        int key = arr[i], j = i - 1;
-        while (j >= low && arr[j] > key) { arr[j + 1] = arr[j]; j--; }
-        arr[j + 1] = key;
-    }
-}
-
-void heapifyRange(std::vector<int>& arr, int offset, int heapSize, int i) {
-    int largest = i, l = 2 * i + 1, r = 2 * i + 2;
-    if (l < heapSize && arr[offset + l] > arr[offset + largest]) largest = l;
-    if (r < heapSize && arr[offset + r] > arr[offset + largest]) largest = r;
-    if (largest != i) {
-        std::swap(arr[offset + i], arr[offset + largest]);
-        heapifyRange(arr, offset, heapSize, largest);
-    }
-}
-
-void heapSortRange(std::vector<int>& arr, int low, int high) {
-    int len = high - low + 1;
-    for (int i = len / 2 - 1; i >= 0; i--) heapifyRange(arr, low, len, i);
-    for (int i = len - 1; i > 0; i--) {
-        std::swap(arr[low], arr[low + i]);
-        heapifyRange(arr, low, i, 0);
-    }
-}
-
-void introSortUtil(std::vector<int>& arr, int low, int high, int depthLimit) {
-    if (low >= high) return;
-    if (high - low + 1 <= 4) { insertionSortRange(arr, low, high); return; }
-    if (depthLimit == 0) { heapSortRange(arr, low, high); return; }
-    int pivot = arr[high], i = low - 1;
-    for (int j = low; j < high; j++) if (arr[j] <= pivot) std::swap(arr[++i], arr[j]);
-    std::swap(arr[i + 1], arr[high]);
-    int pi = i + 1;
-    introSortUtil(arr, low, pi - 1, depthLimit - 1);
-    introSortUtil(arr, pi + 1, high, depthLimit - 1);
-}
-
-void introSort(std::vector<int>& arr) {
-    int n = static_cast<int>(arr.size());
-    if (n <= 1) return;
-    int depthLimit = 0;
-    for (int m = n; m > 1; m >>= 1) depthLimit += 2;
-    introSortUtil(arr, 0, n - 1, depthLimit);
-}`;
-
-const JS_SOURCE = `function introSort(arr) {
-    const n = arr.length;
-    if (n <= 1) return arr;
-    const depthLimit = 2 * Math.floor(Math.log2(n));
-
-    function insertionSortRange(low, high) {
-        for (let i = low + 1; i <= high; i++) {
-            const key = arr[i]; let j = i - 1;
-            while (j >= low && arr[j] > key) { arr[j + 1] = arr[j]; j--; }
-            arr[j + 1] = key;
-        }
-    }
-
-    function heapify(offset, heapSize, i) {
-        let largest = i, l = 2 * i + 1, r = 2 * i + 2;
-        if (l < heapSize && arr[offset + l] > arr[offset + largest]) largest = l;
-        if (r < heapSize && arr[offset + r] > arr[offset + largest]) largest = r;
-        if (largest !== i) {
-            [arr[offset + i], arr[offset + largest]] = [arr[offset + largest], arr[offset + i]];
-            heapify(offset, heapSize, largest);
-        }
-    }
-
-    function heapSortRange(low, high) {
-        const len = high - low + 1;
-        for (let i = Math.floor(len / 2) - 1; i >= 0; i--) heapify(low, len, i);
-        for (let i = len - 1; i > 0; i--) {
-            [arr[low], arr[low + i]] = [arr[low + i], arr[low]];
-            heapify(low, i, 0);
-        }
-    }
-
-    function util(low, high, limit) {
-        if (low >= high) return;
-        if (high - low + 1 <= 4) { insertionSortRange(low, high); return; }
-        if (limit === 0) { heapSortRange(low, high); return; }
-        const pivot = arr[high]; let i = low - 1;
-        for (let j = low; j < high; j++) if (arr[j] <= pivot) { i++; [arr[i], arr[j]] = [arr[j], arr[i]]; }
-        [arr[i + 1], arr[high]] = [arr[high], arr[i + 1]];
-        const pi = i + 1;
-        util(low, pi - 1, limit - 1);
-        util(pi + 1, high, limit - 1);
-    }
-    util(0, n - 1, depthLimit);
-    return arr;
-}`;
-
-const PYTHON_SOURCE = `def intro_sort(arr):
-    n = len(arr)
-    if n <= 1:
-        return arr
-    depth_limit = 2 * (n.bit_length() - 1)
-
-    def insertion_sort_range(low, high):
-        for i in range(low + 1, high + 1):
-            key = arr[i]; j = i - 1
-            while j >= low and arr[j] > key:
-                arr[j + 1] = arr[j]; j -= 1
-            arr[j + 1] = key
-
-    def heapify(offset, heap_size, i):
-        largest = i; l = 2 * i + 1; r = 2 * i + 2
-        if l < heap_size and arr[offset + l] > arr[offset + largest]: largest = l
-        if r < heap_size and arr[offset + r] > arr[offset + largest]: largest = r
-        if largest != i:
-            arr[offset + i], arr[offset + largest] = arr[offset + largest], arr[offset + i]
-            heapify(offset, heap_size, largest)
-
-    def heap_sort_range(low, high):
-        length = high - low + 1
-        for i in range(length // 2 - 1, -1, -1): heapify(low, length, i)
-        for i in range(length - 1, 0, -1):
-            arr[low], arr[low + i] = arr[low + i], arr[low]
-            heapify(low, i, 0)
-
-    def util(low, high, limit):
-        if low >= high: return
-        if high - low + 1 <= 4: insertion_sort_range(low, high); return
-        if limit == 0: heap_sort_range(low, high); return
-        pivot = arr[high]; i = low - 1
-        for j in range(low, high):
-            if arr[j] <= pivot:
-                i += 1; arr[i], arr[j] = arr[j], arr[i]
-        arr[i + 1], arr[high] = arr[high], arr[i + 1]
-        pi = i + 1
-        util(low, pi - 1, limit - 1)
-        util(pi + 1, high, limit - 1)
-
-    util(0, n - 1, depth_limit)
-    return arr`;
-
-const JAVA_SOURCE = `public class IntroSort {
-    static void insertionSortRange(int[] arr, int low, int high) {
-        for (int i = low + 1; i <= high; i++) {
-            int key = arr[i], j = i - 1;
-            while (j >= low && arr[j] > key) { arr[j + 1] = arr[j]; j--; }
-            arr[j + 1] = key;
-        }
-    }
-
-    static void heapify(int[] arr, int offset, int heapSize, int i) {
-        int largest = i, l = 2 * i + 1, r = 2 * i + 2;
-        if (l < heapSize && arr[offset + l] > arr[offset + largest]) largest = l;
-        if (r < heapSize && arr[offset + r] > arr[offset + largest]) largest = r;
-        if (largest != i) {
-            int tmp = arr[offset + i]; arr[offset + i] = arr[offset + largest]; arr[offset + largest] = tmp;
-            heapify(arr, offset, heapSize, largest);
-        }
-    }
-
-    static void heapSortRange(int[] arr, int low, int high) {
-        int len = high - low + 1;
-        for (int i = len / 2 - 1; i >= 0; i--) heapify(arr, low, len, i);
-        for (int i = len - 1; i > 0; i--) {
-            int tmp = arr[low]; arr[low] = arr[low + i]; arr[low + i] = tmp;
-            heapify(arr, low, i, 0);
-        }
-    }
-
-    static void util(int[] arr, int low, int high, int limit) {
-        if (low >= high) return;
-        if (high - low + 1 <= 4) { insertionSortRange(arr, low, high); return; }
-        if (limit == 0) { heapSortRange(arr, low, high); return; }
-        int pivot = arr[high], i = low - 1;
-        for (int j = low; j < high; j++) {
-            if (arr[j] <= pivot) {
-                i++; int tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
-            }
-        }
-        int tmp = arr[i + 1]; arr[i + 1] = arr[high]; arr[high] = tmp;
-        int pi = i + 1;
-        util(arr, low, pi - 1, limit - 1);
-        util(arr, pi + 1, high, limit - 1);
-    }
-
-    public static void introSort(int[] arr) {
-        int n = arr.length;
-        if (n <= 1) return;
-        int depthLimit = 2 * (31 - Integer.numberOfLeadingZeros(n));
-        util(arr, 0, n - 1, depthLimit);
-    }
-}`;
-
 const CODE_LINES = Object.freeze({
   init: { c: 76, cpp: 40, javascript: 1, python: 1, java: 43 },
-  insertion: { c: 64, cpp: 30, javascript: 7, python: 7, java: 28 },
-  fallback: { c: 68, cpp: 31, javascript: 22, python: 22, java: 29 },
-  partition: { c: 71, cpp: 32, javascript: 33, python: 32, java: 31 },
+  insertion: { c: 64, cpp: 33, javascript: 7, python: 7, java: 31 },
+  fallback: { c: 68, cpp: 34, javascript: 22, python: 22, java: 32 },
+  partition: { c: 71, cpp: 35, javascript: 33, python: 32, java: 33 },
   complete: { c: 85, cpp: 44, javascript: 40, python: 39, java: 47 },
 });
 
 export const introSortAdapter = {
   id: 'intro-sort',
+  canonicalCPath: 'implementations/c/intro_sort.c',
   name: 'IntroSort',
   category: 'Sorting',
   categoryTags: [
@@ -781,5 +591,5 @@ export const introSortAdapter = {
     advantages: ['Eliminates QuickSort O(n²) worst case while keeping QuickSort fast average constant factors.'],
     limitations: ['Unstable ordering among duplicate keys.'],
   },
-  code: { c: C_SOURCE, cpp: CPP_SOURCE, javascript: JS_SOURCE, python: PYTHON_SOURCE, java: JAVA_SOURCE },
+  code: { c: cSourceRaw, cpp: cppSourceRaw, javascript: jsSourceRaw, python: pythonSourceRaw, java: javaSourceRaw },
 };

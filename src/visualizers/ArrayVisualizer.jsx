@@ -1802,7 +1802,7 @@ export function ArrayVisualizer({
         <div className="flex items-center space-x-3">
           {showViewToggle && !controlledDisplayMode && (
             <div
-              className="inline-flex rounded-md border border-[#30363D] bg-[#0D1117] p-0.5 text-[10px] font-mono"
+              className="inline-flex rounded-md border border-[#30363D] light:border-[#D0D7DE] bg-[#0D1117] light:bg-[#F6F8FA] p-0.5 text-[10px] font-mono"
               role="group"
               aria-label="Array presentation mode"
             >
@@ -1811,8 +1811,8 @@ export function ArrayVisualizer({
                 onClick={() => setLocalDisplayMode('bars')}
                 className={`px-2 py-0.5 rounded transition-colors ${
                   viewMode === 'bars'
-                    ? 'bg-indigo-500/20 text-indigo-300 font-semibold'
-                    : 'text-[#8B949E] hover:text-[#E6EDF3]'
+                    ? 'bg-indigo-500/20 text-indigo-300 light:text-indigo-700 font-semibold'
+                    : 'text-[#8B949E] hover:text-[#E6EDF3] light:hover:text-[#1F2328]'
                 }`}
               >
                 Bars
@@ -1822,8 +1822,8 @@ export function ArrayVisualizer({
                 onClick={() => setLocalDisplayMode('cells')}
                 className={`px-2 py-0.5 rounded transition-colors ${
                   viewMode === 'cells'
-                    ? 'bg-indigo-500/20 text-indigo-300 font-semibold'
-                    : 'text-[#8B949E] hover:text-[#E6EDF3]'
+                    ? 'bg-indigo-500/20 text-indigo-300 light:text-indigo-700 font-semibold'
+                    : 'text-[#8B949E] hover:text-[#E6EDF3] light:hover:text-[#1F2328]'
                 }`}
               >
                 Cells

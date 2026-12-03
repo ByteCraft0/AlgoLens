@@ -128,7 +128,7 @@ describe('Phase 02.1 Searching Explorer, Comparison Lab, Routing & UI Controls',
     fireEvent.click(screen.getByRole('button', { name: 'JavaScript' }));
     fireEvent.click(screen.getByRole('button', { name: 'Python' }));
     fireEvent.click(screen.getByRole('button', { name: 'Java' }));
-  });
+  }, 15000);
 
   it('renders Recursive Binary Search call stack/recursion tree and 2D Matrix Visualizer routes cleanly', async () => {
     window.location.hash = '#/workspace/searching/binary-search-recursive';

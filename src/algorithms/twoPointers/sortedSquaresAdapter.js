@@ -17,87 +17,10 @@ import {
   makeCodeLines,
 } from './twoPointerAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/sorted_squares.c?raw';
-
-const CPP_SOURCE = `#include <vector>
-
-std::vector<long long> sortedSquares(const std::vector<int>& arr) {
-    int n = static_cast<int>(arr.size());
-    std::vector<long long> out(n);
-    int left = 0;
-    int right = n - 1;
-    int writePos = n - 1;
-    while (left <= right) {
-        long long lSq = static_cast<long long>(arr[left]) * arr[left];
-        long long rSq = static_cast<long long>(arr[right]) * arr[right];
-        if (lSq > rSq) {
-            out[writePos--] = lSq;
-            left++;
-        } else {
-            out[writePos--] = rSq;
-            right--;
-        }
-    }
-    return out;
-}`;
-
-const JS_SOURCE = `function sortedSquares(arr) {
-    const n = arr.length;
-    const out = new Array(n);
-    let left = 0;
-    let right = n - 1;
-    let writePos = n - 1;
-    while (left <= right) {
-        const lSq = arr[left] * arr[left];
-        const rSq = arr[right] * arr[right];
-        if (lSq > rSq) {
-            out[writePos--] = lSq;
-            left++;
-        } else {
-            out[writePos--] = rSq;
-            right--;
-        }
-    }
-    return out;
-}`;
-
-const PYTHON_SOURCE = `def sorted_squares(arr):
-    n = len(arr)
-    out = [0] * n
-    left, right, write_pos = 0, n - 1, n - 1
-    while left <= right:
-        l_sq = arr[left] * arr[left]
-        r_sq = arr[right] * arr[right]
-        if l_sq > r_sq:
-            out[write_pos] = l_sq
-            left += 1
-        else:
-            out[write_pos] = r_sq
-            right -= 1
-        write_pos -= 1
-    return out`;
-
-const JAVA_SOURCE = `public class SortedSquares {
-    public static long[] sortedSquares(int[] arr) {
-        if (arr == null) return new long[0];
-        int n = arr.length;
-        long[] out = new long[n];
-        int left = 0;
-        int right = n - 1;
-        int writePos = n - 1;
-        while (left <= right) {
-            long lSq = (long) arr[left] * (long) arr[left];
-            long rSq = (long) arr[right] * (long) arr[right];
-            if (lSq > rSq) {
-                out[writePos--] = lSq;
-                left++;
-            } else {
-                out[writePos--] = rSq;
-                right--;
-            }
-        }
-        return out;
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/sorted_squares.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/sorted_squares.js?raw';
+import pythonSourceRaw from '../../../implementations/python/sorted_squares.py?raw';
+import javaSourceRaw from '../../../implementations/java/SortedSquares.java?raw';
 
 const CODE_LINES = {
   init: makeCodeLines(16, 6, 4, 4, 6),
@@ -382,9 +305,9 @@ export const sortedSquaresAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

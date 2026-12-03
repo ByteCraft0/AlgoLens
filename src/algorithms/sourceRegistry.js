@@ -1,0 +1,279 @@
+/**
+ * @file sourceRegistry.js
+ * Unified Native Multilingual Source Registry for AlgoLens (Phase 02.2.1).
+ *
+ * Maps all 59 implemented algorithms across 5 languages (C99, C++17, JavaScript,
+ * Python 3, Java 17) = 295 native source files under `implementations/`, without
+ * eagerly bundling all 295 files into the main JavaScript bundle.
+ */
+
+export const SOURCE_LANGUAGES = Object.freeze({
+  c: Object.freeze({
+    id: 'c',
+    name: 'C',
+    monacoLang: 'c',
+    extension: '.c',
+    directory: 'implementations/c',
+    standard: 'ISO C99',
+  }),
+  cpp: Object.freeze({
+    id: 'cpp',
+    name: 'C++',
+    monacoLang: 'cpp',
+    extension: '.cpp',
+    directory: 'implementations/cpp',
+    standard: 'ISO C++17',
+  }),
+  javascript: Object.freeze({
+    id: 'javascript',
+    name: 'JavaScript',
+    monacoLang: 'javascript',
+    extension: '.js',
+    directory: 'implementations/javascript',
+    standard: 'ECMAScript Modules (Node.js)',
+  }),
+  python: Object.freeze({
+    id: 'python',
+    name: 'Python',
+    monacoLang: 'python',
+    extension: '.py',
+    directory: 'implementations/python',
+    standard: 'Python 3',
+  }),
+  java: Object.freeze({
+    id: 'java',
+    name: 'Java',
+    monacoLang: 'java',
+    extension: '.java',
+    directory: 'implementations/java',
+    standard: 'Java 17',
+  }),
+});
+
+export const SUPPORTED_SOURCE_LANGUAGE_IDS = Object.freeze(['c', 'cpp', 'javascript', 'python', 'java']);
+
+/**
+ * Authoritative 59-algorithm specification: [id, category, snakeName, javaClassName]
+ */
+const ALGORITHM_SPECS = [
+  // Sorting (25)
+  ['bubble-sort', 'sorting', 'bubble_sort', 'BubbleSort'],
+  ['selection-sort', 'sorting', 'selection_sort', 'SelectionSort'],
+  ['insertion-sort', 'sorting', 'insertion_sort', 'InsertionSort'],
+  ['merge-sort', 'sorting', 'merge_sort', 'MergeSort'],
+  ['quick-sort-lomuto', 'sorting', 'quick_sort_lomuto', 'QuickSortLomuto'],
+  ['quick-sort-hoare', 'sorting', 'quick_sort_hoare', 'QuickSortHoare'],
+  ['heap-sort', 'sorting', 'heap_sort', 'HeapSort'],
+  ['shell-sort', 'sorting', 'shell_sort', 'ShellSort'],
+  ['counting-sort', 'sorting', 'counting_sort', 'CountingSort'],
+  ['radix-sort', 'sorting', 'radix_sort', 'RadixSort'],
+  ['bucket-sort', 'sorting', 'bucket_sort', 'BucketSort'],
+  ['cocktail-shaker-sort', 'sorting', 'cocktail_shaker_sort', 'CocktailShakerSort'],
+  ['comb-sort', 'sorting', 'comb_sort', 'CombSort'],
+  ['gnome-sort', 'sorting', 'gnome_sort', 'GnomeSort'],
+  ['cycle-sort', 'sorting', 'cycle_sort', 'CycleSort'],
+  ['pigeonhole-sort', 'sorting', 'pigeonhole_sort', 'PigeonholeSort'],
+  ['tim-sort', 'sorting', 'tim_sort', 'EducationalTimSort'],
+  ['intro-sort', 'sorting', 'intro_sort', 'IntroSort'],
+  ['three-way-quick-sort', 'sorting', 'quick_sort_three_way', 'ThreeWayQuickSort'],
+  ['randomized-quick-sort', 'sorting', 'quick_sort_randomized', 'RandomizedQuickSort'],
+  ['bitonic-sort', 'sorting', 'bitonic_sort', 'BitonicSort'],
+  ['odd-even-sort', 'sorting', 'odd_even_sort', 'OddEvenSort'],
+  ['pancake-sort', 'sorting', 'pancake_sort', 'PancakeSort'],
+  ['strand-sort', 'sorting', 'strand_sort', 'StrandSort'],
+  ['tree-sort', 'sorting', 'tree_sort', 'TreeSort'],
+
+  // Searching (20)
+  ['linear-search', 'searching', 'linear_search', 'LinearSearch'],
+  ['sentinel-linear-search', 'searching', 'sentinel_linear_search', 'SentinelLinearSearch'],
+  ['binary-search-iterative', 'searching', 'binary_search_iterative', 'BinarySearchIterative'],
+  ['binary-search-recursive', 'searching', 'binary_search_recursive', 'BinarySearchRecursive'],
+  ['jump-search', 'searching', 'jump_search', 'JumpSearch'],
+  ['interpolation-search', 'searching', 'interpolation_search', 'InterpolationSearch'],
+  ['exponential-search', 'searching', 'exponential_search', 'ExponentialSearch'],
+  ['fibonacci-search', 'searching', 'fibonacci_search', 'FibonacciSearch'],
+  ['ternary-search', 'searching', 'ternary_search', 'TernarySearch'],
+  ['uniform-binary-search', 'searching', 'uniform_binary_search', 'UniformBinarySearch'],
+  ['meta-binary-search', 'searching', 'meta_binary_search', 'MetaBinarySearch'],
+  ['galloping-search', 'searching', 'galloping_search', 'GallopingSearch'],
+  ['block-search', 'searching', 'block_search', 'IndexedSequentialSearch'],
+  ['first-occurrence-search', 'searching', 'first_occurrence_search', 'FirstOccurrenceSearch'],
+  ['last-occurrence-search', 'searching', 'last_occurrence_search', 'LastOccurrenceSearch'],
+  ['lower-bound', 'searching', 'lower_bound', 'LowerBound'],
+  ['upper-bound', 'searching', 'upper_bound', 'UpperBound'],
+  ['rotated-array-search', 'searching', 'rotated_array_search', 'RotatedArraySearch'],
+  ['nearly-sorted-array-search', 'searching', 'nearly_sorted_array_search', 'NearlySortedArraySearch'],
+  ['sorted-matrix-search', 'searching', 'sorted_matrix_search', 'SortedMatrixSearch'],
+
+  // Two Pointers (14)
+  ['pair-with-target-sum', 'two-pointers', 'pair_with_target_sum', 'PairWithTargetSum'],
+  ['container-with-most-water', 'two-pointers', 'container_with_most_water', 'ContainerWithMostWater'],
+  ['trapping-rain-water', 'two-pointers', 'trapping_rain_water', 'TrappingRainWater'],
+  ['reverse-array', 'two-pointers', 'reverse_array', 'ReverseArray'],
+  ['sorted-squares', 'two-pointers', 'sorted_squares', 'SortedSquares'],
+  ['remove-duplicates-sorted-array', 'two-pointers', 'remove_duplicates_sorted_array', 'RemoveDuplicatesSortedArray'],
+  ['remove-element', 'two-pointers', 'remove_element', 'RemoveElement'],
+  ['move-zeroes', 'two-pointers', 'move_zeroes', 'MoveZeroes'],
+  ['merge-two-sorted-arrays', 'two-pointers', 'merge_two_sorted_arrays', 'MergeTwoSortedArrays'],
+  ['intersection-sorted-arrays', 'two-pointers', 'intersection_sorted_arrays', 'IntersectionSortedArrays'],
+  ['three-sum', 'two-pointers', 'three_sum', 'ThreeSum'],
+  ['four-sum', 'two-pointers', 'four_sum', 'FourSum'],
+  ['dutch-national-flag', 'two-pointers', 'dutch_national_flag', 'DutchNationalFlag'],
+  ['partition-array', 'two-pointers', 'partition_array', 'PartitionArray'],
+];
+
+function buildFilename(language, snakeName, javaClassName) {
+  const langMeta = SOURCE_LANGUAGES[language];
+  if (!langMeta) return null;
+  if (language === 'java') {
+    return `${javaClassName}${langMeta.extension}`;
+  }
+  return `${snakeName}${langMeta.extension}`;
+}
+
+async function defaultAdapterSourceLoader(algorithmId, language) {
+  const { loadAdapterById } = await import('./registry.js');
+  const adapter = await loadAdapterById(algorithmId);
+  if (!adapter) {
+    throw new Error(`Algorithm adapter "${algorithmId}" could not be resolved.`);
+  }
+  const code = adapter.code?.[language];
+  if (typeof code !== 'string' || !code.trim()) {
+    throw new Error(`Native ${language} source missing or empty for "${algorithmId}".`);
+  }
+  return code;
+}
+
+const registryMap = new Map();
+const algorithmMap = new Map();
+
+for (const [algorithmId, category, snakeName, javaClassName] of ALGORITHM_SPECS) {
+  if (algorithmMap.has(algorithmId)) {
+    throw new Error(`Duplicate algorithm id in sourceRegistry: ${algorithmId}`);
+  }
+  const perLang = {};
+  for (const language of SUPPORTED_SOURCE_LANGUAGE_IDS) {
+    const languageMeta = SOURCE_LANGUAGES[language];
+    const filename = buildFilename(language, snakeName, javaClassName);
+    const relativePath = `${languageMeta.directory}/${filename}`;
+    const entry = Object.freeze({
+      algorithmId,
+      category,
+      language,
+      snakeName,
+      javaClassName,
+      filename,
+      relativePath,
+      languageMeta,
+      lineMappingInfo: Object.freeze({
+        mode: 'frame-metadata-codeLines',
+        fallbackKey: 'codeLine',
+      }),
+      status: 'available',
+      loadSource: () => defaultAdapterSourceLoader(algorithmId, language),
+    });
+    perLang[language] = entry;
+    registryMap.set(`${algorithmId}:${language}`, entry);
+  }
+  algorithmMap.set(
+    algorithmId,
+    Object.freeze({
+      algorithmId,
+      category,
+      snakeName,
+      javaClassName,
+      status: 'available',
+      languages: Object.freeze(perLang),
+    })
+  );
+}
+
+export const REGISTERED_SOURCE_ALGORITHM_IDS = Object.freeze(
+  ALGORITHM_SPECS.map(([id]) => id)
+);
+
+export const SOURCE_REGISTRY = Object.freeze(
+  Array.from(registryMap.values())
+);
+
+/**
+ * Retrieves a single native source registry entry for (algorithmId, language).
+ * @param {string} algorithmId
+ * @param {string} language
+ */
+export function getSourceEntry(algorithmId, language) {
+  return registryMap.get(`${algorithmId}:${language}`) || null;
+}
+
+/**
+ * Retrieves all 5 language entries for a given algorithm id.
+ * @param {string} algorithmId
+ */
+export function getAlgorithmSourceEntries(algorithmId) {
+  return algorithmMap.get(algorithmId) || null;
+}
+
+/**
+ * Returns every registered entry (295 total across 59 algorithms x 5 languages).
+ */
+export function getAllSourceEntries() {
+  return SOURCE_REGISTRY;
+}
+
+/**
+ * Loads the native source string for (algorithmId, language) asynchronously with explicit error reporting.
+ * Never falls back silently to another algorithm or language.
+ * @param {string} algorithmId
+ * @param {string} language
+ * @param {{ customLoader?: (id: string, lang: string, entry: any) => Promise<string>, fallbackCodeMap?: Record<string, string> }} [options]
+ */
+export async function loadNativeSource(algorithmId, language, options = {}) {
+  const entry = getSourceEntry(algorithmId, language);
+  if (!entry) {
+    throw new Error(`No native source registration found for "${algorithmId}" (${language}).`);
+  }
+
+  let code;
+  if (typeof options.customLoader === 'function') {
+    code = await options.customLoader(algorithmId, language, entry);
+  } else if (
+    options.fallbackCodeMap &&
+    typeof options.fallbackCodeMap[language] === 'string' &&
+    options.fallbackCodeMap[language].trim().length > 0
+  ) {
+    code = options.fallbackCodeMap[language];
+  } else {
+    code = await entry.loadSource();
+  }
+
+  if (typeof code !== 'string' || !code.trim()) {
+    throw new Error(`Loaded native source for ${entry.relativePath} is empty.`);
+  }
+
+  return {
+    code,
+    entry,
+  };
+}
+
+/**
+ * Returns counts per category and language for auditing.
+ */
+export function getSourceRegistrySummary() {
+  const byCategory = { sorting: 0, searching: 0, 'two-pointers': 0 };
+  const byLanguage = { c: 0, cpp: 0, javascript: 0, python: 0, java: 0 };
+
+  for (const [, category] of ALGORITHM_SPECS) {
+    byCategory[category] += 1;
+  }
+  for (const entry of SOURCE_REGISTRY) {
+    byLanguage[entry.language] += 1;
+  }
+
+  return {
+    algorithmCount: ALGORITHM_SPECS.length,
+    totalFiles: SOURCE_REGISTRY.length,
+    byCategory,
+    byLanguage,
+  };
+}

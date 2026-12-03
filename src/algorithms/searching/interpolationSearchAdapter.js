@@ -16,88 +16,10 @@ import {
   makeSearchRange,
 } from './searchingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/interpolation_search.c?raw';
-
-const CPP_SOURCE = `#include <vector>
-
-int interpolationSearch(const std::vector<int>& arr, int target) {
-    int low = 0;
-    int high = static_cast<int>(arr.size()) - 1;
-
-    while (low <= high && target >= arr[low] && target <= arr[high]) {
-        if (arr[low] == arr[high]) {
-            return (arr[low] == target) ? low : -1;
-        }
-        double ratio = (static_cast<double>(target) - static_cast<double>(arr[low])) / (static_cast<double>(arr[high]) - static_cast<double>(arr[low]));
-        int pos = low + static_cast<int>(ratio * (high - low));
-        if (pos < low) pos = low;
-        if (pos > high) pos = high;
-
-        if (arr[pos] == target) return pos;
-        if (arr[pos] < target) low = pos + 1;
-        else high = pos - 1;
-    }
-    return -1;
-}`;
-
-const JS_SOURCE = `function interpolationSearch(arr, target) {
-    let low = 0;
-    let high = arr.length - 1;
-
-    while (low <= high && target >= arr[low] && target <= arr[high]) {
-        if (arr[low] === arr[high]) {
-            return arr[low] === target ? low : -1;
-        }
-        const ratio = (target - arr[low]) / (arr[high] - arr[low]);
-        let pos = low + Math.floor(ratio * (high - low));
-        pos = Math.max(low, Math.min(high, pos));
-
-        if (arr[pos] === target) return pos;
-        if (arr[pos] < target) low = pos + 1;
-        else high = pos - 1;
-    }
-    return -1;
-}`;
-
-const PYTHON_SOURCE = `def interpolation_search(arr, target):
-    low = 0
-    high = len(arr) - 1
-
-    while low <= high and arr[low] <= target <= arr[high]:
-        if arr[low] == arr[high]:
-            return low if arr[low] == target else -1
-        pos = low + ((target - arr[low]) * (high - low)) // (arr[high] - arr[low])
-        pos = max(low, min(high, pos))
-
-        if arr[pos] == target:
-            return pos
-        if arr[pos] < target:
-            low = pos + 1
-        else:
-            high = pos - 1
-    return -1`;
-
-const JAVA_SOURCE = `public class InterpolationSearch {
-    public static int interpolationSearch(int[] arr, int target) {
-        if (arr == null || arr.length == 0) return -1;
-        int low = 0;
-        int high = arr.length - 1;
-
-        while (low <= high && target >= arr[low] && target <= arr[high]) {
-            if (arr[low] == arr[high]) {
-                return arr[low] == target ? low : -1;
-            }
-            double ratio = ((double) target - (double) arr[low]) / ((double) arr[high] - (double) arr[low]);
-            int pos = low + (int) (ratio * (high - low));
-            if (pos < low) pos = low;
-            if (pos > high) pos = high;
-
-            if (arr[pos] == target) return pos;
-            if (arr[pos] < target) low = pos + 1;
-            else high = pos - 1;
-        }
-        return -1;
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/interpolation_search.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/interpolation_search.js?raw';
+import pythonSourceRaw from '../../../implementations/python/interpolation_search.py?raw';
+import javaSourceRaw from '../../../implementations/java/InterpolationSearch.java?raw';
 
 const CODE_LINES = {
   init: { c: 12, cpp: 4, javascript: 2, python: 2, java: 4 },
@@ -120,6 +42,7 @@ const INPUT_CONSTRAINTS = {
 
 export const interpolationSearchAdapter = {
   id: 'interpolation-search',
+  canonicalCPath: 'implementations/c/interpolation_search.c',
   name: 'Interpolation Search',
   category: 'Searching',
   subCategory: 'Distribution Search',
@@ -632,9 +555,9 @@ export const interpolationSearchAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

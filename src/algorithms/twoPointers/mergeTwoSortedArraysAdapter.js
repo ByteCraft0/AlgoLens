@@ -15,78 +15,10 @@ import {
   makeCodeLines,
 } from './twoPointerAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/merge_two_sorted_arrays.c?raw';
-
-const CPP_SOURCE = `#include <cstddef>
-#include <vector>
-
-std::vector<int> mergeTwoSortedArrays(const std::vector<int>& a, const std::vector<int>& b) {
-    std::vector<int> out;
-    out.reserve(a.size() + b.size());
-    std::size_t i = 0, j = 0;
-    while (i < a.size() && j < b.size()) {
-        if (a[i] <= b[j]) {
-            out.push_back(a[i++]);
-        } else {
-            out.push_back(b[j++]);
-        }
-    }
-    while (i < a.size()) out.push_back(a[i++]);
-    while (j < b.size()) out.push_back(b[j++]);
-    return out;
-}`;
-
-const JS_SOURCE = `function mergeTwoSortedArrays(a, b) {
-    const out = [];
-    let i = 0;
-    let j = 0;
-    while (i < a.length && j < b.length) {
-        if (a[i] <= b[j]) {
-            out.push(a[i++]);
-        } else {
-            out.push(b[j++]);
-        }
-    }
-    while (i < a.length) out.push(a[i++]);
-    while (j < b.length) out.push(b[j++]);
-    return out;
-}`;
-
-const PYTHON_SOURCE = `def merge_two_sorted_arrays(a, b):
-    out = []
-    i, j = 0, 0
-    while i < len(a) and j < len(b):
-        if a[i] <= b[j]:
-            out.append(a[i])
-            i += 1
-        else:
-            out.append(b[j])
-            j += 1
-    while i < len(a):
-        out.append(a[i])
-        i += 1
-    while j < len(b):
-        out.append(b[j])
-        j += 1
-    return out`;
-
-const JAVA_SOURCE = `public class MergeTwoSortedArrays {
-    public static int[] mergeTwoSortedArrays(int[] a, int[] b) {
-        int nA = a == null ? 0 : a.length;
-        int nB = b == null ? 0 : b.length;
-        int[] out = new int[nA + nB];
-        int i = 0, j = 0, k = 0;
-        while (i < nA && j < nB) {
-            if (a[i] <= b[j]) {
-                out[k++] = a[i++];
-            } else {
-                out[k++] = b[j++];
-            }
-        }
-        while (i < nA) out[k++] = a[i++];
-        while (j < nB) out[k++] = b[j++];
-        return out;
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/merge_two_sorted_arrays.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/merge_two_sorted_arrays.js?raw';
+import pythonSourceRaw from '../../../implementations/python/merge_two_sorted_arrays.py?raw';
+import javaSourceRaw from '../../../implementations/java/MergeTwoSortedArrays.java?raw';
 
 const CODE_LINES = {
   init: makeCodeLines(15, 7, 3, 3, 6),
@@ -396,9 +328,9 @@ export const mergeTwoSortedArraysAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

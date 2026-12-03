@@ -10,108 +10,26 @@ import { buildDuplicateTags } from '../../engine/identityUtils.js';
 import { validateSortingInput } from '../../engine/sortingContract.js';
 import { makeRange, parseSortingPayload } from './sortingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/counting_sort.c?raw';
+import cppSourceRaw from '../../../implementations/cpp/counting_sort.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/counting_sort.js?raw';
+import pythonSourceRaw from '../../../implementations/python/counting_sort.py?raw';
+import javaSourceRaw from '../../../implementations/java/CountingSort.java?raw';
 
 const MAX_COUNTING_VISUAL_RANGE = 250;
-const C_SOURCE = cSourceRaw;
-
-const CPP_SOURCE = `#include <algorithm>
-#include <vector>
-
-void countingSort(std::vector<int>& arr) {
-    int n = static_cast<int>(arr.size());
-    if (n <= 1) return;
-    int minVal = *std::min_element(arr.begin(), arr.end());
-    int maxVal = *std::max_element(arr.begin(), arr.end());
-    int range = maxVal - minVal + 1;
-
-    std::vector<int> count(range, 0);
-    std::vector<int> output(n, 0);
-
-    for (int i = 0; i < n; i++) count[arr[i] - minVal]++;
-    for (int i = 1; i < range; i++) count[i] += count[i - 1];
-    for (int i = n - 1; i >= 0; i--) {
-        int key = arr[i] - minVal;
-        output[count[key] - 1] = arr[i];
-        count[key]--;
-    }
-    for (int i = 0; i < n; i++) arr[i] = output[i];
-}`;
-
-const JS_SOURCE = `function countingSort(arr) {
-    if (arr.length <= 1) return arr;
-    const minVal = Math.min(...arr);
-    const maxVal = Math.max(...arr);
-    const range = maxVal - minVal + 1;
-    const count = new Array(range).fill(0);
-    const output = new Array(arr.length).fill(0);
-
-    for (let i = 0; i < arr.length; i++) count[arr[i] - minVal]++;
-    for (let i = 1; i < range; i++) count[i] += count[i - 1];
-    for (let i = arr.length - 1; i >= 0; i--) {
-        const key = arr[i] - minVal;
-        output[count[key] - 1] = arr[i];
-        count[key]--;
-    }
-    for (let i = 0; i < arr.length; i++) arr[i] = output[i];
-    return arr;
-}`;
-
-const PYTHON_SOURCE = `def counting_sort(arr):
-    if len(arr) <= 1:
-        return arr
-    min_val, max_val = min(arr), max(arr)
-    rng = max_val - min_val + 1
-    count = [0] * rng
-    output = [0] * len(arr)
-
-    for x in arr:
-        count[x - min_val] += 1
-    for i in range(1, rng):
-        count[i] += count[i - 1]
-    for i in range(len(arr) - 1, -1, -1):
-        key = arr[i] - min_val
-        output[count[key] - 1] = arr[i]
-        count[key] -= 1
-    for i in range(len(arr)):
-        arr[i] = output[i]
-    return arr`;
-
-const JAVA_SOURCE = `public class CountingSort {
-    public static void countingSort(int[] arr) {
-        if (arr.length <= 1) return;
-        int minVal = arr[0], maxVal = arr[0];
-        for (int v : arr) {
-            if (v < minVal) minVal = v;
-            if (v > maxVal) maxVal = v;
-        }
-        int range = maxVal - minVal + 1;
-        int[] count = new int[range];
-        int[] output = new int[arr.length];
-
-        for (int v : arr) count[v - minVal]++;
-        for (int i = 1; i < range; i++) count[i] += count[i - 1];
-        for (int i = arr.length - 1; i >= 0; i--) {
-            int key = arr[i] - minVal;
-            output[count[key] - 1] = arr[i];
-            count[key]--;
-        }
-        System.arraycopy(output, 0, arr, 0, arr.length);
-    }
-}`;
-
 const CODE_LINES = Object.freeze({
-  init: { c: 8, cpp: 4, javascript: 1, python: 1, java: 2 },
-  rangeScan: { c: 13, cpp: 7, javascript: 3, python: 4, java: 5 },
-  allocate: { c: 25, cpp: 11, javascript: 6, python: 6, java: 10 },
-  countFreq: { c: 34, cpp: 14, javascript: 9, python: 10, java: 13 },
-  prefixSum: { c: 38, cpp: 15, javascript: 10, python: 12, java: 14 },
+  init: { c: 9, cpp: 4, javascript: 1, python: 1, java: 2 },
+  rangeScan: { c: 14, cpp: 7, javascript: 3, python: 4, java: 5 },
+  allocate: { c: 27, cpp: 11, javascript: 6, python: 6, java: 10 },
+  countFreq: { c: 35, cpp: 14, javascript: 9, python: 10, java: 13 },
+  prefixSum: { c: 39, cpp: 15, javascript: 10, python: 12, java: 14 },
   placeOutput: { c: 44, cpp: 18, javascript: 13, python: 15, java: 17 },
-  copyBack: { c: 49, cpp: 21, javascript: 16, python: 18, java: 20 },
-  complete: { c: 54, cpp: 22, javascript: 17, python: 19, java: 21 },
+  copyBack: { c: 51, cpp: 21, javascript: 16, python: 18, java: 20 },
+  complete: { c: 55, cpp: 22, javascript: 17, python: 19, java: 21 },
 });
 
 export const countingSortAdapter = {
   id: 'counting-sort',
+  canonicalCPath: 'implementations/c/counting_sort.c',
   name: 'Counting Sort',
   category: 'Sorting',
   categoryTags: [SortingCategoryTag.NON_COMPARISON_BASED, SortingCategoryTag.STABLE],
@@ -436,10 +354,10 @@ export const countingSortAdapter = {
   },
 
   code: {
-    c: C_SOURCE,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    c: cSourceRaw,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

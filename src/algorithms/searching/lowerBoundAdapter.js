@@ -8,68 +8,10 @@ import { SearchResultType, validateSearchingInput } from '../../engine/searching
 import { buildStandardSearchPresets } from './searchingAdapterHelpers.js';
 import { generateBoundFrames } from './boundarySearchHelpers.js';
 import cSourceRaw from '../../../implementations/c/lower_bound.c?raw';
-
-const CPP_SOURCE = `#include <vector>
-
-int lowerBound(const std::vector<int>& arr, int target) {
-    int low = 0;
-    int high = static_cast<int>(arr.size());
-
-    while (low < high) {
-        int mid = low + (high - low) / 2;
-        if (arr[mid] < target) {
-            low = mid + 1;
-        } else {
-            high = mid;
-        }
-    }
-    return low;
-}`;
-
-const JS_SOURCE = `function lowerBound(arr, target) {
-    let low = 0;
-    let high = arr.length;
-
-    while (low < high) {
-        const mid = low + Math.floor((high - low) / 2);
-        if (arr[mid] < target) {
-            low = mid + 1;
-        } else {
-            high = mid;
-        }
-    }
-    return low;
-}`;
-
-const PYTHON_SOURCE = `def lower_bound(arr, target):
-    low = 0
-    high = len(arr)
-
-    while low < high:
-        mid = low + (high - low) // 2
-        if arr[mid] < target:
-            low = mid + 1
-        else:
-            high = mid
-    return low`;
-
-const JAVA_SOURCE = `public class LowerBound {
-    public static int lowerBound(int[] arr, int target) {
-        if (arr == null) return 0;
-        int low = 0;
-        int high = arr.length;
-
-        while (low < high) {
-            int mid = low + (high - low) / 2;
-            if (arr[mid] < target) {
-                low = mid + 1;
-            } else {
-                high = mid;
-            }
-        }
-        return low;
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/lower_bound.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/lower_bound.js?raw';
+import pythonSourceRaw from '../../../implementations/python/lower_bound.py?raw';
+import javaSourceRaw from '../../../implementations/java/LowerBound.java?raw';
 
 const CODE_LINES = {
   init: { c: 14, cpp: 4, javascript: 2, python: 2, java: 4 },
@@ -90,6 +32,7 @@ const INPUT_CONSTRAINTS = {
 
 export const lowerBoundAdapter = {
   id: 'lower-bound',
+  canonicalCPath: 'implementations/c/lower_bound.c',
   name: 'Lower Bound',
   category: 'Searching',
   subCategory: 'Boundary Search (Variant of Binary Search)',
@@ -199,9 +142,9 @@ export const lowerBoundAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

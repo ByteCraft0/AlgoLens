@@ -15,52 +15,10 @@ import {
   makeCodeLines,
 } from './twoPointerAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/remove_element.c?raw';
-
-const CPP_SOURCE = `#include <vector>
-
-int removeElement(std::vector<int>& arr, int targetVal) {
-    int write = 0;
-    for (int read = 0; read < static_cast<int>(arr.size()); read++) {
-        if (arr[read] != targetVal) {
-            arr[write] = arr[read];
-            write++;
-        }
-    }
-    return write;
-}`;
-
-const JS_SOURCE = `function removeElement(arr, targetVal) {
-    let write = 0;
-    for (let read = 0; read < arr.length; read++) {
-        if (arr[read] !== targetVal) {
-            arr[write] = arr[read];
-            write++;
-        }
-    }
-    return write;
-}`;
-
-const PYTHON_SOURCE = `def remove_element(arr, target_val):
-    write = 0
-    for read in range(len(arr)):
-        if arr[read] != target_val:
-            arr[write] = arr[read]
-            write += 1
-    return write`;
-
-const JAVA_SOURCE = `public class RemoveElement {
-    public static int removeElement(int[] arr, int targetVal) {
-        if (arr == null) return 0;
-        int write = 0;
-        for (int read = 0; read < arr.length; read++) {
-            if (arr[read] != targetVal) {
-                arr[write] = arr[read];
-                write++;
-            }
-        }
-        return write;
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/remove_element.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/remove_element.js?raw';
+import pythonSourceRaw from '../../../implementations/python/remove_element.py?raw';
+import javaSourceRaw from '../../../implementations/java/RemoveElement.java?raw';
 
 const CODE_LINES = {
   init: makeCodeLines(14, 4, 2, 2, 4),
@@ -349,9 +307,9 @@ export const removeElementAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

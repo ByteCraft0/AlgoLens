@@ -17,112 +17,16 @@ import {
   makeSearchRange,
 } from './searchingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/ternary_search.c?raw';
-
-const CPP_SOURCE = `#include <vector>
-
-int ternarySearch(const std::vector<int>& arr, int target) {
-    int low = 0;
-    int high = static_cast<int>(arr.size()) - 1;
-
-    while (low <= high) {
-        int third = (high - low) / 3;
-        int mid1 = low + third;
-        int mid2 = high - third;
-
-        if (arr[mid1] == target) return mid1;
-        if (arr[mid2] == target) return mid2;
-
-        if (target < arr[mid1]) {
-            high = mid1 - 1;
-        } else if (target > arr[mid2]) {
-            low = mid2 + 1;
-        } else {
-            low = mid1 + 1;
-            high = mid2 - 1;
-        }
-    }
-    return -1;
-}`;
-
-const JS_SOURCE = `function ternarySearch(arr, target) {
-    let low = 0;
-    let high = arr.length - 1;
-
-    while (low <= high) {
-        const third = Math.floor((high - low) / 3);
-        const mid1 = low + third;
-        const mid2 = high - third;
-
-        if (arr[mid1] === target) return mid1;
-        if (arr[mid2] === target) return mid2;
-
-        if (target < arr[mid1]) {
-            high = mid1 - 1;
-        } else if (target > arr[mid2]) {
-            low = mid2 + 1;
-        } else {
-            low = mid1 + 1;
-            high = mid2 - 1;
-        }
-    }
-    return -1;
-}`;
-
-const PYTHON_SOURCE = `def ternary_search(arr, target):
-    low = 0
-    high = len(arr) - 1
-
-    while low <= high:
-        third = (high - low) // 3
-        mid1 = low + third
-        mid2 = high - third
-
-        if arr[mid1] == target:
-            return mid1
-        if arr[mid2] == target:
-            return mid2
-
-        if target < arr[mid1]:
-            high = mid1 - 1
-        elif target > arr[mid2]:
-            low = mid2 + 1
-        else:
-            low = mid1 + 1
-            high = mid2 - 1
-    return -1`;
-
-const JAVA_SOURCE = `public class TernarySearch {
-    public static int ternarySearch(int[] arr, int target) {
-        if (arr == null || arr.length == 0) return -1;
-        int low = 0;
-        int high = arr.length - 1;
-
-        while (low <= high) {
-            int third = (high - low) / 3;
-            int mid1 = low + third;
-            int mid2 = high - third;
-
-            if (arr[mid1] == target) return mid1;
-            if (arr[mid2] == target) return mid2;
-
-            if (target < arr[mid1]) {
-                high = mid1 - 1;
-            } else if (target > arr[mid2]) {
-                low = mid2 + 1;
-            } else {
-                low = mid1 + 1;
-                high = mid2 - 1;
-            }
-        }
-        return -1;
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/ternary_search.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/ternary_search.js?raw';
+import pythonSourceRaw from '../../../implementations/python/ternary_search.py?raw';
+import javaSourceRaw from '../../../implementations/java/TernarySearch.java?raw';
 
 const CODE_LINES = {
   init: { c: 14, cpp: 4, javascript: 2, python: 2, java: 4 },
   probeMid1: { c: 19, cpp: 9, javascript: 7, python: 7, java: 9 },
   probeMid2: { c: 20, cpp: 10, javascript: 8, python: 8, java: 10 },
-  foundMid1: { c: 22, cpp: 12, javascript: 10, python: 11, java: 12 },
+  foundMid1: { c: 23, cpp: 12, javascript: 10, python: 11, java: 12 },
   foundMid2: { c: 25, cpp: 13, javascript: 11, python: 13, java: 13 },
   goLeft: { c: 29, cpp: 16, javascript: 14, python: 16, java: 16 },
   goRight: { c: 31, cpp: 18, javascript: 16, python: 18, java: 18 },
@@ -141,6 +45,7 @@ const INPUT_CONSTRAINTS = {
 
 export const ternarySearchAdapter = {
   id: 'ternary-search',
+  canonicalCPath: 'implementations/c/ternary_search.c',
   name: 'Ternary Search',
   category: 'Searching',
   subCategory: 'Interval Search',
@@ -624,9 +529,9 @@ export const ternarySearchAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

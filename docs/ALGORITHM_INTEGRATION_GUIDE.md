@@ -160,14 +160,15 @@ export const bubbleSortAdapter = {
   },
 
   code: {
-    javascript: `function bubbleSort(arr) { ... }`,
-    python: `def bubble_sort(arr): ...`,
-    cpp: `void bubbleSort(std::vector<int>& arr) { ... }`,
-    c: `void bubbleSort(int arr[], int n) { ... }`,
-    java: `public static void bubbleSort(int[] arr) { ... }`,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    cpp: cppSourceRaw,
+    c: cSourceRaw,
+    java: javaSourceRaw,
   },
 };
 ```
+*(Import all 5 native files via Vite `?raw` from `implementations/{c,cpp,javascript,python,java}/`, and register the algorithm tuple in `src/algorithms/sourceRegistry.js` — see [NATIVE_MULTILINGUAL_ARCHITECTURE.md](NATIVE_MULTILINGUAL_ARCHITECTURE.md).)*
 
 ---
 
@@ -208,7 +209,7 @@ No changes to canvas renderers, playback controllers, or application shells are 
 
 For new sorting modules across comparison, heap, gap, non-comparison, distribution, hybrid, and sorting-network paradigms:
 
-1. **Author Canonical C Source First:** Save the human-authored implementation in `implementations/c/<algorithm_slug>.c` and import it verbatim via `?raw` inside `src/algorithms/sorting/<algorithmSlug>Adapter.js`.
+1. **Author Standalone Native Implementations First:** Save standalone implementations under `implementations/{c,cpp,python,java,javascript}/`, register the algorithm tuple in `src/algorithms/sourceRegistry.js`, and import all 5 files via `?raw` inside `src/algorithms/sorting/<algorithmSlug>Adapter.js` (keeping `metadata.codeLines` aligned to exact lines in each native file).
 2. **Start from the Template:** Copy `src/algorithms/sorting/SORTING_ADAPTER_TEMPLATE.js` (outside `implementations/c/`). Declare:
    - `capabilities` (`arrayView`, `cellViewToggle`, `orderToggle`, `treeHeap`, `auxiliaryArrays`, `buckets`, `sortingNetwork`, `recursionTree`, `callStack`, `partitionInfo`) so `AlgorithmWorkspace` mounts only the required panels via `resolveAdapterCapabilities()`.
    - `inputConstraints` (`minSize`, `maxSize`, `minValue`, `maxValue`, `allowNegative`, `integersOnly`, `requirePowerOfTwo`, `supportsGapSequence`, `supportsRadixBase`, `supportsBucketCount`, `supportsRandomSeed`, `restrictionNote`) enforced with `validateSortingInput()`.

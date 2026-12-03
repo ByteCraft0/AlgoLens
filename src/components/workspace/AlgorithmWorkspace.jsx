@@ -210,7 +210,7 @@ export function AlgorithmWorkspace({ adapter }) {
       case 'boundary-found':
         return 'bg-emerald-400/15 text-emerald-400 border-emerald-400/30';
       default:
-        return 'bg-[#30363D] text-[#E6EDF3] border-[#30363D]';
+        return 'bg-[#30363D] light:bg-[#EAEEF2] text-[#E6EDF3] light:text-[#1F2328] border-[#30363D] light:border-[#D0D7DE]';
     }
   };
 
@@ -279,7 +279,7 @@ export function AlgorithmWorkspace({ adapter }) {
                 data-testid="searching-algorithm-select"
                 value={adapter.id}
                 onChange={(e) => navigate(`/workspace/searching/${e.target.value}`)}
-                className="px-2 py-1 rounded-md text-xs font-mono bg-[#161B22] border border-[#30363D] text-[#E6EDF3] focus:border-indigo-500 focus:outline-hidden"
+                className="px-2 py-1 rounded-md text-xs font-mono bg-[#161B22] light:bg-white border border-[#30363D] light:border-[#D0D7DE] text-[#E6EDF3] light:text-[#1F2328] focus:border-indigo-500 focus:outline-hidden"
               >
                 {availableSearchingList.map((entry) => (
                   <option key={entry.id} value={entry.slug}>
@@ -289,7 +289,7 @@ export function AlgorithmWorkspace({ adapter }) {
               </select>
               <Link
                 to="/workspace/searching/explorer"
-                className="px-2.5 py-1 rounded-md text-xs font-mono bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 hover:bg-emerald-500/20 transition-colors"
+                className="px-2.5 py-1 rounded-md text-xs font-mono bg-emerald-500/10 text-emerald-300 light:text-emerald-700 border border-emerald-500/25 hover:bg-emerald-500/20 transition-colors"
               >
                 Explorer ({availableSearchingList.length})
               </Link>
@@ -386,7 +386,7 @@ export function AlgorithmWorkspace({ adapter }) {
                 data-testid="sorting-algorithm-select"
                 value={adapter.id}
                 onChange={(e) => navigate(`/workspace/sorting/${e.target.value}`)}
-                className="px-2 py-1 rounded-md text-xs font-mono bg-[#161B22] border border-[#30363D] text-[#E6EDF3] focus:border-indigo-500 focus:outline-hidden"
+                className="px-2 py-1 rounded-md text-xs font-mono bg-[#161B22] light:bg-white border border-[#30363D] light:border-[#D0D7DE] text-[#E6EDF3] light:text-[#1F2328] focus:border-indigo-500 focus:outline-hidden"
               >
                 {availableSortingList.map((entry) => (
                   <option key={entry.id} value={entry.slug}>
@@ -396,13 +396,13 @@ export function AlgorithmWorkspace({ adapter }) {
               </select>
               <Link
                 to="/workspace/sorting/explorer"
-                className="px-2.5 py-1 rounded-md text-xs font-mono bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 hover:bg-emerald-500/20 transition-colors"
+                className="px-2.5 py-1 rounded-md text-xs font-mono bg-emerald-500/10 text-emerald-300 light:text-emerald-700 border border-emerald-500/25 hover:bg-emerald-500/20 transition-colors"
               >
                 Explorer ({availableSortingList.length})
               </Link>
               <Link
                 to="/workspace/sorting/compare"
-                className="px-2.5 py-1 rounded-md text-xs font-mono bg-indigo-500/10 text-indigo-300 border border-indigo-500/25 hover:bg-indigo-500/20 transition-colors"
+                className="px-2.5 py-1 rounded-md text-xs font-mono bg-indigo-500/10 text-indigo-300 light:text-indigo-700 border border-indigo-500/25 hover:bg-indigo-500/20 transition-colors"
               >
                 Compare Lab
               </Link>
@@ -413,8 +413,8 @@ export function AlgorithmWorkspace({ adapter }) {
                   data-testid="planned-sorting-toggle"
                   className={`px-2.5 py-1 rounded-md text-xs font-mono transition-colors border ${
                     showPlannedMenu
-                      ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                      : 'text-[#8B949E] border-transparent hover:text-amber-300 hover:bg-[#1C2128]'
+                      ? 'bg-amber-500/15 text-amber-300 light:text-amber-700 border-amber-500/30'
+                      : 'text-[#8B949E] border-transparent hover:text-amber-300 light:hover:text-amber-700 hover:bg-[#1C2128] light:hover:bg-[#EAEEF2]'
                   }`}
                 >
                   Planned ({plannedSortingList.length})
@@ -429,7 +429,7 @@ export function AlgorithmWorkspace({ adapter }) {
           plannedSortingList.length > 0 && (
           <div
             data-testid="planned-sorting-catalogue-strip"
-            className="mb-3 p-3 rounded-xl bg-[#0D1117] border border-[#30363D] space-y-2"
+            className="mb-3 p-3 rounded-xl bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] light:border-[#D0D7DE] space-y-2"
           >
             <div className="text-[11px] font-mono text-[#8B949E]">
               Planned Sorting Curriculum ({plannedSortingList.length} upcoming algorithms — read-only metadata previews):
@@ -439,7 +439,7 @@ export function AlgorithmWorkspace({ adapter }) {
                 <Link
                   key={item.id}
                   to={`/workspace/sorting/${item.slug}`}
-                  className="px-2 py-0.5 rounded text-[11px] font-mono bg-[#161B22] border border-[#30363D] text-[#8B949E] hover:text-amber-300 hover:border-amber-500/40 transition-colors"
+                  className="px-2 py-0.5 rounded text-[11px] font-mono bg-[#161B22] light:bg-white border border-[#30363D] light:border-[#D0D7DE] text-[#8B949E] hover:text-amber-300 light:hover:text-amber-700 hover:border-amber-500/40 transition-colors"
                 >
                   {item.name}
                 </Link>
@@ -739,6 +739,7 @@ export function AlgorithmWorkspace({ adapter }) {
           }`}
         >
           <SourceCodePanel
+            algorithmId={adapter.id}
             codeMap={adapter.code}
             activeLine={currentFrame?.metadata?.codeLines || currentFrame?.codeLine}
             isDemonstration={adapter.isDemonstration}

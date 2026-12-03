@@ -9,7 +9,7 @@ An interactive educational platform designed to help computer science students u
 
 [![CI](https://github.com/ByteCraft0/AlgoLens/actions/workflows/ci.yml/badge.svg)](https://github.com/ByteCraft0/AlgoLens/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-indigo.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-446%20passed-emerald.svg)](docs/PHASE_02_2_COMPLETE_TWO_POINTERS_REPORT.md)
+[![Tests](https://img.shields.io/badge/Tests-513%20passed-emerald.svg)](docs/PHASE_02_2_1_NATIVE_MULTILINGUAL_ARCHITECTURE_REPORT.md)
 [![Vite](https://img.shields.io/badge/Vite-6.4-purple.svg)](https://vitejs.dev)
 [![React](https://img.shields.io/badge/React-18.3-blue.svg)](https://react.dev)
 
@@ -35,12 +35,12 @@ AlgoLens is built from first principles to be more than a simple sorting visuali
 
 ## Current Development Milestone
 
-**Phase 02.2: Complete Two-Pointer Curriculum, Explorer & Technique Lab** (Version 1.2.0)
+**Phase 02.2.1: Native Multilingual Source Architecture & Reliability Hardening** (Version 1.2.1)
 
-AlgoLens preserves all 25 sorting and 20 searching modules byte-for-byte while adding all 14 Two-Pointer techniques atop the unified contract (`src/engine/twoPointerContract.js`):
-- **Canonical C99 Provenance:** Preserves all 45 sorting & searching `.c` references unchanged (SHA-256 verified) and adds 14 AI-authored Phase 02.2 C99 implementations (`implementations/c/`) strictly compiled with `gcc -std=c99 -Wall -Wextra -Werror -pedantic`.
-- **Specialized Two-Pointer Visualizers:** Stacked collision-free pointer overlays inside `ArrayVisualizer`, plus lazy-loaded `ContainerVisualizer`, `RainWaterVisualizer`, `DualArrayVisualizer`, `CompactionVisualizer`, `CombinationResultsPanel`, `PartitionRegionVisualizer`, `TwoPointerResultPanel`, `TwoPointerInputConfigPanel` (with explicit `"Sort Input Ascending"` guard), `TwoPointerExplorerPage`, and `TwoPointerComparisonPage`.
-- **Lean Lazy-Loaded Bundle:** Keeps `index-*.js` at `521.47 kB` (`112.96 kB` gzip) by bundling the Two-Pointer visualizers and all 14 adapters into on-demand Vite chunks.
+AlgoLens preserves all 59 canonical C99 implementations byte-for-byte while extracting **236 additional standalone native source files** (`59` each in `implementations/cpp/`, `implementations/python/`, `implementations/java/`, and `implementations/javascript/`), reaching **295 standalone native files** across **59 implemented algorithms**:
+- **Unified Source Registry & Viewer:** `src/algorithms/sourceRegistry.js` maps all 295 native files to Vite `?raw` lazy adapter chunks, and `SourceCodePanel.jsx` displays current language, native filename, repository path, copy/download actions, race-condition guards, and explicit load-error states. Note that the browser visualization engine remains JavaScript-based (`src/algorithms/*Adapter.js`); displayed native files are not yet executed via WebAssembly.
+- **Preserved Phase 02.2 Curriculum:** All 25 Sorting, 20 Searching, and 14 Two-Pointer visualizers, Explorers, and Comparison Laboratories remain intact, with `index-*.js` at `531.52 kB` (`115.94 kB` gzip).
+- **Cross-Language Verification:** `node scripts/verify-algorithms.mjs` compiles and verifies native C99, C++17, Node.js ESM, Python 3, and Java 17 contracts directly from `implementations/`.
 
 ---
 
@@ -151,8 +151,10 @@ deterministic, educational, and mathematically accurate.
 - [Architecture Documentation](docs/ARCHITECTURE.md)
 - [Searching Architecture](docs/SEARCHING_ARCHITECTURE.md)
 - [Two-Pointer Architecture](docs/TWO_POINTER_ARCHITECTURE.md)
+- [Native Multilingual Architecture](docs/NATIVE_MULTILINGUAL_ARCHITECTURE.md)
 - [Phase 02.1 Complete Searching Report](docs/PHASE_02_1_COMPLETE_SEARCHING_REPORT.md)
 - [Phase 02.2 Complete Two-Pointers Report](docs/PHASE_02_2_COMPLETE_TWO_POINTERS_REPORT.md)
+- [Phase 02.2.1 Native Multilingual Architecture Report](docs/PHASE_02_2_1_NATIVE_MULTILINGUAL_ARCHITECTURE_REPORT.md)
 - [Visualization Engine](docs/VISUALIZATION_ENGINE.md)
 - [Project Roadmap](ROADMAP.md)
 - [Report an Issue](https://github.com/ByteCraft0/AlgoLens/issues)

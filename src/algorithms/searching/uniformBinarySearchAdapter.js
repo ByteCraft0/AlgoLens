@@ -17,165 +17,18 @@ import {
   makeSearchRange,
 } from './searchingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/uniform_binary_search.c?raw';
-
-const CPP_SOURCE = `#include <vector>
-
-int uniformBinarySearch(const std::vector<int>& arr, int target) {
-    int n = static_cast<int>(arr.size());
-    if (n <= 0) return -1;
-
-    std::vector<int> delta;
-    long long power = 1;
-    while (true) {
-        int d = static_cast<int>((static_cast<long long>(n) + power) / (power * 2));
-        delta.push_back(d);
-        if (d == 0) break;
-        power *= 2;
-    }
-
-    int i = delta[0] - 1;
-    int k = 1;
-    while (k < static_cast<int>(delta.size())) {
-        if (i < 0) {
-            if (delta[k] == 0) return -1;
-            i += delta[k++];
-        } else if (i >= n) {
-            if (delta[k] == 0) return -1;
-            i -= delta[k++];
-        } else if (arr[i] == target) {
-            return i;
-        } else if (delta[k] == 0) {
-            return -1;
-        } else if (arr[i] < target) {
-            i += delta[k++];
-        } else {
-            i -= delta[k++];
-        }
-    }
-    return -1;
-}`;
-
-const JS_SOURCE = `function uniformBinarySearch(arr, target) {
-    const n = arr.length;
-    if (n === 0) return -1;
-
-    const delta = [];
-    let power = 1;
-    while (true) {
-        const d = Math.floor((n + power) / (power * 2));
-        delta.push(d);
-        if (d === 0) break;
-        power *= 2;
-    }
-
-    let i = delta[0] - 1;
-    let k = 1;
-    while (k < delta.length) {
-        if (i < 0) {
-            if (delta[k] === 0) return -1;
-            i += delta[k++];
-        } else if (i >= n) {
-            if (delta[k] === 0) return -1;
-            i -= delta[k++];
-        } else if (arr[i] === target) {
-            return i;
-        } else if (delta[k] === 0) {
-            return -1;
-        } else if (arr[i] < target) {
-            i += delta[k++];
-        } else {
-            i -= delta[k++];
-        }
-    }
-    return -1;
-}`;
-
-const PYTHON_SOURCE = `def uniform_binary_search(arr, target):
-    n = len(arr)
-    if n == 0:
-        return -1
-
-    delta = []
-    power = 1
-    while True:
-        d = (n + power) // (power * 2)
-        delta.append(d)
-        if d == 0:
-            break
-        power *= 2
-
-    i = delta[0] - 1
-    k = 1
-    while k < len(delta):
-        if i < 0:
-            if delta[k] == 0:
-                return -1
-            i += delta[k]
-            k += 1
-        elif i >= n:
-            if delta[k] == 0:
-                return -1
-            i -= delta[k]
-            k += 1
-        elif arr[i] == target:
-            return i
-        elif delta[k] == 0:
-            return -1
-        elif arr[i] < target:
-            i += delta[k]
-            k += 1
-        else:
-            i -= delta[k]
-            k += 1
-    return -1`;
-
-const JAVA_SOURCE = `import java.util.ArrayList;
-import java.util.List;
-
-public class UniformBinarySearch {
-    public static int uniformBinarySearch(int[] arr, int target) {
-        if (arr == null || arr.length == 0) return -1;
-        int n = arr.length;
-
-        List<Integer> delta = new ArrayList<>();
-        long power = 1;
-        while (true) {
-            int d = (int) ((n + power) / (power * 2));
-            delta.add(d);
-            if (d == 0) break;
-            power *= 2;
-        }
-
-        int i = delta.get(0) - 1;
-        int k = 1;
-        while (k < delta.size()) {
-            if (i < 0) {
-                if (delta.get(k) == 0) return -1;
-                i += delta.get(k++);
-            } else if (i >= n) {
-                if (delta.get(k) == 0) return -1;
-                i -= delta.get(k++);
-            } else if (arr[i] == target) {
-                return i;
-            } else if (delta.get(k) == 0) {
-                return -1;
-            } else if (arr[i] < target) {
-                i += delta.get(k++);
-            } else {
-                i -= delta.get(k++);
-            }
-        }
-        return -1;
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/uniform_binary_search.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/uniform_binary_search.js?raw';
+import pythonSourceRaw from '../../../implementations/python/uniform_binary_search.py?raw';
+import javaSourceRaw from '../../../implementations/java/UniformBinarySearch.java?raw';
 
 const CODE_LINES = {
   init: { c: 22, cpp: 8, javascript: 5, python: 6, java: 9 },
-  probe: { c: 45, cpp: 25, javascript: 23, python: 28, java: 27 },
-  found: { c: 46, cpp: 26, javascript: 24, python: 29, java: 28 },
-  stepRight: { c: 51, cpp: 30, javascript: 28, python: 33, java: 32 },
-  stepLeft: { c: 53, cpp: 32, javascript: 30, python: 36, java: 34 },
-  notFound: { c: 58, cpp: 35, javascript: 33, python: 38, java: 37 },
+  probe: { c: 47, cpp: 25, javascript: 23, python: 28, java: 27 },
+  found: { c: 48, cpp: 26, javascript: 24, python: 29, java: 28 },
+  stepRight: { c: 53, cpp: 30, javascript: 28, python: 33, java: 32 },
+  stepLeft: { c: 55, cpp: 32, javascript: 30, python: 36, java: 34 },
+  notFound: { c: 60, cpp: 35, javascript: 33, python: 38, java: 37 },
 };
 
 const INPUT_CONSTRAINTS = {
@@ -189,6 +42,7 @@ const INPUT_CONSTRAINTS = {
 
 export const uniformBinarySearchAdapter = {
   id: 'uniform-binary-search',
+  canonicalCPath: 'implementations/c/uniform_binary_search.c',
   name: 'Uniform Binary Search',
   category: 'Searching',
   subCategory: 'Specialized Binary Search (Variant of Binary Search)',
@@ -594,9 +448,9 @@ export const uniformBinarySearchAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

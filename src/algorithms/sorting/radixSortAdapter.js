@@ -13,101 +13,14 @@ import {
   validateConfiguredSortingInput,
 } from './sortingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/radix_sort.c?raw';
-
-const C_SOURCE = cSourceRaw;
-
-const CPP_SOURCE = `#include <algorithm>
-#include <vector>
-
-void countingPassByDigit(std::vector<int>& arr, long long exp, int base) {
-    int n = static_cast<int>(arr.size());
-    std::vector<int> count(base, 0);
-    std::vector<int> output(n, 0);
-
-    for (int i = 0; i < n; i++) count[(arr[i] / exp) % base]++;
-    for (int d = 1; d < base; d++) count[d] += count[d - 1];
-    for (int i = n - 1; i >= 0; i--) {
-        int digit = static_cast<int>((arr[i] / exp) % base);
-        output[count[digit] - 1] = arr[i];
-        count[digit]--;
-    }
-    arr = std::move(output);
-}
-
-void radixSort(std::vector<int>& arr) {
-    if (arr.size() <= 1) return;
-    int maxVal = *std::max_element(arr.begin(), arr.end());
-    const int base = 10;
-    for (long long exp = 1; maxVal / exp > 0; exp *= base) {
-        countingPassByDigit(arr, exp, base);
-    }
-}`;
-
-const JS_SOURCE = `function radixSort(arr, base = 10) {
-    if (arr.length <= 1) return arr;
-    const maxVal = Math.max(...arr);
-    for (let exp = 1; Math.floor(maxVal / exp) > 0; exp *= base) {
-        const count = new Array(base).fill(0);
-        const output = new Array(arr.length).fill(0);
-        for (let i = 0; i < arr.length; i++) {
-            count[Math.floor(arr[i] / exp) % base]++;
-        }
-        for (let d = 1; d < base; d++) count[d] += count[d - 1];
-        for (let i = arr.length - 1; i >= 0; i--) {
-            const digit = Math.floor(arr[i] / exp) % base;
-            output[count[digit] - 1] = arr[i];
-            count[digit]--;
-        }
-        for (let i = 0; i < arr.length; i++) arr[i] = output[i];
-    }
-    return arr;
-}`;
-
-const PYTHON_SOURCE = `def radix_sort(arr, base=10):
-    if len(arr) <= 1:
-        return arr
-    max_val = max(arr)
-    exp = 1
-    while max_val // exp > 0:
-        count = [0] * base
-        output = [0] * len(arr)
-        for num in arr:
-            count[(num // exp) % base] += 1
-        for d in range(1, base):
-            count[d] += count[d - 1]
-        for i in range(len(arr) - 1, -1, -1):
-            digit = (arr[i] // exp) % base
-            output[count[digit] - 1] = arr[i]
-            count[digit] -= 1
-        for i in range(len(arr)):
-            arr[i] = output[i]
-        exp *= base
-    return arr`;
-
-const JAVA_SOURCE = `public class RadixSort {
-    public static void radixSort(int[] arr) {
-        if (arr.length <= 1) return;
-        int maxVal = arr[0];
-        for (int v : arr) if (v > maxVal) maxVal = v;
-        final int base = 10;
-        for (long exp = 1; maxVal / exp > 0; exp *= base) {
-            int[] count = new int[base];
-            int[] output = new int[arr.length];
-            for (int v : arr) count[(int)((v / exp) % base)]++;
-            for (int d = 1; d < base; d++) count[d] += count[d - 1];
-            for (int i = arr.length - 1; i >= 0; i--) {
-                int digit = (int)((arr[i] / exp) % base);
-                output[count[digit] - 1] = arr[i];
-                count[digit]--;
-            }
-            System.arraycopy(output, 0, arr, 0, arr.length);
-        }
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/radix_sort.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/radix_sort.js?raw';
+import pythonSourceRaw from '../../../implementations/python/radix_sort.py?raw';
+import javaSourceRaw from '../../../implementations/java/RadixSort.java?raw';
 
 const CODE_LINES = Object.freeze({
-  init: { c: 39, cpp: 19, javascript: 1, python: 1, java: 2 },
-  passLoop: { c: 54, cpp: 23, javascript: 4, python: 6, java: 7 },
+  init: { c: 40, cpp: 19, javascript: 1, python: 1, java: 2 },
+  passLoop: { c: 57, cpp: 23, javascript: 4, python: 6, java: 7 },
   countDigit: { c: 15, cpp: 9, javascript: 7, python: 9, java: 10 },
   prefixSum: { c: 20, cpp: 10, javascript: 10, python: 11, java: 11 },
   placeOutput: { c: 24, cpp: 11, javascript: 12, python: 14, java: 13 },
@@ -121,6 +34,7 @@ function formatDigitLabel(d, base) {
 
 export const radixSortAdapter = {
   id: 'radix-sort',
+  canonicalCPath: 'implementations/c/radix_sort.c',
   name: 'Radix Sort',
   category: 'Sorting',
   categoryTags: [
@@ -440,10 +354,10 @@ export const radixSortAdapter = {
   },
 
   code: {
-    c: C_SOURCE,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    c: cSourceRaw,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

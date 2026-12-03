@@ -16,44 +16,10 @@ import {
   makeSearchRange,
 } from './searchingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/linear_search.c?raw';
-
-const CPP_SOURCE = `#include <vector>
-
-int linearSearch(const std::vector<int>& arr, int target) {
-    for (int i = 0; i < static_cast<int>(arr.size()); i++) {
-        if (arr[i] == target) {
-            return i;
-        }
-    }
-    return -1;
-}`;
-
-const JS_SOURCE = `function linearSearch(arr, target) {
-    for (let i = 0; i < arr.length; i++) {
-        if (arr[i] === target) {
-            return i;
-        }
-    }
-    return -1;
-}`;
-
-const PYTHON_SOURCE = `def linear_search(arr, target):
-    for i, val in enumerate(arr):
-        if val == target:
-            return i
-    return -1`;
-
-const JAVA_SOURCE = `public class LinearSearch {
-    public static int linearSearch(int[] arr, int target) {
-        if (arr == null) return -1;
-        for (int i = 0; i < arr.length; i++) {
-            if (arr[i] == target) {
-                return i;
-            }
-        }
-        return -1;
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/linear_search.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/linear_search.js?raw';
+import pythonSourceRaw from '../../../implementations/python/linear_search.py?raw';
+import javaSourceRaw from '../../../implementations/java/LinearSearch.java?raw';
 
 const CODE_LINES = {
   init: { c: 11, cpp: 3, javascript: 1, python: 1, java: 2 },
@@ -73,6 +39,7 @@ const INPUT_CONSTRAINTS = {
 
 export const linearSearchAdapter = {
   id: 'linear-search',
+  canonicalCPath: 'implementations/c/linear_search.c',
   name: 'Linear Search',
   category: 'Searching',
   subCategory: 'Sequential Search',
@@ -381,9 +348,9 @@ export const linearSearchAdapter = {
 
   code: {
     c: cSourceRaw,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };

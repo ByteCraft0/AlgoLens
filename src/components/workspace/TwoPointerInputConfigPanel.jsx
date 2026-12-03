@@ -364,7 +364,7 @@ export function TwoPointerInputConfigPanel({
                 type="button"
                 disabled={disabled}
                 onClick={handleGenerateSeeded}
-                className="inline-flex items-center space-x-1 px-2.5 py-1 rounded bg-[#1C2128] border border-[#30363D] hover:border-cyan-400 text-cyan-300 text-xs transition-colors"
+                className="inline-flex items-center space-x-1 px-2.5 py-1 rounded bg-[#1C2128] light:bg-white border border-[#30363D] light:border-[#D0D7DE] hover:border-cyan-400 text-cyan-300 light:text-cyan-700 text-xs transition-colors"
               >
                 <Shuffle className="w-3 h-3" />
                 <span>Generate</span>

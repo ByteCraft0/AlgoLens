@@ -11,80 +11,10 @@ import {
   validateConfiguredSortingInput,
 } from './sortingAdapterHelpers.js';
 import cSourceRaw from '../../../implementations/c/pancake_sort.c?raw';
-
-const C_SOURCE = cSourceRaw;
-const CPP_SOURCE = `#include <algorithm>
-#include <vector>
-
-void flipPrefix(std::vector<int>& arr, int k) {
-    int left = 0, right = k;
-    while (left < right) std::swap(arr[left++], arr[right--]);
-}
-
-void pancakeSort(std::vector<int>& arr) {
-    int n = static_cast<int>(arr.size());
-    for (int currSize = n; currSize > 1; currSize--) {
-        int maxIdx = 0;
-        for (int i = 1; i < currSize; i++) if (arr[i] > arr[maxIdx]) maxIdx = i;
-        if (maxIdx != currSize - 1) {
-            if (maxIdx > 0) flipPrefix(arr, maxIdx);
-            flipPrefix(arr, currSize - 1);
-        }
-    }
-}`;
-
-const JS_SOURCE = `function pancakeSort(arr) {
-    function flip(k) {
-        let left = 0, right = k;
-        while (left < right) {
-            [arr[left], arr[right]] = [arr[right], arr[left]];
-            left++; right--;
-        }
-    }
-    for (let currSize = arr.length; currSize > 1; currSize--) {
-        let maxIdx = 0;
-        for (let i = 1; i < currSize; i++) if (arr[i] > arr[maxIdx]) maxIdx = i;
-        if (maxIdx !== currSize - 1) {
-            if (maxIdx > 0) flip(maxIdx);
-            flip(currSize - 1);
-        }
-    }
-    return arr;
-}`;
-
-const PYTHON_SOURCE = `def pancake_sort(arr):
-    def flip(k):
-        arr[:k + 1] = arr[:k + 1][::-1]
-    for curr_size in range(len(arr), 1, -1):
-        max_idx = 0
-        for i in range(1, curr_size):
-            if arr[i] > arr[max_idx]:
-                max_idx = i
-        if max_idx != curr_size - 1:
-            if max_idx > 0:
-                flip(max_idx)
-            flip(curr_size - 1)
-    return arr`;
-
-const JAVA_SOURCE = `public class PancakeSort {
-    private static void flip(int[] arr, int k) {
-        int left = 0, right = k;
-        while (left < right) {
-            int t = arr[left]; arr[left] = arr[right]; arr[right] = t;
-            left++; right--;
-        }
-    }
-    public static void pancakeSort(int[] arr) {
-        for (int currSize = arr.length; currSize > 1; currSize--) {
-            int maxIdx = 0;
-            for (int i = 1; i < currSize; i++) if (arr[i] > arr[maxIdx]) maxIdx = i;
-            if (maxIdx != currSize - 1) {
-                if (maxIdx > 0) flip(arr, maxIdx);
-                flip(arr, currSize - 1);
-            }
-        }
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/pancake_sort.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/pancake_sort.js?raw';
+import pythonSourceRaw from '../../../implementations/python/pancake_sort.py?raw';
+import javaSourceRaw from '../../../implementations/java/PancakeSort.java?raw';
 
 const CODE_LINES = Object.freeze({
   init: { c: 28, cpp: 9, javascript: 1, python: 1, java: 9 },
@@ -96,6 +26,7 @@ const CODE_LINES = Object.freeze({
 
 export const pancakeSortAdapter = {
   id: 'pancake-sort',
+  canonicalCPath: 'implementations/c/pancake_sort.c',
   name: 'Pancake Sort',
   category: 'Sorting',
   categoryTags: [SortingCategoryTag.COMPARISON_BASED, SortingCategoryTag.IN_PLACE],
@@ -272,5 +203,5 @@ export const pancakeSortAdapter = {
     advantages: ['Strict O(1) auxiliary space, deterministic bounded <= 2n flips.'],
     limitations: ['Quadratic comparison and reversal writes, unstable.'],
   },
-  code: { c: C_SOURCE, cpp: CPP_SOURCE, javascript: JS_SOURCE, python: PYTHON_SOURCE, java: JAVA_SOURCE },
+  code: { c: cSourceRaw, cpp: cppSourceRaw, javascript: jsSourceRaw, python: pythonSourceRaw, java: javaSourceRaw },
 };

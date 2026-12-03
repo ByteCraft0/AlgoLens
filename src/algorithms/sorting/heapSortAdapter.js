@@ -15,150 +15,14 @@ import { OperationType, SortingCategoryTag } from '../../engine/types.js';
 import { buildDuplicateTags } from '../../engine/identityUtils.js';
 import { validateSortingInput } from '../../engine/sortingContract.js';
 import cSourceRaw from '../../../implementations/c/heap_sort.c?raw';
-
-const C_SOURCE = cSourceRaw;
-
-const CPP_SOURCE = `#include <iostream>
-#include <vector>
-
-void swapValues(int& a, int& b) {
-    int temp = a;
-    a = b;
-    b = temp;
-}
-
-void heapify(std::vector<int>& arr, int n, int i) {
-    int largest = i;
-    int left = 2 * i + 1;
-    int right = 2 * i + 2;
-
-    if (left < n && arr[left] > arr[largest])
-        largest = left;
-
-    if (right < n && arr[right] > arr[largest])
-        largest = right;
-
-    if (largest != i) {
-        swapValues(arr[i], arr[largest]);
-        heapify(arr, n, largest);
-    }
-}
-
-void heapSort(std::vector<int>& arr) {
-    int n = static_cast<int>(arr.size());
-    for (int i = n / 2 - 1; i >= 0; i--) {
-        heapify(arr, n, i);
-    }
-    for (int i = n - 1; i > 0; i--) {
-        swapValues(arr[0], arr[i]);
-        heapify(arr, i, 0);
-    }
-}`;
-
-const JS_SOURCE = `function swap(arr, a, b) {
-    const temp = arr[a];
-    arr[a] = arr[b];
-    arr[b] = temp;
-}
-
-function heapify(arr, n, i) {
-    let largest = i;
-    const left = 2 * i + 1;
-    const right = 2 * i + 2;
-
-    if (left < n && arr[left] > arr[largest])
-        largest = left;
-
-    if (right < n && arr[right] > arr[largest])
-        largest = right;
-
-    if (largest !== i) {
-        swap(arr, i, largest);
-        heapify(arr, n, largest);
-    }
-}
-
-function heapSort(arr) {
-    const n = arr.length;
-    for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
-        heapify(arr, n, i);
-    }
-    for (let i = n - 1; i > 0; i--) {
-        swap(arr, 0, i);
-        heapify(arr, i, 0);
-    }
-    return arr;
-}`;
-
-const PYTHON_SOURCE = `def swap(arr, a, b):
-    temp = arr[a]
-    arr[a] = arr[b]
-    arr[b] = temp
-
-def heapify(arr, n, i):
-    largest = i
-    left = 2 * i + 1
-    right = 2 * i + 2
-
-    if left < n and arr[left] > arr[largest]:
-        largest = left
-
-    if right < n and arr[right] > arr[largest]:
-        largest = right
-
-    if largest != i:
-        swap(arr, i, largest)
-        heapify(arr, n, largest)
-
-def heap_sort(arr):
-    n = len(arr)
-    for i in range(n // 2 - 1, -1, -1):
-        heapify(arr, n, i)
-
-    for i in range(n - 1, 0, -1):
-        swap(arr, 0, i)
-        heapify(arr, i, 0)
-    return arr`;
-
-const JAVA_SOURCE = `public class HeapSort {
-    private static void swap(int[] arr, int a, int b) {
-        int temp = arr[a];
-        arr[a] = arr[b];
-        arr[b] = temp;
-    }
-
-    public static void heapify(int[] arr, int n, int i) {
-        int largest = i;
-        int left = 2 * i + 1;
-        int right = 2 * i + 2;
-
-        if (left < n && arr[left] > arr[largest])
-            largest = left;
-
-        if (right < n && arr[right] > arr[largest])
-            largest = right;
-
-        if (largest != i) {
-            swap(arr, i, largest);
-            heapify(arr, n, largest);
-        }
-    }
-
-    public static void heapSort(int[] arr) {
-        int n = arr.length;
-        for (int i = n / 2 - 1; i >= 0; i--) {
-            heapify(arr, n, i);
-        }
-        for (int i = n - 1; i > 0; i--) {
-            swap(arr, 0, i);
-            heapify(arr, i, 0);
-        }
-    }
-}`;
+import cppSourceRaw from '../../../implementations/cpp/heap_sort.cpp?raw';
+import jsSourceRaw from '../../../implementations/javascript/heap_sort.js?raw';
+import pythonSourceRaw from '../../../implementations/python/heap_sort.py?raw';
+import javaSourceRaw from '../../../implementations/java/HeapSort.java?raw';
 
 const CODE_LINES = Object.freeze({
-  init: { c: 45, cpp: 30, javascript: 25, python: 21, java: 26 },
-  buildLoop: { c: 34, cpp: 32, javascript: 27, python: 23, java: 28 },
+  init: { c: 45, cpp: 27, javascript: 25, python: 21, java: 26 },
+  buildLoop: { c: 34, cpp: 29, javascript: 27, python: 23, java: 28 },
   heapifyEntry: { c: 14, cpp: 10, javascript: 7, python: 6, java: 8 },
   compareLeft: { c: 19, cpp: 15, javascript: 12, python: 11, java: 13 },
   compareRight: { c: 22, cpp: 18, javascript: 15, python: 14, java: 16 },
@@ -166,10 +30,10 @@ const CODE_LINES = Object.freeze({
   swapBody: { c: 8, cpp: 5, javascript: 2, python: 2, java: 3 },
   heapifyRecurse: { c: 28, cpp: 23, javascript: 20, python: 19, java: 21 },
   heapifyReturn: { c: 30, cpp: 25, javascript: 22, python: 19, java: 23 },
-  extractLoop: { c: 39, cpp: 35, javascript: 30, python: 26, java: 31 },
-  extractSwap: { c: 40, cpp: 36, javascript: 31, python: 27, java: 32 },
-  extractHeapify: { c: 41, cpp: 37, javascript: 32, python: 28, java: 33 },
-  complete: { c: 43, cpp: 39, javascript: 34, python: 29, java: 35 },
+  extractLoop: { c: 39, cpp: 32, javascript: 30, python: 26, java: 31 },
+  extractSwap: { c: 40, cpp: 33, javascript: 31, python: 27, java: 32 },
+  extractHeapify: { c: 41, cpp: 34, javascript: 32, python: 28, java: 33 },
+  complete: { c: 43, cpp: 36, javascript: 34, python: 29, java: 35 },
 });
 
 /**
@@ -353,6 +217,7 @@ function cloneStack(callStack) {
 
 export const heapSortAdapter = {
   id: 'heap-sort',
+  canonicalCPath: 'implementations/c/heap_sort.c',
   name: 'Heap Sort',
   category: 'Sorting',
   categoryTags: [
@@ -1040,10 +905,10 @@ export const heapSortAdapter = {
   },
 
   code: {
-    c: C_SOURCE,
-    cpp: CPP_SOURCE,
-    javascript: JS_SOURCE,
-    python: PYTHON_SOURCE,
-    java: JAVA_SOURCE,
+    c: cSourceRaw,
+    cpp: cppSourceRaw,
+    javascript: jsSourceRaw,
+    python: pythonSourceRaw,
+    java: javaSourceRaw,
   },
 };
