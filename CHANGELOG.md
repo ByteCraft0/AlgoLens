@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.2.2] - Phase 02.2.2 Standalone Native Algorithm Libraries - 2026-12-04
+
+### Added
+- **Standalone Native Algorithm Libraries (`libraries/`):** Reusable, independently buildable/importable APIs covering all **59** implemented algorithms (**25 Sorting**, **20 Searching**, **14 Two Pointers**) across **C99** (`libalgolens.a` + CMake), **C++17** (`algolens::{sorting,searching,two_pointers}` + CMake), **Python 3** (`algolens` + `pyproject.toml`), **Java 17** (`org.algolens` + JDK 17 `StageNativeImpls.java` JAR build), and **JavaScript ESM** (`@algolens/native-js`), without requiring React, Vite, Monaco, or the browser visualization engine.
+- **Cross-Language Contracts & Fixtures (`libraries/contracts/`):** `algorithms.json` (59 public API contracts and 295-file reuse audit) and `fixtures.json` (language-neutral correctness and invalid-domain fixtures).
+- **Standalone Tests, Examples & Benchmarks:** Independent native test suites, runnable examples, and reproducible seeded microbenchmarks (`npm run test:libraries`, `npm run verify:native`, `npm run benchmark:native`).
+- **Documentation & Regression Tests:** Added `docs/NATIVE_LIBRARY_ARCHITECTURE.md`, `docs/NATIVE_LIBRARY_API_REFERENCE.md`, `docs/PHASE_02_2_2_NATIVE_LIBRARIES_REPORT.md`, per-library READMEs, `src/tests/nativeLibraries.test.js`, and Linux/Windows `native-libraries-verification` CI matrix.
+
+### Preserved
+- All 59 canonical C99 implementations (`implementations/c/`) preserved byte-for-byte (LF-normalized SHA-256 verified), full 295-file native inventory, all 519 baseline Vitest tests, browser bundle separation, and existing visualization/playback/theme behavior.
+
+---
+
 ## [0.4.0] - Phase 01.3 Insertion Sort Implementation & Visualization - 2026-12-01
 
 ### Added

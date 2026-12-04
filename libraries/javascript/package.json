@@ -1,0 +1,23 @@
+{
+  "name": "@algolens/native-js",
+  "version": "1.2.2",
+  "private": true,
+  "description": "Standalone ESM algorithm library for AlgoLens (59 algorithms across sorting, searching, and two-pointers).",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./sorting": "./src/sorting.js",
+    "./searching": "./src/searching.js",
+    "./two-pointers": "./src/twoPointers.js",
+    "./contracts": "./src/contracts.js"
+  },
+  "scripts": {
+    "test": "node --test tests/algolens.test.mjs",
+    "benchmark": "node benchmarks/benchmark.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}

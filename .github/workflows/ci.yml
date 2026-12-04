@@ -60,3 +60,35 @@ jobs:
 
       - name: Verify 59 Java 17 implementations and all native C/C++/JS/Python harnesses
         run: node scripts/verify-algorithms.mjs --require-all
+
+  native-libraries-verification:
+    name: Standalone Native Libraries (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+
+      - name: Setup Eclipse Temurin JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build and verify standalone C99, C++17, Python 3, Java 17, and JS ESM libraries
+        run: node scripts/verify-native-libraries.mjs --require-all

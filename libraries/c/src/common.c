@@ -1,0 +1,99 @@
+#include "internal.h"
+#include <stdint.h>
+
+const char *algolens_version(void) {
+    return ALGOLENS_VERSION_STRING;
+}
+
+const char *algolens_status_string(algolens_status_t status) {
+    switch (status) {
+        case ALGOLENS_OK:
+            return "OK";
+        case ALGOLENS_ERR_NULL:
+            return "Null pointer argument";
+        case ALGOLENS_ERR_INVALID_ARG:
+            return "Invalid argument";
+        case ALGOLENS_ERR_INVALID_DOMAIN:
+            return "Input violates algorithm domain preconditions";
+        case ALGOLENS_ERR_OVERFLOW:
+            return "Integer or size overflow";
+        case ALGOLENS_ERR_ALLOC:
+            return "Memory allocation failed";
+        default:
+            return "Unknown error";
+    }
+}
+
+void *algolens_safe_malloc(size_t count, size_t elem_size) {
+    if (count == 0 || elem_size == 0) {
+        return NULL;
+    }
+    if (count > SIZE_MAX / elem_size) {
+        return NULL;
+    }
+    return malloc(count * elem_size);
+}
+
+void *algolens_safe_calloc(size_t count, size_t elem_size) {
+    if (count == 0 || elem_size == 0) {
+        return NULL;
+    }
+    if (count > SIZE_MAX / elem_size) {
+        return NULL;
+    }
+    return calloc(count, elem_size);
+}
+
+void *algolens_safe_realloc(void *ptr, size_t count, size_t elem_size) {
+    if (count == 0 || elem_size == 0) {
+        return NULL;
+    }
+    if (count > SIZE_MAX / elem_size) {
+        return NULL;
+    }
+    return realloc(ptr, count * elem_size);
+}
+
+algolens_status_t algolens_validate_array_arg(const int *arr, size_t n) {
+    if (n > 0 && arr == NULL) {
+        return ALGOLENS_ERR_NULL;
+    }
+    if (n > (size_t)INT_MAX) {
+        return ALGOLENS_ERR_OVERFLOW;
+    }
+    return ALGOLENS_OK;
+}
+
+void algolens_int_array_free(algolens_int_array_t *arr) {
+    if (arr != NULL) {
+        free(arr->data);
+        arr->data = NULL;
+        arr->len = 0;
+    }
+}
+
+void algolens_long_array_free(algolens_long_array_t *arr) {
+    if (arr != NULL) {
+        free(arr->data);
+        arr->data = NULL;
+        arr->len = 0;
+    }
+}
+
+void algolens_tuples3_free(algolens_tuples3_t *tuples) {
+    if (tuples != NULL) {
+        free(tuples->data);
+        tuples->data = NULL;
+        tuples->len = 0;
+        tuples->capacity = 0;
+    }
+}
+
+void algolens_tuples4_free(algolens_tuples4_t *tuples) {
+    if (tuples != NULL) {
+        free(tuples->data);
+        tuples->data = NULL;
+        tuples->len = 0;
+        tuples->capacity = 0;
+    }
+}

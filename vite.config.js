@@ -56,6 +56,7 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/tests/setup.js'],
+    include: ['src/tests/**/*.{test,spec}.{js,jsx,mjs,cjs}'],
     css: false,
     coverage: {
       provider: 'v8',
@@ -64,6 +65,8 @@ export default defineConfig({
       exclude: [
         'src/main.jsx',
         'src/tests/**',
+        'libraries/**',
+        'implementations/**',
       ],
     },
   },

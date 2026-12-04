@@ -1,0 +1,5934 @@
+{
+  "version": "1.2.2",
+  "totalAlgorithms": 59,
+  "sorting": {
+    "bubble-sort": {
+      "valid": [
+        {
+          "name": "empty",
+          "input": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "input": [
+            42
+          ],
+          "expected": [
+            42
+          ]
+        },
+        {
+          "name": "already_sorted",
+          "input": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "reverse_sorted",
+          "input": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "duplicates",
+          "input": [
+            4,
+            2,
+            4,
+            1,
+            2,
+            4,
+            1
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "name": "all_equal",
+          "input": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "expected": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "negatives_and_zero",
+          "input": [
+            -20,
+            15,
+            0,
+            -5,
+            12,
+            -20
+          ],
+          "expected": [
+            -20,
+            -20,
+            -5,
+            0,
+            12,
+            15
+          ]
+        },
+        {
+          "name": "boundary_extrema",
+          "input": [
+            100000,
+            -100000,
+            0,
+            500,
+            -500
+          ],
+          "expected": [
+            -100000,
+            -500,
+            0,
+            500,
+            100000
+          ]
+        }
+      ],
+      "invalid": []
+    },
+    "selection-sort": {
+      "valid": [
+        {
+          "name": "empty",
+          "input": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "input": [
+            42
+          ],
+          "expected": [
+            42
+          ]
+        },
+        {
+          "name": "already_sorted",
+          "input": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "reverse_sorted",
+          "input": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "duplicates",
+          "input": [
+            4,
+            2,
+            4,
+            1,
+            2,
+            4,
+            1
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "name": "all_equal",
+          "input": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "expected": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "negatives_and_zero",
+          "input": [
+            -20,
+            15,
+            0,
+            -5,
+            12,
+            -20
+          ],
+          "expected": [
+            -20,
+            -20,
+            -5,
+            0,
+            12,
+            15
+          ]
+        },
+        {
+          "name": "boundary_extrema",
+          "input": [
+            100000,
+            -100000,
+            0,
+            500,
+            -500
+          ],
+          "expected": [
+            -100000,
+            -500,
+            0,
+            500,
+            100000
+          ]
+        }
+      ],
+      "invalid": []
+    },
+    "insertion-sort": {
+      "valid": [
+        {
+          "name": "empty",
+          "input": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "input": [
+            42
+          ],
+          "expected": [
+            42
+          ]
+        },
+        {
+          "name": "already_sorted",
+          "input": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "reverse_sorted",
+          "input": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "duplicates",
+          "input": [
+            4,
+            2,
+            4,
+            1,
+            2,
+            4,
+            1
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "name": "all_equal",
+          "input": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "expected": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "negatives_and_zero",
+          "input": [
+            -20,
+            15,
+            0,
+            -5,
+            12,
+            -20
+          ],
+          "expected": [
+            -20,
+            -20,
+            -5,
+            0,
+            12,
+            15
+          ]
+        },
+        {
+          "name": "boundary_extrema",
+          "input": [
+            100000,
+            -100000,
+            0,
+            500,
+            -500
+          ],
+          "expected": [
+            -100000,
+            -500,
+            0,
+            500,
+            100000
+          ]
+        }
+      ],
+      "invalid": []
+    },
+    "merge-sort": {
+      "valid": [
+        {
+          "name": "empty",
+          "input": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "input": [
+            42
+          ],
+          "expected": [
+            42
+          ]
+        },
+        {
+          "name": "already_sorted",
+          "input": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "reverse_sorted",
+          "input": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "duplicates",
+          "input": [
+            4,
+            2,
+            4,
+            1,
+            2,
+            4,
+            1
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "name": "all_equal",
+          "input": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "expected": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "negatives_and_zero",
+          "input": [
+            -20,
+            15,
+            0,
+            -5,
+            12,
+            -20
+          ],
+          "expected": [
+            -20,
+            -20,
+            -5,
+            0,
+            12,
+            15
+          ]
+        },
+        {
+          "name": "boundary_extrema",
+          "input": [
+            100000,
+            -100000,
+            0,
+            500,
+            -500
+          ],
+          "expected": [
+            -100000,
+            -500,
+            0,
+            500,
+            100000
+          ]
+        }
+      ],
+      "invalid": []
+    },
+    "quick-sort-lomuto": {
+      "valid": [
+        {
+          "name": "empty",
+          "input": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "input": [
+            42
+          ],
+          "expected": [
+            42
+          ]
+        },
+        {
+          "name": "already_sorted",
+          "input": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "reverse_sorted",
+          "input": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "duplicates",
+          "input": [
+            4,
+            2,
+            4,
+            1,
+            2,
+            4,
+            1
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "name": "all_equal",
+          "input": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "expected": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "negatives_and_zero",
+          "input": [
+            -20,
+            15,
+            0,
+            -5,
+            12,
+            -20
+          ],
+          "expected": [
+            -20,
+            -20,
+            -5,
+            0,
+            12,
+            15
+          ]
+        },
+        {
+          "name": "boundary_extrema",
+          "input": [
+            100000,
+            -100000,
+            0,
+            500,
+            -500
+          ],
+          "expected": [
+            -100000,
+            -500,
+            0,
+            500,
+            100000
+          ]
+        }
+      ],
+      "invalid": []
+    },
+    "quick-sort-hoare": {
+      "valid": [
+        {
+          "name": "empty",
+          "input": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "input": [
+            42
+          ],
+          "expected": [
+            42
+          ]
+        },
+        {
+          "name": "already_sorted",
+          "input": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "reverse_sorted",
+          "input": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "duplicates",
+          "input": [
+            4,
+            2,
+            4,
+            1,
+            2,
+            4,
+            1
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "name": "all_equal",
+          "input": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "expected": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "negatives_and_zero",
+          "input": [
+            -20,
+            15,
+            0,
+            -5,
+            12,
+            -20
+          ],
+          "expected": [
+            -20,
+            -20,
+            -5,
+            0,
+            12,
+            15
+          ]
+        },
+        {
+          "name": "boundary_extrema",
+          "input": [
+            100000,
+            -100000,
+            0,
+            500,
+            -500
+          ],
+          "expected": [
+            -100000,
+            -500,
+            0,
+            500,
+            100000
+          ]
+        }
+      ],
+      "invalid": []
+    },
+    "heap-sort": {
+      "valid": [
+        {
+          "name": "empty",
+          "input": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "input": [
+            42
+          ],
+          "expected": [
+            42
+          ]
+        },
+        {
+          "name": "already_sorted",
+          "input": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "reverse_sorted",
+          "input": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "duplicates",
+          "input": [
+            4,
+            2,
+            4,
+            1,
+            2,
+            4,
+            1
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "name": "all_equal",
+          "input": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "expected": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "negatives_and_zero",
+          "input": [
+            -20,
+            15,
+            0,
+            -5,
+            12,
+            -20
+          ],
+          "expected": [
+            -20,
+            -20,
+            -5,
+            0,
+            12,
+            15
+          ]
+        },
+        {
+          "name": "boundary_extrema",
+          "input": [
+            100000,
+            -100000,
+            0,
+            500,
+            -500
+          ],
+          "expected": [
+            -100000,
+            -500,
+            0,
+            500,
+            100000
+          ]
+        }
+      ],
+      "invalid": []
+    },
+    "shell-sort": {
+      "valid": [
+        {
+          "name": "empty",
+          "input": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "input": [
+            42
+          ],
+          "expected": [
+            42
+          ]
+        },
+        {
+          "name": "already_sorted",
+          "input": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "reverse_sorted",
+          "input": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "duplicates",
+          "input": [
+            4,
+            2,
+            4,
+            1,
+            2,
+            4,
+            1
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "name": "all_equal",
+          "input": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "expected": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "negatives_and_zero",
+          "input": [
+            -20,
+            15,
+            0,
+            -5,
+            12,
+            -20
+          ],
+          "expected": [
+            -20,
+            -20,
+            -5,
+            0,
+            12,
+            15
+          ]
+        },
+        {
+          "name": "boundary_extrema",
+          "input": [
+            100000,
+            -100000,
+            0,
+            500,
+            -500
+          ],
+          "expected": [
+            -100000,
+            -500,
+            0,
+            500,
+            100000
+          ]
+        }
+      ],
+      "invalid": []
+    },
+    "counting-sort": {
+      "valid": [
+        {
+          "name": "empty",
+          "input": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "input": [
+            42
+          ],
+          "expected": [
+            42
+          ]
+        },
+        {
+          "name": "already_sorted",
+          "input": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "reverse_sorted",
+          "input": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "duplicates",
+          "input": [
+            4,
+            2,
+            4,
+            1,
+            2,
+            4,
+            1
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "name": "all_equal",
+          "input": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "expected": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "negatives_and_zero",
+          "input": [
+            -20,
+            15,
+            0,
+            -5,
+            12,
+            -20
+          ],
+          "expected": [
+            -20,
+            -20,
+            -5,
+            0,
+            12,
+            15
+          ]
+        },
+        {
+          "name": "bounded_span",
+          "input": [
+            500,
+            -500,
+            0,
+            250,
+            -250
+          ],
+          "expected": [
+            -500,
+            -250,
+            0,
+            250,
+            500
+          ]
+        }
+      ],
+      "invalid": [
+        {
+          "name": "excessive_range",
+          "input": [
+            0,
+            50000
+          ],
+          "reason": "range-exceeded"
+        }
+      ]
+    },
+    "radix-sort": {
+      "valid": [
+        {
+          "name": "empty",
+          "input": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "input": [
+            42
+          ],
+          "expected": [
+            42
+          ]
+        },
+        {
+          "name": "already_sorted",
+          "input": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "expected": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "reverse_sorted",
+          "input": [
+            90,
+            75,
+            45,
+            24,
+            2,
+            0
+          ],
+          "expected": [
+            0,
+            2,
+            24,
+            45,
+            75,
+            90
+          ]
+        },
+        {
+          "name": "duplicates",
+          "input": [
+            170,
+            45,
+            75,
+            90,
+            802,
+            24,
+            2,
+            66,
+            45
+          ],
+          "expected": [
+            2,
+            24,
+            45,
+            45,
+            66,
+            75,
+            90,
+            170,
+            802
+          ]
+        },
+        {
+          "name": "all_equal",
+          "input": [
+            9,
+            9,
+            9,
+            9
+          ],
+          "expected": [
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "large_values",
+          "input": [
+            1000000,
+            0,
+            999999,
+            1
+          ],
+          "expected": [
+            0,
+            1,
+            999999,
+            1000000
+          ]
+        }
+      ],
+      "invalid": [
+        {
+          "name": "negative_value",
+          "input": [
+            5,
+            -1,
+            3
+          ],
+          "reason": "negative-value"
+        }
+      ]
+    },
+    "bucket-sort": {
+      "valid": [
+        {
+          "name": "empty",
+          "input": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "input": [
+            42
+          ],
+          "expected": [
+            42
+          ]
+        },
+        {
+          "name": "already_sorted",
+          "input": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "reverse_sorted",
+          "input": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "duplicates",
+          "input": [
+            4,
+            2,
+            4,
+            1,
+            2,
+            4,
+            1
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "name": "all_equal",
+          "input": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "expected": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "negatives_and_zero",
+          "input": [
+            -20,
+            15,
+            0,
+            -5,
+            12,
+            -20
+          ],
+          "expected": [
+            -20,
+            -20,
+            -5,
+            0,
+            12,
+            15
+          ]
+        },
+        {
+          "name": "boundary_extrema",
+          "input": [
+            100000,
+            -100000,
+            0,
+            500,
+            -500
+          ],
+          "expected": [
+            -100000,
+            -500,
+            0,
+            500,
+            100000
+          ]
+        }
+      ],
+      "invalid": [
+        {
+          "name": "non_positive_buckets",
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "bucketCount": 0,
+          "reason": "invalid-bucket-count"
+        }
+      ]
+    },
+    "cocktail-shaker-sort": {
+      "valid": [
+        {
+          "name": "empty",
+          "input": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "input": [
+            42
+          ],
+          "expected": [
+            42
+          ]
+        },
+        {
+          "name": "already_sorted",
+          "input": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "reverse_sorted",
+          "input": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "duplicates",
+          "input": [
+            4,
+            2,
+            4,
+            1,
+            2,
+            4,
+            1
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "name": "all_equal",
+          "input": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "expected": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "negatives_and_zero",
+          "input": [
+            -20,
+            15,
+            0,
+            -5,
+            12,
+            -20
+          ],
+          "expected": [
+            -20,
+            -20,
+            -5,
+            0,
+            12,
+            15
+          ]
+        },
+        {
+          "name": "boundary_extrema",
+          "input": [
+            100000,
+            -100000,
+            0,
+            500,
+            -500
+          ],
+          "expected": [
+            -100000,
+            -500,
+            0,
+            500,
+            100000
+          ]
+        }
+      ],
+      "invalid": []
+    },
+    "comb-sort": {
+      "valid": [
+        {
+          "name": "empty",
+          "input": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "input": [
+            42
+          ],
+          "expected": [
+            42
+          ]
+        },
+        {
+          "name": "already_sorted",
+          "input": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "reverse_sorted",
+          "input": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "duplicates",
+          "input": [
+            4,
+            2,
+            4,
+            1,
+            2,
+            4,
+            1
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "name": "all_equal",
+          "input": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "expected": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "negatives_and_zero",
+          "input": [
+            -20,
+            15,
+            0,
+            -5,
+            12,
+            -20
+          ],
+          "expected": [
+            -20,
+            -20,
+            -5,
+            0,
+            12,
+            15
+          ]
+        },
+        {
+          "name": "boundary_extrema",
+          "input": [
+            100000,
+            -100000,
+            0,
+            500,
+            -500
+          ],
+          "expected": [
+            -100000,
+            -500,
+            0,
+            500,
+            100000
+          ]
+        }
+      ],
+      "invalid": []
+    },
+    "gnome-sort": {
+      "valid": [
+        {
+          "name": "empty",
+          "input": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "input": [
+            42
+          ],
+          "expected": [
+            42
+          ]
+        },
+        {
+          "name": "already_sorted",
+          "input": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "reverse_sorted",
+          "input": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "duplicates",
+          "input": [
+            4,
+            2,
+            4,
+            1,
+            2,
+            4,
+            1
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "name": "all_equal",
+          "input": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "expected": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "negatives_and_zero",
+          "input": [
+            -20,
+            15,
+            0,
+            -5,
+            12,
+            -20
+          ],
+          "expected": [
+            -20,
+            -20,
+            -5,
+            0,
+            12,
+            15
+          ]
+        },
+        {
+          "name": "boundary_extrema",
+          "input": [
+            100000,
+            -100000,
+            0,
+            500,
+            -500
+          ],
+          "expected": [
+            -100000,
+            -500,
+            0,
+            500,
+            100000
+          ]
+        }
+      ],
+      "invalid": []
+    },
+    "cycle-sort": {
+      "valid": [
+        {
+          "name": "empty",
+          "input": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "input": [
+            42
+          ],
+          "expected": [
+            42
+          ]
+        },
+        {
+          "name": "already_sorted",
+          "input": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "reverse_sorted",
+          "input": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "duplicates",
+          "input": [
+            4,
+            2,
+            4,
+            1,
+            2,
+            4,
+            1
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "name": "all_equal",
+          "input": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "expected": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "negatives_and_zero",
+          "input": [
+            -20,
+            15,
+            0,
+            -5,
+            12,
+            -20
+          ],
+          "expected": [
+            -20,
+            -20,
+            -5,
+            0,
+            12,
+            15
+          ]
+        },
+        {
+          "name": "boundary_extrema",
+          "input": [
+            100000,
+            -100000,
+            0,
+            500,
+            -500
+          ],
+          "expected": [
+            -100000,
+            -500,
+            0,
+            500,
+            100000
+          ]
+        }
+      ],
+      "invalid": []
+    },
+    "pigeonhole-sort": {
+      "valid": [
+        {
+          "name": "empty",
+          "input": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "input": [
+            42
+          ],
+          "expected": [
+            42
+          ]
+        },
+        {
+          "name": "already_sorted",
+          "input": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "reverse_sorted",
+          "input": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "duplicates",
+          "input": [
+            4,
+            2,
+            4,
+            1,
+            2,
+            4,
+            1
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "name": "all_equal",
+          "input": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "expected": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "negatives_and_zero",
+          "input": [
+            -20,
+            15,
+            0,
+            -5,
+            12,
+            -20
+          ],
+          "expected": [
+            -20,
+            -20,
+            -5,
+            0,
+            12,
+            15
+          ]
+        },
+        {
+          "name": "bounded_span",
+          "input": [
+            500,
+            -500,
+            0,
+            250,
+            -250
+          ],
+          "expected": [
+            -500,
+            -250,
+            0,
+            250,
+            500
+          ]
+        }
+      ],
+      "invalid": [
+        {
+          "name": "excessive_range",
+          "input": [
+            0,
+            50000
+          ],
+          "reason": "range-exceeded"
+        }
+      ]
+    },
+    "tim-sort": {
+      "valid": [
+        {
+          "name": "empty",
+          "input": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "input": [
+            42
+          ],
+          "expected": [
+            42
+          ]
+        },
+        {
+          "name": "already_sorted",
+          "input": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "reverse_sorted",
+          "input": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "duplicates",
+          "input": [
+            4,
+            2,
+            4,
+            1,
+            2,
+            4,
+            1
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "name": "all_equal",
+          "input": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "expected": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "negatives_and_zero",
+          "input": [
+            -20,
+            15,
+            0,
+            -5,
+            12,
+            -20
+          ],
+          "expected": [
+            -20,
+            -20,
+            -5,
+            0,
+            12,
+            15
+          ]
+        },
+        {
+          "name": "boundary_extrema",
+          "input": [
+            100000,
+            -100000,
+            0,
+            500,
+            -500
+          ],
+          "expected": [
+            -100000,
+            -500,
+            0,
+            500,
+            100000
+          ]
+        }
+      ],
+      "invalid": []
+    },
+    "intro-sort": {
+      "valid": [
+        {
+          "name": "empty",
+          "input": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "input": [
+            42
+          ],
+          "expected": [
+            42
+          ]
+        },
+        {
+          "name": "already_sorted",
+          "input": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "reverse_sorted",
+          "input": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "duplicates",
+          "input": [
+            4,
+            2,
+            4,
+            1,
+            2,
+            4,
+            1
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "name": "all_equal",
+          "input": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "expected": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "negatives_and_zero",
+          "input": [
+            -20,
+            15,
+            0,
+            -5,
+            12,
+            -20
+          ],
+          "expected": [
+            -20,
+            -20,
+            -5,
+            0,
+            12,
+            15
+          ]
+        },
+        {
+          "name": "boundary_extrema",
+          "input": [
+            100000,
+            -100000,
+            0,
+            500,
+            -500
+          ],
+          "expected": [
+            -100000,
+            -500,
+            0,
+            500,
+            100000
+          ]
+        }
+      ],
+      "invalid": []
+    },
+    "three-way-quick-sort": {
+      "valid": [
+        {
+          "name": "empty",
+          "input": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "input": [
+            42
+          ],
+          "expected": [
+            42
+          ]
+        },
+        {
+          "name": "already_sorted",
+          "input": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "reverse_sorted",
+          "input": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "duplicates",
+          "input": [
+            4,
+            2,
+            4,
+            1,
+            2,
+            4,
+            1
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "name": "all_equal",
+          "input": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "expected": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "negatives_and_zero",
+          "input": [
+            -20,
+            15,
+            0,
+            -5,
+            12,
+            -20
+          ],
+          "expected": [
+            -20,
+            -20,
+            -5,
+            0,
+            12,
+            15
+          ]
+        },
+        {
+          "name": "boundary_extrema",
+          "input": [
+            100000,
+            -100000,
+            0,
+            500,
+            -500
+          ],
+          "expected": [
+            -100000,
+            -500,
+            0,
+            500,
+            100000
+          ]
+        }
+      ],
+      "invalid": []
+    },
+    "randomized-quick-sort": {
+      "valid": [
+        {
+          "name": "empty",
+          "input": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "input": [
+            42
+          ],
+          "expected": [
+            42
+          ]
+        },
+        {
+          "name": "already_sorted",
+          "input": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "reverse_sorted",
+          "input": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "duplicates",
+          "input": [
+            4,
+            2,
+            4,
+            1,
+            2,
+            4,
+            1
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "name": "all_equal",
+          "input": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "expected": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "negatives_and_zero",
+          "input": [
+            -20,
+            15,
+            0,
+            -5,
+            12,
+            -20
+          ],
+          "expected": [
+            -20,
+            -20,
+            -5,
+            0,
+            12,
+            15
+          ]
+        },
+        {
+          "name": "boundary_extrema",
+          "input": [
+            100000,
+            -100000,
+            0,
+            500,
+            -500
+          ],
+          "expected": [
+            -100000,
+            -500,
+            0,
+            500,
+            100000
+          ]
+        }
+      ],
+      "invalid": []
+    },
+    "bitonic-sort": {
+      "valid": [
+        {
+          "name": "empty",
+          "input": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "input": [
+            42
+          ],
+          "expected": [
+            42
+          ]
+        },
+        {
+          "name": "already_sorted_4",
+          "input": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "name": "reverse_sorted_8",
+          "input": [
+            8,
+            7,
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "name": "duplicates_8",
+          "input": [
+            4,
+            2,
+            4,
+            1,
+            2,
+            4,
+            1,
+            2
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "name": "all_equal_4",
+          "input": [
+            7,
+            7,
+            7,
+            7
+          ],
+          "expected": [
+            7,
+            7,
+            7,
+            7
+          ]
+        },
+        {
+          "name": "negatives_8",
+          "input": [
+            -12,
+            8,
+            0,
+            -12,
+            19,
+            -5,
+            3,
+            8
+          ],
+          "expected": [
+            -12,
+            -12,
+            -5,
+            0,
+            3,
+            8,
+            8,
+            19
+          ]
+        }
+      ],
+      "invalid": [
+        {
+          "name": "non_power_of_two",
+          "input": [
+            3,
+            1,
+            2
+          ],
+          "reason": "non-power-of-two"
+        }
+      ]
+    },
+    "odd-even-sort": {
+      "valid": [
+        {
+          "name": "empty",
+          "input": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "input": [
+            42
+          ],
+          "expected": [
+            42
+          ]
+        },
+        {
+          "name": "already_sorted",
+          "input": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "reverse_sorted",
+          "input": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "duplicates",
+          "input": [
+            4,
+            2,
+            4,
+            1,
+            2,
+            4,
+            1
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "name": "all_equal",
+          "input": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "expected": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "negatives_and_zero",
+          "input": [
+            -20,
+            15,
+            0,
+            -5,
+            12,
+            -20
+          ],
+          "expected": [
+            -20,
+            -20,
+            -5,
+            0,
+            12,
+            15
+          ]
+        },
+        {
+          "name": "boundary_extrema",
+          "input": [
+            100000,
+            -100000,
+            0,
+            500,
+            -500
+          ],
+          "expected": [
+            -100000,
+            -500,
+            0,
+            500,
+            100000
+          ]
+        }
+      ],
+      "invalid": []
+    },
+    "pancake-sort": {
+      "valid": [
+        {
+          "name": "empty",
+          "input": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "input": [
+            42
+          ],
+          "expected": [
+            42
+          ]
+        },
+        {
+          "name": "already_sorted",
+          "input": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "reverse_sorted",
+          "input": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "duplicates",
+          "input": [
+            4,
+            2,
+            4,
+            1,
+            2,
+            4,
+            1
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "name": "all_equal",
+          "input": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "expected": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "negatives_and_zero",
+          "input": [
+            -20,
+            15,
+            0,
+            -5,
+            12,
+            -20
+          ],
+          "expected": [
+            -20,
+            -20,
+            -5,
+            0,
+            12,
+            15
+          ]
+        },
+        {
+          "name": "boundary_extrema",
+          "input": [
+            100000,
+            -100000,
+            0,
+            500,
+            -500
+          ],
+          "expected": [
+            -100000,
+            -500,
+            0,
+            500,
+            100000
+          ]
+        }
+      ],
+      "invalid": []
+    },
+    "strand-sort": {
+      "valid": [
+        {
+          "name": "empty",
+          "input": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "input": [
+            42
+          ],
+          "expected": [
+            42
+          ]
+        },
+        {
+          "name": "already_sorted",
+          "input": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "reverse_sorted",
+          "input": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "duplicates",
+          "input": [
+            4,
+            2,
+            4,
+            1,
+            2,
+            4,
+            1
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "name": "all_equal",
+          "input": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "expected": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "negatives_and_zero",
+          "input": [
+            -20,
+            15,
+            0,
+            -5,
+            12,
+            -20
+          ],
+          "expected": [
+            -20,
+            -20,
+            -5,
+            0,
+            12,
+            15
+          ]
+        },
+        {
+          "name": "boundary_extrema",
+          "input": [
+            100000,
+            -100000,
+            0,
+            500,
+            -500
+          ],
+          "expected": [
+            -100000,
+            -500,
+            0,
+            500,
+            100000
+          ]
+        }
+      ],
+      "invalid": []
+    },
+    "tree-sort": {
+      "valid": [
+        {
+          "name": "empty",
+          "input": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "input": [
+            42
+          ],
+          "expected": [
+            42
+          ]
+        },
+        {
+          "name": "already_sorted",
+          "input": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "reverse_sorted",
+          "input": [
+            6,
+            5,
+            4,
+            3,
+            2,
+            1
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "duplicates",
+          "input": [
+            4,
+            2,
+            4,
+            1,
+            2,
+            4,
+            1
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "name": "all_equal",
+          "input": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "expected": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ]
+        },
+        {
+          "name": "negatives_and_zero",
+          "input": [
+            -20,
+            15,
+            0,
+            -5,
+            12,
+            -20
+          ],
+          "expected": [
+            -20,
+            -20,
+            -5,
+            0,
+            12,
+            15
+          ]
+        },
+        {
+          "name": "boundary_extrema",
+          "input": [
+            100000,
+            -100000,
+            0,
+            500,
+            -500
+          ],
+          "expected": [
+            -100000,
+            -500,
+            0,
+            500,
+            100000
+          ]
+        }
+      ],
+      "invalid": []
+    }
+  },
+  "searching": {
+    "linear-search": {
+      "kind": "exact",
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "target": 5,
+          "expected": -1
+        },
+        {
+          "name": "singleton_hit",
+          "arr": [
+            42
+          ],
+          "target": 42,
+          "expected": 0
+        },
+        {
+          "name": "singleton_miss",
+          "arr": [
+            42
+          ],
+          "target": 7,
+          "expected": -1
+        },
+        {
+          "name": "unsorted_hit",
+          "arr": [
+            42,
+            9,
+            -20,
+            81,
+            0,
+            14,
+            27,
+            -5,
+            34,
+            21
+          ],
+          "target": 27,
+          "expected": 6
+        },
+        {
+          "name": "unsorted_miss",
+          "arr": [
+            42,
+            9,
+            -20,
+            81,
+            0,
+            14,
+            27,
+            -5,
+            34,
+            21
+          ],
+          "target": 99,
+          "expected": -1
+        },
+        {
+          "name": "all_equal",
+          "arr": [
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "target": 7,
+          "anyOf": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    "sentinel-linear-search": {
+      "kind": "exact",
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "target": 5,
+          "expected": -1
+        },
+        {
+          "name": "singleton_hit",
+          "arr": [
+            42
+          ],
+          "target": 42,
+          "expected": 0
+        },
+        {
+          "name": "singleton_miss",
+          "arr": [
+            42
+          ],
+          "target": 7,
+          "expected": -1
+        },
+        {
+          "name": "unsorted_hit",
+          "arr": [
+            42,
+            9,
+            -20,
+            81,
+            0,
+            14,
+            27,
+            -5,
+            34,
+            21
+          ],
+          "target": 27,
+          "expected": 6
+        },
+        {
+          "name": "unsorted_miss",
+          "arr": [
+            42,
+            9,
+            -20,
+            81,
+            0,
+            14,
+            27,
+            -5,
+            34,
+            21
+          ],
+          "target": 99,
+          "expected": -1
+        },
+        {
+          "name": "all_equal",
+          "arr": [
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "target": 7,
+          "anyOf": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    "binary-search-iterative": {
+      "kind": "exact",
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "target": 5,
+          "expected": -1
+        },
+        {
+          "name": "singleton_hit",
+          "arr": [
+            42
+          ],
+          "target": 42,
+          "expected": 0
+        },
+        {
+          "name": "singleton_miss",
+          "arr": [
+            42
+          ],
+          "target": 7,
+          "expected": -1
+        },
+        {
+          "name": "first",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": -20,
+          "expected": 0
+        },
+        {
+          "name": "middle",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 27,
+          "expected": 6
+        },
+        {
+          "name": "last",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 81,
+          "expected": 9
+        },
+        {
+          "name": "miss",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 35,
+          "expected": -1
+        },
+        {
+          "name": "all_equal",
+          "arr": [
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "target": 7,
+          "anyOf": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    "binary-search-recursive": {
+      "kind": "exact",
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "target": 5,
+          "expected": -1
+        },
+        {
+          "name": "singleton_hit",
+          "arr": [
+            42
+          ],
+          "target": 42,
+          "expected": 0
+        },
+        {
+          "name": "singleton_miss",
+          "arr": [
+            42
+          ],
+          "target": 7,
+          "expected": -1
+        },
+        {
+          "name": "first",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": -20,
+          "expected": 0
+        },
+        {
+          "name": "middle",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 27,
+          "expected": 6
+        },
+        {
+          "name": "last",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 81,
+          "expected": 9
+        },
+        {
+          "name": "miss",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 35,
+          "expected": -1
+        },
+        {
+          "name": "all_equal",
+          "arr": [
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "target": 7,
+          "anyOf": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    "jump-search": {
+      "kind": "exact",
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "target": 5,
+          "expected": -1
+        },
+        {
+          "name": "singleton_hit",
+          "arr": [
+            42
+          ],
+          "target": 42,
+          "expected": 0
+        },
+        {
+          "name": "singleton_miss",
+          "arr": [
+            42
+          ],
+          "target": 7,
+          "expected": -1
+        },
+        {
+          "name": "first",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": -20,
+          "expected": 0
+        },
+        {
+          "name": "middle",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 27,
+          "expected": 6
+        },
+        {
+          "name": "last",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 81,
+          "expected": 9
+        },
+        {
+          "name": "miss",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 35,
+          "expected": -1
+        },
+        {
+          "name": "all_equal",
+          "arr": [
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "target": 7,
+          "anyOf": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    "interpolation-search": {
+      "kind": "exact",
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "target": 5,
+          "expected": -1
+        },
+        {
+          "name": "singleton_hit",
+          "arr": [
+            42
+          ],
+          "target": 42,
+          "expected": 0
+        },
+        {
+          "name": "singleton_miss",
+          "arr": [
+            42
+          ],
+          "target": 7,
+          "expected": -1
+        },
+        {
+          "name": "first",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": -20,
+          "expected": 0
+        },
+        {
+          "name": "middle",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 27,
+          "expected": 6
+        },
+        {
+          "name": "last",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 81,
+          "expected": 9
+        },
+        {
+          "name": "miss",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 35,
+          "expected": -1
+        },
+        {
+          "name": "all_equal",
+          "arr": [
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "target": 7,
+          "anyOf": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    "exponential-search": {
+      "kind": "exact",
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "target": 5,
+          "expected": -1
+        },
+        {
+          "name": "singleton_hit",
+          "arr": [
+            42
+          ],
+          "target": 42,
+          "expected": 0
+        },
+        {
+          "name": "singleton_miss",
+          "arr": [
+            42
+          ],
+          "target": 7,
+          "expected": -1
+        },
+        {
+          "name": "first",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": -20,
+          "expected": 0
+        },
+        {
+          "name": "middle",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 27,
+          "expected": 6
+        },
+        {
+          "name": "last",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 81,
+          "expected": 9
+        },
+        {
+          "name": "miss",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 35,
+          "expected": -1
+        },
+        {
+          "name": "all_equal",
+          "arr": [
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "target": 7,
+          "anyOf": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    "fibonacci-search": {
+      "kind": "exact",
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "target": 5,
+          "expected": -1
+        },
+        {
+          "name": "singleton_hit",
+          "arr": [
+            42
+          ],
+          "target": 42,
+          "expected": 0
+        },
+        {
+          "name": "singleton_miss",
+          "arr": [
+            42
+          ],
+          "target": 7,
+          "expected": -1
+        },
+        {
+          "name": "first",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": -20,
+          "expected": 0
+        },
+        {
+          "name": "middle",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 27,
+          "expected": 6
+        },
+        {
+          "name": "last",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 81,
+          "expected": 9
+        },
+        {
+          "name": "miss",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 35,
+          "expected": -1
+        },
+        {
+          "name": "all_equal",
+          "arr": [
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "target": 7,
+          "anyOf": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    "ternary-search": {
+      "kind": "exact",
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "target": 5,
+          "expected": -1
+        },
+        {
+          "name": "singleton_hit",
+          "arr": [
+            42
+          ],
+          "target": 42,
+          "expected": 0
+        },
+        {
+          "name": "singleton_miss",
+          "arr": [
+            42
+          ],
+          "target": 7,
+          "expected": -1
+        },
+        {
+          "name": "first",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": -20,
+          "expected": 0
+        },
+        {
+          "name": "middle",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 27,
+          "expected": 6
+        },
+        {
+          "name": "last",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 81,
+          "expected": 9
+        },
+        {
+          "name": "miss",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 35,
+          "expected": -1
+        },
+        {
+          "name": "all_equal",
+          "arr": [
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "target": 7,
+          "anyOf": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    "uniform-binary-search": {
+      "kind": "exact",
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "target": 5,
+          "expected": -1
+        },
+        {
+          "name": "singleton_hit",
+          "arr": [
+            42
+          ],
+          "target": 42,
+          "expected": 0
+        },
+        {
+          "name": "singleton_miss",
+          "arr": [
+            42
+          ],
+          "target": 7,
+          "expected": -1
+        },
+        {
+          "name": "first",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": -20,
+          "expected": 0
+        },
+        {
+          "name": "middle",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 27,
+          "expected": 6
+        },
+        {
+          "name": "last",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 81,
+          "expected": 9
+        },
+        {
+          "name": "miss",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 35,
+          "expected": -1
+        },
+        {
+          "name": "all_equal",
+          "arr": [
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "target": 7,
+          "anyOf": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    "meta-binary-search": {
+      "kind": "exact",
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "target": 5,
+          "expected": -1
+        },
+        {
+          "name": "singleton_hit",
+          "arr": [
+            42
+          ],
+          "target": 42,
+          "expected": 0
+        },
+        {
+          "name": "singleton_miss",
+          "arr": [
+            42
+          ],
+          "target": 7,
+          "expected": -1
+        },
+        {
+          "name": "first",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": -20,
+          "expected": 0
+        },
+        {
+          "name": "middle",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 27,
+          "expected": 6
+        },
+        {
+          "name": "last",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 81,
+          "expected": 9
+        },
+        {
+          "name": "miss",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 35,
+          "expected": -1
+        },
+        {
+          "name": "all_equal",
+          "arr": [
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "target": 7,
+          "anyOf": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    "galloping-search": {
+      "kind": "exact",
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "target": 5,
+          "expected": -1
+        },
+        {
+          "name": "singleton_hit",
+          "arr": [
+            42
+          ],
+          "target": 42,
+          "expected": 0
+        },
+        {
+          "name": "singleton_miss",
+          "arr": [
+            42
+          ],
+          "target": 7,
+          "expected": -1
+        },
+        {
+          "name": "first",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": -20,
+          "expected": 0
+        },
+        {
+          "name": "middle",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 27,
+          "expected": 6
+        },
+        {
+          "name": "last",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 81,
+          "expected": 9
+        },
+        {
+          "name": "miss",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 35,
+          "expected": -1
+        },
+        {
+          "name": "all_equal",
+          "arr": [
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "target": 7,
+          "anyOf": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    "block-search": {
+      "kind": "exact",
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "target": 5,
+          "expected": -1
+        },
+        {
+          "name": "singleton_hit",
+          "arr": [
+            42
+          ],
+          "target": 42,
+          "expected": 0
+        },
+        {
+          "name": "singleton_miss",
+          "arr": [
+            42
+          ],
+          "target": 7,
+          "expected": -1
+        },
+        {
+          "name": "first",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": -20,
+          "expected": 0
+        },
+        {
+          "name": "middle",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 27,
+          "expected": 6
+        },
+        {
+          "name": "last",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 81,
+          "expected": 9
+        },
+        {
+          "name": "miss",
+          "arr": [
+            -20,
+            -5,
+            0,
+            9,
+            14,
+            21,
+            27,
+            34,
+            42,
+            81
+          ],
+          "target": 35,
+          "expected": -1
+        },
+        {
+          "name": "all_equal",
+          "arr": [
+            7,
+            7,
+            7,
+            7,
+            7
+          ],
+          "target": 7,
+          "anyOf": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    "first-occurrence-search": {
+      "kind": "first-occurrence-search",
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "target": 5,
+          "expected": -1
+        },
+        {
+          "name": "repeated_hit",
+          "arr": [
+            2,
+            5,
+            5,
+            5,
+            8,
+            12,
+            12,
+            18,
+            25
+          ],
+          "target": 5,
+          "expected": 1
+        },
+        {
+          "name": "below_min",
+          "arr": [
+            2,
+            5,
+            5,
+            5,
+            8,
+            12,
+            12,
+            18,
+            25
+          ],
+          "target": 0,
+          "expected": -1
+        },
+        {
+          "name": "above_max",
+          "arr": [
+            2,
+            5,
+            5,
+            5,
+            8,
+            12,
+            12,
+            18,
+            25
+          ],
+          "target": 99,
+          "expected": -1
+        }
+      ]
+    },
+    "last-occurrence-search": {
+      "kind": "last-occurrence-search",
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "target": 5,
+          "expected": -1
+        },
+        {
+          "name": "repeated_hit",
+          "arr": [
+            2,
+            5,
+            5,
+            5,
+            8,
+            12,
+            12,
+            18,
+            25
+          ],
+          "target": 5,
+          "expected": 3
+        },
+        {
+          "name": "below_min",
+          "arr": [
+            2,
+            5,
+            5,
+            5,
+            8,
+            12,
+            12,
+            18,
+            25
+          ],
+          "target": 0,
+          "expected": -1
+        },
+        {
+          "name": "above_max",
+          "arr": [
+            2,
+            5,
+            5,
+            5,
+            8,
+            12,
+            12,
+            18,
+            25
+          ],
+          "target": 99,
+          "expected": -1
+        }
+      ]
+    },
+    "lower-bound": {
+      "kind": "lower-bound",
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "target": 5,
+          "expected": 0
+        },
+        {
+          "name": "repeated_hit",
+          "arr": [
+            2,
+            5,
+            5,
+            5,
+            8,
+            12,
+            12,
+            18,
+            25
+          ],
+          "target": 5,
+          "expected": 1
+        },
+        {
+          "name": "below_min",
+          "arr": [
+            2,
+            5,
+            5,
+            5,
+            8,
+            12,
+            12,
+            18,
+            25
+          ],
+          "target": 0,
+          "expected": 0
+        },
+        {
+          "name": "above_max",
+          "arr": [
+            2,
+            5,
+            5,
+            5,
+            8,
+            12,
+            12,
+            18,
+            25
+          ],
+          "target": 99,
+          "expected": 9
+        }
+      ]
+    },
+    "upper-bound": {
+      "kind": "upper-bound",
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "target": 5,
+          "expected": 0
+        },
+        {
+          "name": "repeated_hit",
+          "arr": [
+            2,
+            5,
+            5,
+            5,
+            8,
+            12,
+            12,
+            18,
+            25
+          ],
+          "target": 5,
+          "expected": 4
+        },
+        {
+          "name": "below_min",
+          "arr": [
+            2,
+            5,
+            5,
+            5,
+            8,
+            12,
+            12,
+            18,
+            25
+          ],
+          "target": 0,
+          "expected": 0
+        },
+        {
+          "name": "above_max",
+          "arr": [
+            2,
+            5,
+            5,
+            5,
+            8,
+            12,
+            12,
+            18,
+            25
+          ],
+          "target": 99,
+          "expected": 9
+        }
+      ]
+    },
+    "rotated-array-search": {
+      "kind": "rotated",
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "target": 5,
+          "expected": -1
+        },
+        {
+          "name": "singleton_hit",
+          "arr": [
+            42
+          ],
+          "target": 42,
+          "expected": 0
+        },
+        {
+          "name": "singleton_miss",
+          "arr": [
+            42
+          ],
+          "target": 7,
+          "expected": -1
+        },
+        {
+          "name": "rotated_hit",
+          "arr": [
+            34,
+            42,
+            56,
+            68,
+            81,
+            3,
+            9,
+            14,
+            21,
+            27
+          ],
+          "target": 14,
+          "expected": 7
+        },
+        {
+          "name": "rotated_miss",
+          "arr": [
+            34,
+            42,
+            56,
+            68,
+            81,
+            3,
+            9,
+            14,
+            21,
+            27
+          ],
+          "target": 50,
+          "expected": -1
+        },
+        {
+          "name": "rotated_duplicates",
+          "arr": [
+            2,
+            5,
+            6,
+            0,
+            0,
+            1,
+            2
+          ],
+          "target": 0,
+          "anyOf": [
+            3,
+            4
+          ]
+        }
+      ]
+    },
+    "nearly-sorted-array-search": {
+      "kind": "nearly",
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "target": 5,
+          "expected": -1
+        },
+        {
+          "name": "singleton_hit",
+          "arr": [
+            42
+          ],
+          "target": 42,
+          "expected": 0
+        },
+        {
+          "name": "swapped_left",
+          "arr": [
+            10,
+            3,
+            40,
+            20,
+            50,
+            80,
+            70
+          ],
+          "target": 40,
+          "expected": 2
+        },
+        {
+          "name": "swapped_right",
+          "arr": [
+            10,
+            3,
+            40,
+            20,
+            50,
+            80,
+            70
+          ],
+          "target": 20,
+          "expected": 3
+        },
+        {
+          "name": "miss",
+          "arr": [
+            10,
+            3,
+            40,
+            20,
+            50,
+            80,
+            70
+          ],
+          "target": 35,
+          "expected": -1
+        }
+      ]
+    },
+    "sorted-matrix-search": {
+      "kind": "matrix",
+      "valid": [
+        {
+          "name": "empty",
+          "matrix": [],
+          "target": 5,
+          "expected": [
+            -1,
+            -1
+          ]
+        },
+        {
+          "name": "singleton_hit",
+          "matrix": [
+            [
+              42
+            ]
+          ],
+          "target": 42,
+          "expected": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "singleton_miss",
+          "matrix": [
+            [
+              42
+            ]
+          ],
+          "target": 7,
+          "expected": [
+            -1,
+            -1
+          ]
+        },
+        {
+          "name": "hit_interior",
+          "matrix": [
+            [
+              10,
+              20,
+              30,
+              40
+            ],
+            [
+              15,
+              25,
+              35,
+              45
+            ],
+            [
+              27,
+              29,
+              37,
+              48
+            ],
+            [
+              32,
+              33,
+              39,
+              50
+            ]
+          ],
+          "target": 29,
+          "expected": [
+            2,
+            1
+          ]
+        },
+        {
+          "name": "hit_corner",
+          "matrix": [
+            [
+              10,
+              20,
+              30,
+              40
+            ],
+            [
+              15,
+              25,
+              35,
+              45
+            ],
+            [
+              27,
+              29,
+              37,
+              48
+            ],
+            [
+              32,
+              33,
+              39,
+              50
+            ]
+          ],
+          "target": 32,
+          "expected": [
+            3,
+            0
+          ]
+        },
+        {
+          "name": "miss",
+          "matrix": [
+            [
+              10,
+              20,
+              30,
+              40
+            ],
+            [
+              15,
+              25,
+              35,
+              45
+            ],
+            [
+              27,
+              29,
+              37,
+              48
+            ],
+            [
+              32,
+              33,
+              39,
+              50
+            ]
+          ],
+          "target": 26,
+          "expected": [
+            -1,
+            -1
+          ]
+        }
+      ],
+      "invalid": [
+        {
+          "name": "ragged_matrix",
+          "matrix": [
+            [
+              1,
+              2
+            ],
+            [
+              3
+            ]
+          ],
+          "target": 2,
+          "reason": "ragged-matrix"
+        }
+      ]
+    }
+  },
+  "twoPointers": {
+    "pair-with-target-sum": {
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "target": 5,
+          "expected": [
+            -1,
+            -1
+          ]
+        },
+        {
+          "name": "singleton",
+          "arr": [
+            5
+          ],
+          "target": 10,
+          "expected": [
+            -1,
+            -1
+          ]
+        },
+        {
+          "name": "hit",
+          "arr": [
+            -4,
+            -1,
+            2,
+            5,
+            7,
+            11,
+            15
+          ],
+          "target": 10,
+          "expected": [
+            1,
+            5
+          ]
+        },
+        {
+          "name": "miss",
+          "arr": [
+            1,
+            2,
+            3
+          ],
+          "target": 99,
+          "expected": [
+            -1,
+            -1
+          ]
+        },
+        {
+          "name": "overflow_safe",
+          "arr": [
+            2000000000,
+            2000000000
+          ],
+          "target": 4000000000,
+          "expected": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "container-with-most-water": {
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "expected": 0
+        },
+        {
+          "name": "singleton",
+          "arr": [
+            5
+          ],
+          "expected": 0
+        },
+        {
+          "name": "standard",
+          "arr": [
+            1,
+            8,
+            6,
+            2,
+            5,
+            4,
+            8,
+            3,
+            7
+          ],
+          "expected": 49
+        },
+        {
+          "name": "all_zero",
+          "arr": [
+            0,
+            0,
+            0
+          ],
+          "expected": 0
+        },
+        {
+          "name": "overflow_safe",
+          "arr": [
+            1000000000,
+            1,
+            1,
+            1000000000
+          ],
+          "expected": 3000000000
+        }
+      ],
+      "invalid": [
+        {
+          "name": "negative_height",
+          "arr": [
+            1,
+            -2,
+            3
+          ],
+          "reason": "negative-height"
+        }
+      ]
+    },
+    "trapping-rain-water": {
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "expected": 0
+        },
+        {
+          "name": "two_bars",
+          "arr": [
+            4,
+            2
+          ],
+          "expected": 0
+        },
+        {
+          "name": "standard",
+          "arr": [
+            0,
+            1,
+            0,
+            2,
+            1,
+            0,
+            1,
+            3,
+            2,
+            1,
+            2,
+            1
+          ],
+          "expected": 6
+        },
+        {
+          "name": "overflow_safe",
+          "arr": [
+            2000000000,
+            0,
+            2000000000,
+            0,
+            2000000000
+          ],
+          "expected": 4000000000
+        }
+      ],
+      "invalid": [
+        {
+          "name": "negative_height",
+          "arr": [
+            3,
+            -1,
+            3
+          ],
+          "reason": "negative-height"
+        }
+      ]
+    },
+    "reverse-array": {
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "arr": [
+            7
+          ],
+          "expected": [
+            7
+          ]
+        },
+        {
+          "name": "even",
+          "arr": [
+            10,
+            20,
+            30,
+            40
+          ],
+          "expected": [
+            40,
+            30,
+            20,
+            10
+          ]
+        },
+        {
+          "name": "odd_neg",
+          "arr": [
+            -5,
+            0,
+            5
+          ],
+          "expected": [
+            5,
+            0,
+            -5
+          ]
+        }
+      ]
+    },
+    "sorted-squares": {
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "arr": [
+            -5
+          ],
+          "expected": [
+            25
+          ]
+        },
+        {
+          "name": "mixed",
+          "arr": [
+            -7,
+            -3,
+            0,
+            2,
+            5,
+            11
+          ],
+          "expected": [
+            0,
+            4,
+            9,
+            25,
+            49,
+            121
+          ]
+        },
+        {
+          "name": "overflow_safe",
+          "arr": [
+            -10000000,
+            10000000
+          ],
+          "expected": [
+            100000000000000,
+            100000000000000
+          ]
+        }
+      ]
+    },
+    "remove-duplicates-sorted-array": {
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "expectedLen": 0,
+          "expectedPrefix": []
+        },
+        {
+          "name": "all_equal",
+          "arr": [
+            4,
+            4,
+            4
+          ],
+          "expectedLen": 1,
+          "expectedPrefix": [
+            4
+          ]
+        },
+        {
+          "name": "mixed",
+          "arr": [
+            1,
+            1,
+            2,
+            2,
+            2,
+            5
+          ],
+          "expectedLen": 3,
+          "expectedPrefix": [
+            1,
+            2,
+            5
+          ]
+        }
+      ]
+    },
+    "remove-element": {
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "target": 5,
+          "expectedLen": 0,
+          "expectedPrefix": []
+        },
+        {
+          "name": "all_removed",
+          "arr": [
+            5,
+            5
+          ],
+          "target": 5,
+          "expectedLen": 0,
+          "expectedPrefix": []
+        },
+        {
+          "name": "mixed",
+          "arr": [
+            3,
+            2,
+            2,
+            3,
+            4
+          ],
+          "target": 3,
+          "expectedLen": 3,
+          "expectedPrefix": [
+            2,
+            2,
+            4
+          ]
+        }
+      ]
+    },
+    "move-zeroes": {
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "expected": []
+        },
+        {
+          "name": "all_zeroes",
+          "arr": [
+            0,
+            0
+          ],
+          "expected": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "mixed",
+          "arr": [
+            0,
+            1,
+            0,
+            3,
+            12
+          ],
+          "expected": [
+            1,
+            3,
+            12,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "merge-two-sorted-arrays": {
+      "valid": [
+        {
+          "name": "both_empty",
+          "a": [],
+          "b": [],
+          "expected": []
+        },
+        {
+          "name": "left_empty",
+          "a": [],
+          "b": [
+            2,
+            4
+          ],
+          "expected": [
+            2,
+            4
+          ]
+        },
+        {
+          "name": "mixed",
+          "a": [
+            1,
+            4,
+            7
+          ],
+          "b": [
+            2,
+            4,
+            8
+          ],
+          "expected": [
+            1,
+            2,
+            4,
+            4,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "intersection-sorted-arrays": {
+      "valid": [
+        {
+          "name": "left_empty",
+          "a": [],
+          "b": [
+            1
+          ],
+          "expected": []
+        },
+        {
+          "name": "disjoint",
+          "a": [
+            1,
+            3
+          ],
+          "b": [
+            2,
+            4
+          ],
+          "expected": []
+        },
+        {
+          "name": "multiset",
+          "a": [
+            1,
+            2,
+            2,
+            4,
+            6
+          ],
+          "b": [
+            2,
+            2,
+            3,
+            4,
+            8
+          ],
+          "expected": [
+            2,
+            2,
+            4
+          ]
+        }
+      ]
+    },
+    "three-sum": {
+      "valid": [
+        {
+          "name": "short",
+          "arr": [
+            1,
+            2
+          ],
+          "target": 3,
+          "expected": []
+        },
+        {
+          "name": "standard",
+          "arr": [
+            -1,
+            0,
+            1,
+            2,
+            -1,
+            -4
+          ],
+          "target": 0,
+          "expected": [
+            [
+              -1,
+              -1,
+              2
+            ],
+            [
+              -1,
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "name": "duplicates",
+          "arr": [
+            -3,
+            -3,
+            -3,
+            -3
+          ],
+          "target": -9,
+          "expected": [
+            [
+              -3,
+              -3,
+              -3
+            ]
+          ]
+        },
+        {
+          "name": "overflow_safe",
+          "arr": [
+            2000000000,
+            2000000000,
+            -1000000000
+          ],
+          "target": 3000000000,
+          "expected": [
+            [
+              -1000000000,
+              2000000000,
+              2000000000
+            ]
+          ]
+        }
+      ]
+    },
+    "four-sum": {
+      "valid": [
+        {
+          "name": "short",
+          "arr": [
+            1,
+            2,
+            3
+          ],
+          "target": 6,
+          "expected": []
+        },
+        {
+          "name": "standard",
+          "arr": [
+            1,
+            0,
+            -1,
+            0,
+            -2,
+            2
+          ],
+          "target": 0,
+          "expected": [
+            [
+              -2,
+              -1,
+              1,
+              2
+            ],
+            [
+              -2,
+              0,
+              0,
+              2
+            ],
+            [
+              -1,
+              0,
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "name": "duplicates",
+          "arr": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "target": 8,
+          "expected": [
+            [
+              2,
+              2,
+              2,
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    "dutch-national-flag": {
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "expected": []
+        },
+        {
+          "name": "singleton",
+          "arr": [
+            1
+          ],
+          "expected": [
+            1
+          ]
+        },
+        {
+          "name": "mixed",
+          "arr": [
+            2,
+            0,
+            2,
+            1,
+            1,
+            0
+          ],
+          "expected": [
+            0,
+            0,
+            1,
+            1,
+            2,
+            2
+          ]
+        }
+      ],
+      "invalid": [
+        {
+          "name": "out_of_domain",
+          "arr": [
+            0,
+            3,
+            1
+          ],
+          "reason": "invalid-dnf-value"
+        }
+      ]
+    },
+    "partition-array": {
+      "valid": [
+        {
+          "name": "empty",
+          "arr": [],
+          "pivot": 5,
+          "expectedBoundary": 0
+        },
+        {
+          "name": "all_less",
+          "arr": [
+            1,
+            2
+          ],
+          "pivot": 10,
+          "expectedBoundary": 2
+        },
+        {
+          "name": "mixed",
+          "arr": [
+            9,
+            3,
+            7,
+            1,
+            8,
+            2,
+            5,
+            4
+          ],
+          "pivot": 5,
+          "expectedBoundary": 4
+        }
+      ]
+    }
+  }
+}

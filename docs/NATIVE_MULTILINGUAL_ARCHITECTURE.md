@@ -95,5 +95,5 @@ Run `node scripts/verify-algorithms.mjs` to execute the full native verification
   2. Register the algorithm tuple `[id, category, snakeName, javaClassName]` in `src/algorithms/sourceRegistry.js`.
   3. Import the 5 files via `?raw` inside the visualization adapter and map `metadata.codeLines` to exact lines in each native file.
   4. Add multi-language verification harnesses in `scripts/verify-algorithms.mjs` and run `npm test` + `node scripts/verify-algorithms.mjs`.
-- **Phase 02.2.2 (Planned):** Standalone native library interfaces, reusable native examples, broader native test harnesses, and benchmarks.
-- **Phase 02.W (Planned):** Limited instrumented C-to-WebAssembly execution pilot—kept cleanly decoupled in Phase 02.2.1 so C99 files remain untouched and portable.
+- **Phase 02.2.2 (Completed — v1.2.2):** Standalone native algorithm libraries (`libraries/{c,cpp,python,java,javascript}/`), cross-language contracts (`libraries/contracts/`), independent tests, examples, and benchmarks—reusing `implementations/` directly while leaving the browser JS visualization engine independent. See [NATIVE_LIBRARY_ARCHITECTURE.md](NATIVE_LIBRARY_ARCHITECTURE.md).
+- **Phase 02.W (Planned):** Limited instrumented C-to-WebAssembly execution pilot—kept cleanly decoupled so canonical C99 files and standalone libraries remain untouched and portable.

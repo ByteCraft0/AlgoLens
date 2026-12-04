@@ -237,3 +237,20 @@ Two-Pointer adapters follow `src/engine/twoPointerContract.js`, `src/engine/twoP
 1. **Canonical C99 Reference:** Author strict C99 source under `implementations/c/<slug>.c`, use `(long long)` before arithmetic to avoid integer overflow, and import via `?raw`.
 2. **Contract & Separation of Metrics:** Declare `resultType` (`TwoPointerResultType`), `inputConstraints`, and `capabilities` (`containerView`, `rainWaterView`, `dualArrayView`, `compactionView`, `combinationResultsView`, `partitionRegionView`). Keep presentation frames zero-cost and record Stage 1 sort preprocessing metrics inside `preprocessingComparisons` / `preprocessingSwaps`.
 3. **Register & Verify:** Register in `twoPointerIndex.js`, `twoPointerCatalogue.js`, and `lazyTwoPointerLoader.js`, then verify across `npm test` and `node scripts/verify-algorithms.mjs`. See [TWO_POINTER_ARCHITECTURE.md](TWO_POINTER_ARCHITECTURE.md).
+
+---
+
+## 7. Future Algorithm Integration Contract (Phase 02.3 Sliding Window & Beyond)
+
+Every new algorithm added to AlgoLens (starting with **Phase 02.3 — Sliding Window** and preparing cleanly for **Phase 02.W — WebAssembly Pilot** without introducing WebAssembly dependencies prematurely) must follow this 10-step end-to-end workflow:
+
+1. **Canonical Educational Implementation:** Author the portable ISO C99 reference under `implementations/c/<slug>.c` (`-std=c99 -Wall -Wextra -Werror -pedantic`, zero global state, safe arithmetic).
+2. **Native Representations (5 Languages):** Provide standalone native files in `implementations/cpp/<slug>.cpp`, `implementations/python/<slug>.py`, `implementations/java/<ClassName>.java`, and `implementations/javascript/<slug>.js`, and register the algorithm tuple in `src/algorithms/sourceRegistry.js`.
+3. **Public Library API Integration:** Expose the algorithm across all five standalone libraries under `libraries/{c,cpp,python,java,javascript}/` reusing the `implementations/` file via thin wrapper / TU isolation (never duplicate algorithm bodies without documented justification) and register its contract in `libraries/contracts/algorithms.json`.
+4. **Independent Correctness Fixtures:** Add valid, edge-case, boundary, and invalid-domain fixtures to `libraries/contracts/fixtures.json`.
+5. **Native Verification:** Verify with both `node scripts/verify-algorithms.mjs` and `npm run test:libraries` (`node scripts/verify-native-libraries.mjs`).
+6. **Visualization Adapter:** Implement `src/algorithms/<category>/<slug>Adapter.js` using `?raw` imports from `implementations/` and adhering to the category contract (`sortingContract.js`, `searchingContract.js`, `twoPointerContract.js`, or upcoming `slidingWindowContract.js`).
+7. **Source-Line Mappings:** Populate exact 1-based `metadata.codeLines = { c, cpp, javascript, python, java }` on every emitted `ExecutionFrame` matching the non-blank semantic lines in `implementations/`.
+8. **Browser Regression Tests:** Add adapter correctness, immutability, line-mapping, and UI/route tests under `src/tests/` and verify via `npm run lint`, `npm test`, and `npm run build`.
+9. **Documentation:** Update [NATIVE_LIBRARY_API_REFERENCE.md](NATIVE_LIBRARY_API_REFERENCE.md), category architecture docs, and milestone reports.
+10. **Benchmark Integration:** Register representative workloads in `libraries/*/benchmarks/` where computationally appropriate.
