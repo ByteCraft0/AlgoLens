@@ -1,0 +1,102 @@
+cmake_minimum_required(VERSION 3.16)
+project(algolens_cpp VERSION 1.2.2 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+set(ALGOLENS_CPP_SOURCES
+    src/sorting/bubble_sort.cpp
+    src/sorting/selection_sort.cpp
+    src/sorting/insertion_sort.cpp
+    src/sorting/merge_sort.cpp
+    src/sorting/quick_sort_lomuto.cpp
+    src/sorting/quick_sort_hoare.cpp
+    src/sorting/heap_sort.cpp
+    src/sorting/shell_sort.cpp
+    src/sorting/counting_sort.cpp
+    src/sorting/radix_sort.cpp
+    src/sorting/bucket_sort.cpp
+    src/sorting/cocktail_shaker_sort.cpp
+    src/sorting/comb_sort.cpp
+    src/sorting/gnome_sort.cpp
+    src/sorting/cycle_sort.cpp
+    src/sorting/pigeonhole_sort.cpp
+    src/sorting/tim_sort.cpp
+    src/sorting/intro_sort.cpp
+    src/sorting/quick_sort_three_way.cpp
+    src/sorting/quick_sort_randomized.cpp
+    src/sorting/bitonic_sort.cpp
+    src/sorting/odd_even_sort.cpp
+    src/sorting/pancake_sort.cpp
+    src/sorting/strand_sort.cpp
+    src/sorting/tree_sort.cpp
+    src/searching/linear_search.cpp
+    src/searching/sentinel_linear_search.cpp
+    src/searching/binary_search_iterative.cpp
+    src/searching/binary_search_recursive.cpp
+    src/searching/jump_search.cpp
+    src/searching/interpolation_search.cpp
+    src/searching/exponential_search.cpp
+    src/searching/fibonacci_search.cpp
+    src/searching/ternary_search.cpp
+    src/searching/uniform_binary_search.cpp
+    src/searching/meta_binary_search.cpp
+    src/searching/galloping_search.cpp
+    src/searching/block_search.cpp
+    src/searching/first_occurrence_search.cpp
+    src/searching/last_occurrence_search.cpp
+    src/searching/lower_bound.cpp
+    src/searching/upper_bound.cpp
+    src/searching/rotated_array_search.cpp
+    src/searching/nearly_sorted_array_search.cpp
+    src/searching/sorted_matrix_search.cpp
+    src/two_pointers/pair_with_target_sum.cpp
+    src/two_pointers/container_with_most_water.cpp
+    src/two_pointers/trapping_rain_water.cpp
+    src/two_pointers/reverse_array.cpp
+    src/two_pointers/sorted_squares.cpp
+    src/two_pointers/remove_duplicates_sorted_array.cpp
+    src/two_pointers/remove_element.cpp
+    src/two_pointers/move_zeroes.cpp
+    src/two_pointers/merge_two_sorted_arrays.cpp
+    src/two_pointers/intersection_sorted_arrays.cpp
+    src/two_pointers/three_sum.cpp
+    src/two_pointers/four_sum.cpp
+    src/two_pointers/dutch_national_flag.cpp
+    src/two_pointers/partition_array.cpp
+)
+
+add_library(algolens_cpp STATIC ${ALGOLENS_CPP_SOURCES})
+target_include_directories(algolens_cpp
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+if(MSVC)
+    target_compile_options(algolens_cpp PRIVATE /W3)
+else()
+    target_compile_options(algolens_cpp PRIVATE -std=c++17 -Wall -Wextra -Werror -pedantic)
+endif()
+
+enable_testing()
+
+add_executable(test_algolens_cpp tests/test_algolens_cpp.cpp)
+target_link_libraries(test_algolens_cpp PRIVATE algolens_cpp)
+if(NOT MSVC)
+    target_compile_options(test_algolens_cpp PRIVATE -std=c++17 -Wall -Wextra -Werror -pedantic)
+endif()
+add_test(NAME algolens_cpp_tests COMMAND test_algolens_cpp)
+
+add_executable(example_basic_usage_cpp examples/basic_usage.cpp)
+target_link_libraries(example_basic_usage_cpp PRIVATE algolens_cpp)
+add_test(NAME example_basic_usage_cpp COMMAND example_basic_usage_cpp)
+if(NOT MSVC)
+    target_compile_options(example_basic_usage_cpp PRIVATE -std=c++17 -Wall -Wextra -Werror -pedantic)
+endif()
+
+add_executable(benchmark_cpp benchmarks/benchmark_cpp.cpp)
+target_link_libraries(benchmark_cpp PRIVATE algolens_cpp)
+if(NOT MSVC)
+    target_compile_options(benchmark_cpp PRIVATE -std=c++17 -Wall -Wextra -Werror -pedantic)
+endif()

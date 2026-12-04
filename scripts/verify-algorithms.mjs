@@ -829,6 +829,13 @@ public class AlgoLensJavaVerifier {
 
   console.log('\n=== 7. CROSS-LANGUAGE VERIFICATION SUMMARY ===');
   console.log(JSON.stringify(summary, null, 2));
+
+  if (process.argv.includes('--with-libraries')) {
+    console.log('\n=== 8. DELEGATING TO STANDALONE NATIVE LIBRARIES VERIFIER ===');
+    const libArgs = [path.join(__dirname, 'verify-native-libraries.mjs')];
+    if (requireAllToolchains) libArgs.push('--require-all');
+    execFileSync(process.execPath, libArgs, { stdio: 'inherit' });
+  }
 } finally {
   fs.rmSync(tmpDir, { recursive: true, force: true });
 }

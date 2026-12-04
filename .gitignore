@@ -37,3 +37,16 @@ __pycache__/
 *.o
 *.obj
 *.exe
+*.a
+*.so
+*.dylib
+*.dll
+*.jar
+*.egg-info/
+.pytest_cache/
+build/
+libraries/c/build/
+libraries/cpp/build/
+libraries/python/dist/
+libraries/python/build/
+benchmark-results*.json

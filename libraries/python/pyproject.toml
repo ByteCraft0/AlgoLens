@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "algolens"
+version = "1.2.2"
+description = "Standalone reusable Python 3 algorithm library for AlgoLens (59 algorithms across sorting, searching, and two-pointers)."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "ByteCraft0 / AlgoLens" }]
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["algolens*"]
+
+[tool.setuptools.package-data]
+algolens = ["algorithms.json", "_implementations/*.py"]

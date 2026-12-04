@@ -1,0 +1,108 @@
+cmake_minimum_required(VERSION 3.16)
+project(algolens_c VERSION 1.2.2 LANGUAGES C)
+
+set(CMAKE_C_STANDARD 99)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+
+set(ALGOLENS_C_SOURCES
+    src/common.c
+    src/sorting/bubble_sort.c
+    src/sorting/selection_sort.c
+    src/sorting/insertion_sort.c
+    src/sorting/merge_sort.c
+    src/sorting/quick_sort_lomuto.c
+    src/sorting/quick_sort_hoare.c
+    src/sorting/heap_sort.c
+    src/sorting/shell_sort.c
+    src/sorting/counting_sort.c
+    src/sorting/radix_sort.c
+    src/sorting/bucket_sort.c
+    src/sorting/cocktail_shaker_sort.c
+    src/sorting/comb_sort.c
+    src/sorting/gnome_sort.c
+    src/sorting/cycle_sort.c
+    src/sorting/pigeonhole_sort.c
+    src/sorting/tim_sort.c
+    src/sorting/intro_sort.c
+    src/sorting/quick_sort_three_way.c
+    src/sorting/quick_sort_randomized.c
+    src/sorting/bitonic_sort.c
+    src/sorting/odd_even_sort.c
+    src/sorting/pancake_sort.c
+    src/sorting/strand_sort.c
+    src/sorting/tree_sort.c
+    src/searching/linear_search.c
+    src/searching/sentinel_linear_search.c
+    src/searching/binary_search_iterative.c
+    src/searching/binary_search_recursive.c
+    src/searching/jump_search.c
+    src/searching/interpolation_search.c
+    src/searching/exponential_search.c
+    src/searching/fibonacci_search.c
+    src/searching/ternary_search.c
+    src/searching/uniform_binary_search.c
+    src/searching/meta_binary_search.c
+    src/searching/galloping_search.c
+    src/searching/block_search.c
+    src/searching/first_occurrence_search.c
+    src/searching/last_occurrence_search.c
+    src/searching/lower_bound.c
+    src/searching/upper_bound.c
+    src/searching/rotated_array_search.c
+    src/searching/nearly_sorted_array_search.c
+    src/searching/sorted_matrix_search.c
+    src/two_pointers/pair_with_target_sum.c
+    src/two_pointers/container_with_most_water.c
+    src/two_pointers/trapping_rain_water.c
+    src/two_pointers/reverse_array.c
+    src/two_pointers/sorted_squares.c
+    src/two_pointers/remove_duplicates_sorted_array.c
+    src/two_pointers/remove_element.c
+    src/two_pointers/move_zeroes.c
+    src/two_pointers/merge_two_sorted_arrays.c
+    src/two_pointers/intersection_sorted_arrays.c
+    src/two_pointers/three_sum.c
+    src/two_pointers/four_sum.c
+    src/two_pointers/dutch_national_flag.c
+    src/two_pointers/partition_array.c
+)
+
+add_library(algolens STATIC ${ALGOLENS_C_SOURCES})
+target_include_directories(algolens
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+if(MSVC)
+    target_compile_options(algolens PRIVATE /W3)
+else()
+    target_compile_options(algolens PRIVATE -std=c99 -Wall -Wextra -Werror -pedantic)
+endif()
+
+find_library(MATH_LIBRARY m)
+if(MATH_LIBRARY)
+    target_link_libraries(algolens PUBLIC ${MATH_LIBRARY})
+endif()
+
+enable_testing()
+
+add_executable(test_algolens tests/test_algolens.c)
+target_link_libraries(test_algolens PRIVATE algolens)
+if(NOT MSVC)
+    target_compile_options(test_algolens PRIVATE -std=c99 -Wall -Wextra -Werror -pedantic)
+endif()
+add_test(NAME algolens_c_tests COMMAND test_algolens)
+
+add_executable(example_basic_usage examples/basic_usage.c)
+target_link_libraries(example_basic_usage PRIVATE algolens)
+add_test(NAME example_basic_usage COMMAND example_basic_usage)
+if(NOT MSVC)
+    target_compile_options(example_basic_usage PRIVATE -std=c99 -Wall -Wextra -Werror -pedantic)
+endif()
+
+add_executable(benchmark_c benchmarks/benchmark_c.c)
+target_link_libraries(benchmark_c PRIVATE algolens)
+if(NOT MSVC)
+    target_compile_options(benchmark_c PRIVATE -std=c99 -Wall -Wextra -Werror -pedantic)
+endif()

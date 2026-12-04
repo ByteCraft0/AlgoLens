@@ -1,7 +1,7 @@
 {
   "name": "algolens",
   "private": true,
-  "version": "1.2.1",
+  "version": "1.2.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,7 +12,10 @@
     "test:coverage": "vitest run --coverage",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "lint:fix": "eslint . --ext js,jsx --fix",
-    "format": "prettier --write \"src/**/*.{js,jsx,css,md}\" \"docs/**/*.md\""
+    "format": "prettier --write \"src/**/*.{js,jsx,css,md}\" \"docs/**/*.md\"",
+    "verify:native": "node scripts/verify-algorithms.mjs && node scripts/verify-native-libraries.mjs",
+    "test:libraries": "node scripts/verify-native-libraries.mjs",
+    "benchmark:native": "node scripts/benchmark-native.mjs"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.6.0",

@@ -1,0 +1,76 @@
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * Single-file JDK 17 build-time staging tool.
+ * Copies all 59 canonical default-package Java files from implementations/java/
+ * into a temporary build directory with package declarations injected so
+ * org.algolens.{sorting,searching,twopointers} facades reuse them directly
+ * without maintaining duplicate algorithm bodies in Git.
+ */
+public class StageNativeImpls {
+    private static final Map<String, String> FILE_TO_SUBPKG = new LinkedHashMap<>();
+
+    static {
+        String[] sorting = {
+            "BubbleSort.java", "SelectionSort.java", "InsertionSort.java", "MergeSort.java",
+            "QuickSortLomuto.java", "QuickSortHoare.java", "HeapSort.java", "ShellSort.java",
+            "CountingSort.java", "RadixSort.java", "BucketSort.java", "CocktailShakerSort.java",
+            "CombSort.java", "GnomeSort.java", "CycleSort.java", "PigeonholeSort.java",
+            "EducationalTimSort.java", "IntroSort.java", "ThreeWayQuickSort.java",
+            "RandomizedQuickSort.java", "BitonicSort.java", "OddEvenSort.java",
+            "PancakeSort.java", "StrandSort.java", "TreeSort.java"
+        };
+        for (String f : sorting) FILE_TO_SUBPKG.put(f, "sorting");
+
+        String[] searching = {
+            "LinearSearch.java", "SentinelLinearSearch.java", "BinarySearchIterative.java",
+            "BinarySearchRecursive.java", "JumpSearch.java", "InterpolationSearch.java",
+            "ExponentialSearch.java", "FibonacciSearch.java", "TernarySearch.java",
+            "UniformBinarySearch.java", "MetaBinarySearch.java", "GallopingSearch.java",
+            "IndexedSequentialSearch.java", "FirstOccurrenceSearch.java", "LastOccurrenceSearch.java",
+            "LowerBound.java", "UpperBound.java", "RotatedArraySearch.java",
+            "NearlySortedArraySearch.java", "SortedMatrixSearch.java"
+        };
+        for (String f : searching) FILE_TO_SUBPKG.put(f, "searching");
+
+        String[] twopointers = {
+            "PairWithTargetSum.java", "ContainerWithMostWater.java", "TrappingRainWater.java",
+            "ReverseArray.java", "SortedSquares.java", "RemoveDuplicatesSortedArray.java",
+            "RemoveElement.java", "MoveZeroes.java", "MergeTwoSortedArrays.java",
+            "IntersectionSortedArrays.java", "ThreeSum.java", "FourSum.java",
+            "DutchNationalFlag.java", "PartitionArray.java"
+        };
+        for (String f : twopointers) FILE_TO_SUBPKG.put(f, "twopointers");
+    }
+
+    public static void main(String[] args) throws IOException {
+        if (args.length != 2) {
+            System.err.println("Usage: java StageNativeImpls.java <implementations-java-dir> <staging-src-dir>");
+            System.exit(1);
+        }
+        Path implDir = Paths.get(args[0]);
+        Path stageDir = Paths.get(args[1]);
+        int count = 0;
+
+        for (Map.Entry<String, String> entry : FILE_TO_SUBPKG.entrySet()) {
+            Path src = implDir.resolve(entry.getKey());
+            if (!Files.isRegularFile(src)) {
+                throw new IOException("Missing native Java file: " + src);
+            }
+            String subPkg = entry.getValue();
+            String content = Files.readString(src, StandardCharsets.UTF_8);
+            String withPkg = "package org.algolens.internal." + subPkg + ";\n\n" + content;
+            Path outDir = stageDir.resolve("org").resolve("algolens").resolve("internal").resolve(subPkg);
+            Files.createDirectories(outDir);
+            Files.writeString(outDir.resolve(entry.getKey()), withPkg, StandardCharsets.UTF_8);
+            count++;
+        }
+        System.out.println("Staged " + count + " Java implementations into " + stageDir);
+    }
+}
