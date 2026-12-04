@@ -20,6 +20,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { runNativeCommand } from './native-command.mjs';
 import { fileURLToPath } from 'node:url';
 import { REGISTERED_SOURCE_ALGORITHM_IDS } from '../src/algorithms/sourceRegistry.js';
 
@@ -108,11 +109,37 @@ function verifyContractsAndFixtures() {
   return { contracts: contracts.algorithms.length, fixtures: fixtureCount };
 }
 
-const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'algolens-libs-'));
+const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'algolens libs-'));
 const report = {
   contracts: null,
   languages: {},
 };
+
+let stage = 'Contracts and fixtures';
+
+function run(command, args, options) {
+  return runNativeCommand(command, args, { cwd: repoRoot, stage, ...options });
+}
+
+function verifyCmake(language, cmake, ctest) {
+  if (!cmake || !ctest) {
+    return 'SKIPPED_UNAVAILABLE';
+  }
+
+  const configurations = requireAll ? ['Debug', 'Release'] : ['Release'];
+  for (const configuration of configurations) {
+    const build = path.join(tmpDir, language + ' ' + configuration);
+    stage = language + ' CMake configure (' + configuration + ')';
+    run(cmake, ['-S', path.join(repoRoot, 'libraries', language), '-B', build,
+      '-DCMAKE_BUILD_TYPE=' + configuration]);
+    stage = language + ' CMake build (' + configuration + ')';
+    run(cmake, ['--build', build, '--config', configuration]);
+    stage = language + ' CTest (' + configuration + ')';
+    console.log(run(ctest, ['--test-dir', build, '-C', configuration,
+      '--output-on-failure', '--no-tests=error', '--verbose']).trim());
+  }
+  return 'PASSED (' + configurations.join(', ') + ')';
+}
 
 try {
   console.log('=== 1. CROSS-LANGUAGE CONTRACTS & FIXTURES ===');
@@ -121,8 +148,13 @@ try {
 
   const cmakePath = commandPath('cmake');
   const ctestPath = commandPath('ctest');
+  const checksCompiledLibraries = selectedLangs.some((lang) => lang === 'c' || lang === 'cpp');
+  if (checksCompiledLibraries && requireCmake && (!cmakePath || !ctestPath)) {
+    throw new Error('CMake and CTest are required in strict mode.');
+  }
 
   if (selectedLangs.includes('c')) {
+    stage = 'C99 direct compiler verification (-O2)';
     console.log('\n=== 2. C99 STANDALONE LIBRARY (libalgolens.a) ===');
     const gccPath = commandPath('gcc');
     const arPath = commandPath('ar');
@@ -139,61 +171,50 @@ try {
       const cObjs = [];
       for (let i = 0; i < cSrcFiles.length; i++) {
         const obj = path.join(cBuildDir, `obj_${i}.o`);
-        execFileSync(
+        run(
           gccPath,
-          ['-std=c99', '-O2', '-Wall', '-Wextra', '-Werror', '-pedantic', '-I', path.join(repoRoot, 'libraries', 'c', 'include'), '-c', cSrcFiles[i], '-o', obj],
-          { stdio: 'pipe' }
+          ['-std=c99', '-O2', '-Wall', '-Wextra', '-Werror', '-pedantic', '-I', path.join(repoRoot, 'libraries', 'c', 'include'), '-c', cSrcFiles[i], '-o', obj]
         );
         cObjs.push(obj);
       }
       const libA = path.join(cBuildDir, 'libalgolens.a');
-      execFileSync(arPath, ['rcs', libA, ...cObjs], { stdio: 'pipe' });
+      run(arPath, ['rcs', libA, ...cObjs]);
       libBytes = fs.statSync(libA).size;
 
       const testExe = path.join(cBuildDir, `test_algolens${EXE_EXT}`);
-      execFileSync(
+      run(
         gccPath,
         [
           '-std=c99', '-O2', '-Wall', '-Wextra', '-Werror', '-pedantic',
           '-I', path.join(repoRoot, 'libraries', 'c', 'include'),
           path.join(repoRoot, 'libraries', 'c', 'tests', 'test_algolens.c'),
           libA, '-lm', '-o', testExe,
-        ],
-        { stdio: 'pipe' }
+        ]
       );
-      testOut = execFileSync(testExe, [], { encoding: 'utf8', stdio: 'pipe' }).trim();
+      testOut = run(testExe, []).trim();
       console.log(testOut);
 
       const exExe = path.join(cBuildDir, `example_c${EXE_EXT}`);
-      execFileSync(
+      run(
         gccPath,
         [
           '-std=c99', '-O2', '-Wall', '-Wextra', '-Werror', '-pedantic',
           '-I', path.join(repoRoot, 'libraries', 'c', 'include'),
           path.join(repoRoot, 'libraries', 'c', 'examples', 'basic_usage.c'),
           libA, '-lm', '-o', exExe,
-        ],
-        { stdio: 'pipe' }
+        ]
       );
-      execFileSync(exExe, [], { stdio: 'pipe' });
+      run(exExe, []);
     }
 
-    let cmakeStatus = 'SKIPPED_UNAVAILABLE';
-    if (cmakePath && ctestPath) {
-      const cmBuild = path.join(tmpDir, 'c_cmake');
-      execFileSync(cmakePath, ['-S', path.join(repoRoot, 'libraries', 'c'), '-B', cmBuild, '-DCMAKE_BUILD_TYPE=Release'], { stdio: 'pipe' });
-      execFileSync(cmakePath, ['--build', cmBuild, '--config', 'Release'], { stdio: 'pipe' });
-      execFileSync(ctestPath, ['--test-dir', cmBuild, '-C', 'Release', '--output-on-failure'], { stdio: 'pipe' });
-      cmakeStatus = 'PASSED';
-    } else if (requireCmake) {
-      throw new Error('CMake/CTest is required in strict mode (--require-all / --require-cmake).');
-    }
+    const cmakeStatus = verifyCmake('c', cmakePath, ctestPath);
 
     report.languages.c = { status: 'PASSED', artifactBytes: libBytes, cmake: cmakeStatus, details: testOut || 'CMake/CTest PASSED' };
     console.log(`C99 Library: PASSED (libalgolens.a=${libBytes || 'cmake'} bytes, CMake=${cmakeStatus})`);
   }
 
   if (selectedLangs.includes('cpp')) {
+    stage = 'C++17 direct compiler verification (-O2)';
     console.log('\n=== 3. C++17 STANDALONE LIBRARY (libalgolens_cpp.a) ===');
     const gxxPath = commandPath('g++');
     const arPath = commandPath('ar');
@@ -210,94 +231,83 @@ try {
       const cppObjs = [];
       for (let i = 0; i < cppSrcFiles.length; i++) {
         const obj = path.join(cppBuildDir, `obj_${i}.o`);
-        execFileSync(
+        run(
           gxxPath,
-          ['-std=c++17', '-O2', '-Wall', '-Wextra', '-Werror', '-pedantic', '-I', path.join(repoRoot, 'libraries', 'cpp', 'include'), '-c', cppSrcFiles[i], '-o', obj],
-          { stdio: 'pipe' }
+          ['-std=c++17', '-O2', '-Wall', '-Wextra', '-Werror', '-pedantic', '-I', path.join(repoRoot, 'libraries', 'cpp', 'include'), '-c', cppSrcFiles[i], '-o', obj]
         );
         cppObjs.push(obj);
       }
       const libCppA = path.join(cppBuildDir, 'libalgolens_cpp.a');
-      execFileSync(arPath, ['rcs', libCppA, ...cppObjs], { stdio: 'pipe' });
+      run(arPath, ['rcs', libCppA, ...cppObjs]);
       libBytes = fs.statSync(libCppA).size;
 
       const testExe = path.join(cppBuildDir, `test_algolens_cpp${EXE_EXT}`);
-      execFileSync(
+      run(
         gxxPath,
         [
           '-std=c++17', '-O2', '-Wall', '-Wextra', '-Werror', '-pedantic',
           '-I', path.join(repoRoot, 'libraries', 'cpp', 'include'),
           path.join(repoRoot, 'libraries', 'cpp', 'tests', 'test_algolens_cpp.cpp'),
           libCppA, '-o', testExe,
-        ],
-        { stdio: 'pipe' }
+        ]
       );
-      testOut = execFileSync(testExe, [], { encoding: 'utf8', stdio: 'pipe' }).trim();
+      testOut = run(testExe, []).trim();
       console.log(testOut);
 
       const exExe = path.join(cppBuildDir, `example_cpp${EXE_EXT}`);
-      execFileSync(
+      run(
         gxxPath,
         [
           '-std=c++17', '-O2', '-Wall', '-Wextra', '-Werror', '-pedantic',
           '-I', path.join(repoRoot, 'libraries', 'cpp', 'include'),
           path.join(repoRoot, 'libraries', 'cpp', 'examples', 'basic_usage.cpp'),
           libCppA, '-o', exExe,
-        ],
-        { stdio: 'pipe' }
+        ]
       );
-      execFileSync(exExe, [], { stdio: 'pipe' });
+      run(exExe, []);
     }
 
-    let cmakeStatus = 'SKIPPED_UNAVAILABLE';
-    if (cmakePath && ctestPath) {
-      const cmBuild = path.join(tmpDir, 'cpp_cmake');
-      execFileSync(cmakePath, ['-S', path.join(repoRoot, 'libraries', 'cpp'), '-B', cmBuild, '-DCMAKE_BUILD_TYPE=Release'], { stdio: 'pipe' });
-      execFileSync(cmakePath, ['--build', cmBuild, '--config', 'Release'], { stdio: 'pipe' });
-      execFileSync(ctestPath, ['--test-dir', cmBuild, '-C', 'Release', '--output-on-failure'], { stdio: 'pipe' });
-      cmakeStatus = 'PASSED';
-    } else if (requireCmake) {
-      throw new Error('CMake/CTest is required in strict mode (--require-all / --require-cmake).');
-    }
+    const cmakeStatus = verifyCmake('cpp', cmakePath, ctestPath);
 
     report.languages.cpp = { status: 'PASSED', artifactBytes: libBytes, cmake: cmakeStatus, details: testOut || 'CMake/CTest PASSED' };
     console.log(`C++17 Library: PASSED (libalgolens_cpp.a=${libBytes || 'cmake'} bytes, CMake=${cmakeStatus})`);
   }
 
   if (selectedLangs.includes('python')) {
+    stage = 'Python unittest and example';
     console.log('\n=== 4. PYTHON 3 STANDALONE PACKAGE (algolens) ===');
     const pythonBin = resolveWorkingPython();
     if (!pythonBin) {
       throw new Error('Missing mandatory Python 3 runtime.');
     }
     const pyEnv = { ...process.env, PYTHONPATH: path.join(repoRoot, 'libraries', 'python') };
-    execFileSync(
+    run(
       pythonBin,
       ['-B', '-m', 'unittest', 'discover', '-s', path.join(repoRoot, 'libraries', 'python', 'tests'), '-v'],
-      { env: pyEnv, stdio: 'inherit' }
+      { env: pyEnv, showOutput: true }
     );
-    execFileSync(
+    run(
       pythonBin,
       ['-B', path.join(repoRoot, 'libraries', 'python', 'examples', 'basic_usage.py')],
-      { env: pyEnv, stdio: 'pipe' }
+      { env: pyEnv }
     );
     report.languages.python = { status: 'PASSED', python: pythonBin };
     console.log('Python 3 Package: PASSED (59/59 algorithms + fixtures)');
   }
 
   if (selectedLangs.includes('javascript')) {
+    stage = 'JavaScript tests and example';
     console.log('\n=== 5. JAVASCRIPT ESM LIBRARY (@algolens/native-js) ===');
-    execFileSync(process.execPath, ['--test', path.join(repoRoot, 'libraries', 'javascript', 'tests', 'algolens.test.mjs')], {
-      stdio: 'inherit',
+    run(process.execPath, ['--test', path.join(repoRoot, 'libraries', 'javascript', 'tests', 'algolens.test.mjs')], {
+      showOutput: true,
     });
-    execFileSync(process.execPath, [path.join(repoRoot, 'libraries', 'javascript', 'examples', 'basic_usage.mjs')], {
-      stdio: 'pipe',
-    });
+    run(process.execPath, [path.join(repoRoot, 'libraries', 'javascript', 'examples', 'basic_usage.mjs')]);
     report.languages.javascript = { status: 'PASSED', node: process.version };
     console.log('JavaScript ESM Library: PASSED (59/59 algorithms + fixtures)');
   }
 
   if (selectedLangs.includes('java')) {
+    stage = 'Java toolchain probe';
     console.log('\n=== 6. JAVA 17 STANDALONE LIBRARY (org.algolens JAR) ===');
     const javacPath = commandPath('javac');
     const javaPath = commandPath('java');
@@ -305,9 +315,10 @@ try {
     let javaWorks = Boolean(javacPath && javaPath && jarPath);
     if (javaWorks) {
       try {
-        execFileSync(javacPath, ['-version'], { stdio: 'pipe' });
-        execFileSync(javaPath, ['-version'], { stdio: 'pipe' });
-      } catch {
+        run(javacPath, ['-version']);
+        run(javaPath, ['-version']);
+      } catch (error) {
+        if (requireJava) throw error;
         javaWorks = false;
       }
     }
@@ -321,46 +332,51 @@ try {
       fs.mkdirSync(classesDir, { recursive: true });
       fs.mkdirSync(testClassesDir, { recursive: true });
 
-      execFileSync(
+      stage = 'Java source staging';
+      run(
         javaPath,
         [
           path.join(repoRoot, 'libraries', 'java', 'tools', 'StageNativeImpls.java'),
           path.join(repoRoot, 'implementations', 'java'),
           stageDir,
-        ],
-        { stdio: 'pipe' }
+        ]
       );
 
       const stagedSources = collectFiles(stageDir, '.java');
+      if (stagedSources.length !== report.contracts.contracts) {
+        throw new Error(`Expected 59 staged Java sources, found ${stagedSources.length}`);
+      }
       const facadeSources = collectFiles(path.join(repoRoot, 'libraries', 'java', 'src'), '.java');
       const sourceListPath = path.join(tmpDir, 'java_sources.txt');
-      fs.writeFileSync(sourceListPath, [...stagedSources, ...facadeSources].join('\n'), 'utf8');
+      const argfile = [...stagedSources, ...facadeSources]
+        .map((source) => '"' + source.replaceAll('\\', '/').replaceAll('"', '\\"') + '"')
+        .join('\n');
+      fs.writeFileSync(sourceListPath, argfile, 'utf8');
+      stage = 'Java 17 compilation and JAR creation';
 
-      execFileSync(javacPath, ['--release', '17', '-d', classesDir, `@${sourceListPath}`], { stdio: 'pipe' });
-      execFileSync(jarPath, ['--create', '--file', jarFile, '-C', classesDir, '.'], { stdio: 'pipe' });
+      run(javacPath, ['-encoding', 'UTF-8', '--release', '17', '-d', classesDir, `@${sourceListPath}`]);
+      run(jarPath, ['--create', '--file', jarFile, '-C', classesDir, '.']);
       const jarBytes = fs.statSync(jarFile).size;
 
-      execFileSync(
+      run(
         javacPath,
         [
-          '--release', '17', '-cp', jarFile, '-d', testClassesDir,
+          '-encoding', 'UTF-8', '--release', '17', '-cp', jarFile, '-d', testClassesDir,
           path.join(repoRoot, 'libraries', 'java', 'tests', 'AlgoLensLibraryTest.java'),
           path.join(repoRoot, 'libraries', 'java', 'examples', 'BasicUsage.java'),
-        ],
-        { stdio: 'pipe' }
+        ]
       );
 
-      const cpSep = process.platform === 'win32' ? ';' : ':';
-      const testOut = execFileSync(
+      stage = 'Java JAR runtime tests and example';
+      const cpSep = path.delimiter;
+      const testOut = run(
         javaPath,
-        ['-cp', `${jarFile}${cpSep}${testClassesDir}`, 'org.algolens.tests.AlgoLensLibraryTest'],
-        { encoding: 'utf8', stdio: 'pipe' }
+        ['-cp', `${jarFile}${cpSep}${testClassesDir}`, 'org.algolens.tests.AlgoLensLibraryTest']
       ).trim();
       console.log(testOut);
-      execFileSync(
+      run(
         javaPath,
-        ['-cp', `${jarFile}${cpSep}${testClassesDir}`, 'org.algolens.examples.BasicUsage'],
-        { stdio: 'pipe' }
+        ['-cp', `${jarFile}${cpSep}${testClassesDir}`, 'org.algolens.examples.BasicUsage']
       );
 
       report.languages.java = { status: 'PASSED', artifactBytes: jarBytes, details: testOut };
@@ -379,6 +395,9 @@ try {
 
   console.log('\n=== NATIVE LIBRARY VERIFICATION SUMMARY ===');
   console.log(JSON.stringify(report, null, 2));
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = error.exitStatus ?? 1;
 } finally {
   fs.rmSync(tmpDir, { recursive: true, force: true });
 }

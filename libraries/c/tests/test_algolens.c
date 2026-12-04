@@ -1,3 +1,8 @@
+/* These tests exercise the library inside assertions in every build configuration. */
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
+
 #include "algolens/algolens.h"
 #include <assert.h>
 #include <limits.h>

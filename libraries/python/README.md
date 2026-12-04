@@ -23,3 +23,10 @@ PYTHONPATH=libraries/python python -B libraries/python/benchmarks/benchmark_py.p
 ```bash
 python -m pip install --no-build-isolation --no-deps -e libraries/python
 ```
+
+## Build a portable wheel
+
+From the repository root, run `node scripts/package-native-libraries.mjs <output-directory>`.
+The script stages the educational implementations and contract data, builds the wheel, and
+tests it in a temporary virtual environment. Install the resulting
+`algolens-1.2.2-py3-none-any.whl` with `python -m pip install <path-to-wheel>`.

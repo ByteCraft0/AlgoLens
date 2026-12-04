@@ -124,6 +124,11 @@ Measured across all non-ignored repository files (excluding `.git`, `node_module
 
 ## 9. Known Limitations & Acceptance Checklist
 
+The results below describe the initial implementation. The
+[CI correction report](PHASE_02_2_2_CI_CORRECTION_REPORT.md) records the subsequent
+Release assertion fix, Windows Debug and Release verification, Java 17 JAR checks,
+and isolated Python wheel and npm tarball tests for version `1.2.2`.
+
 - **Local Toolchain Gaps:** `javac`/`jar` (JDK 17), `cmake`/`ctest`, and GCC AddressSanitizer/UBSan (`-fsanitize=address,undefined`) are unavailable on the local Windows MinGW 6.3.0 host. Java 17 runtime compilation/JAR packaging and CMake/CTest builds are configured strictly with `--require-all` in `.github/workflows/ci.yml` (`ubuntu-latest` + `windows-latest`) and remain pending remote CI execution.
 - **Browser Preview Session:** `npm run preview` (`http://localhost:4173`) served the production build cleanly; the automated browser subagent was stopped by user takeover on `#/workspace/sorting/bubble-sort`, leaving full interactive browser sweep pending manual confirmation.
 

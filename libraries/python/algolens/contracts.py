@@ -16,6 +16,9 @@ class AlgoLensError(ValueError):
 
 def _contracts_path() -> Path:
     here = Path(__file__).resolve()
+    bundled = here.with_name("algorithms.json")
+    if bundled.is_file():
+        return bundled
     for parent in here.parents:
         candidate = parent / "libraries" / "contracts" / "algorithms.json"
         if candidate.is_file():

@@ -90,6 +90,7 @@ add_test(NAME algolens_cpp_tests COMMAND test_algolens_cpp)
 
 add_executable(example_basic_usage_cpp examples/basic_usage.cpp)
 target_link_libraries(example_basic_usage_cpp PRIVATE algolens_cpp)
+add_test(NAME example_basic_usage_cpp COMMAND example_basic_usage_cpp)
 if(NOT MSVC)
     target_compile_options(example_basic_usage_cpp PRIVATE -std=c++17 -Wall -Wextra -Werror -pedantic)
 endif()

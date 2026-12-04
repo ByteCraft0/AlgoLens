@@ -96,6 +96,7 @@ add_test(NAME algolens_c_tests COMMAND test_algolens)
 
 add_executable(example_basic_usage examples/basic_usage.c)
 target_link_libraries(example_basic_usage PRIVATE algolens)
+add_test(NAME example_basic_usage COMMAND example_basic_usage)
 if(NOT MSVC)
     target_compile_options(example_basic_usage PRIVATE -std=c99 -Wall -Wextra -Werror -pedantic)
 endif()

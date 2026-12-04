@@ -12,6 +12,9 @@ _MODULE_CACHE: Dict[str, ModuleType] = {}
 
 def _find_python_impl_dir() -> Path:
     here = Path(__file__).resolve()
+    bundled = here.parent / "_implementations"
+    if bundled.is_dir():
+        return bundled
     for parent in here.parents:
         candidate = parent / "implementations" / "python"
         if candidate.is_dir():

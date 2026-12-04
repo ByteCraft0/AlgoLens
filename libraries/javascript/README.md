@@ -10,6 +10,14 @@ import { mergeSort, binarySearchIterative, threeSum } from './libraries/javascri
 
 Or via subpath exports (`./sorting`, `./searching`, `./two-pointers`, `./contracts`).
 
+## Build a portable npm tarball
+
+From the repository root, run `node scripts/package-native-libraries.mjs <output-directory>`.
+The script stages the educational implementations and contract data before running
+`npm pack` and testing an isolated install. Install the resulting
+`algolens-native-js-1.2.2.tgz` with `npm install <path-to-tarball>`, then import from
+`@algolens/native-js` or one of its subpaths.
+
 ## Run Tests, Example & Benchmark
 
 ```bash

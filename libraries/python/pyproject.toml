@@ -15,3 +15,6 @@ dependencies = []
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["algolens*"]
+
+[tool.setuptools.package-data]
+algolens = ["algorithms.json", "_implementations/*.py"]

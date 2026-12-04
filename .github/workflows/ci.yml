@@ -91,4 +91,14 @@ jobs:
           python-version: '3.12'
 
       - name: Build and verify standalone C99, C++17, Python 3, Java 17, and JS ESM libraries
+        env:
+          CC: gcc
+          CXX: g++
+          CMAKE_GENERATOR: ${{ runner.os == 'Windows' && 'Ninja Multi-Config' || 'Unix Makefiles' }}
         run: node scripts/verify-native-libraries.mjs --require-all
+
+      - name: Build packages and test isolated Python and JavaScript installs
+        run: node scripts/package-native-libraries.mjs
+
+      - name: Test native subprocess diagnostics
+        run: node --test scripts/native-command.test.mjs
