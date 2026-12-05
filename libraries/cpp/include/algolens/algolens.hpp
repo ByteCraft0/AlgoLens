@@ -4,6 +4,7 @@
 #include "common.hpp"
 #include "sorting.hpp"
 #include "searching.hpp"
+#include "sliding_window.hpp"
 #include "two_pointers.hpp"
 
 #endif // ALGOLENS_CPP_HPP

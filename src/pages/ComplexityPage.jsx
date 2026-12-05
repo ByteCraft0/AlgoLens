@@ -23,7 +23,7 @@ const COMPLEXITY_CLASSES = [
     name: 'Linear Time',
     color: '#818CF8', // Indigo
     description: 'Execution time grows in direct 1:1 proportion to input size n.',
-    examples: 'Linear search, Sentinel Linear Search, Sorted 2D Matrix staircase O(r + c), Pair with Target Sum, Container With Most Water, Trapping Rain Water, Dutch National Flag, Partition Array, Insertion Sort (best-case).',
+    examples: 'Rolling sums and monotonic deque extrema (amortized), Linear search, Sentinel Linear Search, Sorted 2D Matrix staircase O(r + c), Pair with Target Sum, Container With Most Water, Trapping Rain Water, Dutch National Flag, Partition Array, Insertion Sort (best-case).',
     growth: 'Straight diagonal line. Scalable for most realistic datasets.',
   },
   {

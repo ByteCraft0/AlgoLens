@@ -229,7 +229,7 @@ describe('Phase 02.2.1 SourceCodePanel Native Integration, Metadata, Race Guards
     }
     expect(document.documentElement.classList.contains('light')).toBe(true);
 
-    const plannedPill = screen.getByText(/Sliding Window & String Matching Remain Planned/i);
+    const plannedPill = screen.getByText(/Further String Matching Remains Planned/i);
     expect(plannedPill.className).toContain('light:bg-white');
     expect(plannedPill.className).toContain('light:border-[#D0D7DE]');
 

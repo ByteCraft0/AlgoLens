@@ -105,3 +105,7 @@ This document outlines the phased milestone roadmap for AlgoLens from foundation
 - Backtracking: N-Queens state-space pruning and Maze pathfinding.
 - Greedy Algorithms: Fractional Knapsack and Huffman Coding tree builder.
 - Dynamic Programming Matrix Visualizer: 0/1 Knapsack table and Longest Common Subsequence (LCS).
+
+## Phase 02.3 sliding windows
+
+Phase 02.3 adds the fixed, variable, deque, budget and pattern-matching workspaces, bringing the curriculum to 74 algorithms. Hosted CI and manual acceptance are separate release gates.

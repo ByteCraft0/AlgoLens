@@ -1,6 +1,6 @@
 # AlgoLens C++17 Library (`libalgolens_cpp.a`)
 
-Standalone ISO C++17 algorithm library covering all **59** AlgoLens algorithms organized into:
+Standalone ISO C++17 algorithm library covering all **74** AlgoLens algorithms organized into:
 - `algolens::sorting` (`25` algorithms)
 - `algolens::searching` (`20` algorithms)
 - `algolens::two_pointers` (`14` algorithms)
@@ -31,3 +31,7 @@ ar rcs /tmp/algolens-cpp/libalgolens_cpp.a /tmp/algolens-cpp/*.o
 g++ -std=c++17 -Wall -Wextra -Werror -pedantic -I libraries/cpp/include libraries/cpp/examples/basic_usage.cpp /tmp/algolens-cpp/libalgolens_cpp.a -o /tmp/algolens-cpp/example
 /tmp/algolens-cpp/example
 ```
+
+## Phase 02.3 sliding windows
+
+Include `algolens/sliding_window.hpp` and use `algolens::sliding_window`. See the [API reference](../../docs/NATIVE_LIBRARY_API_REFERENCE.md).

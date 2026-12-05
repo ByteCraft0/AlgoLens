@@ -190,3 +190,7 @@ Inspired by professional IDEs (VS Code, JetBrains), AlgoLens avoids distracting 
 ### 4.8. Phase 02.2.2 Standalone Native Algorithm Libraries (v1.2.2)
 - `libraries/` exposes reusable, independently testable C99, C++17, Python 3, Java 17, and JavaScript ESM library APIs for all 59 algorithms, backed by shared cross-language contracts/fixtures (`libraries/contracts/`) and direct reuse of `implementations/`.
 - Browser UI and `src/algorithms/*Adapter.js` remain decoupled from `libraries/` with zero bundle impact. See [NATIVE_LIBRARY_ARCHITECTURE.md](NATIVE_LIBRARY_ARCHITECTURE.md) and [NATIVE_LIBRARY_API_REFERENCE.md](NATIVE_LIBRARY_API_REFERENCE.md).
+
+## Phase 02.3 sliding windows
+
+The sliding-window catalogue loads its adapter and the selected native source texts on demand. See [Sliding window architecture](SLIDING_WINDOW_ARCHITECTURE.md).

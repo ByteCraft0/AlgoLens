@@ -194,6 +194,18 @@ export function validateFrameSemantics(frames) {
       }
     }
     const tpMeta = frame.metadata?.twoPointer;
+    if (frame.operationType === OperationType.WINDOW_UPDATE) {
+      const { start, end, panel } = frame.metadata;
+      if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end < start ||
+          end > frame.state.length || panel?.length !== end - start) {
+        errors.push(`Frame[${idx}] contains invalid sliding-window boundaries.`);
+      }
+      for (const [name, value] of Object.entries(frame.stats.custom || {})) {
+        if (!Number.isInteger(value) || value < (frames[idx - 1]?.stats.custom?.[name] ?? 0)) {
+          errors.push(`Frame[${idx}] contains an invalid cumulative ${name} counter.`);
+        }
+      }
+    }
     if (tpMeta && typeof tpMeta === 'object') {
       for (const arrayKey of ['outputArray', 'arrayA', 'arrayB', 'waterLevels']) {
         const arr = tpMeta[arrayKey];

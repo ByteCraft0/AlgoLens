@@ -254,3 +254,7 @@ Every new algorithm added to AlgoLens (starting with **Phase 02.3 — Sliding Wi
 8. **Browser Regression Tests:** Add adapter correctness, immutability, line-mapping, and UI/route tests under `src/tests/` and verify via `npm run lint`, `npm test`, and `npm run build`.
 9. **Documentation:** Update [NATIVE_LIBRARY_API_REFERENCE.md](NATIVE_LIBRARY_API_REFERENCE.md), category architecture docs, and milestone reports.
 10. **Benchmark Integration:** Register representative workloads in `libraries/*/benchmarks/` where computationally appropriate.
+
+## Phase 02.3 sliding windows
+
+For sliding windows, register the descriptor, coordinate its five native sources and source lines, add the five public symbols and independent fixtures, then verify both installed packages and both CTest configurations.

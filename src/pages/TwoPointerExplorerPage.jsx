@@ -60,7 +60,7 @@ export function TwoPointerExplorerPage() {
               <span>Phase 02.2 • {availableCount} / {TWO_POINTER_CATALOGUE.length} Two-Pointer Modules</span>
             </span>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-mono bg-[#161B22] light:bg-white text-[#8B949E] border border-[#30363D] light:border-[#D0D7DE]">
-              Sliding Window &amp; String Matching Remain Planned
+              Further String Matching Remains Planned
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">

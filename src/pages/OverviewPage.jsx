@@ -12,6 +12,7 @@ import {
   Compass,
   GitCompare,
 } from 'lucide-react';
+import { slidingWindows } from '../algorithms/slidingWindow/catalogue.js';
 import { CATEGORIES } from '../algorithms/registry.js';
 import { getAvailableSortingEntries } from '../algorithms/sorting/sortingCatalogue.js';
 import { getAvailableSearchingEntries } from '../algorithms/searching/searchingIndex.js';
@@ -35,7 +36,7 @@ export function OverviewPage() {
   const availableSearchingCount = getAvailableSearchingEntries().length;
   const availableTwoPointerCount = getImplementedTwoPointerIndexEntries().length;
   const totalAlgorithms =
-    availableSortingCount + availableSearchingCount + availableTwoPointerCount;
+    availableSortingCount + availableSearchingCount + availableTwoPointerCount + slidingWindows.length;
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-10">
@@ -45,7 +46,7 @@ export function OverviewPage() {
           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-mono">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             <span>
-              Phase 02.2 Complete: Two-Pointers ({availableTwoPointerCount}/14) + Searching ({availableSearchingCount}/20) + Sorting ({availableSortingCount}/25) = {totalAlgorithms} Algorithms
+              Sliding Windows ({slidingWindows.length}) + Two-Pointers ({availableTwoPointerCount}/14) + Searching ({availableSearchingCount}/20) + Sorting ({availableSortingCount}/25) = {totalAlgorithms} Algorithms
             </span>
           </div>
 
@@ -115,7 +116,7 @@ export function OverviewPage() {
             Phase 02.2.1 Native Architecture (v1.2.1)
           </div>
           <p className="text-xs text-[#8B949E] leading-relaxed">
-            All {availableTwoPointerCount} Two-Pointer, {availableSearchingCount} Searching, and {availableSortingCount} Sorting algorithms ({totalAlgorithms} total) are implemented across C, C++, JavaScript, Python, and Java with synchronized visualizers and Labs.
+            {slidingWindows.length} Sliding Window, {availableTwoPointerCount} Two-Pointer, {availableSearchingCount} Searching, and {availableSortingCount} Sorting algorithms ({totalAlgorithms} total) are implemented across C, C++, JavaScript, Python, and Java with synchronized visualizers and Labs.
           </p>
         </div>
 

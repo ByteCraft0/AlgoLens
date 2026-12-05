@@ -35,27 +35,30 @@ describe('Phase 02.2.1 Native Multilingual Source Architecture & Line Mapping In
       loadAllTwoPointerAdapters(),
     ]);
     allAdapters = { ...sortMap, ...searchMap, ...tpMap };
+    for (const id of REGISTERED_SOURCE_ALGORITHM_IDS) {
+      if (!allAdapters[id]) allAdapters[id] = await loadAdapterById(id);
+    }
   });
 
-  it('registers exactly 59 algorithms x 5 languages = 295 unique native source entries', () => {
-    expect(REGISTERED_SOURCE_ALGORITHM_IDS).toHaveLength(59);
-    expect(new Set(REGISTERED_SOURCE_ALGORITHM_IDS).size).toBe(59);
-    expect(SOURCE_REGISTRY).toHaveLength(295);
-    expect(getAllSourceEntries()).toHaveLength(295);
+  it('registers exactly 74 algorithms x 5 languages = 370 unique native source entries', () => {
+    expect(REGISTERED_SOURCE_ALGORITHM_IDS).toHaveLength(74);
+    expect(new Set(REGISTERED_SOURCE_ALGORITHM_IDS).size).toBe(74);
+    expect(SOURCE_REGISTRY).toHaveLength(370);
+    expect(getAllSourceEntries()).toHaveLength(370);
 
     const summary = getSourceRegistrySummary();
-    expect(summary.algorithmCount).toBe(59);
-    expect(summary.totalFiles).toBe(295);
-    expect(summary.byCategory).toEqual({ sorting: 25, searching: 20, 'two-pointers': 14 });
-    expect(summary.byLanguage).toEqual({ c: 59, cpp: 59, javascript: 59, python: 59, java: 59 });
+    expect(summary.algorithmCount).toBe(74);
+    expect(summary.totalFiles).toBe(370);
+    expect(summary.byCategory).toEqual({ sorting: 25, searching: 20, 'two-pointers': 14, 'sliding-window': 15 });
+    expect(summary.byLanguage).toEqual({ c: 74, cpp: 74, javascript: 74, python: 74, java: 74 });
   });
 
-  it('verifies exact 59-file inventory on disk per language (295 total) and matches adapter.code verbatim', () => {
+  it('verifies exact 74-file inventory on disk per language (370 total) and matches adapter.code verbatim', () => {
     const expectedExt = { c: '.c', cpp: '.cpp', javascript: '.js', python: '.py', java: '.java' };
     for (const lang of SUPPORTED_SOURCE_LANGUAGE_IDS) {
       const dir = path.resolve(process.cwd(), 'implementations', lang);
       const files = fs.readdirSync(dir).filter((f) => !f.endsWith('.md'));
-      expect(files, `${lang} file count`).toHaveLength(59);
+      expect(files, `${lang} file count`).toHaveLength(74);
       for (const f of files) {
         expect(path.extname(f)).toBe(expectedExt[lang]);
       }
@@ -80,7 +83,7 @@ describe('Phase 02.2.1 Native Multilingual Source Architecture & Line Mapping In
     }
   });
 
-  it('removes embedded multiline source strings from all 59 algorithm adapters', () => {
+  it('removes embedded multiline source strings from all 74 algorithm adapters', () => {
     const dirs = ['src/algorithms/sorting', 'src/algorithms/searching', 'src/algorithms/twoPointers'];
     let inspected = 0;
     for (const relDir of dirs) {
@@ -237,11 +240,11 @@ describe('Phase 02.2.1 Native Multilingual Source Architecture & Line Mapping In
 
   it('enforces cross-platform canonical C99 integrity (LF == CRLF) while rejecting source, whitespace, missing, and extra-file drift', () => {
     const cDir = path.resolve(process.cwd(), 'implementations', 'c');
-    expect(Object.keys(BASELINE_C_LF_HASHES)).toHaveLength(59);
+    expect(Object.keys(BASELINE_C_LF_HASHES)).toHaveLength(74);
 
     // 1. Live workspace canonical directory passes against trusted 452e396 LF baseline hashes
     const liveCheck = verifyCanonicalCDirectory(cDir);
-    expect(liveCheck.verifiedCount).toBe(59);
+    expect(liveCheck.verifiedCount).toBe(74);
 
     // 2. Identical LF vs CRLF content produces identical normalized SHA-256
     const samplePath = path.join(cDir, 'binary_search_iterative.c');
@@ -268,7 +271,7 @@ describe('Phase 02.2.1 Native Multilingual Source Architecture & Line Mapping In
         const lfBuf = normalizeCrlfToLfBuffer(fs.readFileSync(path.join(cDir, file)));
         fs.writeFileSync(path.join(tmpRoot, file), lfBuf);
       }
-      expect(verifyCanonicalCDirectory(tmpRoot).verifiedCount).toBe(59);
+      expect(verifyCanonicalCDirectory(tmpRoot).verifiedCount).toBe(74);
 
       // Extra unexpected .c file
       fs.writeFileSync(path.join(tmpRoot, 'unexpected_algo.c'), 'int main(void){return 0;}\n');

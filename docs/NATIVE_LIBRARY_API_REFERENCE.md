@@ -1,6 +1,6 @@
-# AlgoLens Native Library API Reference (v1.2.2)
+# AlgoLens Native Library API Reference (v1.3.0)
 
-Authoritative reference for all **59** algorithms exposed across the standalone **C99**, **C++17**, **Python 3**, **Java 17**, and **JavaScript ESM** libraries.
+Authoritative reference for all **74** algorithms exposed across the standalone **C99**, **C++17**, **Python 3**, **Java 17**, and **JavaScript ESM** libraries.
 
 ## Common Cross-Language Conventions
 
@@ -964,3 +964,25 @@ Authoritative reference for all **59** algorithms exposed across the standalone 
 - **Numeric Limits:** 64-bit accumulators (long long / long / Python int / JS safe integer) prevent 32-bit sum/product overflow.
 - **Memory Ownership:** No heap ownership transferred to caller.
 - **Browser vs. Native Limits:** Browser caps array lengths and frame counts (5000); native libraries scale to memory limits.
+
+## Phase 02.3 sliding windows
+
+All ranges are half-open. See [contracts and memory ownership](SLIDING_WINDOW_ARCHITECTURE.md).
+
+| Algorithm | C | C++ | Python | Java | JavaScript | Result |
+|---|---|---|---|---|---|---|
+| Maximum Sum Subarray of Size K | `algolens_maximum_sum_subarray_k` | `algolens::sliding_window::maximum_sum_subarray_k` | `algolens.sliding_window.maximum_sum_subarray_k` | `org.algolens.slidingwindow.SlidingWindowAlgorithms#maximumSumSubarrayK` | `maximumSumSubarrayK` | Largest sum and earliest bounds |
+| Maximum Average Subarray | `algolens_maximum_average_subarray` | `algolens::sliding_window::maximum_average_subarray` | `algolens.sliding_window.maximum_average_subarray` | `org.algolens.slidingwindow.SlidingWindowAlgorithms#maximumAverageSubarray` | `maximumAverageSubarray` | Largest average and earliest bounds |
+| First Negative Integer in Every Window | `algolens_first_negative_in_window` | `algolens::sliding_window::first_negative_in_window` | `algolens.sliding_window.first_negative_in_window` | `org.algolens.slidingwindow.SlidingWindowAlgorithms#firstNegativeInWindow` | `firstNegativeInWindow` | First negative per window, with an absent marker |
+| Count Distinct Elements in Every Window | `algolens_count_distinct_in_window` | `algolens::sliding_window::count_distinct_in_window` | `algolens.sliding_window.count_distinct_in_window` | `org.algolens.slidingwindow.SlidingWindowAlgorithms#countDistinctInWindow` | `countDistinctInWindow` | Distinct count per window |
+| Sliding Window Maximum | `algolens_sliding_window_maximum` | `algolens::sliding_window::sliding_window_maximum` | `algolens.sliding_window.sliding_window_maximum` | `org.algolens.slidingwindow.SlidingWindowAlgorithms#slidingWindowMaximum` | `slidingWindowMaximum` | Maximum per window |
+| Sliding Window Minimum | `algolens_sliding_window_minimum` | `algolens::sliding_window::sliding_window_minimum` | `algolens.sliding_window.sliding_window_minimum` | `org.algolens.slidingwindow.SlidingWindowAlgorithms#slidingWindowMinimum` | `slidingWindowMinimum` | Minimum per window |
+| Minimum Size Subarray Sum | `algolens_minimum_size_subarray_sum` | `algolens::sliding_window::minimum_size_subarray_sum` | `algolens.sliding_window.minimum_size_subarray_sum` | `org.algolens.slidingwindow.SlidingWindowAlgorithms#minimumSizeSubarraySum` | `minimumSizeSubarraySum` | Shortest qualifying bounds |
+| Maximum Consecutive Ones III | `algolens_maximum_consecutive_ones_iii` | `algolens::sliding_window::maximum_consecutive_ones_iii` | `algolens.sliding_window.maximum_consecutive_ones_iii` | `org.algolens.slidingwindow.SlidingWindowAlgorithms#maximumConsecutiveOnesIii` | `maximumConsecutiveOnesIii` | Longest bounds within the zero budget |
+| Fruit Into Baskets | `algolens_fruit_into_baskets` | `algolens::sliding_window::fruit_into_baskets` | `algolens.sliding_window.fruit_into_baskets` | `org.algolens.slidingwindow.SlidingWindowAlgorithms#fruitIntoBaskets` | `fruitIntoBaskets` | Longest bounds with at most two values |
+| Longest Substring Without Repeating Characters | `algolens_longest_substring_without_repeating` | `algolens::sliding_window::longest_substring_without_repeating` | `algolens.sliding_window.longest_substring_without_repeating` | `org.algolens.slidingwindow.SlidingWindowAlgorithms#longestSubstringWithoutRepeating` | `longestSubstringWithoutRepeating` | Longest unique substring |
+| Longest Substring with K Distinct Characters | `algolens_longest_substring_k_distinct` | `algolens::sliding_window::longest_substring_k_distinct` | `algolens.sliding_window.longest_substring_k_distinct` | `org.algolens.slidingwindow.SlidingWindowAlgorithms#longestSubstringKDistinct` | `longestSubstringKDistinct` | Longest substring with exactly k characters |
+| Minimum Window Substring | `algolens_minimum_window_substring` | `algolens::sliding_window::minimum_window_substring` | `algolens.sliding_window.minimum_window_substring` | `org.algolens.slidingwindow.SlidingWindowAlgorithms#minimumWindowSubstring` | `minimumWindowSubstring` | Shortest substring covering all target copies |
+| Longest Repeating Character Replacement | `algolens_longest_repeating_character_replacement` | `algolens::sliding_window::longest_repeating_character_replacement` | `algolens.sliding_window.longest_repeating_character_replacement` | `org.algolens.slidingwindow.SlidingWindowAlgorithms#longestRepeatingCharacterReplacement` | `longestRepeatingCharacterReplacement` | Longest achievable replacement window |
+| Permutation in String | `algolens_permutation_in_string` | `algolens::sliding_window::permutation_in_string` | `algolens.sliding_window.permutation_in_string` | `org.algolens.slidingwindow.SlidingWindowAlgorithms#permutationInString` | `permutationInString` | Whether a match exists and its earliest location |
+| Find All Anagrams in a String | `algolens_find_all_anagrams` | `algolens::sliding_window::find_all_anagrams` | `algolens.sliding_window.find_all_anagrams` | `org.algolens.slidingwindow.SlidingWindowAlgorithms#findAllAnagrams` | `findAllAnagrams` | Ascending starts of all matches |

@@ -34,7 +34,7 @@ static void check_sort_case(sort_fn_t fn, const int *inp, const int *exp, size_t
 }
 
 static void run_standard_sort_suite(sort_fn_t fn, int bounded_range, int non_neg) {
-    assert(strcmp(algolens_version(), "1.2.2") == 0);
+    assert(strcmp(algolens_version(), "1.3.0") == 0);
     assert(fn(NULL, 1) == ALGOLENS_ERR_NULL);
     g_total_cases++;
 

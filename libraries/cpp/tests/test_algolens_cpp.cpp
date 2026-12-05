@@ -104,7 +104,7 @@ static void expect_invalid_arg(Fn fn) {
 }
 
 int main() {
-    assert(std::string(algolens::version()) == "1.2.2");
+    assert(std::string(algolens::version()) == "1.3.0");
     (void)jump_default;
 
     using namespace algolens;
