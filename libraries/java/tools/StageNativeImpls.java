@@ -39,6 +39,25 @@ public class StageNativeImpls {
         };
         for (String f : searching) FILE_TO_SUBPKG.put(f, "searching");
 
+        String[] windows = {
+            "MaximumSumSubarrayK.java",
+            "MaximumAverageSubarray.java",
+            "FirstNegativeInWindow.java",
+            "CountDistinctInWindow.java",
+            "SlidingWindowMaximum.java",
+            "SlidingWindowMinimum.java",
+            "MinimumSizeSubarraySum.java",
+            "MaximumConsecutiveOnesIii.java",
+            "FruitIntoBaskets.java",
+            "LongestSubstringWithoutRepeating.java",
+            "LongestSubstringKDistinct.java",
+            "MinimumWindowSubstring.java",
+            "LongestRepeatingCharacterReplacement.java",
+            "PermutationInString.java",
+            "FindAllAnagrams.java"
+        };
+        for (String file : windows) FILE_TO_SUBPKG.put(file, "slidingwindow");
+
         String[] twopointers = {
             "PairWithTargetSum.java", "ContainerWithMostWater.java", "TrappingRainWater.java",
             "ReverseArray.java", "SortedSquares.java", "RemoveDuplicatesSortedArray.java",

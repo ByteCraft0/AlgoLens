@@ -96,3 +96,7 @@ Calling `engine.destroy()` cleans up:
 - **Identity & Stability Helpers (`src/engine/identityUtils.js`):** Provides duplicate-tag tracking (`4A`, `4B`), order-independent multiset permutation verification (`checkPermutationInvariant`), and equal-key identity order verification (`checkStabilityWithIdentities`).
 - **Capability & Metadata Payloads:** Sorting, searching, and two-pointer adapters declare `capabilities` and `inputConstraints` cleanly while emitting structured metadata mounted dynamically inside `AlgorithmWorkspace`. All 59 implemented algorithms enforce `MAX_EXECUTION_FRAMES = 5000`.
 - **Native Multilingual Source Separation (Phase 02.2.1):** While `implementations/{c,cpp,python,java,javascript}/` stores 295 standalone native files loaded via `sourceRegistry.js` and `SourceCodePanel.jsx`, the browser visualization engine continues executing deterministic JS adapters (`generateFrames`) so frame immutability, reversible playback, and exact operation counters remain decoupled from displayed language syntax.
+
+## Phase 02.3 sliding windows
+
+Window adapters record observed operations as immutable window-update frames with half-open bounds, technique-specific metadata and cumulative counters. They use the same playback controller and frame cap as the other workspaces.

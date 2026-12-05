@@ -1,6 +1,6 @@
 # AlgoLens C99 Library (`libalgolens.a`)
 
-Standalone portable ISO C99 algorithm library covering all **59** AlgoLens algorithms across Sorting (`25`), Searching (`20`), and Two Pointers (`14`).
+Standalone portable ISO C99 algorithm library covering all **74** AlgoLens algorithms across Sorting (`25`), Searching (`20`), Two Pointers (`14`), and Sliding Windows (`15`).
 
 ## Public Headers
 
@@ -29,3 +29,7 @@ ar rcs /tmp/algolens-c/libalgolens.a /tmp/algolens-c/*.o
 gcc -std=c99 -Wall -Wextra -Werror -pedantic -I libraries/c/include libraries/c/examples/basic_usage.c /tmp/algolens-c/libalgolens.a -lm -o /tmp/algolens-c/example
 /tmp/algolens-c/example
 ```
+
+## Phase 02.3 sliding windows
+
+Include `algolens/sliding_window.h` and check the returned status. Free result.items after success. See the [API reference](../../docs/NATIVE_LIBRARY_API_REFERENCE.md).

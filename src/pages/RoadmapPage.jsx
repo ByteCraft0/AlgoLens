@@ -46,11 +46,16 @@ const ROADMAP_TOPICS = [
     actionText: 'Open Searching Explorer (20)',
   },
   {
+    id: 'sliding-window', title: 'Sliding Window (Phase 02.3)', category: 'Fundamentals',
+    description: 'Explore 15 fixed and variable window techniques for arrays and strings.',
+    defaultStatus: 'available', link: '/workspace/sliding-window/explorer', actionText: 'Open Sliding Window Explorer',
+  },
+  {
     id: 'two-pointers',
     title: '5. Two-Pointer Techniques (14 / 14 Complete — Phase 02.2)',
     category: 'Fundamentals',
     description:
-      'Complete Phase 02.2 curriculum: Pair with Target Sum, Container With Most Water, Trapping Rain Water, Reverse Array, Squares of Sorted Array, Remove Duplicates, Remove Element, Move Zeroes, Merge & Intersection of Sorted Arrays, Three Sum, Four Sum, Dutch National Flag, and Partition Array. (Sliding Window [02.3], Strings [02.4], and Phase 02.QA remain planned.)',
+      'Complete Phase 02.2 curriculum: Pair with Target Sum, Container With Most Water, Trapping Rain Water, Reverse Array, Squares of Sorted Array, Remove Duplicates, Remove Element, Move Zeroes, Merge & Intersection of Sorted Arrays, Three Sum, Four Sum, Dutch National Flag, and Partition Array. (Strings [02.4], and Phase 02.QA remain planned.)',
     defaultStatus: 'available',
     link: '/workspace/two-pointers/explorer',
     actionText: 'Open Two-Pointer Explorer (14)',

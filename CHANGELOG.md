@@ -164,3 +164,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Automated test suite with 43 tests in Vitest and React Testing Library covering engine, playback, storage corruption recovery, visualizer canvas, and routing.
   - GitHub Actions CI workflow (`.github/workflows/ci.yml`) testing across Node 20.x and 22.x.
   - Comprehensive documentation: `ARCHITECTURE.md`, `VISUALIZATION_ENGINE.md`, `ALGORITHM_INTEGRATION_GUIDE.md`, `DESIGN_SYSTEM.md`, and `PHASE_00_REPORT.md`.
+
+## Phase 02.3 sliding windows
+
+Version 1.3.0 adds 15 sliding-window workspaces and 75 educational sources and public library entry points. The new fixtures exercise both native build configurations.

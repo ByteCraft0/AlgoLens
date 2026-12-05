@@ -1,6 +1,6 @@
 # AlgoLens Python 3 Package (`algolens`)
 
-Standalone Python 3 package exposing all **59** AlgoLens algorithms with zero runtime dependencies.
+Standalone Python 3 package exposing all **74** AlgoLens algorithms with zero runtime dependencies.
 
 ## Usage
 
@@ -29,4 +29,8 @@ python -m pip install --no-build-isolation --no-deps -e libraries/python
 From the repository root, run `node scripts/package-native-libraries.mjs <output-directory>`.
 The script stages the educational implementations and contract data, builds the wheel, and
 tests it in a temporary virtual environment. Install the resulting
-`algolens-1.2.2-py3-none-any.whl` with `python -m pip install <path-to-wheel>`.
+`algolens-1.3.0-py3-none-any.whl` with `python -m pip install <path-to-wheel>`.
+
+## Phase 02.3 sliding windows
+
+Import `sliding_window` from `algolens`. See the [API reference](../../docs/NATIVE_LIBRARY_API_REFERENCE.md).

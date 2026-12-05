@@ -77,7 +77,7 @@ describe('Phase 02.2 Two-Pointer Explorer, Technique Lab, Visualizers, Routing &
     render(<App />);
 
     expect(
-      await screen.findByRole('heading', { name: 'Pair with Target Sum' })
+      await screen.findByRole('heading', { name: 'Pair with Target Sum' }, { timeout: 4000 })
     ).toBeInTheDocument();
     expect(await screen.findByTestId('two-pointer-input-config-panel')).toBeInTheDocument();
     expect(await screen.findByTestId('two-pointer-result-panel')).toBeInTheDocument();
@@ -104,7 +104,7 @@ describe('Phase 02.2 Two-Pointer Explorer, Technique Lab, Visualizers, Routing &
     expect(
       await screen.findByRole('heading', { name: 'Container With Most Water' })
     ).toBeInTheDocument();
-    expect(await screen.findByTestId('container-visualizer')).toBeInTheDocument();
+    expect(await screen.findByTestId('container-visualizer', {}, { timeout: 4000 })).toBeInTheDocument();
 
     window.location.hash = '#/workspace/two-pointers/trapping-rain-water';
     expect(

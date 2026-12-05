@@ -1,11 +1,26 @@
 cmake_minimum_required(VERSION 3.16)
-project(algolens_c VERSION 1.2.2 LANGUAGES C)
+project(algolens_c VERSION 1.3.0 LANGUAGES C)
 
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
 set(ALGOLENS_C_SOURCES
+    src/sliding_window/maximum_sum_subarray_k.c
+    src/sliding_window/maximum_average_subarray.c
+    src/sliding_window/first_negative_in_window.c
+    src/sliding_window/count_distinct_in_window.c
+    src/sliding_window/sliding_window_maximum.c
+    src/sliding_window/sliding_window_minimum.c
+    src/sliding_window/minimum_size_subarray_sum.c
+    src/sliding_window/maximum_consecutive_ones_iii.c
+    src/sliding_window/fruit_into_baskets.c
+    src/sliding_window/longest_substring_without_repeating.c
+    src/sliding_window/longest_substring_k_distinct.c
+    src/sliding_window/minimum_window_substring.c
+    src/sliding_window/longest_repeating_character_replacement.c
+    src/sliding_window/permutation_in_string.c
+    src/sliding_window/find_all_anagrams.c
     src/common.c
     src/sorting/bubble_sort.c
     src/sorting/selection_sort.c
@@ -85,7 +100,7 @@ if(MATH_LIBRARY)
     target_link_libraries(algolens PUBLIC ${MATH_LIBRARY})
 endif()
 
-enable_testing()
+include(CTest)
 
 add_executable(test_algolens tests/test_algolens.c)
 target_link_libraries(test_algolens PRIVATE algolens)
@@ -105,4 +120,17 @@ add_executable(benchmark_c benchmarks/benchmark_c.c)
 target_link_libraries(benchmark_c PRIVATE algolens)
 if(NOT MSVC)
     target_compile_options(benchmark_c PRIVATE -std=c99 -Wall -Wextra -Werror -pedantic)
+endif()
+
+if(BUILD_TESTING)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    set(WINDOW_FIXTURE_SOURCE "${CMAKE_CURRENT_BINARY_DIR}/test_sliding_window.c")
+    add_custom_command(OUTPUT "${WINDOW_FIXTURE_SOURCE}"
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/../../scripts/sliding-window-fixtures.py"
+                c "${WINDOW_FIXTURE_SOURCE}"
+        DEPENDS ../../scripts/sliding-window-fixtures.py ../contracts/algorithms.json ../contracts/fixtures.json
+        VERBATIM)
+    add_executable(test_sliding_window "${WINDOW_FIXTURE_SOURCE}")
+    target_link_libraries(test_sliding_window PRIVATE algolens)
+    add_test(NAME sliding_window_fixtures COMMAND test_sliding_window)
 endif()

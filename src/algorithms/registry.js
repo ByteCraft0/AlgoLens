@@ -1,3 +1,4 @@
+import { slidingWindows } from './slidingWindow/catalogue.js';
 /**
  * @file registry.js
  * Central Algorithm & Data Structure Registry for AlgoLens.
@@ -56,7 +57,16 @@ export const CATEGORIES = [
         adapterId: 'array-engine-demo',
         description: 'Fixed-size sequential memory structures, random access O(1), and visual operations.',
         availableAlgorithms: ['array-engine-demo'],
-        plannedAlgorithms: ['Prefix Sums', 'Sliding Window'],
+        plannedAlgorithms: ['Prefix Sums'],
+      },
+      {
+        id: 'sliding-window',
+        name: 'Sliding Window',
+        path: '/workspace/sliding-window/explorer',
+        status: ModuleStatus.AVAILABLE,
+        description: 'Rolling sums, candidate deques, frequency tables and constrained substrings.',
+        availableAlgorithms: slidingWindows.map(entry => entry.id),
+        plannedAlgorithms: [],
       },
       {
         id: 'two-pointers',
@@ -243,6 +253,10 @@ export function getAdapterById(id) {
  */
 export async function loadAdapterById(id) {
   if (ADAPTER_REGISTRY[id]) return ADAPTER_REGISTRY[id];
+  if (slidingWindows.some(entry => entry.id === id)) {
+    const { loadWindowAdapter } = await import('./slidingWindow/adapter.js');
+    return loadWindowAdapter(id);
+  }
   const sorting = await loadSortingAdapterById(id);
   if (sorting) return sorting;
   const searching = await loadSearchingAdapterById(id);
@@ -438,6 +452,10 @@ export function searchRegistry(query) {
         }
       }
     }
+  }
+
+  for (const entry of slidingWindows) {
+    if ((entry.name + ' ' + entry.technique).toLowerCase().includes(q)) results.push({ ...entry, path: '/workspace/sliding-window/' + entry.id, categoryName: 'Sliding Window', status: ModuleStatus.AVAILABLE });
   }
 
   // Also match static resources

@@ -1,6 +1,6 @@
 {
-  "version": "1.2.2",
-  "totalAlgorithms": 59,
+  "version": "1.3.0",
+  "totalAlgorithms": 74,
   "algorithms": [
     {
       "id": "bubble-sort",
@@ -2856,7 +2856,7 @@
         "outputContract": "0-based matching index i where arr[i] == target, or -1 if absent.",
         "mutationBehavior": "Non-mutating across all 5 library APIs (sentinel-linear-search copies/isolates in const-safe wrappers).",
         "supportedInputDomain": "32-bit signed integers.",
-        "preconditions": "Precondition: nearly-sorted (±1).",
+        "preconditions": "Precondition: nearly-sorted (Â±1).",
         "errorBehavior": "Empty arrays return documented not-found (-1, or 0 for lower/upper bound). Null pointers or ragged matrices return error / throw exception.",
         "timeComplexity": "O(log n)",
         "spaceComplexity": "O(1)",
@@ -3813,6 +3813,1003 @@
         "numericLimits": "64-bit accumulators (long long / long / Python int / JS safe integer) prevent 32-bit sum/product overflow.",
         "ownershipAndMemory": "No heap ownership transferred to caller.",
         "browserVsNativeLimits": "Browser caps array lengths and frame counts (5000); native libraries scale to memory limits."
+      }
+    },
+    {
+      "id": "maximum-sum-subarray-k",
+      "name": "Maximum Sum Subarray of Size K",
+      "category": "sliding-window",
+      "publicApi": {
+        "c": "algolens_maximum_sum_subarray_k",
+        "cpp": "algolens::sliding_window::maximum_sum_subarray_k",
+        "python": "algolens.sliding_window.maximum_sum_subarray_k",
+        "java": "org.algolens.slidingwindow.SlidingWindowAlgorithms#maximumSumSubarrayK",
+        "javascript": "maximumSumSubarrayK"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/maximum_sum_subarray_k.c",
+          "publicEntryPoint": "algolens_maximum_sum_subarray_k",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/maximum_sum_subarray_k.cpp",
+          "publicEntryPoint": "algolens::sliding_window::maximum_sum_subarray_k",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "python": {
+          "nativePath": "implementations/python/maximum_sum_subarray_k.py",
+          "publicEntryPoint": "algolens.sliding_window.maximum_sum_subarray_k",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/maximum_sum_subarray_k.js",
+          "publicEntryPoint": "maximumSumSubarrayK",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "java": {
+          "nativePath": "implementations/java/MaximumSumSubarrayK.java",
+          "publicEntryPoint": "org.algolens.slidingwindow.SlidingWindowAlgorithms#maximumSumSubarrayK",
+          "strategy": "build-time-adaptation",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "values",
+            "type": "integer sequence"
+          },
+          {
+            "name": "k",
+            "type": "integer"
+          }
+        ],
+        "outputContract": "Largest sum and earliest bounds",
+        "mutationBehavior": "Read-only input.",
+        "supportedInputDomain": "Signed integers",
+        "preconditions": "1 <= k <= n",
+        "errorBehavior": "C status or language exception for invalid input.",
+        "timeComplexity": "O(n) for a fixed alphabet.",
+        "spaceComplexity": "Bounded alphabet or constant working state, plus returned output.",
+        "stability": "Earliest equal-length optimum.",
+        "numericLimits": "32-bit inputs and index range; widened sums.",
+        "ownershipAndMemory": "Caller owns input. Free the C result items after success.",
+        "browserVsNativeLimits": "Visualization supports 50 numbers or 100 source characters and 50 pattern characters."
+      }
+    },
+    {
+      "id": "maximum-average-subarray",
+      "name": "Maximum Average Subarray",
+      "category": "sliding-window",
+      "publicApi": {
+        "c": "algolens_maximum_average_subarray",
+        "cpp": "algolens::sliding_window::maximum_average_subarray",
+        "python": "algolens.sliding_window.maximum_average_subarray",
+        "java": "org.algolens.slidingwindow.SlidingWindowAlgorithms#maximumAverageSubarray",
+        "javascript": "maximumAverageSubarray"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/maximum_average_subarray.c",
+          "publicEntryPoint": "algolens_maximum_average_subarray",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/maximum_average_subarray.cpp",
+          "publicEntryPoint": "algolens::sliding_window::maximum_average_subarray",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "python": {
+          "nativePath": "implementations/python/maximum_average_subarray.py",
+          "publicEntryPoint": "algolens.sliding_window.maximum_average_subarray",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/maximum_average_subarray.js",
+          "publicEntryPoint": "maximumAverageSubarray",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "java": {
+          "nativePath": "implementations/java/MaximumAverageSubarray.java",
+          "publicEntryPoint": "org.algolens.slidingwindow.SlidingWindowAlgorithms#maximumAverageSubarray",
+          "strategy": "build-time-adaptation",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "values",
+            "type": "integer sequence"
+          },
+          {
+            "name": "k",
+            "type": "integer"
+          }
+        ],
+        "outputContract": "Largest average and earliest bounds",
+        "mutationBehavior": "Read-only input.",
+        "supportedInputDomain": "Signed integers",
+        "preconditions": "1 <= k <= n",
+        "errorBehavior": "C status or language exception for invalid input.",
+        "timeComplexity": "O(n) for a fixed alphabet.",
+        "spaceComplexity": "Bounded alphabet or constant working state, plus returned output.",
+        "stability": "Earliest equal-length optimum.",
+        "numericLimits": "32-bit inputs and index range; widened sums.",
+        "ownershipAndMemory": "Caller owns input. Free the C result items after success.",
+        "browserVsNativeLimits": "Visualization supports 50 numbers or 100 source characters and 50 pattern characters."
+      }
+    },
+    {
+      "id": "first-negative-in-window",
+      "name": "First Negative Integer in Every Window",
+      "category": "sliding-window",
+      "publicApi": {
+        "c": "algolens_first_negative_in_window",
+        "cpp": "algolens::sliding_window::first_negative_in_window",
+        "python": "algolens.sliding_window.first_negative_in_window",
+        "java": "org.algolens.slidingwindow.SlidingWindowAlgorithms#firstNegativeInWindow",
+        "javascript": "firstNegativeInWindow"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/first_negative_in_window.c",
+          "publicEntryPoint": "algolens_first_negative_in_window",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/first_negative_in_window.cpp",
+          "publicEntryPoint": "algolens::sliding_window::first_negative_in_window",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "python": {
+          "nativePath": "implementations/python/first_negative_in_window.py",
+          "publicEntryPoint": "algolens.sliding_window.first_negative_in_window",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/first_negative_in_window.js",
+          "publicEntryPoint": "firstNegativeInWindow",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "java": {
+          "nativePath": "implementations/java/FirstNegativeInWindow.java",
+          "publicEntryPoint": "org.algolens.slidingwindow.SlidingWindowAlgorithms#firstNegativeInWindow",
+          "strategy": "build-time-adaptation",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "values",
+            "type": "integer sequence"
+          },
+          {
+            "name": "k",
+            "type": "integer"
+          }
+        ],
+        "outputContract": "First negative per window, with an absent marker",
+        "mutationBehavior": "Read-only input.",
+        "supportedInputDomain": "Signed integers",
+        "preconditions": "1 <= k <= n",
+        "errorBehavior": "C status or language exception for invalid input.",
+        "timeComplexity": "O(n) for a fixed alphabet.",
+        "spaceComplexity": "O(k) plus output",
+        "stability": "Earliest equal-length optimum.",
+        "numericLimits": "32-bit inputs and index range; widened sums.",
+        "ownershipAndMemory": "Caller owns input. Free the C result items after success.",
+        "browserVsNativeLimits": "Visualization supports 50 numbers or 100 source characters and 50 pattern characters."
+      }
+    },
+    {
+      "id": "count-distinct-in-window",
+      "name": "Count Distinct Elements in Every Window",
+      "category": "sliding-window",
+      "publicApi": {
+        "c": "algolens_count_distinct_in_window",
+        "cpp": "algolens::sliding_window::count_distinct_in_window",
+        "python": "algolens.sliding_window.count_distinct_in_window",
+        "java": "org.algolens.slidingwindow.SlidingWindowAlgorithms#countDistinctInWindow",
+        "javascript": "countDistinctInWindow"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/count_distinct_in_window.c",
+          "publicEntryPoint": "algolens_count_distinct_in_window",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/count_distinct_in_window.cpp",
+          "publicEntryPoint": "algolens::sliding_window::count_distinct_in_window",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "python": {
+          "nativePath": "implementations/python/count_distinct_in_window.py",
+          "publicEntryPoint": "algolens.sliding_window.count_distinct_in_window",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/count_distinct_in_window.js",
+          "publicEntryPoint": "countDistinctInWindow",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "java": {
+          "nativePath": "implementations/java/CountDistinctInWindow.java",
+          "publicEntryPoint": "org.algolens.slidingwindow.SlidingWindowAlgorithms#countDistinctInWindow",
+          "strategy": "build-time-adaptation",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "values",
+            "type": "integer sequence"
+          },
+          {
+            "name": "k",
+            "type": "integer"
+          }
+        ],
+        "outputContract": "Distinct count per window",
+        "mutationBehavior": "Read-only input.",
+        "supportedInputDomain": "Signed integers",
+        "preconditions": "1 <= k <= n",
+        "errorBehavior": "C status or language exception for invalid input.",
+        "timeComplexity": "Expected O(n) with hashing",
+        "spaceComplexity": "O(k) plus output",
+        "stability": "Earliest equal-length optimum.",
+        "numericLimits": "32-bit inputs and index range; widened sums.",
+        "ownershipAndMemory": "Caller owns input. Free the C result items after success.",
+        "browserVsNativeLimits": "Visualization supports 50 numbers or 100 source characters and 50 pattern characters."
+      }
+    },
+    {
+      "id": "sliding-window-maximum",
+      "name": "Sliding Window Maximum",
+      "category": "sliding-window",
+      "publicApi": {
+        "c": "algolens_sliding_window_maximum",
+        "cpp": "algolens::sliding_window::sliding_window_maximum",
+        "python": "algolens.sliding_window.sliding_window_maximum",
+        "java": "org.algolens.slidingwindow.SlidingWindowAlgorithms#slidingWindowMaximum",
+        "javascript": "slidingWindowMaximum"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/sliding_window_maximum.c",
+          "publicEntryPoint": "algolens_sliding_window_maximum",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/sliding_window_maximum.cpp",
+          "publicEntryPoint": "algolens::sliding_window::sliding_window_maximum",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "python": {
+          "nativePath": "implementations/python/sliding_window_maximum.py",
+          "publicEntryPoint": "algolens.sliding_window.sliding_window_maximum",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/sliding_window_maximum.js",
+          "publicEntryPoint": "slidingWindowMaximum",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "java": {
+          "nativePath": "implementations/java/SlidingWindowMaximum.java",
+          "publicEntryPoint": "org.algolens.slidingwindow.SlidingWindowAlgorithms#slidingWindowMaximum",
+          "strategy": "build-time-adaptation",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "values",
+            "type": "integer sequence"
+          },
+          {
+            "name": "k",
+            "type": "integer"
+          }
+        ],
+        "outputContract": "Maximum per window",
+        "mutationBehavior": "Read-only input.",
+        "supportedInputDomain": "Signed integers",
+        "preconditions": "1 <= k <= n",
+        "errorBehavior": "C status or language exception for invalid input.",
+        "timeComplexity": "O(n) for a fixed alphabet.",
+        "spaceComplexity": "O(k) plus output",
+        "stability": "Earliest equal-length optimum.",
+        "numericLimits": "32-bit inputs and index range; widened sums.",
+        "ownershipAndMemory": "Caller owns input. Free the C result items after success.",
+        "browserVsNativeLimits": "Visualization supports 50 numbers or 100 source characters and 50 pattern characters."
+      }
+    },
+    {
+      "id": "sliding-window-minimum",
+      "name": "Sliding Window Minimum",
+      "category": "sliding-window",
+      "publicApi": {
+        "c": "algolens_sliding_window_minimum",
+        "cpp": "algolens::sliding_window::sliding_window_minimum",
+        "python": "algolens.sliding_window.sliding_window_minimum",
+        "java": "org.algolens.slidingwindow.SlidingWindowAlgorithms#slidingWindowMinimum",
+        "javascript": "slidingWindowMinimum"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/sliding_window_minimum.c",
+          "publicEntryPoint": "algolens_sliding_window_minimum",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/sliding_window_minimum.cpp",
+          "publicEntryPoint": "algolens::sliding_window::sliding_window_minimum",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "python": {
+          "nativePath": "implementations/python/sliding_window_minimum.py",
+          "publicEntryPoint": "algolens.sliding_window.sliding_window_minimum",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/sliding_window_minimum.js",
+          "publicEntryPoint": "slidingWindowMinimum",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "java": {
+          "nativePath": "implementations/java/SlidingWindowMinimum.java",
+          "publicEntryPoint": "org.algolens.slidingwindow.SlidingWindowAlgorithms#slidingWindowMinimum",
+          "strategy": "build-time-adaptation",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "values",
+            "type": "integer sequence"
+          },
+          {
+            "name": "k",
+            "type": "integer"
+          }
+        ],
+        "outputContract": "Minimum per window",
+        "mutationBehavior": "Read-only input.",
+        "supportedInputDomain": "Signed integers",
+        "preconditions": "1 <= k <= n",
+        "errorBehavior": "C status or language exception for invalid input.",
+        "timeComplexity": "O(n) for a fixed alphabet.",
+        "spaceComplexity": "O(k) plus output",
+        "stability": "Earliest equal-length optimum.",
+        "numericLimits": "32-bit inputs and index range; widened sums.",
+        "ownershipAndMemory": "Caller owns input. Free the C result items after success.",
+        "browserVsNativeLimits": "Visualization supports 50 numbers or 100 source characters and 50 pattern characters."
+      }
+    },
+    {
+      "id": "minimum-size-subarray-sum",
+      "name": "Minimum Size Subarray Sum",
+      "category": "sliding-window",
+      "publicApi": {
+        "c": "algolens_minimum_size_subarray_sum",
+        "cpp": "algolens::sliding_window::minimum_size_subarray_sum",
+        "python": "algolens.sliding_window.minimum_size_subarray_sum",
+        "java": "org.algolens.slidingwindow.SlidingWindowAlgorithms#minimumSizeSubarraySum",
+        "javascript": "minimumSizeSubarraySum"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/minimum_size_subarray_sum.c",
+          "publicEntryPoint": "algolens_minimum_size_subarray_sum",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/minimum_size_subarray_sum.cpp",
+          "publicEntryPoint": "algolens::sliding_window::minimum_size_subarray_sum",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "python": {
+          "nativePath": "implementations/python/minimum_size_subarray_sum.py",
+          "publicEntryPoint": "algolens.sliding_window.minimum_size_subarray_sum",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/minimum_size_subarray_sum.js",
+          "publicEntryPoint": "minimumSizeSubarraySum",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "java": {
+          "nativePath": "implementations/java/MinimumSizeSubarraySum.java",
+          "publicEntryPoint": "org.algolens.slidingwindow.SlidingWindowAlgorithms#minimumSizeSubarraySum",
+          "strategy": "build-time-adaptation",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "values",
+            "type": "integer sequence"
+          },
+          {
+            "name": "target",
+            "type": "integer"
+          }
+        ],
+        "outputContract": "Shortest qualifying bounds",
+        "mutationBehavior": "Read-only input.",
+        "supportedInputDomain": "Positive integers",
+        "preconditions": "Positive target",
+        "errorBehavior": "C status or language exception for invalid input.",
+        "timeComplexity": "O(n) for a fixed alphabet.",
+        "spaceComplexity": "Bounded alphabet or constant working state, plus returned output.",
+        "stability": "Earliest equal-length optimum.",
+        "numericLimits": "32-bit inputs and index range; widened sums.",
+        "ownershipAndMemory": "Caller owns input. Free the C result items after success.",
+        "browserVsNativeLimits": "Visualization supports 50 numbers or 100 source characters and 50 pattern characters."
+      }
+    },
+    {
+      "id": "maximum-consecutive-ones-iii",
+      "name": "Maximum Consecutive Ones III",
+      "category": "sliding-window",
+      "publicApi": {
+        "c": "algolens_maximum_consecutive_ones_iii",
+        "cpp": "algolens::sliding_window::maximum_consecutive_ones_iii",
+        "python": "algolens.sliding_window.maximum_consecutive_ones_iii",
+        "java": "org.algolens.slidingwindow.SlidingWindowAlgorithms#maximumConsecutiveOnesIii",
+        "javascript": "maximumConsecutiveOnesIii"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/maximum_consecutive_ones_iii.c",
+          "publicEntryPoint": "algolens_maximum_consecutive_ones_iii",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/maximum_consecutive_ones_iii.cpp",
+          "publicEntryPoint": "algolens::sliding_window::maximum_consecutive_ones_iii",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "python": {
+          "nativePath": "implementations/python/maximum_consecutive_ones_iii.py",
+          "publicEntryPoint": "algolens.sliding_window.maximum_consecutive_ones_iii",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/maximum_consecutive_ones_iii.js",
+          "publicEntryPoint": "maximumConsecutiveOnesIii",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "java": {
+          "nativePath": "implementations/java/MaximumConsecutiveOnesIii.java",
+          "publicEntryPoint": "org.algolens.slidingwindow.SlidingWindowAlgorithms#maximumConsecutiveOnesIii",
+          "strategy": "build-time-adaptation",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "values",
+            "type": "integer sequence"
+          },
+          {
+            "name": "k",
+            "type": "integer"
+          }
+        ],
+        "outputContract": "Longest bounds within the zero budget",
+        "mutationBehavior": "Read-only input.",
+        "supportedInputDomain": "Binary integers",
+        "preconditions": "Nonnegative budget or distinct limit",
+        "errorBehavior": "C status or language exception for invalid input.",
+        "timeComplexity": "O(n) for a fixed alphabet.",
+        "spaceComplexity": "Bounded alphabet or constant working state, plus returned output.",
+        "stability": "Earliest equal-length optimum.",
+        "numericLimits": "32-bit inputs and index range; widened sums.",
+        "ownershipAndMemory": "Caller owns input. Free the C result items after success.",
+        "browserVsNativeLimits": "Visualization supports 50 numbers or 100 source characters and 50 pattern characters."
+      }
+    },
+    {
+      "id": "fruit-into-baskets",
+      "name": "Fruit Into Baskets",
+      "category": "sliding-window",
+      "publicApi": {
+        "c": "algolens_fruit_into_baskets",
+        "cpp": "algolens::sliding_window::fruit_into_baskets",
+        "python": "algolens.sliding_window.fruit_into_baskets",
+        "java": "org.algolens.slidingwindow.SlidingWindowAlgorithms#fruitIntoBaskets",
+        "javascript": "fruitIntoBaskets"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/fruit_into_baskets.c",
+          "publicEntryPoint": "algolens_fruit_into_baskets",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/fruit_into_baskets.cpp",
+          "publicEntryPoint": "algolens::sliding_window::fruit_into_baskets",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "python": {
+          "nativePath": "implementations/python/fruit_into_baskets.py",
+          "publicEntryPoint": "algolens.sliding_window.fruit_into_baskets",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/fruit_into_baskets.js",
+          "publicEntryPoint": "fruitIntoBaskets",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "java": {
+          "nativePath": "implementations/java/FruitIntoBaskets.java",
+          "publicEntryPoint": "org.algolens.slidingwindow.SlidingWindowAlgorithms#fruitIntoBaskets",
+          "strategy": "build-time-adaptation",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "values",
+            "type": "integer sequence"
+          }
+        ],
+        "outputContract": "Longest bounds with at most two values",
+        "mutationBehavior": "Read-only input.",
+        "supportedInputDomain": "Signed integers",
+        "preconditions": "Inputs satisfy the documented domain.",
+        "errorBehavior": "C status or language exception for invalid input.",
+        "timeComplexity": "Expected O(n) with hashing",
+        "spaceComplexity": "Bounded alphabet or constant working state, plus returned output.",
+        "stability": "Earliest equal-length optimum.",
+        "numericLimits": "32-bit inputs and index range; widened sums.",
+        "ownershipAndMemory": "Caller owns input. Free the C result items after success.",
+        "browserVsNativeLimits": "Visualization supports 50 numbers or 100 source characters and 50 pattern characters."
+      }
+    },
+    {
+      "id": "longest-substring-without-repeating",
+      "name": "Longest Substring Without Repeating Characters",
+      "category": "sliding-window",
+      "publicApi": {
+        "c": "algolens_longest_substring_without_repeating",
+        "cpp": "algolens::sliding_window::longest_substring_without_repeating",
+        "python": "algolens.sliding_window.longest_substring_without_repeating",
+        "java": "org.algolens.slidingwindow.SlidingWindowAlgorithms#longestSubstringWithoutRepeating",
+        "javascript": "longestSubstringWithoutRepeating"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/longest_substring_without_repeating.c",
+          "publicEntryPoint": "algolens_longest_substring_without_repeating",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/longest_substring_without_repeating.cpp",
+          "publicEntryPoint": "algolens::sliding_window::longest_substring_without_repeating",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "python": {
+          "nativePath": "implementations/python/longest_substring_without_repeating.py",
+          "publicEntryPoint": "algolens.sliding_window.longest_substring_without_repeating",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/longest_substring_without_repeating.js",
+          "publicEntryPoint": "longestSubstringWithoutRepeating",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "java": {
+          "nativePath": "implementations/java/LongestSubstringWithoutRepeating.java",
+          "publicEntryPoint": "org.algolens.slidingwindow.SlidingWindowAlgorithms#longestSubstringWithoutRepeating",
+          "strategy": "build-time-adaptation",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "source",
+            "type": "ASCII string"
+          }
+        ],
+        "outputContract": "Longest unique substring",
+        "mutationBehavior": "Read-only input.",
+        "supportedInputDomain": "Printable ASCII",
+        "preconditions": "Inputs satisfy the documented domain.",
+        "errorBehavior": "C status or language exception for invalid input.",
+        "timeComplexity": "O(n) for a fixed alphabet.",
+        "spaceComplexity": "Bounded alphabet or constant working state, plus returned output.",
+        "stability": "Earliest equal-length optimum.",
+        "numericLimits": "32-bit inputs and index range; widened sums.",
+        "ownershipAndMemory": "Caller owns input. Free the C result items after success.",
+        "browserVsNativeLimits": "Visualization supports 50 numbers or 100 source characters and 50 pattern characters."
+      }
+    },
+    {
+      "id": "longest-substring-k-distinct",
+      "name": "Longest Substring with K Distinct Characters",
+      "category": "sliding-window",
+      "publicApi": {
+        "c": "algolens_longest_substring_k_distinct",
+        "cpp": "algolens::sliding_window::longest_substring_k_distinct",
+        "python": "algolens.sliding_window.longest_substring_k_distinct",
+        "java": "org.algolens.slidingwindow.SlidingWindowAlgorithms#longestSubstringKDistinct",
+        "javascript": "longestSubstringKDistinct"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/longest_substring_k_distinct.c",
+          "publicEntryPoint": "algolens_longest_substring_k_distinct",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/longest_substring_k_distinct.cpp",
+          "publicEntryPoint": "algolens::sliding_window::longest_substring_k_distinct",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "python": {
+          "nativePath": "implementations/python/longest_substring_k_distinct.py",
+          "publicEntryPoint": "algolens.sliding_window.longest_substring_k_distinct",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/longest_substring_k_distinct.js",
+          "publicEntryPoint": "longestSubstringKDistinct",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "java": {
+          "nativePath": "implementations/java/LongestSubstringKDistinct.java",
+          "publicEntryPoint": "org.algolens.slidingwindow.SlidingWindowAlgorithms#longestSubstringKDistinct",
+          "strategy": "build-time-adaptation",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "source",
+            "type": "ASCII string"
+          },
+          {
+            "name": "k",
+            "type": "integer"
+          }
+        ],
+        "outputContract": "Longest substring with exactly k characters",
+        "mutationBehavior": "Read-only input.",
+        "supportedInputDomain": "Printable ASCII",
+        "preconditions": "Nonnegative budget or distinct limit",
+        "errorBehavior": "C status or language exception for invalid input.",
+        "timeComplexity": "O(n) for a fixed alphabet.",
+        "spaceComplexity": "Bounded alphabet or constant working state, plus returned output.",
+        "stability": "Earliest equal-length optimum.",
+        "numericLimits": "32-bit inputs and index range; widened sums.",
+        "ownershipAndMemory": "Caller owns input. Free the C result items after success.",
+        "browserVsNativeLimits": "Visualization supports 50 numbers or 100 source characters and 50 pattern characters."
+      }
+    },
+    {
+      "id": "minimum-window-substring",
+      "name": "Minimum Window Substring",
+      "category": "sliding-window",
+      "publicApi": {
+        "c": "algolens_minimum_window_substring",
+        "cpp": "algolens::sliding_window::minimum_window_substring",
+        "python": "algolens.sliding_window.minimum_window_substring",
+        "java": "org.algolens.slidingwindow.SlidingWindowAlgorithms#minimumWindowSubstring",
+        "javascript": "minimumWindowSubstring"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/minimum_window_substring.c",
+          "publicEntryPoint": "algolens_minimum_window_substring",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/minimum_window_substring.cpp",
+          "publicEntryPoint": "algolens::sliding_window::minimum_window_substring",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "python": {
+          "nativePath": "implementations/python/minimum_window_substring.py",
+          "publicEntryPoint": "algolens.sliding_window.minimum_window_substring",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/minimum_window_substring.js",
+          "publicEntryPoint": "minimumWindowSubstring",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "java": {
+          "nativePath": "implementations/java/MinimumWindowSubstring.java",
+          "publicEntryPoint": "org.algolens.slidingwindow.SlidingWindowAlgorithms#minimumWindowSubstring",
+          "strategy": "build-time-adaptation",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "source",
+            "type": "ASCII string"
+          },
+          {
+            "name": "pattern",
+            "type": "ASCII string"
+          }
+        ],
+        "outputContract": "Shortest substring covering all target copies",
+        "mutationBehavior": "Read-only input.",
+        "supportedInputDomain": "Printable ASCII",
+        "preconditions": "Inputs satisfy the documented domain.",
+        "errorBehavior": "C status or language exception for invalid input.",
+        "timeComplexity": "O(n + pattern length)",
+        "spaceComplexity": "Bounded alphabet or constant working state, plus returned output.",
+        "stability": "Earliest equal-length optimum.",
+        "numericLimits": "32-bit inputs and index range; widened sums.",
+        "ownershipAndMemory": "Caller owns input. Free the C result items after success.",
+        "browserVsNativeLimits": "Visualization supports 50 numbers or 100 source characters and 50 pattern characters."
+      }
+    },
+    {
+      "id": "longest-repeating-character-replacement",
+      "name": "Longest Repeating Character Replacement",
+      "category": "sliding-window",
+      "publicApi": {
+        "c": "algolens_longest_repeating_character_replacement",
+        "cpp": "algolens::sliding_window::longest_repeating_character_replacement",
+        "python": "algolens.sliding_window.longest_repeating_character_replacement",
+        "java": "org.algolens.slidingwindow.SlidingWindowAlgorithms#longestRepeatingCharacterReplacement",
+        "javascript": "longestRepeatingCharacterReplacement"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/longest_repeating_character_replacement.c",
+          "publicEntryPoint": "algolens_longest_repeating_character_replacement",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/longest_repeating_character_replacement.cpp",
+          "publicEntryPoint": "algolens::sliding_window::longest_repeating_character_replacement",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "python": {
+          "nativePath": "implementations/python/longest_repeating_character_replacement.py",
+          "publicEntryPoint": "algolens.sliding_window.longest_repeating_character_replacement",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/longest_repeating_character_replacement.js",
+          "publicEntryPoint": "longestRepeatingCharacterReplacement",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "java": {
+          "nativePath": "implementations/java/LongestRepeatingCharacterReplacement.java",
+          "publicEntryPoint": "org.algolens.slidingwindow.SlidingWindowAlgorithms#longestRepeatingCharacterReplacement",
+          "strategy": "build-time-adaptation",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "source",
+            "type": "ASCII string"
+          },
+          {
+            "name": "k",
+            "type": "integer"
+          }
+        ],
+        "outputContract": "Longest achievable replacement window",
+        "mutationBehavior": "Read-only input.",
+        "supportedInputDomain": "Printable ASCII",
+        "preconditions": "Nonnegative budget or distinct limit",
+        "errorBehavior": "C status or language exception for invalid input.",
+        "timeComplexity": "O(n) for a fixed alphabet.",
+        "spaceComplexity": "Bounded alphabet or constant working state, plus returned output.",
+        "stability": "Earliest equal-length optimum.",
+        "numericLimits": "32-bit inputs and index range; widened sums.",
+        "ownershipAndMemory": "Caller owns input. Free the C result items after success.",
+        "browserVsNativeLimits": "Visualization supports 50 numbers or 100 source characters and 50 pattern characters."
+      }
+    },
+    {
+      "id": "permutation-in-string",
+      "name": "Permutation in String",
+      "category": "sliding-window",
+      "publicApi": {
+        "c": "algolens_permutation_in_string",
+        "cpp": "algolens::sliding_window::permutation_in_string",
+        "python": "algolens.sliding_window.permutation_in_string",
+        "java": "org.algolens.slidingwindow.SlidingWindowAlgorithms#permutationInString",
+        "javascript": "permutationInString"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/permutation_in_string.c",
+          "publicEntryPoint": "algolens_permutation_in_string",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/permutation_in_string.cpp",
+          "publicEntryPoint": "algolens::sliding_window::permutation_in_string",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "python": {
+          "nativePath": "implementations/python/permutation_in_string.py",
+          "publicEntryPoint": "algolens.sliding_window.permutation_in_string",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/permutation_in_string.js",
+          "publicEntryPoint": "permutationInString",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "java": {
+          "nativePath": "implementations/java/PermutationInString.java",
+          "publicEntryPoint": "org.algolens.slidingwindow.SlidingWindowAlgorithms#permutationInString",
+          "strategy": "build-time-adaptation",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "source",
+            "type": "ASCII string"
+          },
+          {
+            "name": "pattern",
+            "type": "ASCII string"
+          }
+        ],
+        "outputContract": "Whether a match exists and its earliest location",
+        "mutationBehavior": "Read-only input.",
+        "supportedInputDomain": "Printable ASCII",
+        "preconditions": "Inputs satisfy the documented domain.",
+        "errorBehavior": "C status or language exception for invalid input.",
+        "timeComplexity": "O(n + pattern length)",
+        "spaceComplexity": "Bounded alphabet or constant working state, plus returned output.",
+        "stability": "Earliest equal-length optimum.",
+        "numericLimits": "32-bit inputs and index range; widened sums.",
+        "ownershipAndMemory": "Caller owns input. Free the C result items after success.",
+        "browserVsNativeLimits": "Visualization supports 50 numbers or 100 source characters and 50 pattern characters."
+      }
+    },
+    {
+      "id": "find-all-anagrams",
+      "name": "Find All Anagrams in a String",
+      "category": "sliding-window",
+      "publicApi": {
+        "c": "algolens_find_all_anagrams",
+        "cpp": "algolens::sliding_window::find_all_anagrams",
+        "python": "algolens.sliding_window.find_all_anagrams",
+        "java": "org.algolens.slidingwindow.SlidingWindowAlgorithms#findAllAnagrams",
+        "javascript": "findAllAnagrams"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/find_all_anagrams.c",
+          "publicEntryPoint": "algolens_find_all_anagrams",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/find_all_anagrams.cpp",
+          "publicEntryPoint": "algolens::sliding_window::find_all_anagrams",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "python": {
+          "nativePath": "implementations/python/find_all_anagrams.py",
+          "publicEntryPoint": "algolens.sliding_window.find_all_anagrams",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/find_all_anagrams.js",
+          "publicEntryPoint": "findAllAnagrams",
+          "strategy": "direct-reuse",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        },
+        "java": {
+          "nativePath": "implementations/java/FindAllAnagrams.java",
+          "publicEntryPoint": "org.algolens.slidingwindow.SlidingWindowAlgorithms#findAllAnagrams",
+          "strategy": "build-time-adaptation",
+          "justification": "The public library uses the corresponding educational implementation directly."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "source",
+            "type": "ASCII string"
+          },
+          {
+            "name": "pattern",
+            "type": "ASCII string"
+          }
+        ],
+        "outputContract": "Ascending starts of all matches",
+        "mutationBehavior": "Read-only input.",
+        "supportedInputDomain": "Printable ASCII",
+        "preconditions": "Inputs satisfy the documented domain.",
+        "errorBehavior": "C status or language exception for invalid input.",
+        "timeComplexity": "O(n + pattern length)",
+        "spaceComplexity": "Bounded alphabet or constant working state, plus returned output.",
+        "stability": "Earliest equal-length optimum.",
+        "numericLimits": "32-bit inputs and index range; widened sums.",
+        "ownershipAndMemory": "Caller owns input. Free the C result items after success.",
+        "browserVsNativeLimits": "Visualization supports 50 numbers or 100 source characters and 50 pattern characters."
       }
     }
   ]

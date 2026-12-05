@@ -10,6 +10,7 @@
  */
 export const OperationType = {
   INIT: 'init',
+  WINDOW_UPDATE: 'window-update',
   READ: 'read',
   WRITE: 'write',
   COMPARE: 'compare',
@@ -116,6 +117,10 @@ export const SortingCategoryTag = {
  * @type {Record<string, { label: string, group: string, symbol: string, description: string }>}
  */
 export const OPERATION_SEMANTICS = {
+  [OperationType.WINDOW_UPDATE]: {
+    label: 'Update window', group: 'window', symbol: 'W',
+    description: 'A boundary, candidate, frequency, rolling sum or result changed.',
+  },
   [OperationType.INIT]: {
     label: 'Initialize',
     group: 'lifecycle',

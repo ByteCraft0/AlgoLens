@@ -2,9 +2,9 @@
  * @file sourceRegistry.js
  * Unified Native Multilingual Source Registry for AlgoLens (Phase 02.2.1).
  *
- * Maps all 59 implemented algorithms across 5 languages (C99, C++17, JavaScript,
- * Python 3, Java 17) = 295 native source files under `implementations/`, without
- * eagerly bundling all 295 files into the main JavaScript bundle.
+ * Maps all 74 implemented algorithms across 5 languages (C99, C++17, JavaScript,
+ * Python 3, Java 17) = 370 native source files under `implementations/`, without
+ * eagerly bundling all 370 files into the main JavaScript bundle.
  */
 
 export const SOURCE_LANGUAGES = Object.freeze({
@@ -53,7 +53,7 @@ export const SOURCE_LANGUAGES = Object.freeze({
 export const SUPPORTED_SOURCE_LANGUAGE_IDS = Object.freeze(['c', 'cpp', 'javascript', 'python', 'java']);
 
 /**
- * Authoritative 59-algorithm specification: [id, category, snakeName, javaClassName]
+ * Authoritative 74-algorithm specification: [id, category, snakeName, javaClassName]
  */
 const ALGORITHM_SPECS = [
   // Sorting (25)
@@ -120,6 +120,21 @@ const ALGORITHM_SPECS = [
   ['four-sum', 'two-pointers', 'four_sum', 'FourSum'],
   ['dutch-national-flag', 'two-pointers', 'dutch_national_flag', 'DutchNationalFlag'],
   ['partition-array', 'two-pointers', 'partition_array', 'PartitionArray'],
+  ['maximum-sum-subarray-k', 'sliding-window', 'maximum_sum_subarray_k', 'MaximumSumSubarrayK'],
+  ['maximum-average-subarray', 'sliding-window', 'maximum_average_subarray', 'MaximumAverageSubarray'],
+  ['first-negative-in-window', 'sliding-window', 'first_negative_in_window', 'FirstNegativeInWindow'],
+  ['count-distinct-in-window', 'sliding-window', 'count_distinct_in_window', 'CountDistinctInWindow'],
+  ['sliding-window-maximum', 'sliding-window', 'sliding_window_maximum', 'SlidingWindowMaximum'],
+  ['sliding-window-minimum', 'sliding-window', 'sliding_window_minimum', 'SlidingWindowMinimum'],
+  ['minimum-size-subarray-sum', 'sliding-window', 'minimum_size_subarray_sum', 'MinimumSizeSubarraySum'],
+  ['maximum-consecutive-ones-iii', 'sliding-window', 'maximum_consecutive_ones_iii', 'MaximumConsecutiveOnesIii'],
+  ['fruit-into-baskets', 'sliding-window', 'fruit_into_baskets', 'FruitIntoBaskets'],
+  ['longest-substring-without-repeating', 'sliding-window', 'longest_substring_without_repeating', 'LongestSubstringWithoutRepeating'],
+  ['longest-substring-k-distinct', 'sliding-window', 'longest_substring_k_distinct', 'LongestSubstringKDistinct'],
+  ['minimum-window-substring', 'sliding-window', 'minimum_window_substring', 'MinimumWindowSubstring'],
+  ['longest-repeating-character-replacement', 'sliding-window', 'longest_repeating_character_replacement', 'LongestRepeatingCharacterReplacement'],
+  ['permutation-in-string', 'sliding-window', 'permutation_in_string', 'PermutationInString'],
+  ['find-all-anagrams', 'sliding-window', 'find_all_anagrams', 'FindAllAnagrams'],
 ];
 
 function buildFilename(language, snakeName, javaClassName) {
@@ -214,7 +229,7 @@ export function getAlgorithmSourceEntries(algorithmId) {
 }
 
 /**
- * Returns every registered entry (295 total across 59 algorithms x 5 languages).
+ * Returns every registered entry (370 total across 74 algorithms x 5 languages).
  */
 export function getAllSourceEntries() {
   return SOURCE_REGISTRY;
@@ -260,7 +275,7 @@ export async function loadNativeSource(algorithmId, language, options = {}) {
  * Returns counts per category and language for auditing.
  */
 export function getSourceRegistrySummary() {
-  const byCategory = { sorting: 0, searching: 0, 'two-pointers': 0 };
+  const byCategory = { sorting: 0, searching: 0, 'two-pointers': 0, 'sliding-window': 0 };
   const byLanguage = { c: 0, cpp: 0, javascript: 0, python: 0, java: 0 };
 
   for (const [, category] of ALGORITHM_SPECS) {

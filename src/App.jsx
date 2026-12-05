@@ -53,6 +53,8 @@ const TwoPointerComparisonPage = lazy(() =>
   }))
 );
 
+const SlidingWindowPage = lazy(() => import('./pages/SlidingWindowPage.jsx'));
+
 export function App() {
   return (
     <ThemeProvider>
@@ -63,6 +65,7 @@ export function App() {
               {/* Workspace Root & Overview */}
               <Route path="/" element={<OverviewPage />} />
               <Route path="/roadmap" element={<RoadmapPage />} />
+              <Route path="/workspace/sliding-window/:algorithmId?" element={<Suspense fallback={<p>Loading sliding windows…</p>}><SlidingWindowPage /></Suspense>} />
 
               {/* Fundamentals */}
               <Route
