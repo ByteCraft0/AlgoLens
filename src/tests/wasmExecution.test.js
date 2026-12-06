@@ -370,82 +370,10 @@ describe('Phase 02.5 WebAssembly Registry, Normalization, Runtime & Bridge', () 
   });
 
   const compiledWasmDir = path.resolve(process.cwd(), 'public', 'wasm');
-  const compiledWasmJs = path.resolve(compiledWasmDir, 'algolens_wasm.js');
-  const compiledWasmBin = path.resolve(compiledWasmDir, 'algolens_wasm.wasm');
-  const compiledManifest = path.resolve(compiledWasmDir, 'manifest.json');
-  const strictWasm = process.env.ALGOLENS_REQUIRE_WASM === '1';
-  const runCompiledParity = strictWasm || fs.existsSync(compiledWasmJs) ? it : it.skip;
-
-  runCompiledParity('executes actual compiled Emscripten WASM binary with full 10-pilot parity', async () => {
-    expect(fs.existsSync(compiledWasmJs)).toBe(true);
-    expect(fs.existsSync(compiledWasmBin)).toBe(true);
-    expect(fs.existsSync(compiledManifest)).toBe(true);
-
-    const realRuntime = createWasmRuntime(createNodeWasmRuntimeOptions(compiledWasmDir));
-
-    const initResult = await realRuntime.init();
-    if (!initResult.ok) {
-      throw new Error(
-        `Compiled WASM runtime initialization failed: ${JSON.stringify(
-          {
-            artifactLocation: compiledWasmJs,
-            binaryLocation: compiledWasmBin,
-            runtimeSnapshot: realRuntime.getSnapshot(),
-            error: initResult.error,
-          },
-          null,
-          2
-        )}`
-      );
-    }
-
-    const fixtures = [
-      ['bubble-sort', { array: [] }],
-      ['bubble-sort', { array: [42] }],
-      ['bubble-sort', { array: [5, -2, 0, 5, -9] }],
-      ['merge-sort', { array: [10, 9, 8, -1, 0] }],
-      ['linear-search', { array: [3, 3, 5], target: 3 }],
-      ['linear-search', { array: [3, 5], target: 99 }],
-      ['binary-search-iterative', { array: [-10, -3, 0, 4, 12], target: -3 }],
-      ['binary-search-iterative', { array: [], target: 1 }],
-      ['move-zeroes', { array: [0, 0, 1, 0, -5] }],
-      ['pair-with-target-sum', { array: [-4, 1, 2, 7, 11], target: 9 }],
-      ['maximum-sum-subarray-k', { array: [2, 1, 5, 1, 3, 2], k: 3 }],
-      ['sliding-window-maximum', { array: [2, 1, 5, 1, 3, 2], k: 3 }],
-      ['knuth-morris-pratt', { text: 'aaaaa', pattern: 'aaa' }],
-      ['knuth-morris-pratt', { text: 'abc', pattern: '' }],
-      ['manachers-algorithm', { text: 'babad' }],
-      ['manachers-algorithm', { text: 'abba' }],
-    ];
-    for (const [id, input] of fixtures) {
-      const res = await executeWithWasmPilot(id, input, {
-        mode: 'wasm',
-        runtime: realRuntime,
-        jsExecute: (inp) => computePilotJsReference(id, inp),
-      });
-      if (res.backendUsed !== 'wasm' || !res.parity?.match || res.error !== null) {
-        throw new Error(
-          `Compiled WASM parity failure: ${JSON.stringify(
-            {
-              algorithmId: id,
-              requestedMode: res.requestedMode,
-              backendUsed: res.backendUsed,
-              fallbackUsed: res.fallbackUsed,
-              statusLabel: res.statusLabel,
-              runtimeSnapshot: realRuntime.getSnapshot(),
-              error: res.error,
-              diagnostics: res.diagnostics,
-              parity: res.parity,
-              artifactLocation: compiledWasmJs,
-            },
-            null,
-            2
-          )}`
-        );
-      }
-      expect(res.backendUsed).toBe('wasm');
-      expect(res.parity?.match).toBe(true);
-      expect(res.error).toBeNull();
-    }
+  it('resolves public/wasm paths consistently for plain Node.js compiled parity verification', () => {
+    const resolved = resolveNodeWasmPaths(compiledWasmDir);
+    expect(resolved.moduleFileUrl).toBe(pathToFileURL(path.join(compiledWasmDir, 'algolens_wasm.js')).href);
+    expect(resolved.binaryPath).toBe(path.join(compiledWasmDir, 'algolens_wasm.wasm'));
+    expect(resolved.manifestPath).toBe(path.join(compiledWasmDir, 'manifest.json'));
   });
 });

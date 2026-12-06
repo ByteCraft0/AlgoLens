@@ -5,6 +5,8 @@
  * initialization, error recovery, and explicit availability reporting.
  */
 
+const EXPECTED_ABI_VERSION = 0x010500;
+
 const REQUIRED_EXPORTS = [
   '_algolens_wasm_api_version',
   '_algolens_wasm_alloc',
@@ -64,6 +66,7 @@ export function createWasmRuntime(options = {}) {
   let instance = null;
   let manifest = null;
   let lastError = null;
+  let lastErrorDetails = null;
   let coldInitMs = null;
   let resolvedUrls = getWasmAssetUrls(options.baseUrl);
   let inflightPromise = null;
@@ -74,6 +77,7 @@ export function createWasmRuntime(options = {}) {
       available: state === 'ready' && instance !== null,
       manifest,
       error: lastError,
+      errorDetails: lastErrorDetails,
       coldInitMs,
       urls: resolvedUrls,
     };
@@ -84,6 +88,7 @@ export function createWasmRuntime(options = {}) {
     instance = null;
     manifest = null;
     lastError = null;
+    lastErrorDetails = null;
     coldInitMs = null;
     resolvedUrls = getWasmAssetUrls(options.baseUrl);
     inflightPromise = null;
@@ -106,13 +111,14 @@ export function createWasmRuntime(options = {}) {
     inflightPromise = (async () => {
       state = 'loading';
       lastError = null;
+      lastErrorDetails = null;
       const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
 
       try {
         if (!hasWebAssembly()) {
           state = 'unavailable';
           lastError = 'WebAssembly is not supported in this environment.';
-          return { ok: false, instance: null, manifest: null, coldInitMs: null, error: lastError };
+          return { ok: false, instance: null, manifest: null, coldInitMs: null, error: lastError, errorDetails: null, state, urls: resolvedUrls };
         }
 
         const urls = getWasmAssetUrls(options.baseUrl);
@@ -124,13 +130,13 @@ export function createWasmRuntime(options = {}) {
           if (!resp || !resp.ok) {
             state = 'unavailable';
             lastError = `WASM artifact manifest unavailable (HTTP ${resp ? resp.status : 'network error'}) at ${urls.manifestUrl}.`;
-            return { ok: false, instance: null, manifest: null, coldInitMs: null, error: lastError, state, urls };
+            return { ok: false, instance: null, manifest: null, coldInitMs: null, error: lastError, errorDetails: null, state, urls };
           }
           const contentType = resp.headers?.get?.('content-type') || '';
           if (contentType && !contentType.includes('json') && !contentType.includes('text/plain')) {
             state = 'unavailable';
             lastError = `WASM artifact manifest returned unexpected content type (${contentType}).`;
-            return { ok: false, instance: null, manifest: null, coldInitMs: null, error: lastError, state, urls };
+            return { ok: false, instance: null, manifest: null, coldInitMs: null, error: lastError, errorDetails: null, state, urls };
           }
           manifest = await resp.json();
         }
@@ -143,6 +149,12 @@ export function createWasmRuntime(options = {}) {
         if (missingExports.length > 0) {
           throw new Error(`WASM module missing required exports: ${missingExports.join(', ')}.`);
         }
+        const abiVersion = mod._algolens_wasm_api_version();
+        if (abiVersion !== EXPECTED_ABI_VERSION) {
+          throw new Error(
+            `WASM ABI version mismatch: expected 0x${EXPECTED_ABI_VERSION.toString(16)}, got 0x${Number(abiVersion).toString(16)}.`
+          );
+        }
         if (!mod.HEAP32 || !mod.HEAPU8) {
           throw new Error('WASM module missing HEAP32/HEAPU8 runtime memory views.');
         }
@@ -151,12 +163,26 @@ export function createWasmRuntime(options = {}) {
         const t1 = typeof performance !== 'undefined' ? performance.now() : Date.now();
         coldInitMs = Number((t1 - t0).toFixed(3));
         state = 'ready';
-        return { ok: true, instance, manifest, coldInitMs, error: null, state, urls };
+        return { ok: true, instance, manifest, coldInitMs, error: null, errorDetails: null, state, urls };
       } catch (err) {
         instance = null;
         state = 'error';
         lastError = err?.message || 'Failed to initialize WebAssembly runtime.';
-        return { ok: false, instance: null, manifest, coldInitMs: null, error: lastError, state, urls: resolvedUrls };
+        lastErrorDetails = {
+          code: err?.code ?? null,
+          stack: err?.stack ?? null,
+          cause: err?.cause ? String(err.cause) : null,
+        };
+        return {
+          ok: false,
+          instance: null,
+          manifest,
+          coldInitMs: null,
+          error: lastError,
+          errorDetails: lastErrorDetails,
+          state,
+          urls: resolvedUrls,
+        };
       } finally {
         inflightPromise = null;
       }
