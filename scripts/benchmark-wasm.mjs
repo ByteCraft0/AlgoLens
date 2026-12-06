@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 import { performance } from 'node:perf_hooks';
-import { pathToFileURL } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createWasmRuntime } from '../src/algorithms/wasm/runtime.js';
+import { createNodeWasmRuntimeOptions } from './wasmNodeLoader.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -16,7 +17,8 @@ function median(values) {
 }
 
 async function runBenchmark() {
-  const wasmJsPath = path.join(ROOT, 'public', 'wasm', 'algolens_wasm.js');
+  const wasmDir = path.join(ROOT, 'public', 'wasm');
+  const wasmJsPath = path.join(wasmDir, 'algolens_wasm.js');
   if (!fs.existsSync(wasmJsPath)) {
     const msg = '[benchmark-wasm] Compiled WASM artifact (public/wasm/algolens_wasm.js) is unavailable on this host.';
     if (process.env.ALGOLENS_REQUIRE_WASM === '1') {
@@ -27,18 +29,14 @@ async function runBenchmark() {
     process.exit(0);
   }
 
-  const wasmBinPath = path.join(ROOT, 'public', 'wasm', 'algolens_wasm.wasm');
-  const tInit0 = performance.now();
-  const modFactory = (await import(pathToFileURL(wasmJsPath).href)).default;
-  const wasmBinary = fs.existsSync(wasmBinPath) ? new Uint8Array(fs.readFileSync(wasmBinPath)) : undefined;
-  const wasm = await modFactory({
-    ...(wasmBinary ? { wasmBinary } : {}),
-    locateFile(file) {
-      if (file.endsWith('.wasm')) return wasmBinPath;
-      return file;
-    },
-  });
-  const coldInitMs = performance.now() - tInit0;
+  const runtime = createWasmRuntime(createNodeWasmRuntimeOptions(wasmDir));
+  const initRes = await runtime.init();
+  if (!initRes.ok || !initRes.instance) {
+    console.error(`[benchmark-wasm] Failed to initialize WASM runtime: ${initRes.error}`);
+    process.exit(1);
+  }
+  const wasm = initRes.instance;
+  const coldInitMs = initRes.coldInitMs ?? 0;
 
   const n = 2000;
   const sample = Array.from({ length: n }, (_, i) => ((i * 7919) % 10000) - 5000);

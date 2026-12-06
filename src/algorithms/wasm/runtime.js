@@ -50,7 +50,13 @@ async function defaultModuleLoader({ moduleUrl, binaryUrl, wasmBinary }) {
 }
 
 export function createWasmRuntime(options = {}) {
-  const fetchImpl = options.fetchImpl ?? (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
+  const fetchImpl =
+    options.fetchImpl === undefined
+      ? typeof fetch === 'function'
+        ? fetch.bind(globalThis)
+        : null
+      : options.fetchImpl;
+  const manifestLoader = typeof options.manifestLoader === 'function' ? options.manifestLoader : null;
   const moduleLoader = options.moduleLoader ?? defaultModuleLoader;
   const hasWebAssembly = options.hasWebAssembly ?? (() => typeof WebAssembly === 'object' && typeof WebAssembly.instantiate === 'function');
 
@@ -111,7 +117,9 @@ export function createWasmRuntime(options = {}) {
 
         const urls = getWasmAssetUrls(options.baseUrl);
         resolvedUrls = urls;
-        if (fetchImpl) {
+        if (manifestLoader) {
+          manifest = await manifestLoader(urls);
+        } else if (fetchImpl) {
           const resp = await fetchImpl(urls.manifestUrl);
           if (!resp || !resp.ok) {
             state = 'unavailable';

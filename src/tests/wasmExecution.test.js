@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { createNodeWasmRuntimeOptions, resolveNodeWasmPaths } from '../../scripts/wasmNodeLoader.mjs';
 import {
   INT32_MAX,
   INT32_MIN,
@@ -318,9 +319,60 @@ describe('Phase 02.5 WebAssembly Registry, Normalization, Runtime & Bridge', () 
     expect(compareNativeAndJsResult('unknown', {}, {}).match).toBe(false);
   });
 
-  const compiledWasmJs = path.resolve(process.cwd(), 'public', 'wasm', 'algolens_wasm.js');
-  const compiledWasmBin = path.resolve(process.cwd(), 'public', 'wasm', 'algolens_wasm.wasm');
-  const compiledManifest = path.resolve(process.cwd(), 'public', 'wasm', 'manifest.json');
+  it('supports Node.js filesystem manifest/module/binary loading without calling browser fetch, and preserves browser-relative URLs', async () => {
+    expect(getWasmAssetUrls('./')).toEqual({
+      manifestUrl: './wasm/manifest.json',
+      moduleUrl: './wasm/algolens_wasm.js',
+      binaryUrl: './wasm/algolens_wasm.wasm',
+    });
+
+    const cacheRoot = path.join(process.cwd(), 'node_modules', '.cache');
+    fs.mkdirSync(cacheRoot, { recursive: true });
+    const tmpDir = fs.mkdtempSync(path.join(cacheRoot, 'algolens-node-wasm-'));
+    try {
+      const missingRuntime = createWasmRuntime(createNodeWasmRuntimeOptions(tmpDir));
+      const missingRes = await missingRuntime.init();
+      expect(missingRes.ok).toBe(false);
+      expect(missingRuntime.getSnapshot().state).toBe('error');
+
+      const paths = resolveNodeWasmPaths(tmpDir);
+      expect(paths.moduleFileUrl).toBe(pathToFileURL(path.join(tmpDir, 'algolens_wasm.js')).href);
+
+      const wasmBytes = new Uint8Array([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00]);
+      fs.writeFileSync(paths.manifestPath, JSON.stringify({ version: '1.5.0', source: 'node-fs' }));
+      fs.writeFileSync(paths.binaryPath, wasmBytes);
+      let receivedWasmBinary = null;
+      let receivedLocateFile = null;
+      const fakeMod = createFakeLinearWasmModule();
+      fs.writeFileSync(
+        paths.modulePath,
+        'export default async function(opts) { globalThis.__algolensNodeTestOpts = opts; return globalThis.__algolensNodeTestMod; }\n'
+      );
+      globalThis.__algolensNodeTestMod = fakeMod;
+
+      const nodeOpts = createNodeWasmRuntimeOptions(tmpDir);
+      expect(nodeOpts.fetchImpl).toBeNull();
+      const nodeRuntime = createWasmRuntime(nodeOpts);
+      const initRes = await nodeRuntime.init();
+      expect(initRes.error).toBeNull();
+      expect(initRes.ok).toBe(true);
+      expect(initRes.manifest).toEqual({ version: '1.5.0', source: 'node-fs' });
+      receivedWasmBinary = globalThis.__algolensNodeTestOpts?.wasmBinary;
+      receivedLocateFile = globalThis.__algolensNodeTestOpts?.locateFile;
+      expect(receivedWasmBinary).toBeInstanceOf(Uint8Array);
+      expect(Array.from(receivedWasmBinary)).toEqual(Array.from(wasmBytes));
+      expect(receivedLocateFile('algolens_wasm.wasm')).toBe(paths.binaryPath);
+    } finally {
+      delete globalThis.__algolensNodeTestOpts;
+      delete globalThis.__algolensNodeTestMod;
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  const compiledWasmDir = path.resolve(process.cwd(), 'public', 'wasm');
+  const compiledWasmJs = path.resolve(compiledWasmDir, 'algolens_wasm.js');
+  const compiledWasmBin = path.resolve(compiledWasmDir, 'algolens_wasm.wasm');
+  const compiledManifest = path.resolve(compiledWasmDir, 'manifest.json');
   const strictWasm = process.env.ALGOLENS_REQUIRE_WASM === '1';
   const runCompiledParity = strictWasm || fs.existsSync(compiledWasmJs) ? it : it.skip;
 
@@ -329,24 +381,7 @@ describe('Phase 02.5 WebAssembly Registry, Normalization, Runtime & Bridge', () 
     expect(fs.existsSync(compiledWasmBin)).toBe(true);
     expect(fs.existsSync(compiledManifest)).toBe(true);
 
-    // Vitest executes in jsdom (where window exists, so Emscripten's web loader would
-    // otherwise attempt fetch('file://...') on Node undici). Load the compiled .wasm bytes
-    // directly via fs and pass wasmBinary + locateFile to the Emscripten ES module factory.
-    const wasmBinary = new Uint8Array(fs.readFileSync(compiledWasmBin));
-    const modFactory = (await import(pathToFileURL(compiledWasmJs).href)).default;
-    const realRuntime = createWasmRuntime({
-      hasWebAssembly: () => true,
-      fetchImpl: null,
-      wasmBinary,
-      moduleLoader: async () =>
-        modFactory({
-          wasmBinary,
-          locateFile(file) {
-            if (file.endsWith('.wasm')) return compiledWasmBin;
-            return file;
-          },
-        }),
-    });
+    const realRuntime = createWasmRuntime(createNodeWasmRuntimeOptions(compiledWasmDir));
 
     const initResult = await realRuntime.init();
     if (!initResult.ok) {

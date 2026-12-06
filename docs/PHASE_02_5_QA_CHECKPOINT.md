@@ -41,7 +41,7 @@ Stage G complete — All WASM C ABI adapters, build/benchmark scripts, browser b
 - [x] Docs: `docs/WASM_EXECUTION_ARCHITECTURE.md`, `docs/PHASE_02_5_QA_REPORT.md`, `README.md`, `CHANGELOG.md`
 
 ## Last Successful Verification
-- Focused WASM fix verification (`wasmStrictVerifier.test.js`, `wasmExecution.test.js`, `wasmUiAndQa.test.jsx`), `npm run lint`, and `git diff --check` passed after fixing the `jsdom` `wasmBinary` instantiation & diagnostic reporting for CI run `47694771790`.
+- Focused WASM asset-loading, strict verifier, UI, `npm run lint`, and `git diff --check` passed after fixing `runtime.js` (`fetchImpl: null` handling + `manifestLoader`) and adding `scripts/wasmNodeLoader.mjs` for Node/Vitest & `benchmark-wasm.mjs`.
 - `npm run test:coverage` (prior to `jsdom` `wasmBinary` test-loader fix): `37/37` files, `657` passed | `1` skipped (`compiled Emscripten WASM parity` skipped locally due to missing `emcc`) in `90.01s`; `90.10%` Stmts / `79.60%` Branch / `82.37%` Funcs / `91.14%` Lines (`92.57%` WASM lines)
 - `npm run lint`: Exit 0 (0 warnings/errors)
 - `npm run build`: Exit 0 (`dist/assets/index-CsMDz2Pt.js` `564.61 kB` | `123.11 kB` gzip)
