@@ -27,9 +27,17 @@ async function runBenchmark() {
     process.exit(0);
   }
 
+  const wasmBinPath = path.join(ROOT, 'public', 'wasm', 'algolens_wasm.wasm');
   const tInit0 = performance.now();
   const modFactory = (await import(pathToFileURL(wasmJsPath).href)).default;
-  const wasm = await modFactory();
+  const wasmBinary = fs.existsSync(wasmBinPath) ? new Uint8Array(fs.readFileSync(wasmBinPath)) : undefined;
+  const wasm = await modFactory({
+    ...(wasmBinary ? { wasmBinary } : {}),
+    locateFile(file) {
+      if (file.endsWith('.wasm')) return wasmBinPath;
+      return file;
+    },
+  });
   const coldInitMs = performance.now() - tInit0;
 
   const n = 2000;

@@ -323,6 +323,8 @@ export async function executeWithWasmPilot(algorithmId, input, options = {}) {
   const initRes = await runtime.init({ forceRetry: Boolean(options.forceRetry) });
   if (!initRes.ok || !initRes.instance) {
     const { jsResult, jsTimingMs } = runJs();
+    const snapshot = typeof runtime.getSnapshot === 'function' ? runtime.getSnapshot() : null;
+    const errorMsg = initRes.error || 'WebAssembly runtime unavailable.';
     return {
       algorithmId,
       supported: true,
@@ -336,7 +338,16 @@ export async function executeWithWasmPilot(algorithmId, input, options = {}) {
       nativeResult: jsResult,
       parity: null,
       timing: { jsMs: jsTimingMs, nativeMs: null, copyInMs: null, copyOutMs: null },
-      error: initRes.error || 'WebAssembly runtime unavailable.',
+      error: errorMsg,
+      diagnostics: {
+        algorithmId,
+        requestedMode: mode,
+        backendUsed: 'javascript',
+        runtimeState: initRes.state ?? snapshot?.state ?? 'unavailable',
+        runtimeError: errorMsg,
+        fallbackReason: errorMsg,
+        artifactLocation: initRes.urls?.moduleUrl ?? snapshot?.urls?.moduleUrl ?? null,
+      },
       spec,
     };
   }

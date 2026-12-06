@@ -328,12 +328,42 @@ describe('Phase 02.5 WebAssembly Registry, Normalization, Runtime & Bridge', () 
     expect(fs.existsSync(compiledWasmJs)).toBe(true);
     expect(fs.existsSync(compiledWasmBin)).toBe(true);
     expect(fs.existsSync(compiledManifest)).toBe(true);
+
+    // Vitest executes in jsdom (where window exists, so Emscripten's web loader would
+    // otherwise attempt fetch('file://...') on Node undici). Load the compiled .wasm bytes
+    // directly via fs and pass wasmBinary + locateFile to the Emscripten ES module factory.
+    const wasmBinary = new Uint8Array(fs.readFileSync(compiledWasmBin));
     const modFactory = (await import(pathToFileURL(compiledWasmJs).href)).default;
     const realRuntime = createWasmRuntime({
       hasWebAssembly: () => true,
       fetchImpl: null,
-      moduleLoader: async () => modFactory(),
+      wasmBinary,
+      moduleLoader: async () =>
+        modFactory({
+          wasmBinary,
+          locateFile(file) {
+            if (file.endsWith('.wasm')) return compiledWasmBin;
+            return file;
+          },
+        }),
     });
+
+    const initResult = await realRuntime.init();
+    if (!initResult.ok) {
+      throw new Error(
+        `Compiled WASM runtime initialization failed: ${JSON.stringify(
+          {
+            artifactLocation: compiledWasmJs,
+            binaryLocation: compiledWasmBin,
+            runtimeSnapshot: realRuntime.getSnapshot(),
+            error: initResult.error,
+          },
+          null,
+          2
+        )}`
+      );
+    }
+
     const fixtures = [
       ['bubble-sort', { array: [] }],
       ['bubble-sort', { array: [42] }],
@@ -358,6 +388,26 @@ describe('Phase 02.5 WebAssembly Registry, Normalization, Runtime & Bridge', () 
         runtime: realRuntime,
         jsExecute: (inp) => computePilotJsReference(id, inp),
       });
+      if (res.backendUsed !== 'wasm' || !res.parity?.match || res.error !== null) {
+        throw new Error(
+          `Compiled WASM parity failure: ${JSON.stringify(
+            {
+              algorithmId: id,
+              requestedMode: res.requestedMode,
+              backendUsed: res.backendUsed,
+              fallbackUsed: res.fallbackUsed,
+              statusLabel: res.statusLabel,
+              runtimeSnapshot: realRuntime.getSnapshot(),
+              error: res.error,
+              diagnostics: res.diagnostics,
+              parity: res.parity,
+              artifactLocation: compiledWasmJs,
+            },
+            null,
+            2
+          )}`
+        );
+      }
       expect(res.backendUsed).toBe('wasm');
       expect(res.parity?.match).toBe(true);
       expect(res.error).toBeNull();
