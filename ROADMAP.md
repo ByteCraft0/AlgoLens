@@ -13,7 +13,7 @@ This document outlines the phased milestone roadmap for AlgoLens from foundation
 | **Phase 00** | **Project Foundation, UI Architecture & Visualization Engine** | Core Infrastructure | **COMPLETED** |
 | **Phase 00.1** | **Security Hardening, Dependency Stabilization & Offline Monaco** | Zero Vulnerability Hardening | **COMPLETED** |
 | **Phase 01** | **Sorting Foundations (25 / 25 Algorithms)** | Comparison, distribution, hybrid, tree/heap & network sorting architecture | **COMPLETED** (v1.0.0 — All 25 Sorting Algorithms Implemented) |
-| **Phase 02** | **Sequences & Searching** | **Searching (20 / 20 COMPLETED — v1.1.0)**; **Two Pointers (14 / 14 COMPLETED — v1.2.0)**; **Native Multilingual Architecture (02.2.1 COMPLETED — v1.2.1)**; **Standalone Native Libraries (02.2.2 CURRENT — v1.2.2)**; Sliding Window (02.3), Strings (02.4), WebAssembly Pilot (02.W), Phase 02.QA (Planned) | **IN PROGRESS** (Phase 02.1, 02.2, 02.2.1 & 02.2.2 Complete) |
+| **Phase 02** | **Sequences & Searching** | **Searching (20 / 20 — v1.1.0)**; **Two Pointers (14 / 14 — v1.2.0)**; **Native Multilingual (02.2.1 — v1.2.1)**; **Standalone Libraries (02.2.2 — v1.2.2)**; **Sliding Window (02.3 — v1.3.0)**; **Strings (02.4 — v1.4.0)**; **WebAssembly Pilot & QA (02.5+QA Implemented — v1.5.0; Hosted CI & Compiled WASM Verification Pending)** | **IN PROGRESS** (Pending Hosted CI & Owner Acceptance) |
 | Phase 03 | Pointer-Based Structures | Linked lists, stacks, queues | Planned |
 | Phase 04 | Trees & Hierarchical Structures | BST, AVL trees, traversals, hashing | Planned |
 | Phase 05 | Graphs & Network Algorithms | BFS, DFS, Dijkstra, MST | Planned |
@@ -113,3 +113,7 @@ Phase 02.3 adds the fixed, variable, deque, budget and pattern-matching workspac
 ## Phase 02.4 string algorithms (v1.4.0)
 
 Phase 02.4 adds 15 complete string algorithms (Naive, KMP, Rabin-Karp, Z-Algorithm, Boyer-Moore, Horspool, Finite Automaton, Manacher's Algorithm, Longest Common Prefix, Expand-Around-Center Palindrome, String Rotation, String Periodicity, Run-Length Encoding, Anagram Checking, and Isomorphic Strings) with 75 native implementations and 75 public library APIs, bringing the curriculum to 89 algorithms and 445 educational source files. Hosted CI and manual acceptance remain separate release gates.
+
+## Phase 02.5 WebAssembly Pilot & Phase 02.QA (v1.5.0 — Implementation Complete, Hosted CI Pending)
+
+Phase 02.5 introduces a compiled C99-to-WebAssembly execution backend (`libraries/wasm/`, `src/algorithms/wasm/`, `ExecutionBackendControl.jsx`) for 10 pilot algorithms while preserving deterministic JavaScript educational tracing and transparent JavaScript fallback across all 89 algorithms. Phase 02.QA resolves Vitest coverage worker contention (`--maxWorkers=1`), raises overall line coverage to `91.14%`, synchronizes `1.5.0` metadata, and adds strict Emscripten CI (`wasm-verification`) and Linux ASan/UBSan sanitizer verification. Hosted CI execution, compiled `.wasm` browser verification, and owner manual acceptance remain pending before Phase 02 closure.

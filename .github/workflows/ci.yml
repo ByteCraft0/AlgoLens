@@ -105,3 +105,125 @@ jobs:
 
       - name: Test native subprocess diagnostics
         run: node --test scripts/native-command.test.mjs
+
+      - name: Run ASan and UBSan verification on WASM C ABI and C99/C++17 native libraries
+        if: runner.os == 'Linux'
+        env:
+          ASAN_OPTIONS: detect_leaks=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: |
+          set -euo pipefail
+          mkdir -p .tmp-san/c_objs
+          gcc -std=c99 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -Wall -Wextra -Werror \
+            -Ilibraries/wasm/include -Ilibraries/c/include -Iimplementations/c \
+            libraries/wasm/tests/test_wasm_abi.c libraries/wasm/src/algolens_wasm.c \
+            libraries/c/src/common.c libraries/c/src/sorting/bubble_sort.c libraries/c/src/sorting/merge_sort.c \
+            libraries/c/src/searching/linear_search.c libraries/c/src/searching/binary_search_iterative.c \
+            libraries/c/src/two_pointers/move_zeroes.c libraries/c/src/two_pointers/pair_with_target_sum.c \
+            libraries/c/src/sliding_window/maximum_sum_subarray_k.c libraries/c/src/sliding_window/sliding_window_maximum.c \
+            libraries/c/src/strings/knuth_morris_pratt.c libraries/c/src/strings/manachers_algorithm.c \
+            -o .tmp-san/test_wasm_abi_san
+          ./.tmp-san/test_wasm_abi_san
+          gcc -std=c99 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+            -Ilibraries/c/include -Iimplementations/c \
+            libraries/c/tests/test_algolens.c libraries/c/src/common.c \
+            libraries/c/src/*/*.c -lm -o .tmp-san/test_c_san
+          ./.tmp-san/test_c_san
+          idx=0
+          for src in libraries/c/src/common.c libraries/c/src/*/*.c; do
+            gcc -std=c99 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+              -Ilibraries/c/include -Iimplementations/c -c "$src" -o ".tmp-san/c_objs/c_${idx}.o"
+            idx=$((idx + 1))
+          done
+          g++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
+            -Ilibraries/cpp/include -Ilibraries/c/include -Iimplementations/cpp \
+            libraries/cpp/tests/test_algolens_cpp.cpp libraries/cpp/src/*/*.cpp \
+            .tmp-san/c_objs/*.o -lm -o .tmp-san/test_cpp_san
+          ./.tmp-san/test_cpp_san
+          rm -rf .tmp-san
+
+  wasm-verification:
+    name: WebAssembly C99 Compilation & Parity Verification
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+
+      - name: Setup pinned Emscripten SDK
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: '3.1.64'
+
+      - name: Install dependencies from clean lockfile
+        run: npm ci
+
+      - name: Compile C99 WASM pilot artifacts (strict)
+        run: npm run build:wasm:strict
+
+      - name: Verify compiled WASM parity, runtime & UI tests (strict)
+        env:
+          ALGOLENS_REQUIRE_WASM: '1'
+        run: npm run test:wasm:strict
+
+      - name: Run WASM pilot benchmark
+        env:
+          ALGOLENS_REQUIRE_WASM: '1'
+        run: npm run --silent benchmark:wasm > public/wasm/benchmark_summary.json
+
+      - name: Verify production build includes matching WASM artifacts
+        run: |
+          npm run build
+          node -e "
+            const fs = require('fs');
+            const crypto = require('crypto');
+            const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+            for (const f of ['algolens_wasm.wasm', 'algolens_wasm.js', 'manifest.json', 'checksums.sha256']) {
+              const pub = 'public/wasm/' + f;
+              const dist = 'dist/wasm/' + f;
+              if (!fs.existsSync(dist)) throw new Error('Missing production artifact: ' + dist);
+              if (sha(pub) !== sha(dist)) throw new Error('Production artifact mismatch for ' + f);
+            }
+            console.log('Verified dist/wasm/* matches public/wasm/* SHA-256 identically.');
+          "
+
+      - name: Generate WASM build and verification summary
+        run: |
+          node -e "
+            const fs = require('fs');
+            const m = JSON.parse(fs.readFileSync('public/wasm/manifest.json', 'utf8'));
+            const lines = [
+              '# AlgoLens WASM Build & Verification Summary',
+              '',
+              '- Version: ' + m.version,
+              '- ABI Version: ' + m.abiVersion,
+              '- Mode: ' + m.mode,
+              '- Compiler: ' + m.emccVersion,
+              '- Built At: ' + m.builtAt,
+              '- WASM Binary Size: ' + m.wasmSizeBytes + ' bytes',
+              '- JS Loader Size: ' + m.jsSizeBytes + ' bytes',
+              '- WASM SHA-256: ' + m.wasmSha256,
+              '- JS SHA-256: ' + m.jsSha256,
+              '- Strict Parity Verification: PASSED (10/10 pilot algorithms, ALGOLENS_REQUIRE_WASM=1)',
+            ];
+            fs.writeFileSync('public/wasm/BUILD_SUMMARY.md', lines.join('\n') + '\n');
+          "
+
+      - name: Upload verified WASM artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: algolens-wasm-artifacts
+          if-no-files-found: error
+          path: |
+            public/wasm/algolens_wasm.wasm
+            public/wasm/algolens_wasm.js
+            public/wasm/manifest.json
+            public/wasm/checksums.sha256
+            public/wasm/BUILD_SUMMARY.md
+            public/wasm/benchmark_summary.json

@@ -74,14 +74,23 @@ export function AboutPage() {
       <div className="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/20 text-xs text-[#8B949E] space-y-2">
         <div className="font-semibold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] flex items-center space-x-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <span>Milestone Status — v1.4.0 (Phase 02.4 String Algorithms)</span>
+          <span>Milestone Status — v1.5.0 (Phase 02.5 WebAssembly &amp; Phase 02.QA)</span>
         </div>
         <p className="leading-relaxed">
-          AlgoLens v1.4.0 pairs the interactive browser visualization workspace with standalone
-          reusable algorithm libraries under `libraries/` covering all 89 implemented algorithms
+          AlgoLens v1.5.0 pairs the interactive browser visualization workspace with standalone
+          reusable algorithm libraries under <code>libraries/</code> covering all 89 implemented algorithms
           (25 Sorting, 20 Searching, 14 Two-Pointer techniques, 15 Sliding Window algorithms, and 15 String algorithms) across C99, C++17, Python 3,
           Java 17, and JavaScript ESM—while preserving all 445 native educational source files under
-          `implementations/` and the pure JavaScript browser visualization engine. Phases 03–06 remain planned.
+          <code>implementations/</code> and the deterministic JavaScript visualization tracer. Phases 03–06 remain planned.
+        </p>
+        <p className="leading-relaxed">
+          <strong className="text-[#E6EDF3] light:text-[#1F2328]">WebAssembly Execution Pilot:</strong>{' '}
+          WebAssembly (WASM) compiles 10 pilot C99 kernels from <code>libraries/c</code> (Bubble Sort, Merge Sort,
+          Linear Search, Iterative Binary Search, Move Zeroes, Pair with Target Sum, Maximum Sum Subarray of Size K,
+          Sliding Window Maximum, Knuth–Morris–Pratt, and Manacher&apos;s Algorithm) into a sandboxed browser binary.
+          JavaScript still generates step-by-step educational frames, and automatic JavaScript fallback ensures all 89
+          algorithms work even when WASM artifacts are absent or unsupported. Because marshaling buffers across the
+          JS–WASM boundary has fixed overhead, WASM is not automatically faster for small interactive inputs.
         </p>
       </div>
     </div>

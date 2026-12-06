@@ -16,6 +16,7 @@ const DEFAULT_SETTINGS = {
   reducedMotion: false,
   codeFontSize: 14,
   preferredLanguage: 'javascript', // 'javascript' | 'python' | 'cpp' | 'c' | 'java'
+  executionMode: 'auto', // 'auto' | 'javascript' | 'wasm'
   showLabels: true,
   showIndices: true,
 };

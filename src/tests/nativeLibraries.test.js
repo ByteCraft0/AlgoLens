@@ -33,7 +33,7 @@ function walkFiles(dir, extFilter = null) {
 
 describe('Phase 02.2.2 Standalone Native Algorithm Libraries Regression Suite', () => {
   it('registers all 89 algorithm contracts with zero missing or duplicate IDs and complete metadata', () => {
-    expect(contracts.version).toBe('1.4.0');
+    expect(contracts.version).toBe('1.5.0');
     expect(contracts.totalAlgorithms).toBe(89);
     expect(contracts.algorithms).toHaveLength(89);
 
@@ -170,7 +170,7 @@ describe('Phase 02.2.2 Standalone Native Algorithm Libraries Regression Suite', 
 
     const jsPkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'libraries', 'javascript', 'package.json'), 'utf8'));
     expect(jsPkg.type).toBe('module');
-    expect(jsPkg.version).toBe('1.4.0');
+    expect(jsPkg.version).toBe('1.5.0');
     expect(jsPkg.dependencies).toBeUndefined();
 
     // Ensure standalone JS library has zero React/DOM/Vite/Monaco imports

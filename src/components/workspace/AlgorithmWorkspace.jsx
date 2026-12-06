@@ -28,6 +28,7 @@ import {
 } from '../../algorithms/sorting/sortingCatalogue.js';
 import { getAvailableSearchingEntries } from '../../algorithms/searching/searchingIndex.js';
 import { SourceCodePanel } from './SourceCodePanel.jsx';
+import { ExecutionBackendControl } from './ExecutionBackendControl.jsx';
 import { ExecutionStatsPanel } from './ExecutionStatsPanel.jsx';
 import { InputConfigPanel } from './InputConfigPanel.jsx';
 import { EducationalDetailsPanel } from './EducationalDetailsPanel.jsx';
@@ -532,6 +533,8 @@ export function AlgorithmWorkspace({ adapter }) {
           </div>
         )}
       </div>
+
+      <ExecutionBackendControl algorithmId={adapter.id} input={state?.input ?? adapter.defaultInput} />
 
       {/* Playback Controls Component */}
       <PlaybackControls

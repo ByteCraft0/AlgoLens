@@ -17,7 +17,7 @@ const contracts = JSON.parse(fs.readFileSync(path.resolve(here, '..', '..', 'con
 const fixtures = JSON.parse(fs.readFileSync(path.resolve(here, '..', '..', 'contracts', 'fixtures.json'), 'utf8'));
 
 test('ESM library version and all 89 named exports are present', () => {
-  assert.equal(VERSION, '1.4.0');
+  assert.equal(VERSION, '1.5.0');
   assert.equal(contracts.algorithms.length, 89);
   for (const entry of contracts.algorithms) {
     const fnName = entry.publicApi.javascript;

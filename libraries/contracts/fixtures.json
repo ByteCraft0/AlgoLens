@@ -1,5 +1,5 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "totalAlgorithms": 89,
   "sorting": {
     "bubble-sort": {
@@ -6379,7 +6379,7 @@
           "expected": {
             "start": 4,
             "end": 5,
-            "average": 1.0
+            "average": 1
           }
         },
         {
@@ -6394,7 +6394,7 @@
           "expected": {
             "start": 0,
             "end": 1,
-            "average": 4.0
+            "average": 4
           }
         },
         {
@@ -6500,7 +6500,7 @@
           "expected": {
             "start": 0,
             "end": 3,
-            "average": 1.0
+            "average": 1
           }
         },
         {
@@ -6518,7 +6518,7 @@
           "expected": {
             "start": 0,
             "end": 1,
-            "average": 4.0
+            "average": 4
           }
         },
         {
@@ -6532,7 +6532,7 @@
           "expected": {
             "start": 0,
             "end": 1,
-            "average": -1.0
+            "average": -1
           }
         },
         {
@@ -6546,7 +6546,7 @@
           "expected": {
             "start": 0,
             "end": 1,
-            "average": -1.0
+            "average": -1
           }
         },
         {
@@ -6562,7 +6562,7 @@
           "expected": {
             "start": 0,
             "end": 3,
-            "average": 0.0
+            "average": 0
           }
         },
         {
@@ -6592,7 +6592,7 @@
           "expected": {
             "start": 0,
             "end": 1,
-            "average": 1.0
+            "average": 1
           }
         },
         {
@@ -6606,7 +6606,7 @@
           "expected": {
             "start": 0,
             "end": 1,
-            "average": 4.0
+            "average": 4
           }
         },
         {
@@ -6625,7 +6625,7 @@
           "expected": {
             "start": 1,
             "end": 2,
-            "average": 4.0
+            "average": 4
           }
         },
         {
@@ -6640,7 +6640,7 @@
           "expected": {
             "start": 0,
             "end": 1,
-            "average": 4.0
+            "average": 4
           }
         },
         {
@@ -6659,7 +6659,7 @@
           "expected": {
             "start": 3,
             "end": 4,
-            "average": 4.0
+            "average": 4
           }
         },
         {

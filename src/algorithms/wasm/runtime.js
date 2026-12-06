@@ -1,0 +1,164 @@
+/**
+ * Shared Lazy-Loaded WebAssembly Runtime (Phase 02.5)
+ *
+ * Framework-agnostic singleton managing artifact discovery, deduplicated
+ * initialization, error recovery, and explicit availability reporting.
+ */
+
+const REQUIRED_EXPORTS = [
+  '_algolens_wasm_api_version',
+  '_algolens_wasm_alloc',
+  '_algolens_wasm_free',
+  '_algolens_wasm_bubble_sort',
+  '_algolens_wasm_merge_sort',
+  '_algolens_wasm_linear_search',
+  '_algolens_wasm_binary_search_iterative',
+  '_algolens_wasm_move_zeroes',
+  '_algolens_wasm_pair_with_target_sum',
+  '_algolens_wasm_maximum_sum_subarray_k',
+  '_algolens_wasm_sliding_window_maximum',
+  '_algolens_wasm_knuth_morris_pratt',
+  '_algolens_wasm_manachers_algorithm',
+];
+
+function resolveBaseUrl() {
+  const base = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.BASE_URL) || './';
+  return base.endsWith('/') ? base : `${base}/`;
+}
+
+export function getWasmAssetUrls(baseUrl = resolveBaseUrl()) {
+  return {
+    manifestUrl: `${baseUrl}wasm/manifest.json`,
+    moduleUrl: `${baseUrl}wasm/algolens_wasm.js`,
+    binaryUrl: `${baseUrl}wasm/algolens_wasm.wasm`,
+  };
+}
+
+async function defaultModuleLoader({ moduleUrl, binaryUrl }) {
+  const imported = await import(/* @vite-ignore */ moduleUrl);
+  const factory = imported?.default;
+  if (typeof factory !== 'function') {
+    throw new Error('WASM ES module did not export a default Emscripten factory.');
+  }
+  return factory({
+    locateFile(file) {
+      if (file.endsWith('.wasm')) return binaryUrl;
+      return file;
+    },
+  });
+}
+
+export function createWasmRuntime(options = {}) {
+  const fetchImpl = options.fetchImpl ?? (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
+  const moduleLoader = options.moduleLoader ?? defaultModuleLoader;
+  const hasWebAssembly = options.hasWebAssembly ?? (() => typeof WebAssembly === 'object' && typeof WebAssembly.instantiate === 'function');
+
+  let state = 'uninitialized'; // 'uninitialized' | 'loading' | 'ready' | 'unavailable' | 'error'
+  let instance = null;
+  let manifest = null;
+  let lastError = null;
+  let coldInitMs = null;
+  let inflightPromise = null;
+
+  function getSnapshot() {
+    return {
+      state,
+      available: state === 'ready' && instance !== null,
+      manifest,
+      error: lastError,
+      coldInitMs,
+    };
+  }
+
+  function reset() {
+    state = 'uninitialized';
+    instance = null;
+    manifest = null;
+    lastError = null;
+    coldInitMs = null;
+    inflightPromise = null;
+  }
+
+  async function init({ forceRetry = false } = {}) {
+    if (forceRetry && state !== 'loading') {
+      reset();
+    }
+    if (state === 'ready' && instance) {
+      return { ok: true, instance, manifest, coldInitMs, error: null };
+    }
+    if ((state === 'unavailable' || state === 'error') && !forceRetry) {
+      return { ok: false, instance: null, manifest, coldInitMs, error: lastError };
+    }
+    if (inflightPromise) {
+      return inflightPromise;
+    }
+
+    inflightPromise = (async () => {
+      state = 'loading';
+      lastError = null;
+      const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+
+      try {
+        if (!hasWebAssembly()) {
+          state = 'unavailable';
+          lastError = 'WebAssembly is not supported in this environment.';
+          return { ok: false, instance: null, manifest: null, coldInitMs: null, error: lastError };
+        }
+
+        const urls = getWasmAssetUrls(options.baseUrl);
+        if (fetchImpl) {
+          const resp = await fetchImpl(urls.manifestUrl);
+          if (!resp || !resp.ok) {
+            state = 'unavailable';
+            lastError = `WASM artifact manifest unavailable (HTTP ${resp ? resp.status : 'network error'}).`;
+            return { ok: false, instance: null, manifest: null, coldInitMs: null, error: lastError };
+          }
+          const contentType = resp.headers?.get?.('content-type') || '';
+          if (contentType && !contentType.includes('json') && !contentType.includes('text/plain')) {
+            state = 'unavailable';
+            lastError = 'WASM artifact manifest returned unexpected content type.';
+            return { ok: false, instance: null, manifest: null, coldInitMs: null, error: lastError };
+          }
+          manifest = await resp.json();
+        }
+
+        const mod = await moduleLoader(urls, manifest);
+        if (!mod) {
+          throw new Error('WASM factory resolved to an empty module instance.');
+        }
+        for (const sym of REQUIRED_EXPORTS) {
+          if (typeof mod[sym] !== 'function') {
+            throw new Error(`WASM module missing required export ${sym}.`);
+          }
+        }
+        if (!mod.HEAP32 || !mod.HEAPU8) {
+          throw new Error('WASM module missing HEAP32/HEAPU8 runtime memory views.');
+        }
+
+        instance = mod;
+        const t1 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        coldInitMs = Number((t1 - t0).toFixed(3));
+        state = 'ready';
+        return { ok: true, instance, manifest, coldInitMs, error: null };
+      } catch (err) {
+        instance = null;
+        state = 'error';
+        lastError = err?.message || 'Failed to initialize WebAssembly runtime.';
+        return { ok: false, instance: null, manifest, coldInitMs: null, error: lastError };
+      } finally {
+        inflightPromise = null;
+      }
+    })();
+
+    return inflightPromise;
+  }
+
+  return {
+    init,
+    reset,
+    getSnapshot,
+    getInstance: () => instance,
+  };
+}
+
+export const sharedWasmRuntime = createWasmRuntime();
