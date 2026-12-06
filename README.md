@@ -27,7 +27,7 @@ AlgoLens is built from first principles to be more than a simple sorting visuali
 - **Explorers & Comparison Labs:** Browse Sorting (`/workspace/sorting/explorer`), Searching (`/workspace/searching/explorer`), and Two-Pointers (`/workspace/two-pointers/explorer`), or launch `/workspace/sorting/compare`, `/workspace/searching/compare`, and `/workspace/two-pointers/compare`.
 - **Deterministic Visualization Engine:** Algorithmic execution is completely decoupled from rendering. Immutable historical execution frames guarantee seamless forward and backward timeline scrubbing.
 - **Developer Dark Design System:** IDE-inspired aesthetic with accessible high-contrast color tokens, dual-encoding geometric symbols (for color-blind accessibility), and reduced-motion support.
-- **Multi-Language Source Code:** Inspect implementations across **C, C++, JavaScript, Python, and Java** (370 implementations across 74 algorithms: 125 sorting + 100 searching + 70 two-pointers + 75 sliding windows) with locally bundled Monaco Editor presentation.
+- **Multi-Language Source Code:** Inspect implementations across **C, C++, JavaScript, Python, and Java** (445 implementations across 89 algorithms: 125 sorting + 100 searching + 70 two-pointers + 75 sliding windows + 75 string algorithms) with locally bundled Monaco Editor presentation.
 - **Theoretical vs. Measured Complexity:** Clearly distinguishes measured machine operations (comparisons, memory swaps, reads, writes) from theoretical Big O asymptotic bounds.
 - **Zero Backend & Offline-Ready:** 100% client-side web application. Runs entirely within the browser without external databases, user accounts, paid APIs, or telemetry.
 
@@ -35,12 +35,12 @@ AlgoLens is built from first principles to be more than a simple sorting visuali
 
 ## Current Development Milestone
 
-**Phase 02.3 — Sliding Window Curriculum** (Version 1.3.0)
+**Phase 02.4 — Complete String Algorithms Curriculum** (Version 1.4.0)
 
-AlgoLens pairs the interactive browser visualization platform with standalone reusable algorithm libraries under `libraries/` covering all **74 implemented algorithms** across **C99**, **C++17**, **Python 3**, **Java 17**, and **JavaScript ESM**, while preserving all **370 standalone native files** under `implementations/`:
+AlgoLens pairs the interactive browser visualization platform with standalone reusable algorithm libraries under `libraries/` covering all **89 implemented algorithms** across **C99**, **C++17**, **Python 3**, **Java 17**, and **JavaScript ESM**, while preserving all **445 standalone native files** under `implementations/`:
 - **Independent Native Consumption:** Build `libalgolens.a` (C99) or `libalgolens_cpp.a` (C++17) via CMake, import `algolens` in Python 3, build `org.algolens` JAR with JDK 17, or import `@algolens/native-js` in Node.js—with zero dependency on React, Vite, Monaco, or the visualization engine.
-- **Cross-Language Contracts & Verification:** `libraries/contracts/algorithms.json` and `fixtures.json` define uniform semantics across all 74 algorithms, verified via `npm run test:libraries` and `npm run verify:native`.
-- **Preserved Browser Visualization:** All 25 Sorting, 20 Searching, and 14 Two-Pointer visualizers, Explorers, and Comparison Labs continue running on the pure JavaScript frame engine (`src/algorithms/*Adapter.js`) without eager native library bundling.
+- **Cross-Language Contracts & Verification:** `libraries/contracts/algorithms.json` and `fixtures.json` define uniform semantics across all 89 algorithms, verified via `npm run test:libraries` and `npm run verify:native`.
+- **Preserved Browser Visualization:** All 25 Sorting, 20 Searching, 14 Two-Pointer, 15 Sliding Window, and 15 String visualizers, Explorers, and Comparison Labs continue running on the pure JavaScript frame engine without eager native library bundling.
 
 ---
 

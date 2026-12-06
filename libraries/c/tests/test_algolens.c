@@ -34,7 +34,7 @@ static void check_sort_case(sort_fn_t fn, const int *inp, const int *exp, size_t
 }
 
 static void run_standard_sort_suite(sort_fn_t fn, int bounded_range, int non_neg) {
-    assert(strcmp(algolens_version(), "1.3.0") == 0);
+    assert(strcmp(algolens_version(), "1.4.0") == 0);
     assert(fn(NULL, 1) == ALGOLENS_ERR_NULL);
     g_total_cases++;
 
@@ -380,12 +380,55 @@ static void test_all_two_pointers(void) {
     }
 }
 
+static void test_all_strings(void) {
+    {
+        algolens_int_array_t matches;
+        assert(algolens_knuth_morris_pratt("aaaaa", 5, "aaa", 3, &matches) == ALGOLENS_OK);
+        assert(matches.len == 3 && matches.data[0] == 0 && matches.data[1] == 1 && matches.data[2] == 2);
+        algolens_int_array_free(&matches);
+        assert(matches.data == NULL && matches.len == 0);
+        g_total_cases++;
+    }
+    {
+        algolens_palindrome_result_t pal;
+        assert(algolens_manachers_algorithm("babad", 5, &pal) == ALGOLENS_OK);
+        assert(pal.found == 1 && pal.start == 0 && pal.end == 3 && pal.length == 3);
+        g_total_cases++;
+    }
+    {
+        const char *words[] = {"flower", "flow", "flight"};
+        algolens_string_result_t lcp;
+        assert(algolens_longest_common_prefix(words, 3, &lcp) == ALGOLENS_OK);
+        assert(lcp.len == 2 && strcmp(lcp.data, "fl") == 0);
+        algolens_string_result_free(&lcp);
+        assert(lcp.data == NULL && lcp.len == 0);
+        g_total_cases++;
+    }
+    {
+        algolens_periodicity_result_t per;
+        assert(algolens_string_periodicity("ababab", 6, &per) == ALGOLENS_OK);
+        assert(per.is_periodic == 1 && per.period == 2 && per.repetitions == 3 && strcmp(per.unit, "ab") == 0);
+        algolens_periodicity_result_free(&per);
+        assert(per.unit == NULL && per.unit_len == 0);
+        g_total_cases++;
+    }
+    {
+        algolens_rle_result_t rle;
+        assert(algolens_run_length_encoding("aa11", 4, &rle) == ALGOLENS_OK);
+        assert(rle.count == 2 && rle.runs[0].ch == 'a' && rle.runs[0].count == 2 && rle.runs[1].ch == '1' && rle.runs[1].count == 2);
+        algolens_rle_result_free(&rle);
+        assert(rle.runs == NULL && rle.count == 0);
+        g_total_cases++;
+    }
+}
+
 int main(void) {
     assert(strcmp(algolens_status_string(ALGOLENS_OK), "OK") == 0);
     assert(strcmp(algolens_status_string(ALGOLENS_ERR_ALLOC), "Memory allocation failed") == 0);
     test_all_sorting();
     test_all_searching();
     test_all_two_pointers();
-    printf("C99_LIBRARY_TESTS_PASS algorithms=59 cases=%d\n", g_total_cases);
+    test_all_strings();
+    printf("C99_LIBRARY_TESTS_PASS algorithms=74+15 cases=%d\n", g_total_cases);
     return 0;
 }

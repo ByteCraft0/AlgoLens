@@ -36,7 +36,7 @@ class TestAlgoLensPythonLibrary(unittest.TestCase):
             import importlib
             importlib.reload(algolens)
         self.assertEqual(buf.getvalue(), "")
-        self.assertEqual(algolens.__version__, "1.3.0")
+        self.assertEqual(algolens.__version__, "1.4.0")
 
     def test_sliding_window_fixtures(self):
         for entry in self.contracts["algorithms"]:
@@ -49,11 +49,31 @@ class TestAlgoLensPythonLibrary(unittest.TestCase):
                     with self.subTest(algorithm=name, case=case["name"]):
                         self.assertEqual(getattr(algolens.sliding_window, name)(*case["args"]), case["expected"])
 
+    def test_strings_fixtures(self):
+        for entry in self.contracts["algorithms"]:
+            if entry["category"] == "strings":
+                name = entry["publicApi"]["python"].split(".")[-1]
+                for case in self.fixtures["strings"][entry["id"]]["invalid"]:
+                    with self.assertRaises(ValueError):
+                        getattr(algolens.strings, name)(*case["args"])
+                for case in self.fixtures["strings"][entry["id"]]["valid"]:
+                    with self.subTest(algorithm=name, case=case["name"]):
+                        expected = case["expected"]
+                        if isinstance(expected, dict) and "isPeriodic" in expected:
+                            expected = {("is_periodic" if k == "isPeriodic" else k): v for k, v in expected.items()}
+                        self.assertEqual(getattr(algolens.strings, name)(*case["args"]), expected)
+
     def test_contract_public_api_inventory(self) -> None:
-        self.assertEqual(len(self.contracts["algorithms"]), 74)
+        self.assertEqual(len(self.contracts["algorithms"]), 89)
         for entry in self.contracts["algorithms"]:
             mod_path, fn_name = entry["publicApi"]["python"].rsplit(".", 1)
-            pkg = {"algolens.sliding_window": algolens.sliding_window, "algolens.sorting": sorting, "algolens.searching": searching, "algolens.two_pointers": two_pointers}[mod_path]
+            pkg = {
+                "algolens.sliding_window": algolens.sliding_window,
+                "algolens.strings": algolens.strings,
+                "algolens.sorting": sorting,
+                "algolens.searching": searching,
+                "algolens.two_pointers": two_pointers,
+            }[mod_path]
             self.assertTrue(callable(getattr(pkg, fn_name)), f"Missing {entry['publicApi']['python']}")
 
     def test_all_25_sorting_fixtures(self) -> None:

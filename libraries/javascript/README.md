@@ -1,21 +1,21 @@
 # AlgoLens JavaScript ESM Library (`@algolens/native-js`)
 
-Standalone Node.js ESM library exposing all **74** AlgoLens algorithms with zero React, DOM, Vite, or Monaco dependencies.
+Standalone Node.js ESM library exposing all **89** AlgoLens algorithms with zero React, DOM, Vite, or Monaco dependencies.
 
 ## Usage
 
 ```javascript
-import { mergeSort, binarySearchIterative, threeSum } from './libraries/javascript/src/index.js';
+import { mergeSort, binarySearchIterative, threeSum, knuthMorrisPratt } from './libraries/javascript/src/index.js';
 ```
 
-Or via subpath exports (`./sorting`, `./searching`, `./two-pointers`, `./contracts`).
+Or via subpath exports (`./sorting`, `./searching`, `./two-pointers`, `./sliding-window`, `./strings`, `./contracts`).
 
 ## Build a portable npm tarball
 
 From the repository root, run `node scripts/package-native-libraries.mjs <output-directory>`.
 The script stages the educational implementations and contract data before running
 `npm pack` and testing an isolated install. Install the resulting
-`algolens-native-js-1.3.0.tgz` with `npm install <path-to-tarball>`, then import from
+`algolens-native-js-1.4.0.tgz` with `npm install <path-to-tarball>`, then import from
 `@algolens/native-js` or one of its subpaths.
 
 ## Run Tests, Example & Benchmark

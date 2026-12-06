@@ -1,6 +1,6 @@
 {
-  "version": "1.3.0",
-  "totalAlgorithms": 74,
+  "version": "1.4.0",
+  "totalAlgorithms": 89,
   "sorting": {
     "bubble-sort": {
       "valid": [
@@ -10979,6 +10979,2081 @@
           "args": [
             "abc",
             "a\n"
+          ]
+        }
+      ]
+    }
+  },
+  "strings": {
+    "naive-pattern-matching": {
+      "valid": [
+        {
+          "name": "empty-both",
+          "args": [
+            "",
+            ""
+          ],
+          "expected": [
+            0
+          ]
+        },
+        {
+          "name": "empty-pattern",
+          "args": [
+            "abc",
+            ""
+          ],
+          "expected": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "empty-text",
+          "args": [
+            "",
+            "a"
+          ],
+          "expected": []
+        },
+        {
+          "name": "pattern-longer",
+          "args": [
+            "ab",
+            "abc"
+          ],
+          "expected": []
+        },
+        {
+          "name": "overlapping",
+          "args": [
+            "aaaaa",
+            "aaa"
+          ],
+          "expected": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "name": "no-match",
+          "args": [
+            "abcdef",
+            "gh"
+          ],
+          "expected": []
+        },
+        {
+          "name": "complete-match",
+          "args": [
+            "exact",
+            "exact"
+          ],
+          "expected": [
+            0
+          ]
+        },
+        {
+          "name": "case-sensitive",
+          "args": [
+            "AbCabc",
+            "abc"
+          ],
+          "expected": [
+            3
+          ]
+        },
+        {
+          "name": "punctuation-space",
+          "args": [
+            "a! b? a! b!",
+            "a! b"
+          ],
+          "expected": [
+            0,
+            6
+          ]
+        },
+        {
+          "name": "hash-collision-witness",
+          "args": [
+            "b,ab,ab",
+            "ab"
+          ],
+          "expected": [
+            2,
+            5
+          ]
+        },
+        {
+          "name": "kmp-fallback",
+          "args": [
+            "ababcabcabababd",
+            "ababd"
+          ],
+          "expected": [
+            10
+          ]
+        },
+        {
+          "name": "repeated-prefix",
+          "args": [
+            "aaabaaabaaa",
+            "aaab"
+          ],
+          "expected": [
+            0,
+            4
+          ]
+        },
+        {
+          "name": "seeded-0",
+          "args": [
+            "b!b a !!!b ba!a !a",
+            "!b!b"
+          ],
+          "expected": []
+        },
+        {
+          "name": "seeded-1",
+          "args": [
+            "ab!!!!!aa!aaaa aa ",
+            "! !"
+          ],
+          "expected": []
+        },
+        {
+          "name": "seeded-2",
+          "args": [
+            "a!ab  !a  a!!a  b ",
+            "aa "
+          ],
+          "expected": []
+        },
+        {
+          "name": "seeded-3",
+          "args": [
+            "!baa!!baaaabb ! a ",
+            " !"
+          ],
+          "expected": [
+            13
+          ]
+        },
+        {
+          "name": "seeded-4",
+          "args": [
+            "b!ba a!!  ba b  ab",
+            " ba"
+          ],
+          "expected": [
+            9
+          ]
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid-tab-text",
+          "args": [
+            "ab\tc",
+            "a"
+          ]
+        },
+        {
+          "name": "invalid-newline-pattern",
+          "args": [
+            "abc",
+            "a\n"
+          ]
+        }
+      ]
+    },
+    "knuth-morris-pratt": {
+      "valid": [
+        {
+          "name": "empty-both",
+          "args": [
+            "",
+            ""
+          ],
+          "expected": [
+            0
+          ]
+        },
+        {
+          "name": "empty-pattern",
+          "args": [
+            "abc",
+            ""
+          ],
+          "expected": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "empty-text",
+          "args": [
+            "",
+            "a"
+          ],
+          "expected": []
+        },
+        {
+          "name": "pattern-longer",
+          "args": [
+            "ab",
+            "abc"
+          ],
+          "expected": []
+        },
+        {
+          "name": "overlapping",
+          "args": [
+            "aaaaa",
+            "aaa"
+          ],
+          "expected": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "name": "no-match",
+          "args": [
+            "abcdef",
+            "gh"
+          ],
+          "expected": []
+        },
+        {
+          "name": "complete-match",
+          "args": [
+            "exact",
+            "exact"
+          ],
+          "expected": [
+            0
+          ]
+        },
+        {
+          "name": "case-sensitive",
+          "args": [
+            "AbCabc",
+            "abc"
+          ],
+          "expected": [
+            3
+          ]
+        },
+        {
+          "name": "punctuation-space",
+          "args": [
+            "a! b? a! b!",
+            "a! b"
+          ],
+          "expected": [
+            0,
+            6
+          ]
+        },
+        {
+          "name": "hash-collision-witness",
+          "args": [
+            "b,ab,ab",
+            "ab"
+          ],
+          "expected": [
+            2,
+            5
+          ]
+        },
+        {
+          "name": "kmp-fallback",
+          "args": [
+            "ababcabcabababd",
+            "ababd"
+          ],
+          "expected": [
+            10
+          ]
+        },
+        {
+          "name": "repeated-prefix",
+          "args": [
+            "aaabaaabaaa",
+            "aaab"
+          ],
+          "expected": [
+            0,
+            4
+          ]
+        },
+        {
+          "name": "seeded-0",
+          "args": [
+            "b!b a !!!b ba!a !a",
+            "!b!b"
+          ],
+          "expected": []
+        },
+        {
+          "name": "seeded-1",
+          "args": [
+            "ab!!!!!aa!aaaa aa ",
+            "! !"
+          ],
+          "expected": []
+        },
+        {
+          "name": "seeded-2",
+          "args": [
+            "a!ab  !a  a!!a  b ",
+            "aa "
+          ],
+          "expected": []
+        },
+        {
+          "name": "seeded-3",
+          "args": [
+            "!baa!!baaaabb ! a ",
+            " !"
+          ],
+          "expected": [
+            13
+          ]
+        },
+        {
+          "name": "seeded-4",
+          "args": [
+            "b!ba a!!  ba b  ab",
+            " ba"
+          ],
+          "expected": [
+            9
+          ]
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid-tab-text",
+          "args": [
+            "ab\tc",
+            "a"
+          ]
+        },
+        {
+          "name": "invalid-newline-pattern",
+          "args": [
+            "abc",
+            "a\n"
+          ]
+        }
+      ]
+    },
+    "rabin-karp": {
+      "valid": [
+        {
+          "name": "empty-both",
+          "args": [
+            "",
+            ""
+          ],
+          "expected": [
+            0
+          ]
+        },
+        {
+          "name": "empty-pattern",
+          "args": [
+            "abc",
+            ""
+          ],
+          "expected": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "empty-text",
+          "args": [
+            "",
+            "a"
+          ],
+          "expected": []
+        },
+        {
+          "name": "pattern-longer",
+          "args": [
+            "ab",
+            "abc"
+          ],
+          "expected": []
+        },
+        {
+          "name": "overlapping",
+          "args": [
+            "aaaaa",
+            "aaa"
+          ],
+          "expected": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "name": "no-match",
+          "args": [
+            "abcdef",
+            "gh"
+          ],
+          "expected": []
+        },
+        {
+          "name": "complete-match",
+          "args": [
+            "exact",
+            "exact"
+          ],
+          "expected": [
+            0
+          ]
+        },
+        {
+          "name": "case-sensitive",
+          "args": [
+            "AbCabc",
+            "abc"
+          ],
+          "expected": [
+            3
+          ]
+        },
+        {
+          "name": "punctuation-space",
+          "args": [
+            "a! b? a! b!",
+            "a! b"
+          ],
+          "expected": [
+            0,
+            6
+          ]
+        },
+        {
+          "name": "hash-collision-witness",
+          "args": [
+            "b,ab,ab",
+            "ab"
+          ],
+          "expected": [
+            2,
+            5
+          ]
+        },
+        {
+          "name": "kmp-fallback",
+          "args": [
+            "ababcabcabababd",
+            "ababd"
+          ],
+          "expected": [
+            10
+          ]
+        },
+        {
+          "name": "repeated-prefix",
+          "args": [
+            "aaabaaabaaa",
+            "aaab"
+          ],
+          "expected": [
+            0,
+            4
+          ]
+        },
+        {
+          "name": "seeded-0",
+          "args": [
+            "b!b a !!!b ba!a !a",
+            "!b!b"
+          ],
+          "expected": []
+        },
+        {
+          "name": "seeded-1",
+          "args": [
+            "ab!!!!!aa!aaaa aa ",
+            "! !"
+          ],
+          "expected": []
+        },
+        {
+          "name": "seeded-2",
+          "args": [
+            "a!ab  !a  a!!a  b ",
+            "aa "
+          ],
+          "expected": []
+        },
+        {
+          "name": "seeded-3",
+          "args": [
+            "!baa!!baaaabb ! a ",
+            " !"
+          ],
+          "expected": [
+            13
+          ]
+        },
+        {
+          "name": "seeded-4",
+          "args": [
+            "b!ba a!!  ba b  ab",
+            " ba"
+          ],
+          "expected": [
+            9
+          ]
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid-tab-text",
+          "args": [
+            "ab\tc",
+            "a"
+          ]
+        },
+        {
+          "name": "invalid-newline-pattern",
+          "args": [
+            "abc",
+            "a\n"
+          ]
+        }
+      ]
+    },
+    "z-algorithm": {
+      "valid": [
+        {
+          "name": "empty-both",
+          "args": [
+            "",
+            ""
+          ],
+          "expected": [
+            0
+          ]
+        },
+        {
+          "name": "empty-pattern",
+          "args": [
+            "abc",
+            ""
+          ],
+          "expected": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "empty-text",
+          "args": [
+            "",
+            "a"
+          ],
+          "expected": []
+        },
+        {
+          "name": "pattern-longer",
+          "args": [
+            "ab",
+            "abc"
+          ],
+          "expected": []
+        },
+        {
+          "name": "overlapping",
+          "args": [
+            "aaaaa",
+            "aaa"
+          ],
+          "expected": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "name": "no-match",
+          "args": [
+            "abcdef",
+            "gh"
+          ],
+          "expected": []
+        },
+        {
+          "name": "complete-match",
+          "args": [
+            "exact",
+            "exact"
+          ],
+          "expected": [
+            0
+          ]
+        },
+        {
+          "name": "case-sensitive",
+          "args": [
+            "AbCabc",
+            "abc"
+          ],
+          "expected": [
+            3
+          ]
+        },
+        {
+          "name": "punctuation-space",
+          "args": [
+            "a! b? a! b!",
+            "a! b"
+          ],
+          "expected": [
+            0,
+            6
+          ]
+        },
+        {
+          "name": "hash-collision-witness",
+          "args": [
+            "b,ab,ab",
+            "ab"
+          ],
+          "expected": [
+            2,
+            5
+          ]
+        },
+        {
+          "name": "kmp-fallback",
+          "args": [
+            "ababcabcabababd",
+            "ababd"
+          ],
+          "expected": [
+            10
+          ]
+        },
+        {
+          "name": "repeated-prefix",
+          "args": [
+            "aaabaaabaaa",
+            "aaab"
+          ],
+          "expected": [
+            0,
+            4
+          ]
+        },
+        {
+          "name": "seeded-0",
+          "args": [
+            "b!b a !!!b ba!a !a",
+            "!b!b"
+          ],
+          "expected": []
+        },
+        {
+          "name": "seeded-1",
+          "args": [
+            "ab!!!!!aa!aaaa aa ",
+            "! !"
+          ],
+          "expected": []
+        },
+        {
+          "name": "seeded-2",
+          "args": [
+            "a!ab  !a  a!!a  b ",
+            "aa "
+          ],
+          "expected": []
+        },
+        {
+          "name": "seeded-3",
+          "args": [
+            "!baa!!baaaabb ! a ",
+            " !"
+          ],
+          "expected": [
+            13
+          ]
+        },
+        {
+          "name": "seeded-4",
+          "args": [
+            "b!ba a!!  ba b  ab",
+            " ba"
+          ],
+          "expected": [
+            9
+          ]
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid-tab-text",
+          "args": [
+            "ab\tc",
+            "a"
+          ]
+        },
+        {
+          "name": "invalid-newline-pattern",
+          "args": [
+            "abc",
+            "a\n"
+          ]
+        }
+      ]
+    },
+    "boyer-moore": {
+      "valid": [
+        {
+          "name": "empty-both",
+          "args": [
+            "",
+            ""
+          ],
+          "expected": [
+            0
+          ]
+        },
+        {
+          "name": "empty-pattern",
+          "args": [
+            "abc",
+            ""
+          ],
+          "expected": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "empty-text",
+          "args": [
+            "",
+            "a"
+          ],
+          "expected": []
+        },
+        {
+          "name": "pattern-longer",
+          "args": [
+            "ab",
+            "abc"
+          ],
+          "expected": []
+        },
+        {
+          "name": "overlapping",
+          "args": [
+            "aaaaa",
+            "aaa"
+          ],
+          "expected": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "name": "no-match",
+          "args": [
+            "abcdef",
+            "gh"
+          ],
+          "expected": []
+        },
+        {
+          "name": "complete-match",
+          "args": [
+            "exact",
+            "exact"
+          ],
+          "expected": [
+            0
+          ]
+        },
+        {
+          "name": "case-sensitive",
+          "args": [
+            "AbCabc",
+            "abc"
+          ],
+          "expected": [
+            3
+          ]
+        },
+        {
+          "name": "punctuation-space",
+          "args": [
+            "a! b? a! b!",
+            "a! b"
+          ],
+          "expected": [
+            0,
+            6
+          ]
+        },
+        {
+          "name": "hash-collision-witness",
+          "args": [
+            "b,ab,ab",
+            "ab"
+          ],
+          "expected": [
+            2,
+            5
+          ]
+        },
+        {
+          "name": "kmp-fallback",
+          "args": [
+            "ababcabcabababd",
+            "ababd"
+          ],
+          "expected": [
+            10
+          ]
+        },
+        {
+          "name": "repeated-prefix",
+          "args": [
+            "aaabaaabaaa",
+            "aaab"
+          ],
+          "expected": [
+            0,
+            4
+          ]
+        },
+        {
+          "name": "seeded-0",
+          "args": [
+            "b!b a !!!b ba!a !a",
+            "!b!b"
+          ],
+          "expected": []
+        },
+        {
+          "name": "seeded-1",
+          "args": [
+            "ab!!!!!aa!aaaa aa ",
+            "! !"
+          ],
+          "expected": []
+        },
+        {
+          "name": "seeded-2",
+          "args": [
+            "a!ab  !a  a!!a  b ",
+            "aa "
+          ],
+          "expected": []
+        },
+        {
+          "name": "seeded-3",
+          "args": [
+            "!baa!!baaaabb ! a ",
+            " !"
+          ],
+          "expected": [
+            13
+          ]
+        },
+        {
+          "name": "seeded-4",
+          "args": [
+            "b!ba a!!  ba b  ab",
+            " ba"
+          ],
+          "expected": [
+            9
+          ]
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid-tab-text",
+          "args": [
+            "ab\tc",
+            "a"
+          ]
+        },
+        {
+          "name": "invalid-newline-pattern",
+          "args": [
+            "abc",
+            "a\n"
+          ]
+        }
+      ]
+    },
+    "horspool": {
+      "valid": [
+        {
+          "name": "empty-both",
+          "args": [
+            "",
+            ""
+          ],
+          "expected": [
+            0
+          ]
+        },
+        {
+          "name": "empty-pattern",
+          "args": [
+            "abc",
+            ""
+          ],
+          "expected": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "empty-text",
+          "args": [
+            "",
+            "a"
+          ],
+          "expected": []
+        },
+        {
+          "name": "pattern-longer",
+          "args": [
+            "ab",
+            "abc"
+          ],
+          "expected": []
+        },
+        {
+          "name": "overlapping",
+          "args": [
+            "aaaaa",
+            "aaa"
+          ],
+          "expected": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "name": "no-match",
+          "args": [
+            "abcdef",
+            "gh"
+          ],
+          "expected": []
+        },
+        {
+          "name": "complete-match",
+          "args": [
+            "exact",
+            "exact"
+          ],
+          "expected": [
+            0
+          ]
+        },
+        {
+          "name": "case-sensitive",
+          "args": [
+            "AbCabc",
+            "abc"
+          ],
+          "expected": [
+            3
+          ]
+        },
+        {
+          "name": "punctuation-space",
+          "args": [
+            "a! b? a! b!",
+            "a! b"
+          ],
+          "expected": [
+            0,
+            6
+          ]
+        },
+        {
+          "name": "hash-collision-witness",
+          "args": [
+            "b,ab,ab",
+            "ab"
+          ],
+          "expected": [
+            2,
+            5
+          ]
+        },
+        {
+          "name": "kmp-fallback",
+          "args": [
+            "ababcabcabababd",
+            "ababd"
+          ],
+          "expected": [
+            10
+          ]
+        },
+        {
+          "name": "repeated-prefix",
+          "args": [
+            "aaabaaabaaa",
+            "aaab"
+          ],
+          "expected": [
+            0,
+            4
+          ]
+        },
+        {
+          "name": "seeded-0",
+          "args": [
+            "b!b a !!!b ba!a !a",
+            "!b!b"
+          ],
+          "expected": []
+        },
+        {
+          "name": "seeded-1",
+          "args": [
+            "ab!!!!!aa!aaaa aa ",
+            "! !"
+          ],
+          "expected": []
+        },
+        {
+          "name": "seeded-2",
+          "args": [
+            "a!ab  !a  a!!a  b ",
+            "aa "
+          ],
+          "expected": []
+        },
+        {
+          "name": "seeded-3",
+          "args": [
+            "!baa!!baaaabb ! a ",
+            " !"
+          ],
+          "expected": [
+            13
+          ]
+        },
+        {
+          "name": "seeded-4",
+          "args": [
+            "b!ba a!!  ba b  ab",
+            " ba"
+          ],
+          "expected": [
+            9
+          ]
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid-tab-text",
+          "args": [
+            "ab\tc",
+            "a"
+          ]
+        },
+        {
+          "name": "invalid-newline-pattern",
+          "args": [
+            "abc",
+            "a\n"
+          ]
+        }
+      ]
+    },
+    "finite-automaton-pattern-matching": {
+      "valid": [
+        {
+          "name": "empty-both",
+          "args": [
+            "",
+            ""
+          ],
+          "expected": [
+            0
+          ]
+        },
+        {
+          "name": "empty-pattern",
+          "args": [
+            "abc",
+            ""
+          ],
+          "expected": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "empty-text",
+          "args": [
+            "",
+            "a"
+          ],
+          "expected": []
+        },
+        {
+          "name": "pattern-longer",
+          "args": [
+            "ab",
+            "abc"
+          ],
+          "expected": []
+        },
+        {
+          "name": "overlapping",
+          "args": [
+            "aaaaa",
+            "aaa"
+          ],
+          "expected": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "name": "no-match",
+          "args": [
+            "abcdef",
+            "gh"
+          ],
+          "expected": []
+        },
+        {
+          "name": "complete-match",
+          "args": [
+            "exact",
+            "exact"
+          ],
+          "expected": [
+            0
+          ]
+        },
+        {
+          "name": "case-sensitive",
+          "args": [
+            "AbCabc",
+            "abc"
+          ],
+          "expected": [
+            3
+          ]
+        },
+        {
+          "name": "punctuation-space",
+          "args": [
+            "a! b? a! b!",
+            "a! b"
+          ],
+          "expected": [
+            0,
+            6
+          ]
+        },
+        {
+          "name": "hash-collision-witness",
+          "args": [
+            "b,ab,ab",
+            "ab"
+          ],
+          "expected": [
+            2,
+            5
+          ]
+        },
+        {
+          "name": "kmp-fallback",
+          "args": [
+            "ababcabcabababd",
+            "ababd"
+          ],
+          "expected": [
+            10
+          ]
+        },
+        {
+          "name": "repeated-prefix",
+          "args": [
+            "aaabaaabaaa",
+            "aaab"
+          ],
+          "expected": [
+            0,
+            4
+          ]
+        },
+        {
+          "name": "seeded-0",
+          "args": [
+            "b!b a !!!b ba!a !a",
+            "!b!b"
+          ],
+          "expected": []
+        },
+        {
+          "name": "seeded-1",
+          "args": [
+            "ab!!!!!aa!aaaa aa ",
+            "! !"
+          ],
+          "expected": []
+        },
+        {
+          "name": "seeded-2",
+          "args": [
+            "a!ab  !a  a!!a  b ",
+            "aa "
+          ],
+          "expected": []
+        },
+        {
+          "name": "seeded-3",
+          "args": [
+            "!baa!!baaaabb ! a ",
+            " !"
+          ],
+          "expected": [
+            13
+          ]
+        },
+        {
+          "name": "seeded-4",
+          "args": [
+            "b!ba a!!  ba b  ab",
+            " ba"
+          ],
+          "expected": [
+            9
+          ]
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid-tab-text",
+          "args": [
+            "ab\tc",
+            "a"
+          ]
+        },
+        {
+          "name": "invalid-newline-pattern",
+          "args": [
+            "abc",
+            "a\n"
+          ]
+        }
+      ]
+    },
+    "manachers-algorithm": {
+      "valid": [
+        {
+          "name": "empty",
+          "args": [
+            ""
+          ],
+          "expected": {
+            "start": 0,
+            "end": 0,
+            "length": 0,
+            "substring": ""
+          }
+        },
+        {
+          "name": "single",
+          "args": [
+            "x"
+          ],
+          "expected": {
+            "start": 0,
+            "end": 1,
+            "length": 1,
+            "substring": "x"
+          }
+        },
+        {
+          "name": "odd",
+          "args": [
+            "babad"
+          ],
+          "expected": {
+            "start": 0,
+            "end": 3,
+            "length": 3,
+            "substring": "bab"
+          }
+        },
+        {
+          "name": "even",
+          "args": [
+            "cbbd"
+          ],
+          "expected": {
+            "start": 1,
+            "end": 3,
+            "length": 2,
+            "substring": "bb"
+          }
+        },
+        {
+          "name": "tie-break",
+          "args": [
+            "abcd"
+          ],
+          "expected": {
+            "start": 0,
+            "end": 1,
+            "length": 1,
+            "substring": "a"
+          }
+        },
+        {
+          "name": "even-tie",
+          "args": [
+            "aabbcc"
+          ],
+          "expected": {
+            "start": 0,
+            "end": 2,
+            "length": 2,
+            "substring": "aa"
+          }
+        },
+        {
+          "name": "punctuation",
+          "args": [
+            "!a!b!"
+          ],
+          "expected": {
+            "start": 0,
+            "end": 3,
+            "length": 3,
+            "substring": "!a!"
+          }
+        },
+        {
+          "name": "all-same",
+          "args": [
+            "aaaaaa"
+          ],
+          "expected": {
+            "start": 0,
+            "end": 6,
+            "length": 6,
+            "substring": "aaaaaa"
+          }
+        },
+        {
+          "name": "mixed-case",
+          "args": [
+            "AaBbA"
+          ],
+          "expected": {
+            "start": 0,
+            "end": 1,
+            "length": 1,
+            "substring": "A"
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid-ctrl",
+          "args": [
+            "ab\r"
+          ]
+        }
+      ]
+    },
+    "longest-palindromic-substring": {
+      "valid": [
+        {
+          "name": "empty",
+          "args": [
+            ""
+          ],
+          "expected": {
+            "start": 0,
+            "end": 0,
+            "length": 0,
+            "substring": ""
+          }
+        },
+        {
+          "name": "single",
+          "args": [
+            "x"
+          ],
+          "expected": {
+            "start": 0,
+            "end": 1,
+            "length": 1,
+            "substring": "x"
+          }
+        },
+        {
+          "name": "odd",
+          "args": [
+            "babad"
+          ],
+          "expected": {
+            "start": 0,
+            "end": 3,
+            "length": 3,
+            "substring": "bab"
+          }
+        },
+        {
+          "name": "even",
+          "args": [
+            "cbbd"
+          ],
+          "expected": {
+            "start": 1,
+            "end": 3,
+            "length": 2,
+            "substring": "bb"
+          }
+        },
+        {
+          "name": "tie-break",
+          "args": [
+            "abcd"
+          ],
+          "expected": {
+            "start": 0,
+            "end": 1,
+            "length": 1,
+            "substring": "a"
+          }
+        },
+        {
+          "name": "even-tie",
+          "args": [
+            "aabbcc"
+          ],
+          "expected": {
+            "start": 0,
+            "end": 2,
+            "length": 2,
+            "substring": "aa"
+          }
+        },
+        {
+          "name": "punctuation",
+          "args": [
+            "!a!b!"
+          ],
+          "expected": {
+            "start": 0,
+            "end": 3,
+            "length": 3,
+            "substring": "!a!"
+          }
+        },
+        {
+          "name": "all-same",
+          "args": [
+            "aaaaaa"
+          ],
+          "expected": {
+            "start": 0,
+            "end": 6,
+            "length": 6,
+            "substring": "aaaaaa"
+          }
+        },
+        {
+          "name": "mixed-case",
+          "args": [
+            "AaBbA"
+          ],
+          "expected": {
+            "start": 0,
+            "end": 1,
+            "length": 1,
+            "substring": "A"
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid-ctrl",
+          "args": [
+            "ab\r"
+          ]
+        }
+      ]
+    },
+    "longest-common-prefix": {
+      "valid": [
+        {
+          "name": "empty-collection",
+          "args": [
+            []
+          ],
+          "expected": ""
+        },
+        {
+          "name": "single",
+          "args": [
+            [
+              "alone"
+            ]
+          ],
+          "expected": "alone"
+        },
+        {
+          "name": "common",
+          "args": [
+            [
+              "flower",
+              "flow",
+              "flight"
+            ]
+          ],
+          "expected": "fl"
+        },
+        {
+          "name": "disjoint",
+          "args": [
+            [
+              "dog",
+              "racecar",
+              "car"
+            ]
+          ],
+          "expected": ""
+        },
+        {
+          "name": "contains-empty",
+          "args": [
+            [
+              "abc",
+              "",
+              "ab"
+            ]
+          ],
+          "expected": ""
+        },
+        {
+          "name": "case-sensitive",
+          "args": [
+            [
+              "Prefix",
+              "prefix"
+            ]
+          ],
+          "expected": ""
+        },
+        {
+          "name": "punctuation-space",
+          "args": [
+            [
+              "a b!",
+              "a b?",
+              "a b."
+            ]
+          ],
+          "expected": "a b"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid-ctrl",
+          "args": [
+            [
+              "ok",
+              "bad\t"
+            ]
+          ]
+        }
+      ]
+    },
+    "string-rotation": {
+      "valid": [
+        {
+          "name": "empty-both",
+          "args": [
+            "",
+            ""
+          ],
+          "expected": true
+        },
+        {
+          "name": "single-match",
+          "args": [
+            "a",
+            "a"
+          ],
+          "expected": true
+        },
+        {
+          "name": "single-miss",
+          "args": [
+            "a",
+            "b"
+          ],
+          "expected": false
+        },
+        {
+          "name": "unequal-len",
+          "args": [
+            "ab",
+            "aba"
+          ],
+          "expected": false
+        },
+        {
+          "name": "rotation-true",
+          "args": [
+            "waterbottle",
+            "erbottlewat"
+          ],
+          "expected": true
+        },
+        {
+          "name": "rotation-false",
+          "args": [
+            "abacd",
+            "cdaba"
+          ],
+          "expected": true
+        },
+        {
+          "name": "case-sensitive",
+          "args": [
+            "Abc",
+            "bcA"
+          ],
+          "expected": true
+        },
+        {
+          "name": "space-punct",
+          "args": [
+            "a b!",
+            "b!a "
+          ],
+          "expected": true
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid-ctrl",
+          "args": [
+            "abc",
+            "a\nb"
+          ]
+        }
+      ]
+    },
+    "string-periodicity": {
+      "valid": [
+        {
+          "name": "empty",
+          "args": [
+            ""
+          ],
+          "expected": {
+            "isPeriodic": false,
+            "period": 0,
+            "repetitions": 0,
+            "unit": ""
+          }
+        },
+        {
+          "name": "single",
+          "args": [
+            "a"
+          ],
+          "expected": {
+            "isPeriodic": false,
+            "period": 1,
+            "repetitions": 1,
+            "unit": "a"
+          }
+        },
+        {
+          "name": "repeated-char",
+          "args": [
+            "aaaa"
+          ],
+          "expected": {
+            "isPeriodic": true,
+            "period": 1,
+            "repetitions": 4,
+            "unit": "a"
+          }
+        },
+        {
+          "name": "periodic-2",
+          "args": [
+            "ababab"
+          ],
+          "expected": {
+            "isPeriodic": true,
+            "period": 2,
+            "repetitions": 3,
+            "unit": "ab"
+          }
+        },
+        {
+          "name": "periodic-5",
+          "args": [
+            "abaababaab"
+          ],
+          "expected": {
+            "isPeriodic": true,
+            "period": 5,
+            "repetitions": 2,
+            "unit": "abaab"
+          }
+        },
+        {
+          "name": "non-periodic",
+          "args": [
+            "aba"
+          ],
+          "expected": {
+            "isPeriodic": false,
+            "period": 3,
+            "repetitions": 1,
+            "unit": "aba"
+          }
+        },
+        {
+          "name": "non-periodic-overlap",
+          "args": [
+            "ababa"
+          ],
+          "expected": {
+            "isPeriodic": false,
+            "period": 5,
+            "repetitions": 1,
+            "unit": "ababa"
+          }
+        },
+        {
+          "name": "space-unit",
+          "args": [
+            "a! a! a! "
+          ],
+          "expected": {
+            "isPeriodic": true,
+            "period": 3,
+            "repetitions": 3,
+            "unit": "a! "
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid-ctrl",
+          "args": [
+            "ab\t"
+          ]
+        }
+      ]
+    },
+    "run-length-encoding": {
+      "valid": [
+        {
+          "name": "empty",
+          "args": [
+            ""
+          ],
+          "expected": []
+        },
+        {
+          "name": "single",
+          "args": [
+            "z"
+          ],
+          "expected": [
+            {
+              "char": "z",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "name": "digits-and-letters",
+          "args": [
+            "aa111bbb2"
+          ],
+          "expected": [
+            {
+              "char": "a",
+              "count": 2
+            },
+            {
+              "char": "1",
+              "count": 3
+            },
+            {
+              "char": "b",
+              "count": 3
+            },
+            {
+              "char": "2",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "name": "spaces-punct",
+          "args": [
+            "   !!?? "
+          ],
+          "expected": [
+            {
+              "char": " ",
+              "count": 3
+            },
+            {
+              "char": "!",
+              "count": 2
+            },
+            {
+              "char": "?",
+              "count": 2
+            },
+            {
+              "char": " ",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "name": "long-run",
+          "args": [
+            "aaaaaaaaaaaaaaa"
+          ],
+          "expected": [
+            {
+              "char": "a",
+              "count": 15
+            }
+          ]
+        },
+        {
+          "name": "alternating",
+          "args": [
+            "ababab"
+          ],
+          "expected": [
+            {
+              "char": "a",
+              "count": 1
+            },
+            {
+              "char": "b",
+              "count": 1
+            },
+            {
+              "char": "a",
+              "count": 1
+            },
+            {
+              "char": "b",
+              "count": 1
+            },
+            {
+              "char": "a",
+              "count": 1
+            },
+            {
+              "char": "b",
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid-ctrl",
+          "args": [
+            "a\tb"
+          ]
+        }
+      ]
+    },
+    "string-anagram-checking": {
+      "valid": [
+        {
+          "name": "empty-both",
+          "args": [
+            "",
+            ""
+          ],
+          "expected": true
+        },
+        {
+          "name": "unequal-len",
+          "args": [
+            "ab",
+            "abc"
+          ],
+          "expected": false
+        },
+        {
+          "name": "true-basic",
+          "args": [
+            "listen",
+            "silent"
+          ],
+          "expected": true
+        },
+        {
+          "name": "case-sensitive-false",
+          "args": [
+            "Listen",
+            "Silent"
+          ],
+          "expected": false
+        },
+        {
+          "name": "spaces-preserved-false",
+          "args": [
+            "a b",
+            "ab"
+          ],
+          "expected": false
+        },
+        {
+          "name": "spaces-preserved-true",
+          "args": [
+            "a b!",
+            "!b a"
+          ],
+          "expected": true
+        },
+        {
+          "name": "multiplicity-false",
+          "args": [
+            "aabb",
+            "abbb"
+          ],
+          "expected": false
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid-ctrl",
+          "args": [
+            "ab",
+            "b\na"
+          ]
+        }
+      ]
+    },
+    "isomorphic-strings": {
+      "valid": [
+        {
+          "name": "empty-both",
+          "args": [
+            "",
+            ""
+          ],
+          "expected": true
+        },
+        {
+          "name": "unequal-len",
+          "args": [
+            "ab",
+            "abc"
+          ],
+          "expected": false
+        },
+        {
+          "name": "true-basic",
+          "args": [
+            "paper",
+            "title"
+          ],
+          "expected": true
+        },
+        {
+          "name": "forward-conflict",
+          "args": [
+            "foo",
+            "bar"
+          ],
+          "expected": false
+        },
+        {
+          "name": "reverse-conflict",
+          "args": [
+            "bar",
+            "foo"
+          ],
+          "expected": false
+        },
+        {
+          "name": "case-sensitive",
+          "args": [
+            "Aa",
+            "Bb"
+          ],
+          "expected": true
+        },
+        {
+          "name": "punct-true",
+          "args": [
+            "!?!",
+            "aba"
+          ],
+          "expected": true
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid-ctrl",
+          "args": [
+            "a\tb",
+            "cde"
           ]
         }
       ]

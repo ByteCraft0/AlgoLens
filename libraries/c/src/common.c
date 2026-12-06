@@ -97,3 +97,32 @@ void algolens_tuples4_free(algolens_tuples4_t *tuples) {
         tuples->capacity = 0;
     }
 }
+
+#include "algolens/strings.h"
+
+void algolens_string_result_free(algolens_string_result_t *res) {
+    if (res != NULL) {
+        free(res->data);
+        res->data = NULL;
+        res->len = 0;
+    }
+}
+
+void algolens_periodicity_result_free(algolens_periodicity_result_t *res) {
+    if (res != NULL) {
+        free(res->unit);
+        res->unit = NULL;
+        res->unit_len = 0;
+        res->is_periodic = 0;
+        res->period = 0;
+        res->repetitions = 0;
+    }
+}
+
+void algolens_rle_result_free(algolens_rle_result_t *res) {
+    if (res != NULL) {
+        free(res->runs);
+        res->runs = NULL;
+        res->count = 0;
+    }
+}

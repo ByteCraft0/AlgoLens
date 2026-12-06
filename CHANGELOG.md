@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.4.0] - Phase 02.4 Complete String Algorithms Curriculum - 2026-12-07
+
+### Added
+- **15 Complete String Algorithms:** Naive Pattern Matching, Knuth–Morris–Pratt, Rabin–Karp, Z Algorithm, Boyer–Moore (bad-character + good-suffix), Horspool, Finite Automaton Pattern Matching, Manacher's Algorithm, Longest Common Prefix, Longest Palindromic Substring (Expand Around Center), String Rotation, String Periodicity, Run-Length Encoding, String Anagram Checking, and Isomorphic Strings.
+- **75 Native Educational Sources & 75 Public Library APIs:** Extended C99 (`algolens/strings.h`), C++17 (`algolens::strings`), Python 3 (`algolens.strings`), Java 17 (`org.algolens.strings.StringAlgorithms`), and JavaScript ESM (`@algolens/native-js/strings`) to 89 algorithms and 445 source files.
+- **Specialized String Visualizer, Explorer & Laboratory:** Added `src/algorithms/strings/`, `StringVisualizer`, `StringExplorerPage`, `StringWorkspacePage`, `StringLaboratoryPage`, and `docs/STRING_ALGORITHMS_ARCHITECTURE.md`.
+
+---
+
 ## [1.2.2] - Phase 02.2.2 Standalone Native Algorithm Libraries - 2026-12-04
 
 ### Added

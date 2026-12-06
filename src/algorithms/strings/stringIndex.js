@@ -1,0 +1,17 @@
+export const STRING_INDEX = [
+  { id: 'naive-pattern-matching', slug: 'naive-pattern-matching', name: 'Naive Pattern Matching', category: 'Pattern Matching', technique: 'Direct Comparison', description: 'Direct left-to-right pattern alignment verification.' },
+  { id: 'knuth-morris-pratt', slug: 'knuth-morris-pratt', name: 'Knuth–Morris–Pratt', category: 'Pattern Matching', technique: 'Prefix Function', description: 'Linear-time pattern matching using the LPS prefix fallback table.' },
+  { id: 'rabin-karp', slug: 'rabin-karp', name: 'Rabin–Karp', category: 'Pattern Matching', technique: 'Rolling Hash', description: 'Polynomial rolling hash with exact character collision verification.' },
+  { id: 'z-algorithm', slug: 'z-algorithm', name: 'Z Algorithm', category: 'Pattern Matching', technique: 'Z-Box', description: 'Linear-time pattern matching via Z-array and active Z-box.' },
+  { id: 'boyer-moore', slug: 'boyer-moore', name: 'Boyer–Moore', category: 'Pattern Matching', technique: 'Shift Heuristics', description: 'Right-to-left matching combining Bad-Character and Good-Suffix shifts.' },
+  { id: 'horspool', slug: 'horspool', name: 'Horspool', category: 'Pattern Matching', technique: 'Shift Heuristics', description: 'Simplified shift-table matching keyed by last aligned character.' },
+  { id: 'finite-automaton-pattern-matching', slug: 'finite-automaton-pattern-matching', name: 'Finite Automaton Pattern Matching', category: 'Pattern Matching', technique: 'Finite Automaton', description: 'Deterministic finite automaton state-transition pattern scanner.' },
+  { id: 'manachers-algorithm', slug: 'manachers-algorithm', name: "Manacher's Algorithm", category: 'Palindromes and Prefixes', technique: 'Palindrome Radius', description: 'Linear-time longest palindrome radius computation.' },
+  { id: 'longest-common-prefix', slug: 'longest-common-prefix', name: 'Longest Common Prefix', category: 'Palindromes and Prefixes', technique: 'Direct Comparison', description: 'Finds the longest shared case-sensitive prefix across strings.' },
+  { id: 'longest-palindromic-substring', slug: 'longest-palindromic-substring', name: 'Longest Palindromic Substring — Expand Around Center', category: 'Palindromes and Prefixes', technique: 'Center Expansion', description: 'Odd and even center expansion for longest palindrome.' },
+  { id: 'string-rotation', slug: 'string-rotation', name: 'String Rotation', category: 'String Properties and Transformations', technique: 'Prefix Function', description: 'Linear-time cyclic rotation check via virtual KMP.' },
+  { id: 'string-periodicity', slug: 'string-periodicity', name: 'String Periodicity', category: 'String Properties and Transformations', technique: 'Prefix Function', description: 'Minimal repeating unit and repetition count via KMP borders.' },
+  { id: 'run-length-encoding', slug: 'run-length-encoding', name: 'Run-Length Encoding', category: 'String Properties and Transformations', technique: 'Run-Length Processing', description: 'Unambiguous character/count run compression.' },
+  { id: 'string-anagram-checking', slug: 'string-anagram-checking', name: 'String Anagram Checking', category: 'String Properties and Transformations', technique: 'Frequency Counting', description: 'Case-sensitive exact ASCII multiplicity equality check.' },
+  { id: 'isomorphic-strings', slug: 'isomorphic-strings', name: 'Isomorphic Strings', category: 'String Properties and Transformations', technique: 'Character Mapping', description: 'Bijective forward/reverse character mapping validation.' },
+];

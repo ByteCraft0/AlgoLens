@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(algolens_c VERSION 1.3.0 LANGUAGES C)
+project(algolens_c VERSION 1.4.0 LANGUAGES C)
 
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -81,6 +81,21 @@ set(ALGOLENS_C_SOURCES
     src/two_pointers/four_sum.c
     src/two_pointers/dutch_national_flag.c
     src/two_pointers/partition_array.c
+    src/strings/naive_pattern_matching.c
+    src/strings/knuth_morris_pratt.c
+    src/strings/rabin_karp.c
+    src/strings/z_algorithm.c
+    src/strings/boyer_moore.c
+    src/strings/horspool.c
+    src/strings/finite_automaton_pattern_matching.c
+    src/strings/manachers_algorithm.c
+    src/strings/longest_common_prefix.c
+    src/strings/longest_palindromic_substring.c
+    src/strings/string_rotation.c
+    src/strings/string_periodicity.c
+    src/strings/run_length_encoding.c
+    src/strings/string_anagram_checking.c
+    src/strings/isomorphic_strings.c
 )
 
 add_library(algolens STATIC ${ALGOLENS_C_SOURCES})
@@ -133,4 +148,14 @@ if(BUILD_TESTING)
     add_executable(test_sliding_window "${WINDOW_FIXTURE_SOURCE}")
     target_link_libraries(test_sliding_window PRIVATE algolens)
     add_test(NAME sliding_window_fixtures COMMAND test_sliding_window)
+
+    set(STRING_FIXTURE_SOURCE "${CMAKE_CURRENT_BINARY_DIR}/test_strings.c")
+    add_custom_command(OUTPUT "${STRING_FIXTURE_SOURCE}"
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/../../scripts/string-fixtures.py"
+                c "${STRING_FIXTURE_SOURCE}"
+        DEPENDS ../../scripts/string-fixtures.py ../contracts/algorithms.json ../contracts/fixtures.json
+        VERBATIM)
+    add_executable(test_strings "${STRING_FIXTURE_SOURCE}")
+    target_link_libraries(test_strings PRIVATE algolens)
+    add_test(NAME string_fixtures COMMAND test_strings)
 endif()

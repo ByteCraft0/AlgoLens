@@ -74,15 +74,14 @@ export function AboutPage() {
       <div className="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/20 text-xs text-[#8B949E] space-y-2">
         <div className="font-semibold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] flex items-center space-x-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <span>Milestone Status — v1.3.0 (Phase 02.3 Sliding Window)</span>
+          <span>Milestone Status — v1.4.0 (Phase 02.4 String Algorithms)</span>
         </div>
         <p className="leading-relaxed">
-          AlgoLens v1.3.0 pairs the interactive browser visualization workspace with standalone
-          reusable algorithm libraries under `libraries/` covering all 74 implemented algorithms
-          (25 Sorting, 20 Searching, 14 Two-Pointer techniques, and 15 Sliding Window algorithms) across C99, C++17, Python 3,
-          Java 17, and JavaScript ESM—while preserving all 370 native educational source files under
-          `implementations/` and the pure JavaScript browser visualization engine. Further
-          string pattern matching, WebAssembly pilot, and Phases 03–06 remain planned.
+          AlgoLens v1.4.0 pairs the interactive browser visualization workspace with standalone
+          reusable algorithm libraries under `libraries/` covering all 89 implemented algorithms
+          (25 Sorting, 20 Searching, 14 Two-Pointer techniques, 15 Sliding Window algorithms, and 15 String algorithms) across C99, C++17, Python 3,
+          Java 17, and JavaScript ESM—while preserving all 445 native educational source files under
+          `implementations/` and the pure JavaScript browser visualization engine. Phases 03–06 remain planned.
         </p>
       </div>
     </div>

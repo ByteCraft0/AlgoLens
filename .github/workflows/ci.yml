@@ -61,7 +61,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Verify 74 Java 17 implementations and all native C/C++/JS/Python harnesses
+      - name: Verify 89 Java 17 implementations and all native C/C++/JS/Python harnesses
         run: node scripts/verify-algorithms.mjs --require-all
 
   native-libraries-verification:

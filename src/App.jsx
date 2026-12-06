@@ -54,6 +54,15 @@ const TwoPointerComparisonPage = lazy(() =>
 );
 
 const SlidingWindowPage = lazy(() => import('./pages/SlidingWindowPage.jsx'));
+const StringExplorerPage = lazy(() =>
+  import('./pages/StringExplorerPage.jsx').then((m) => ({ default: m.StringExplorerPage }))
+);
+const StringWorkspacePage = lazy(() =>
+  import('./pages/StringWorkspacePage.jsx').then((m) => ({ default: m.StringWorkspacePage }))
+);
+const StringLaboratoryPage = lazy(() =>
+  import('./pages/StringLaboratoryPage.jsx').then((m) => ({ default: m.StringLaboratoryPage }))
+);
 
 export function App() {
   return (
@@ -75,13 +84,65 @@ export function App() {
               <Route
                 path="/workspace/strings"
                 element={
-                  <PlannedModulePage
-                    category="Fundamentals"
-                    title="Strings & Sequence Matching"
-                    description="String immutability, two-pointer string manipulation, anagram verification, and substring matching."
-                    plannedAlgorithms={['Pattern Matching', 'KMP Algorithm', 'Rabin-Karp', 'Longest Palindrome']}
-                    targetPhase="Phase 02: Sequences & Searching"
-                  />
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading String Explorer...</div>}>
+                    <StringExplorerPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/strings/explorer"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading String Explorer...</div>}>
+                    <StringExplorerPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/strings/compare"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading String Laboratory...</div>}>
+                    <StringLaboratoryPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/strings/laboratory"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading String Laboratory...</div>}>
+                    <StringLaboratoryPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/strings/:algorithmId"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading String Workspace...</div>}>
+                    <StringWorkspacePage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/strings"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading String Explorer...</div>}>
+                    <StringExplorerPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/strings/laboratory"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading String Laboratory...</div>}>
+                    <StringLaboratoryPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/strings/:algorithmId"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading String Workspace...</div>}>
+                    <StringWorkspacePage />
+                  </Suspense>
                 }
               />
               <Route

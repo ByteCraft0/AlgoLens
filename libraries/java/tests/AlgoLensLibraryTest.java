@@ -10,6 +10,7 @@ import org.algolens.contracts.MatrixCoord;
 import org.algolens.contracts.PairResult;
 import org.algolens.searching.SearchingAlgorithms;
 import org.algolens.sorting.SortingAlgorithms;
+import org.algolens.strings.StringAlgorithms;
 import org.algolens.twopointers.TwoPointerAlgorithms;
 
 /**
@@ -86,8 +87,8 @@ public class AlgoLensLibraryTest {
     }
 
     public static void main(String[] args) {
-        check("1.3.0".equals(AlgoLens.VERSION), "version");
-        check(AlgoLens.ALGORITHM_COUNT == 74, "algorithm count");
+        check("1.4.0".equals(AlgoLens.VERSION), "version");
+        check(AlgoLens.ALGORITHM_COUNT == 89, "algorithm count");
 
         // Sorting (25)
         runSortSuite("bubbleSort", SortingAlgorithms::bubbleSort, false, false);
@@ -203,6 +204,15 @@ public class AlgoLensLibraryTest {
         int b = TwoPointerAlgorithms.partitionArray(part, 5);
         check(b == 4, "partitionArray");
 
-        System.out.println("JAVA_LIBRARY_TESTS_PASS algorithms=59 cases=" + cases);
+        check(StringAlgorithms.knuthMorrisPratt("aaaaa", "aaa").equals(List.of(0, 1, 2)), "kmp");
+        check("bab".equals(StringAlgorithms.manachersAlgorithm("babad").substring()), "manacher");
+        check("fl".equals(StringAlgorithms.longestCommonPrefix(new String[]{"flower", "flow", "flight"})), "lcp");
+        check(StringAlgorithms.stringRotation("waterbottle", "erbottlewat"), "rotation");
+        check(StringAlgorithms.stringPeriodicity("ababab").repetitions() == 3, "periodicity");
+        check(StringAlgorithms.runLengthEncoding("aa11").size() == 2, "rle");
+        check(StringAlgorithms.stringAnagramChecking("listen", "silent"), "anagram");
+        check(StringAlgorithms.isomorphicStrings("paper", "title"), "isomorphic");
+
+        System.out.println("JAVA_LIBRARY_TESTS_PASS algorithms=74+15 cases=" + cases);
     }
 }

@@ -1,6 +1,6 @@
-# AlgoLens Native Library API Reference (v1.3.0)
+# AlgoLens Native Library API Reference (v1.4.0)
 
-Authoritative reference for all **74** algorithms exposed across the standalone **C99**, **C++17**, **Python 3**, **Java 17**, and **JavaScript ESM** libraries.
+Authoritative reference for all **89** algorithms exposed across the standalone **C99**, **C++17**, **Python 3**, **Java 17**, and **JavaScript ESM** libraries.
 
 ## Common Cross-Language Conventions
 
@@ -986,3 +986,25 @@ All ranges are half-open. See [contracts and memory ownership](SLIDING_WINDOW_AR
 | Longest Repeating Character Replacement | `algolens_longest_repeating_character_replacement` | `algolens::sliding_window::longest_repeating_character_replacement` | `algolens.sliding_window.longest_repeating_character_replacement` | `org.algolens.slidingwindow.SlidingWindowAlgorithms#longestRepeatingCharacterReplacement` | `longestRepeatingCharacterReplacement` | Longest achievable replacement window |
 | Permutation in String | `algolens_permutation_in_string` | `algolens::sliding_window::permutation_in_string` | `algolens.sliding_window.permutation_in_string` | `org.algolens.slidingwindow.SlidingWindowAlgorithms#permutationInString` | `permutationInString` | Whether a match exists and its earliest location |
 | Find All Anagrams in a String | `algolens_find_all_anagrams` | `algolens::sliding_window::find_all_anagrams` | `algolens.sliding_window.find_all_anagrams` | `org.algolens.slidingwindow.SlidingWindowAlgorithms#findAllAnagrams` | `findAllAnagrams` | Ascending starts of all matches |
+
+## Phase 02.4 string algorithms
+
+All string algorithms validate printable ASCII (`0x20..0x7E`), use 0-based indices and half-open `[start, end)` bounds, and require C callers to free heap-allocated outputs (`algolens_int_array_free`, `algolens_string_result_free`, `algolens_periodicity_result_free`, `algolens_rle_result_free`). See [String algorithms architecture](STRING_ALGORITHMS_ARCHITECTURE.md).
+
+| Algorithm | C | C++ | Python | Java | JavaScript | Result |
+|---|---|---|---|---|---|---|
+| Naive Pattern Matching | `algolens_naive_pattern_matching` | `algolens::strings::naive_pattern_matching` | `algolens.strings.naive_pattern_matching` | `org.algolens.strings.StringAlgorithms#naivePatternMatching` | `naivePatternMatching` | Ascending match start indices |
+| Knuth–Morris–Pratt | `algolens_knuth_morris_pratt` | `algolens::strings::knuth_morris_pratt` | `algolens.strings.knuth_morris_pratt` | `org.algolens.strings.StringAlgorithms#knuthMorrisPratt` | `knuthMorrisPratt` | Ascending match start indices |
+| Rabin–Karp | `algolens_rabin_karp` | `algolens::strings::rabin_karp` | `algolens.strings.rabin_karp` | `org.algolens.strings.StringAlgorithms#rabinKarp` | `rabinKarp` | Ascending verified match indices |
+| Z Algorithm | `algolens_z_algorithm` | `algolens::strings::z_algorithm` | `algolens.strings.z_algorithm` | `org.algolens.strings.StringAlgorithms#zAlgorithm` | `zAlgorithm` | Ascending match start indices |
+| Boyer–Moore | `algolens_boyer_moore` | `algolens::strings::boyer_moore` | `algolens.strings.boyer_moore` | `org.algolens.strings.StringAlgorithms#boyerMoore` | `boyerMoore` | Ascending match start indices |
+| Horspool | `algolens_horspool` | `algolens::strings::horspool` | `algolens.strings.horspool` | `org.algolens.strings.StringAlgorithms#horspool` | `horspool` | Ascending match start indices |
+| Finite Automaton Pattern Matching | `algolens_finite_automaton_pattern_matching` | `algolens::strings::finite_automaton_pattern_matching` | `algolens.strings.finite_automaton_pattern_matching` | `org.algolens.strings.StringAlgorithms#finiteAutomatonPatternMatching` | `finiteAutomatonPatternMatching` | Ascending match start indices |
+| Manacher's Algorithm | `algolens_manachers_algorithm` | `algolens::strings::manachers_algorithm` | `algolens.strings.manachers_algorithm` | `org.algolens.strings.StringAlgorithms#manachersAlgorithm` | `manachersAlgorithm` | Earliest-start longest palindrome |
+| Longest Common Prefix | `algolens_longest_common_prefix` | `algolens::strings::longest_common_prefix` | `algolens.strings.longest_common_prefix` | `org.algolens.strings.StringAlgorithms#longestCommonPrefix` | `longestCommonPrefix` | Shared prefix string |
+| Longest Palindromic Substring | `algolens_longest_palindromic_substring` | `algolens::strings::longest_palindromic_substring` | `algolens.strings.longest_palindromic_substring` | `org.algolens.strings.StringAlgorithms#longestPalindromicSubstring` | `longestPalindromicSubstring` | Earliest-start longest palindrome |
+| String Rotation | `algolens_string_rotation` | `algolens::strings::string_rotation` | `algolens.strings.string_rotation` | `org.algolens.strings.StringAlgorithms#stringRotation` | `stringRotation` | Boolean rotation equivalence |
+| String Periodicity | `algolens_string_periodicity` | `algolens::strings::string_periodicity` | `algolens.strings.string_periodicity` | `org.algolens.strings.StringAlgorithms#stringPeriodicity` | `stringPeriodicity` | Minimal unit, period, repetitions |
+| Run-Length Encoding | `algolens_run_length_encoding` | `algolens::strings::run_length_encoding` | `algolens.strings.run_length_encoding` | `org.algolens.strings.StringAlgorithms#runLengthEncoding` | `runLengthEncoding` | Sequence of `(char, count)` runs |
+| String Anagram Checking | `algolens_string_anagram_checking` | `algolens::strings::string_anagram_checking` | `algolens.strings.string_anagram_checking` | `org.algolens.strings.StringAlgorithms#stringAnagramChecking` | `stringAnagramChecking` | Case-sensitive anagram boolean |
+| Isomorphic Strings | `algolens_isomorphic_strings` | `algolens::strings::isomorphic_strings` | `algolens.strings.isomorphic_strings` | `org.algolens.strings.StringAlgorithms#isomorphicStrings` | `isomorphicStrings` | Bijective mapping boolean |

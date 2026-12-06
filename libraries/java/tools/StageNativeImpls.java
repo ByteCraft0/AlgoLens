@@ -66,6 +66,17 @@ public class StageNativeImpls {
             "DutchNationalFlag.java", "PartitionArray.java"
         };
         for (String f : twopointers) FILE_TO_SUBPKG.put(f, "twopointers");
+
+        String[] strings = {
+            "NaivePatternMatching.java", "KnuthMorrisPratt.java", "RabinKarp.java",
+            "ZAlgorithm.java", "BoyerMoore.java", "Horspool.java",
+            "FiniteAutomatonPatternMatching.java", "ManachersAlgorithm.java",
+            "LongestCommonPrefix.java", "LongestPalindromicSubstring.java",
+            "StringRotation.java", "StringPeriodicity.java",
+            "RunLengthEncoding.java", "StringAnagramChecking.java",
+            "IsomorphicStrings.java"
+        };
+        for (String f : strings) FILE_TO_SUBPKG.put(f, "strings");
     }
 
     public static void main(String[] args) throws IOException {

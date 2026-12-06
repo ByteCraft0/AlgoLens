@@ -28,12 +28,13 @@ const ROADMAP_TOPICS = [
   },
   {
     id: 'strings',
-    title: '3. Strings & Character Arrays',
+    title: '3. String Algorithms (15 / 15 Complete — Phase 02.4)',
     category: 'Fundamentals',
-    description: 'String immutability, pattern matching, sliding windows, and palindrome verification.',
-    defaultStatus: 'planned',
-    link: '/workspace/strings',
-    actionText: 'View Planned Topic',
+    description:
+      'Complete Phase 02.4 string curriculum: Naive Pattern Matching, KMP, Rabin-Karp, Z-Algorithm, Boyer-Moore, Horspool, Finite Automaton, Manacher, Longest Common Prefix, Expand-Around-Center Palindrome, String Rotation, Periodicity, Run-Length Encoding, Anagram Checking, and Isomorphic Strings.',
+    defaultStatus: 'available',
+    link: '/workspace/strings/explorer',
+    actionText: 'Open String Explorer (15)',
   },
   {
     id: 'searching',
@@ -55,7 +56,7 @@ const ROADMAP_TOPICS = [
     title: '5. Two-Pointer Techniques (14 / 14 Complete — Phase 02.2)',
     category: 'Fundamentals',
     description:
-      'Complete Phase 02.2 curriculum: Pair with Target Sum, Container With Most Water, Trapping Rain Water, Reverse Array, Squares of Sorted Array, Remove Duplicates, Remove Element, Move Zeroes, Merge & Intersection of Sorted Arrays, Three Sum, Four Sum, Dutch National Flag, and Partition Array. (Strings [02.4], and Phase 02.QA remain planned.)',
+      'Complete Phase 02.2 curriculum: Pair with Target Sum, Container With Most Water, Trapping Rain Water, Reverse Array, Squares of Sorted Array, Remove Duplicates, Remove Element, Move Zeroes, Merge & Intersection of Sorted Arrays, Three Sum, Four Sum, Dutch National Flag, and Partition Array.',
     defaultStatus: 'available',
     link: '/workspace/two-pointers/explorer',
     actionText: 'Open Two-Pointer Explorer (14)',

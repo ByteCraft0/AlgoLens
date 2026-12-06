@@ -246,7 +246,7 @@ describe('Phase 01.COMPLETE Unified Sorting Framework & 25-Algorithm Architectur
       const labMatches = searchRegistry('comparison lab');
       expect(labMatches.some((r) => r.id === 'sorting-compare')).toBe(true);
 
-      for (const plannedId of ['strings', 'linked-lists', 'stacks', 'trees', 'graphs', 'hashing', 'dp']) {
+      for (const plannedId of ['linked-lists', 'stacks', 'trees', 'graphs', 'hashing', 'dp']) {
         expect(ADAPTER_REGISTRY[plannedId]).toBeUndefined();
       }
 
@@ -255,10 +255,15 @@ describe('Phase 01.COMPLETE Unified Sorting Framework & 25-Algorithm Architectur
       expect(searchingResult).toBeDefined();
       expect(searchingResult.status).toBe(ModuleStatus.AVAILABLE);
 
-      const stringsMatches = searchRegistry('kmp');
-      const stringsTopic = stringsMatches.find((r) => r.id === 'strings');
+      const stringsMatches = searchRegistry('knuth');
+      const stringsTopic = stringsMatches.find((r) => r.id === 'knuth-morris-pratt');
       expect(stringsTopic).toBeDefined();
-      expect(stringsTopic.status).toBe(ModuleStatus.PLANNED);
+      expect(stringsTopic.status).toBe(ModuleStatus.AVAILABLE);
+
+      const graphsMatches = searchRegistry('dijkstra');
+      const graphsTopic = graphsMatches.find((r) => r.id === 'graphs');
+      expect(graphsTopic).toBeDefined();
+      expect(graphsTopic.status).toBe(ModuleStatus.PLANNED);
     });
   });
 

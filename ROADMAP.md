@@ -109,3 +109,7 @@ This document outlines the phased milestone roadmap for AlgoLens from foundation
 ## Phase 02.3 sliding windows
 
 Phase 02.3 adds the fixed, variable, deque, budget and pattern-matching workspaces, bringing the curriculum to 74 algorithms. Hosted CI and manual acceptance are separate release gates.
+
+## Phase 02.4 string algorithms (v1.4.0)
+
+Phase 02.4 adds 15 complete string algorithms (Naive, KMP, Rabin-Karp, Z-Algorithm, Boyer-Moore, Horspool, Finite Automaton, Manacher's Algorithm, Longest Common Prefix, Expand-Around-Center Palindrome, String Rotation, String Periodicity, Run-Length Encoding, Anagram Checking, and Isomorphic Strings) with 75 native implementations and 75 public library APIs, bringing the curriculum to 89 algorithms and 445 educational source files. Hosted CI and manual acceptance remain separate release gates.
