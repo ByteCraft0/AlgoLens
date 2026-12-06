@@ -1,6 +1,6 @@
 {
   "name": "@algolens/native-js",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "description": "Standalone ESM algorithm library for AlgoLens (89 algorithms across sorting, searching, two-pointers, sliding-window, and strings).",
   "type": "module",

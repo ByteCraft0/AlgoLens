@@ -4,6 +4,7 @@ import { STRING_CATALOGUE } from '../algorithms/strings/catalogue.js';
 import { getCachedStringAdapter, loadStringAdapter } from '../algorithms/strings/adapter.js';
 import { VisualizationEngine } from '../engine/VisualizationEngine.js';
 import { PlaybackControls } from '../components/controls/PlaybackControls.jsx';
+import { ExecutionBackendControl } from '../components/workspace/ExecutionBackendControl.jsx';
 import { StringVisualizer } from '../components/visualizers/StringVisualizer.jsx';
 import { SourceCodePanel } from '../components/workspace/SourceCodePanel.jsx';
 import { PlannedModulePage } from './PlannedModulePage.jsx';
@@ -237,6 +238,14 @@ export function StringWorkspacePage({ algorithmId: explicitId = null }) {
           {error}
         </p>
       )}
+
+      <ExecutionBackendControl
+        algorithmId={id}
+        input={{
+          text: engineState?.input?.[0] ?? adapter.defaultInput[0],
+          pattern: engineState?.input?.[1] ?? adapter.defaultInput[1],
+        }}
+      />
 
       <PlaybackControls
         isPlaying={engineState.isPlaying}

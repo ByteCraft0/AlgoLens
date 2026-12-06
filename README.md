@@ -28,6 +28,7 @@ AlgoLens is built from first principles to be more than a simple sorting visuali
 - **Deterministic Visualization Engine:** Algorithmic execution is completely decoupled from rendering. Immutable historical execution frames guarantee seamless forward and backward timeline scrubbing.
 - **Developer Dark Design System:** IDE-inspired aesthetic with accessible high-contrast color tokens, dual-encoding geometric symbols (for color-blind accessibility), and reduced-motion support.
 - **Multi-Language Source Code:** Inspect implementations across **C, C++, JavaScript, Python, and Java** (445 implementations across 89 algorithms: 125 sorting + 100 searching + 70 two-pointers + 75 sliding windows + 75 string algorithms) with locally bundled Monaco Editor presentation.
+- **WebAssembly Execution Pilot (v1.5.0):** 10 pilot algorithms compile from C99 (`libraries/wasm/`) to WebAssembly via Emscripten (`npm run build:wasm`, `npm run test:wasm`, `npm run benchmark:wasm`) with automatic JavaScript fallback when compiled artifacts are absent, while JavaScript continues generating deterministic visualization frames. See [WASM_EXECUTION_ARCHITECTURE.md](docs/WASM_EXECUTION_ARCHITECTURE.md).
 - **Theoretical vs. Measured Complexity:** Clearly distinguishes measured machine operations (comparisons, memory swaps, reads, writes) from theoretical Big O asymptotic bounds.
 - **Zero Backend & Offline-Ready:** 100% client-side web application. Runs entirely within the browser without external databases, user accounts, paid APIs, or telemetry.
 

@@ -1,5 +1,5 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "totalAlgorithms": 89,
   "algorithms": [
     {
@@ -2856,7 +2856,7 @@
         "outputContract": "0-based matching index i where arr[i] == target, or -1 if absent.",
         "mutationBehavior": "Non-mutating across all 5 library APIs (sentinel-linear-search copies/isolates in const-safe wrappers).",
         "supportedInputDomain": "32-bit signed integers.",
-        "preconditions": "Precondition: nearly-sorted (\u00c2\u00b11).",
+        "preconditions": "Precondition: nearly-sorted (Â±1).",
         "errorBehavior": "Empty arrays return documented not-found (-1, or 0 for lower/upper bound). Null pointers or ragged matrices return error / throw exception.",
         "timeComplexity": "O(log n)",
         "spaceComplexity": "O(1)",

@@ -8,6 +8,7 @@ import { slidingWindows } from '../algorithms/slidingWindow/catalogue.js';
 import { loadWindowAdapter } from '../algorithms/slidingWindow/adapter.js';
 import { VisualizationEngine } from '../engine/VisualizationEngine.js';
 import { PlaybackControls } from '../components/controls/PlaybackControls.jsx';
+import { ExecutionBackendControl } from '../components/workspace/ExecutionBackendControl.jsx';
 
 const root = '/workspace/sliding-window';
 const inputClass = 'rounded-lg border border-[#30363D] light:border-[#D0D7DE] bg-[#161B22] light:bg-white px-3 py-2.5 text-sm outline-none focus:border-indigo-500 transition-colors';
@@ -86,6 +87,13 @@ function Workspace({ id }) {
       }}><option value="" disabled>Choose preset</option>{adapter.presets.map((preset, index) => <option key={preset.label} value={index}>{preset.label}</option>)}</select>
     </form>
     {error && <p role="alert">{error}</p>}
+    <ExecutionBackendControl
+      algorithmId={id}
+      input={{
+        array: state?.input?.[0] ?? adapter.defaultInput[0],
+        k: state?.input?.[1] ?? adapter.defaultInput[1],
+      }}
+    />
     <PlaybackControls isPlaying={state.isPlaying} isCompleted={state.isCompleted} currentStep={state.stepIndex}
       totalSteps={state.totalSteps} speed={state.speed} onTogglePlay={() => state.isPlaying ? engine.pause() : engine.play()}
       onRestart={() => engine.restart()} onPrevStep={() => engine.prevStep()} onNextStep={() => engine.nextStep()}

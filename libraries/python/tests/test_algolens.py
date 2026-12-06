@@ -36,7 +36,7 @@ class TestAlgoLensPythonLibrary(unittest.TestCase):
             import importlib
             importlib.reload(algolens)
         self.assertEqual(buf.getvalue(), "")
-        self.assertEqual(algolens.__version__, "1.4.0")
+        self.assertEqual(algolens.__version__, "1.5.0")
 
     def test_sliding_window_fixtures(self):
         for entry in self.contracts["algorithms"]:

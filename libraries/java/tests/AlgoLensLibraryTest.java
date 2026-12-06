@@ -87,7 +87,7 @@ public class AlgoLensLibraryTest {
     }
 
     public static void main(String[] args) {
-        check("1.4.0".equals(AlgoLens.VERSION), "version");
+        check("1.5.0".equals(AlgoLens.VERSION), "version");
         check(AlgoLens.ALGORITHM_COUNT == 89, "algorithm count");
 
         // Sorting (25)

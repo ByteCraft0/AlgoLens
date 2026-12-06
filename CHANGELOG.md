@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.5.0] - Phase 02.5 WebAssembly Execution Architecture & Phase 02.QA - 2026-12-07
+
+### Added
+- **WebAssembly Pilot Backend (`libraries/wasm/`, `src/algorithms/wasm/`):** Compiled C99 ABI adapter layer (`algolens_wasm.h` / `algolens_wasm.c`), Emscripten build pipeline (`scripts/build-wasm.mjs`), and reproducible benchmark (`scripts/benchmark-wasm.mjs`) for 10 pilot algorithms (`bubble-sort`, `merge-sort`, `linear-search`, `binary-search-iterative`, `move-zeroes`, `pair-with-target-sum`, `maximum-sum-subarray-k`, `sliding-window-maximum`, `knuth-morris-pratt`, `manachers-algorithm`).
+- **Browser Execution Bridge & Controls:** Lazy-loaded WASM runtime, `Auto` / `JavaScript` / `WebAssembly` backend selector (`ExecutionBackendControl`), observable JavaScript fallback, parity mismatch detection, and educational WASM documentation (`docs/WASM_EXECUTION_ARCHITECTURE.md`, `AboutPage`).
+- **CI WASM Pipeline:** Added pinned Emscripten `wasm-verification` job to `.github/workflows/ci.yml`.
+
+### Fixed & Synchronized
+- **Coverage Stability (`Phase 02.QA`):** Configured `test:coverage` with `--maxWorkers=1` to eliminate parallel V8 transform contention timeouts in `twoPointerUiAndComparison.test.jsx`.
+- **Version Synchronization:** Synchronized application, lockfile, native contracts, and all 5 standalone library packages to `1.5.0`.
+
+---
+
 ## [1.4.0] - Phase 02.4 Complete String Algorithms Curriculum - 2026-12-07
 
 ### Added
