@@ -1,6 +1,6 @@
 {
-  "version": "1.3.0",
-  "totalAlgorithms": 74,
+  "version": "1.4.0",
+  "totalAlgorithms": 89,
   "algorithms": [
     {
       "id": "bubble-sort",
@@ -2856,7 +2856,7 @@
         "outputContract": "0-based matching index i where arr[i] == target, or -1 if absent.",
         "mutationBehavior": "Non-mutating across all 5 library APIs (sentinel-linear-search copies/isolates in const-safe wrappers).",
         "supportedInputDomain": "32-bit signed integers.",
-        "preconditions": "Precondition: nearly-sorted (Â±1).",
+        "preconditions": "Precondition: nearly-sorted (\u00c2\u00b11).",
         "errorBehavior": "Empty arrays return documented not-found (-1, or 0 for lower/upper bound). Null pointers or ragged matrices return error / throw exception.",
         "timeComplexity": "O(log n)",
         "spaceComplexity": "O(1)",
@@ -4810,6 +4810,991 @@
         "numericLimits": "32-bit inputs and index range; widened sums.",
         "ownershipAndMemory": "Caller owns input. Free the C result items after success.",
         "browserVsNativeLimits": "Visualization supports 50 numbers or 100 source characters and 50 pattern characters."
+      }
+    },
+    {
+      "id": "naive-pattern-matching",
+      "name": "Naive Pattern Matching",
+      "category": "strings",
+      "publicApi": {
+        "c": "algolens_naive_pattern_matching",
+        "cpp": "algolens::strings::naive_pattern_matching",
+        "python": "algolens.strings.naive_pattern_matching",
+        "java": "org.algolens.strings.StringAlgorithms#naivePatternMatching",
+        "javascript": "naivePatternMatching"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/naive_pattern_matching.c",
+          "publicEntryPoint": "algolens_naive_pattern_matching",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C99 translation unit directly includes the canonical C99 implementation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/naive_pattern_matching.cpp",
+          "publicEntryPoint": "algolens::strings::naive_pattern_matching",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C++17 translation unit directly includes the standalone C++17 implementation."
+        },
+        "python": {
+          "nativePath": "implementations/python/naive_pattern_matching.py",
+          "publicEntryPoint": "algolens.strings.naive_pattern_matching",
+          "strategy": "thin-wrapper",
+          "justification": "Loads implementations/python module via importlib.util and exposes typed wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/naive_pattern_matching.js",
+          "publicEntryPoint": "naivePatternMatching",
+          "strategy": "direct-reuse",
+          "justification": "Direct ESM re-export from implementations/javascript/*.js without duplication."
+        },
+        "java": {
+          "nativePath": "implementations/java/NaivePatternMatching.java",
+          "publicEntryPoint": "org.algolens.strings.StringAlgorithms#naivePatternMatching",
+          "strategy": "build-time-adaptation",
+          "justification": "Build-time package injection stages implementations/java class under org.algolens.internal.strings."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "text",
+            "type": "ASCII string"
+          },
+          {
+            "name": "pattern",
+            "type": "ASCII string"
+          }
+        ],
+        "outputContract": "Ascending 0-based start positions of all pattern occurrences (empty pattern matches 0..n).",
+        "mutationBehavior": "Read-only inputs.",
+        "supportedInputDomain": "Printable ASCII (0x20..0x7E).",
+        "preconditions": "Non-null inputs; all characters within printable ASCII [32, 126].",
+        "errorBehavior": "Returns ALGOLENS_ERR_* status in C or throws invalid argument/RangeError in C++/Python/Java/JS.",
+        "timeComplexity": "O(n + m) best, O(nm) worst",
+        "spaceComplexity": "O(1) auxiliary, O(k) output",
+        "stability": "Deterministic ascending match order",
+        "numericLimits": "32-bit signed lengths/indices (<= INT_MAX in C/C++/Java).",
+        "ownershipAndMemory": "Caller retains input ownership; C callers must free heap-allocated result buffers via algolens_*_free.",
+        "browserVsNativeLimits": "Browser limits text/palindrome inputs to 100 chars, patterns to 50 chars, collections to 10x50, and 5000 frames; native libraries allow up to INT_MAX."
+      }
+    },
+    {
+      "id": "knuth-morris-pratt",
+      "name": "Knuth-Morris-Pratt",
+      "category": "strings",
+      "publicApi": {
+        "c": "algolens_knuth_morris_pratt",
+        "cpp": "algolens::strings::knuth_morris_pratt",
+        "python": "algolens.strings.knuth_morris_pratt",
+        "java": "org.algolens.strings.StringAlgorithms#knuthMorrisPratt",
+        "javascript": "knuthMorrisPratt"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/knuth_morris_pratt.c",
+          "publicEntryPoint": "algolens_knuth_morris_pratt",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C99 translation unit directly includes the canonical C99 implementation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/knuth_morris_pratt.cpp",
+          "publicEntryPoint": "algolens::strings::knuth_morris_pratt",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C++17 translation unit directly includes the standalone C++17 implementation."
+        },
+        "python": {
+          "nativePath": "implementations/python/knuth_morris_pratt.py",
+          "publicEntryPoint": "algolens.strings.knuth_morris_pratt",
+          "strategy": "thin-wrapper",
+          "justification": "Loads implementations/python module via importlib.util and exposes typed wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/knuth_morris_pratt.js",
+          "publicEntryPoint": "knuthMorrisPratt",
+          "strategy": "direct-reuse",
+          "justification": "Direct ESM re-export from implementations/javascript/*.js without duplication."
+        },
+        "java": {
+          "nativePath": "implementations/java/KnuthMorrisPratt.java",
+          "publicEntryPoint": "org.algolens.strings.StringAlgorithms#knuthMorrisPratt",
+          "strategy": "build-time-adaptation",
+          "justification": "Build-time package injection stages implementations/java class under org.algolens.internal.strings."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "text",
+            "type": "ASCII string"
+          },
+          {
+            "name": "pattern",
+            "type": "ASCII string"
+          }
+        ],
+        "outputContract": "Ascending 0-based start positions of all pattern occurrences (empty pattern matches 0..n).",
+        "mutationBehavior": "Read-only inputs.",
+        "supportedInputDomain": "Printable ASCII (0x20..0x7E).",
+        "preconditions": "Non-null inputs; all characters within printable ASCII [32, 126].",
+        "errorBehavior": "Returns ALGOLENS_ERR_* status in C or throws invalid argument/RangeError in C++/Python/Java/JS.",
+        "timeComplexity": "O(m) preprocessing, O(n) searching; O(n + m) total",
+        "spaceComplexity": "O(m) auxiliary, O(k) output",
+        "stability": "Deterministic linear-time prefix fallback",
+        "numericLimits": "32-bit signed lengths/indices (<= INT_MAX in C/C++/Java).",
+        "ownershipAndMemory": "Caller retains input ownership; C callers must free heap-allocated result buffers via algolens_*_free.",
+        "browserVsNativeLimits": "Browser limits text/palindrome inputs to 100 chars, patterns to 50 chars, collections to 10x50, and 5000 frames; native libraries allow up to INT_MAX."
+      }
+    },
+    {
+      "id": "rabin-karp",
+      "name": "Rabin-Karp",
+      "category": "strings",
+      "publicApi": {
+        "c": "algolens_rabin_karp",
+        "cpp": "algolens::strings::rabin_karp",
+        "python": "algolens.strings.rabin_karp",
+        "java": "org.algolens.strings.StringAlgorithms#rabinKarp",
+        "javascript": "rabinKarp"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/rabin_karp.c",
+          "publicEntryPoint": "algolens_rabin_karp",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C99 translation unit directly includes the canonical C99 implementation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/rabin_karp.cpp",
+          "publicEntryPoint": "algolens::strings::rabin_karp",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C++17 translation unit directly includes the standalone C++17 implementation."
+        },
+        "python": {
+          "nativePath": "implementations/python/rabin_karp.py",
+          "publicEntryPoint": "algolens.strings.rabin_karp",
+          "strategy": "thin-wrapper",
+          "justification": "Loads implementations/python module via importlib.util and exposes typed wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/rabin_karp.js",
+          "publicEntryPoint": "rabinKarp",
+          "strategy": "direct-reuse",
+          "justification": "Direct ESM re-export from implementations/javascript/*.js without duplication."
+        },
+        "java": {
+          "nativePath": "implementations/java/RabinKarp.java",
+          "publicEntryPoint": "org.algolens.strings.StringAlgorithms#rabinKarp",
+          "strategy": "build-time-adaptation",
+          "justification": "Build-time package injection stages implementations/java class under org.algolens.internal.strings."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "text",
+            "type": "ASCII string"
+          },
+          {
+            "name": "pattern",
+            "type": "ASCII string"
+          }
+        ],
+        "outputContract": "Ascending 0-based start positions of all verified pattern occurrences (hash collisions rejected).",
+        "mutationBehavior": "Read-only inputs.",
+        "supportedInputDomain": "Printable ASCII (0x20..0x7E).",
+        "preconditions": "Non-null inputs; all characters within printable ASCII [32, 126].",
+        "errorBehavior": "Returns ALGOLENS_ERR_* status in C or throws invalid argument/RangeError in C++/Python/Java/JS.",
+        "timeComplexity": "O(n + m) expected under uniform hashing, O(nm) worst-case with verification",
+        "spaceComplexity": "O(1) auxiliary, O(k) output",
+        "stability": "Deterministic hash-and-verify order",
+        "numericLimits": "32-bit signed lengths/indices (<= INT_MAX in C/C++/Java).",
+        "ownershipAndMemory": "Caller retains input ownership; C callers must free heap-allocated result buffers via algolens_*_free.",
+        "browserVsNativeLimits": "Browser limits text/palindrome inputs to 100 chars, patterns to 50 chars, collections to 10x50, and 5000 frames; native libraries allow up to INT_MAX."
+      }
+    },
+    {
+      "id": "z-algorithm",
+      "name": "Z Algorithm",
+      "category": "strings",
+      "publicApi": {
+        "c": "algolens_z_algorithm",
+        "cpp": "algolens::strings::z_algorithm",
+        "python": "algolens.strings.z_algorithm",
+        "java": "org.algolens.strings.StringAlgorithms#zAlgorithm",
+        "javascript": "zAlgorithm"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/z_algorithm.c",
+          "publicEntryPoint": "algolens_z_algorithm",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C99 translation unit directly includes the canonical C99 implementation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/z_algorithm.cpp",
+          "publicEntryPoint": "algolens::strings::z_algorithm",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C++17 translation unit directly includes the standalone C++17 implementation."
+        },
+        "python": {
+          "nativePath": "implementations/python/z_algorithm.py",
+          "publicEntryPoint": "algolens.strings.z_algorithm",
+          "strategy": "thin-wrapper",
+          "justification": "Loads implementations/python module via importlib.util and exposes typed wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/z_algorithm.js",
+          "publicEntryPoint": "zAlgorithm",
+          "strategy": "direct-reuse",
+          "justification": "Direct ESM re-export from implementations/javascript/*.js without duplication."
+        },
+        "java": {
+          "nativePath": "implementations/java/ZAlgorithm.java",
+          "publicEntryPoint": "org.algolens.strings.StringAlgorithms#zAlgorithm",
+          "strategy": "build-time-adaptation",
+          "justification": "Build-time package injection stages implementations/java class under org.algolens.internal.strings."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "text",
+            "type": "ASCII string"
+          },
+          {
+            "name": "pattern",
+            "type": "ASCII string"
+          }
+        ],
+        "outputContract": "Ascending 0-based start positions of all pattern occurrences using a collision-free separator.",
+        "mutationBehavior": "Read-only inputs.",
+        "supportedInputDomain": "Printable ASCII (0x20..0x7E).",
+        "preconditions": "Non-null inputs; all characters within printable ASCII [32, 126].",
+        "errorBehavior": "Returns ALGOLENS_ERR_* status in C or throws invalid argument/RangeError in C++/Python/Java/JS.",
+        "timeComplexity": "O(n + m) linear time",
+        "spaceComplexity": "O(n + m) auxiliary, O(k) output",
+        "stability": "Deterministic Z-box scanning",
+        "numericLimits": "32-bit signed lengths/indices (<= INT_MAX in C/C++/Java).",
+        "ownershipAndMemory": "Caller retains input ownership; C callers must free heap-allocated result buffers via algolens_*_free.",
+        "browserVsNativeLimits": "Browser limits text/palindrome inputs to 100 chars, patterns to 50 chars, collections to 10x50, and 5000 frames; native libraries allow up to INT_MAX."
+      }
+    },
+    {
+      "id": "boyer-moore",
+      "name": "Boyer-Moore",
+      "category": "strings",
+      "publicApi": {
+        "c": "algolens_boyer_moore",
+        "cpp": "algolens::strings::boyer_moore",
+        "python": "algolens.strings.boyer_moore",
+        "java": "org.algolens.strings.StringAlgorithms#boyerMoore",
+        "javascript": "boyerMoore"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/boyer_moore.c",
+          "publicEntryPoint": "algolens_boyer_moore",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C99 translation unit directly includes the canonical C99 implementation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/boyer_moore.cpp",
+          "publicEntryPoint": "algolens::strings::boyer_moore",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C++17 translation unit directly includes the standalone C++17 implementation."
+        },
+        "python": {
+          "nativePath": "implementations/python/boyer_moore.py",
+          "publicEntryPoint": "algolens.strings.boyer_moore",
+          "strategy": "thin-wrapper",
+          "justification": "Loads implementations/python module via importlib.util and exposes typed wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/boyer_moore.js",
+          "publicEntryPoint": "boyerMoore",
+          "strategy": "direct-reuse",
+          "justification": "Direct ESM re-export from implementations/javascript/*.js without duplication."
+        },
+        "java": {
+          "nativePath": "implementations/java/BoyerMoore.java",
+          "publicEntryPoint": "org.algolens.strings.StringAlgorithms#boyerMoore",
+          "strategy": "build-time-adaptation",
+          "justification": "Build-time package injection stages implementations/java class under org.algolens.internal.strings."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "text",
+            "type": "ASCII string"
+          },
+          {
+            "name": "pattern",
+            "type": "ASCII string"
+          }
+        ],
+        "outputContract": "Ascending 0-based start positions using bad-character and good-suffix heuristics.",
+        "mutationBehavior": "Read-only inputs.",
+        "supportedInputDomain": "Printable ASCII (0x20..0x7E).",
+        "preconditions": "Non-null inputs; all characters within printable ASCII [32, 126].",
+        "errorBehavior": "Returns ALGOLENS_ERR_* status in C or throws invalid argument/RangeError in C++/Python/Java/JS.",
+        "timeComplexity": "O(m + |Sigma|) preprocessing, O(nm) worst-case searching (sublinear typical)",
+        "spaceComplexity": "O(m + |Sigma|) auxiliary, O(k) output",
+        "stability": "Deterministic shift max(BC, GS)",
+        "numericLimits": "32-bit signed lengths/indices (<= INT_MAX in C/C++/Java).",
+        "ownershipAndMemory": "Caller retains input ownership; C callers must free heap-allocated result buffers via algolens_*_free.",
+        "browserVsNativeLimits": "Browser limits text/palindrome inputs to 100 chars, patterns to 50 chars, collections to 10x50, and 5000 frames; native libraries allow up to INT_MAX."
+      }
+    },
+    {
+      "id": "horspool",
+      "name": "Horspool",
+      "category": "strings",
+      "publicApi": {
+        "c": "algolens_horspool",
+        "cpp": "algolens::strings::horspool",
+        "python": "algolens.strings.horspool",
+        "java": "org.algolens.strings.StringAlgorithms#horspool",
+        "javascript": "horspool"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/horspool.c",
+          "publicEntryPoint": "algolens_horspool",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C99 translation unit directly includes the canonical C99 implementation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/horspool.cpp",
+          "publicEntryPoint": "algolens::strings::horspool",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C++17 translation unit directly includes the standalone C++17 implementation."
+        },
+        "python": {
+          "nativePath": "implementations/python/horspool.py",
+          "publicEntryPoint": "algolens.strings.horspool",
+          "strategy": "thin-wrapper",
+          "justification": "Loads implementations/python module via importlib.util and exposes typed wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/horspool.js",
+          "publicEntryPoint": "horspool",
+          "strategy": "direct-reuse",
+          "justification": "Direct ESM re-export from implementations/javascript/*.js without duplication."
+        },
+        "java": {
+          "nativePath": "implementations/java/Horspool.java",
+          "publicEntryPoint": "org.algolens.strings.StringAlgorithms#horspool",
+          "strategy": "build-time-adaptation",
+          "justification": "Build-time package injection stages implementations/java class under org.algolens.internal.strings."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "text",
+            "type": "ASCII string"
+          },
+          {
+            "name": "pattern",
+            "type": "ASCII string"
+          }
+        ],
+        "outputContract": "Ascending 0-based start positions using Boyer-Moore-Horspool last-character shift table.",
+        "mutationBehavior": "Read-only inputs.",
+        "supportedInputDomain": "Printable ASCII (0x20..0x7E).",
+        "preconditions": "Non-null inputs; all characters within printable ASCII [32, 126].",
+        "errorBehavior": "Returns ALGOLENS_ERR_* status in C or throws invalid argument/RangeError in C++/Python/Java/JS.",
+        "timeComplexity": "O(m + |Sigma|) preprocessing, O(nm) worst-case searching",
+        "spaceComplexity": "O(|Sigma|) auxiliary, O(k) output",
+        "stability": "Deterministic shift-table scan",
+        "numericLimits": "32-bit signed lengths/indices (<= INT_MAX in C/C++/Java).",
+        "ownershipAndMemory": "Caller retains input ownership; C callers must free heap-allocated result buffers via algolens_*_free.",
+        "browserVsNativeLimits": "Browser limits text/palindrome inputs to 100 chars, patterns to 50 chars, collections to 10x50, and 5000 frames; native libraries allow up to INT_MAX."
+      }
+    },
+    {
+      "id": "finite-automaton-pattern-matching",
+      "name": "Finite Automaton Pattern Matching",
+      "category": "strings",
+      "publicApi": {
+        "c": "algolens_finite_automaton_pattern_matching",
+        "cpp": "algolens::strings::finite_automaton_pattern_matching",
+        "python": "algolens.strings.finite_automaton_pattern_matching",
+        "java": "org.algolens.strings.StringAlgorithms#finiteAutomatonPatternMatching",
+        "javascript": "finiteAutomatonPatternMatching"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/finite_automaton_pattern_matching.c",
+          "publicEntryPoint": "algolens_finite_automaton_pattern_matching",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C99 translation unit directly includes the canonical C99 implementation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/finite_automaton_pattern_matching.cpp",
+          "publicEntryPoint": "algolens::strings::finite_automaton_pattern_matching",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C++17 translation unit directly includes the standalone C++17 implementation."
+        },
+        "python": {
+          "nativePath": "implementations/python/finite_automaton_pattern_matching.py",
+          "publicEntryPoint": "algolens.strings.finite_automaton_pattern_matching",
+          "strategy": "thin-wrapper",
+          "justification": "Loads implementations/python module via importlib.util and exposes typed wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/finite_automaton_pattern_matching.js",
+          "publicEntryPoint": "finiteAutomatonPatternMatching",
+          "strategy": "direct-reuse",
+          "justification": "Direct ESM re-export from implementations/javascript/*.js without duplication."
+        },
+        "java": {
+          "nativePath": "implementations/java/FiniteAutomatonPatternMatching.java",
+          "publicEntryPoint": "org.algolens.strings.StringAlgorithms#finiteAutomatonPatternMatching",
+          "strategy": "build-time-adaptation",
+          "justification": "Build-time package injection stages implementations/java class under org.algolens.internal.strings."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "text",
+            "type": "ASCII string"
+          },
+          {
+            "name": "pattern",
+            "type": "ASCII string"
+          }
+        ],
+        "outputContract": "Ascending 0-based start positions via deterministic finite automaton state transitions.",
+        "mutationBehavior": "Read-only inputs.",
+        "supportedInputDomain": "Printable ASCII (0x20..0x7E).",
+        "preconditions": "Non-null inputs; all characters within printable ASCII [32, 126].",
+        "errorBehavior": "Returns ALGOLENS_ERR_* status in C or throws invalid argument/RangeError in C++/Python/Java/JS.",
+        "timeComplexity": "O(m * |Sigma|) preprocessing, O(n) searching",
+        "spaceComplexity": "O(m * |Sigma|) auxiliary, O(k) output",
+        "stability": "Deterministic DFA traversal",
+        "numericLimits": "32-bit signed lengths/indices (<= INT_MAX in C/C++/Java).",
+        "ownershipAndMemory": "Caller retains input ownership; C callers must free heap-allocated result buffers via algolens_*_free.",
+        "browserVsNativeLimits": "Browser limits text/palindrome inputs to 100 chars, patterns to 50 chars, collections to 10x50, and 5000 frames; native libraries allow up to INT_MAX."
+      }
+    },
+    {
+      "id": "manachers-algorithm",
+      "name": "Manacher's Algorithm",
+      "category": "strings",
+      "publicApi": {
+        "c": "algolens_manachers_algorithm",
+        "cpp": "algolens::strings::manachers_algorithm",
+        "python": "algolens.strings.manachers_algorithm",
+        "java": "org.algolens.strings.StringAlgorithms#manachersAlgorithm",
+        "javascript": "manachersAlgorithm"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/manachers_algorithm.c",
+          "publicEntryPoint": "algolens_manachers_algorithm",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C99 translation unit directly includes the canonical C99 implementation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/manachers_algorithm.cpp",
+          "publicEntryPoint": "algolens::strings::manachers_algorithm",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C++17 translation unit directly includes the standalone C++17 implementation."
+        },
+        "python": {
+          "nativePath": "implementations/python/manachers_algorithm.py",
+          "publicEntryPoint": "algolens.strings.manachers_algorithm",
+          "strategy": "thin-wrapper",
+          "justification": "Loads implementations/python module via importlib.util and exposes typed wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/manachers_algorithm.js",
+          "publicEntryPoint": "manachersAlgorithm",
+          "strategy": "direct-reuse",
+          "justification": "Direct ESM re-export from implementations/javascript/*.js without duplication."
+        },
+        "java": {
+          "nativePath": "implementations/java/ManachersAlgorithm.java",
+          "publicEntryPoint": "org.algolens.strings.StringAlgorithms#manachersAlgorithm",
+          "strategy": "build-time-adaptation",
+          "justification": "Build-time package injection stages implementations/java class under org.algolens.internal.strings."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "text",
+            "type": "ASCII string"
+          }
+        ],
+        "outputContract": "Half-open [start, end), length, and substring of the earliest-starting longest palindrome.",
+        "mutationBehavior": "Read-only inputs.",
+        "supportedInputDomain": "Printable ASCII (0x20..0x7E).",
+        "preconditions": "Non-null inputs; all characters within printable ASCII [32, 126].",
+        "errorBehavior": "Returns ALGOLENS_ERR_* status in C or throws invalid argument/RangeError in C++/Python/Java/JS.",
+        "timeComplexity": "O(n) linear time",
+        "spaceComplexity": "O(n) auxiliary",
+        "stability": "Earliest start on equal-length ties",
+        "numericLimits": "32-bit signed lengths/indices (<= INT_MAX in C/C++/Java).",
+        "ownershipAndMemory": "Caller retains input ownership; C callers must free heap-allocated result buffers via algolens_*_free.",
+        "browserVsNativeLimits": "Browser limits text/palindrome inputs to 100 chars, patterns to 50 chars, collections to 10x50, and 5000 frames; native libraries allow up to INT_MAX."
+      }
+    },
+    {
+      "id": "longest-common-prefix",
+      "name": "Longest Common Prefix",
+      "category": "strings",
+      "publicApi": {
+        "c": "algolens_longest_common_prefix",
+        "cpp": "algolens::strings::longest_common_prefix",
+        "python": "algolens.strings.longest_common_prefix",
+        "java": "org.algolens.strings.StringAlgorithms#longestCommonPrefix",
+        "javascript": "longestCommonPrefix"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/longest_common_prefix.c",
+          "publicEntryPoint": "algolens_longest_common_prefix",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C99 translation unit directly includes the canonical C99 implementation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/longest_common_prefix.cpp",
+          "publicEntryPoint": "algolens::strings::longest_common_prefix",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C++17 translation unit directly includes the standalone C++17 implementation."
+        },
+        "python": {
+          "nativePath": "implementations/python/longest_common_prefix.py",
+          "publicEntryPoint": "algolens.strings.longest_common_prefix",
+          "strategy": "thin-wrapper",
+          "justification": "Loads implementations/python module via importlib.util and exposes typed wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/longest_common_prefix.js",
+          "publicEntryPoint": "longestCommonPrefix",
+          "strategy": "direct-reuse",
+          "justification": "Direct ESM re-export from implementations/javascript/*.js without duplication."
+        },
+        "java": {
+          "nativePath": "implementations/java/LongestCommonPrefix.java",
+          "publicEntryPoint": "org.algolens.strings.StringAlgorithms#longestCommonPrefix",
+          "strategy": "build-time-adaptation",
+          "justification": "Build-time package injection stages implementations/java class under org.algolens.internal.strings."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "strings",
+            "type": "ASCII string[]"
+          }
+        ],
+        "outputContract": "Longest prefix shared by every string in the collection (empty string for empty collection).",
+        "mutationBehavior": "Read-only inputs.",
+        "supportedInputDomain": "Printable ASCII (0x20..0x7E).",
+        "preconditions": "Non-null inputs; all characters within printable ASCII [32, 126].",
+        "errorBehavior": "Returns ALGOLENS_ERR_* status in C or throws invalid argument/RangeError in C++/Python/Java/JS.",
+        "timeComplexity": "O(S) worst-case where S is sum of string lengths",
+        "spaceComplexity": "O(1) auxiliary, O(L) output",
+        "stability": "Case-sensitive exact prefix",
+        "numericLimits": "32-bit signed lengths/indices (<= INT_MAX in C/C++/Java).",
+        "ownershipAndMemory": "Caller retains input ownership; C callers must free heap-allocated result buffers via algolens_*_free.",
+        "browserVsNativeLimits": "Browser limits text/palindrome inputs to 100 chars, patterns to 50 chars, collections to 10x50, and 5000 frames; native libraries allow up to INT_MAX."
+      }
+    },
+    {
+      "id": "longest-palindromic-substring",
+      "name": "Longest Palindromic Substring - Expand Around Center",
+      "category": "strings",
+      "publicApi": {
+        "c": "algolens_longest_palindromic_substring",
+        "cpp": "algolens::strings::longest_palindromic_substring",
+        "python": "algolens.strings.longest_palindromic_substring",
+        "java": "org.algolens.strings.StringAlgorithms#longestPalindromicSubstring",
+        "javascript": "longestPalindromicSubstring"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/longest_palindromic_substring.c",
+          "publicEntryPoint": "algolens_longest_palindromic_substring",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C99 translation unit directly includes the canonical C99 implementation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/longest_palindromic_substring.cpp",
+          "publicEntryPoint": "algolens::strings::longest_palindromic_substring",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C++17 translation unit directly includes the standalone C++17 implementation."
+        },
+        "python": {
+          "nativePath": "implementations/python/longest_palindromic_substring.py",
+          "publicEntryPoint": "algolens.strings.longest_palindromic_substring",
+          "strategy": "thin-wrapper",
+          "justification": "Loads implementations/python module via importlib.util and exposes typed wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/longest_palindromic_substring.js",
+          "publicEntryPoint": "longestPalindromicSubstring",
+          "strategy": "direct-reuse",
+          "justification": "Direct ESM re-export from implementations/javascript/*.js without duplication."
+        },
+        "java": {
+          "nativePath": "implementations/java/LongestPalindromicSubstring.java",
+          "publicEntryPoint": "org.algolens.strings.StringAlgorithms#longestPalindromicSubstring",
+          "strategy": "build-time-adaptation",
+          "justification": "Build-time package injection stages implementations/java class under org.algolens.internal.strings."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "text",
+            "type": "ASCII string"
+          }
+        ],
+        "outputContract": "Half-open [start, end), length, and substring of the earliest-starting longest palindrome.",
+        "mutationBehavior": "Read-only inputs.",
+        "supportedInputDomain": "Printable ASCII (0x20..0x7E).",
+        "preconditions": "Non-null inputs; all characters within printable ASCII [32, 126].",
+        "errorBehavior": "Returns ALGOLENS_ERR_* status in C or throws invalid argument/RangeError in C++/Python/Java/JS.",
+        "timeComplexity": "O(n) best, O(n^2) worst",
+        "spaceComplexity": "O(1) auxiliary (excluding returned slice)",
+        "stability": "Earliest start on equal-length ties",
+        "numericLimits": "32-bit signed lengths/indices (<= INT_MAX in C/C++/Java).",
+        "ownershipAndMemory": "Caller retains input ownership; C callers must free heap-allocated result buffers via algolens_*_free.",
+        "browserVsNativeLimits": "Browser limits text/palindrome inputs to 100 chars, patterns to 50 chars, collections to 10x50, and 5000 frames; native libraries allow up to INT_MAX."
+      }
+    },
+    {
+      "id": "string-rotation",
+      "name": "String Rotation",
+      "category": "strings",
+      "publicApi": {
+        "c": "algolens_string_rotation",
+        "cpp": "algolens::strings::string_rotation",
+        "python": "algolens.strings.string_rotation",
+        "java": "org.algolens.strings.StringAlgorithms#stringRotation",
+        "javascript": "stringRotation"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/string_rotation.c",
+          "publicEntryPoint": "algolens_string_rotation",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C99 translation unit directly includes the canonical C99 implementation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/string_rotation.cpp",
+          "publicEntryPoint": "algolens::strings::string_rotation",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C++17 translation unit directly includes the standalone C++17 implementation."
+        },
+        "python": {
+          "nativePath": "implementations/python/string_rotation.py",
+          "publicEntryPoint": "algolens.strings.string_rotation",
+          "strategy": "thin-wrapper",
+          "justification": "Loads implementations/python module via importlib.util and exposes typed wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/string_rotation.js",
+          "publicEntryPoint": "stringRotation",
+          "strategy": "direct-reuse",
+          "justification": "Direct ESM re-export from implementations/javascript/*.js without duplication."
+        },
+        "java": {
+          "nativePath": "implementations/java/StringRotation.java",
+          "publicEntryPoint": "org.algolens.strings.StringAlgorithms#stringRotation",
+          "strategy": "build-time-adaptation",
+          "justification": "Build-time package injection stages implementations/java class under org.algolens.internal.strings."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "first",
+            "type": "ASCII string"
+          },
+          {
+            "name": "second",
+            "type": "ASCII string"
+          }
+        ],
+        "outputContract": "Boolean indicating whether second is a cyclic rotation of first (true for two empty strings).",
+        "mutationBehavior": "Read-only inputs.",
+        "supportedInputDomain": "Printable ASCII (0x20..0x7E).",
+        "preconditions": "Non-null inputs; all characters within printable ASCII [32, 126].",
+        "errorBehavior": "Returns ALGOLENS_ERR_* status in C or throws invalid argument/RangeError in C++/Python/Java/JS.",
+        "timeComplexity": "O(n) linear time via virtual KMP",
+        "spaceComplexity": "O(n) auxiliary",
+        "stability": "Exact case-sensitive match",
+        "numericLimits": "32-bit signed lengths/indices (<= INT_MAX in C/C++/Java).",
+        "ownershipAndMemory": "Caller retains input ownership; C callers must free heap-allocated result buffers via algolens_*_free.",
+        "browserVsNativeLimits": "Browser limits text/palindrome inputs to 100 chars, patterns to 50 chars, collections to 10x50, and 5000 frames; native libraries allow up to INT_MAX."
+      }
+    },
+    {
+      "id": "string-periodicity",
+      "name": "String Periodicity",
+      "category": "strings",
+      "publicApi": {
+        "c": "algolens_string_periodicity",
+        "cpp": "algolens::strings::string_periodicity",
+        "python": "algolens.strings.string_periodicity",
+        "java": "org.algolens.strings.StringAlgorithms#stringPeriodicity",
+        "javascript": "stringPeriodicity"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/string_periodicity.c",
+          "publicEntryPoint": "algolens_string_periodicity",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C99 translation unit directly includes the canonical C99 implementation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/string_periodicity.cpp",
+          "publicEntryPoint": "algolens::strings::string_periodicity",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C++17 translation unit directly includes the standalone C++17 implementation."
+        },
+        "python": {
+          "nativePath": "implementations/python/string_periodicity.py",
+          "publicEntryPoint": "algolens.strings.string_periodicity",
+          "strategy": "thin-wrapper",
+          "justification": "Loads implementations/python module via importlib.util and exposes typed wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/string_periodicity.js",
+          "publicEntryPoint": "stringPeriodicity",
+          "strategy": "direct-reuse",
+          "justification": "Direct ESM re-export from implementations/javascript/*.js without duplication."
+        },
+        "java": {
+          "nativePath": "implementations/java/StringPeriodicity.java",
+          "publicEntryPoint": "org.algolens.strings.StringAlgorithms#stringPeriodicity",
+          "strategy": "build-time-adaptation",
+          "justification": "Build-time package injection stages implementations/java class under org.algolens.internal.strings."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "text",
+            "type": "ASCII string"
+          }
+        ],
+        "outputContract": "Minimal repeating unit, period, repetition count, and isPeriodic flag.",
+        "mutationBehavior": "Read-only inputs.",
+        "supportedInputDomain": "Printable ASCII (0x20..0x7E).",
+        "preconditions": "Non-null inputs; all characters within printable ASCII [32, 126].",
+        "errorBehavior": "Returns ALGOLENS_ERR_* status in C or throws invalid argument/RangeError in C++/Python/Java/JS.",
+        "timeComplexity": "O(n) linear time via KMP LPS",
+        "spaceComplexity": "O(n) auxiliary",
+        "stability": "Distinguishes repeated vs primitive strings",
+        "numericLimits": "32-bit signed lengths/indices (<= INT_MAX in C/C++/Java).",
+        "ownershipAndMemory": "Caller retains input ownership; C callers must free heap-allocated result buffers via algolens_*_free.",
+        "browserVsNativeLimits": "Browser limits text/palindrome inputs to 100 chars, patterns to 50 chars, collections to 10x50, and 5000 frames; native libraries allow up to INT_MAX."
+      }
+    },
+    {
+      "id": "run-length-encoding",
+      "name": "Run-Length Encoding",
+      "category": "strings",
+      "publicApi": {
+        "c": "algolens_run_length_encoding",
+        "cpp": "algolens::strings::run_length_encoding",
+        "python": "algolens.strings.run_length_encoding",
+        "java": "org.algolens.strings.StringAlgorithms#runLengthEncoding",
+        "javascript": "runLengthEncoding"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/run_length_encoding.c",
+          "publicEntryPoint": "algolens_run_length_encoding",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C99 translation unit directly includes the canonical C99 implementation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/run_length_encoding.cpp",
+          "publicEntryPoint": "algolens::strings::run_length_encoding",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C++17 translation unit directly includes the standalone C++17 implementation."
+        },
+        "python": {
+          "nativePath": "implementations/python/run_length_encoding.py",
+          "publicEntryPoint": "algolens.strings.run_length_encoding",
+          "strategy": "thin-wrapper",
+          "justification": "Loads implementations/python module via importlib.util and exposes typed wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/run_length_encoding.js",
+          "publicEntryPoint": "runLengthEncoding",
+          "strategy": "direct-reuse",
+          "justification": "Direct ESM re-export from implementations/javascript/*.js without duplication."
+        },
+        "java": {
+          "nativePath": "implementations/java/RunLengthEncoding.java",
+          "publicEntryPoint": "org.algolens.strings.StringAlgorithms#runLengthEncoding",
+          "strategy": "build-time-adaptation",
+          "justification": "Build-time package injection stages implementations/java class under org.algolens.internal.strings."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "text",
+            "type": "ASCII string"
+          }
+        ],
+        "outputContract": "Sequence of unambiguous {char, count} pairs representing maximal runs.",
+        "mutationBehavior": "Read-only inputs.",
+        "supportedInputDomain": "Printable ASCII (0x20..0x7E).",
+        "preconditions": "Non-null inputs; all characters within printable ASCII [32, 126].",
+        "errorBehavior": "Returns ALGOLENS_ERR_* status in C or throws invalid argument/RangeError in C++/Python/Java/JS.",
+        "timeComplexity": "O(n) linear time",
+        "spaceComplexity": "O(1) auxiliary, O(k) output",
+        "stability": "Unambiguous pair encoding (digits safe)",
+        "numericLimits": "32-bit signed lengths/indices (<= INT_MAX in C/C++/Java).",
+        "ownershipAndMemory": "Caller retains input ownership; C callers must free heap-allocated result buffers via algolens_*_free.",
+        "browserVsNativeLimits": "Browser limits text/palindrome inputs to 100 chars, patterns to 50 chars, collections to 10x50, and 5000 frames; native libraries allow up to INT_MAX."
+      }
+    },
+    {
+      "id": "string-anagram-checking",
+      "name": "String Anagram Checking",
+      "category": "strings",
+      "publicApi": {
+        "c": "algolens_string_anagram_checking",
+        "cpp": "algolens::strings::string_anagram_checking",
+        "python": "algolens.strings.string_anagram_checking",
+        "java": "org.algolens.strings.StringAlgorithms#stringAnagramChecking",
+        "javascript": "stringAnagramChecking"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/string_anagram_checking.c",
+          "publicEntryPoint": "algolens_string_anagram_checking",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C99 translation unit directly includes the canonical C99 implementation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/string_anagram_checking.cpp",
+          "publicEntryPoint": "algolens::strings::string_anagram_checking",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C++17 translation unit directly includes the standalone C++17 implementation."
+        },
+        "python": {
+          "nativePath": "implementations/python/string_anagram_checking.py",
+          "publicEntryPoint": "algolens.strings.string_anagram_checking",
+          "strategy": "thin-wrapper",
+          "justification": "Loads implementations/python module via importlib.util and exposes typed wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/string_anagram_checking.js",
+          "publicEntryPoint": "stringAnagramChecking",
+          "strategy": "direct-reuse",
+          "justification": "Direct ESM re-export from implementations/javascript/*.js without duplication."
+        },
+        "java": {
+          "nativePath": "implementations/java/StringAnagramChecking.java",
+          "publicEntryPoint": "org.algolens.strings.StringAlgorithms#stringAnagramChecking",
+          "strategy": "build-time-adaptation",
+          "justification": "Build-time package injection stages implementations/java class under org.algolens.internal.strings."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "first",
+            "type": "ASCII string"
+          },
+          {
+            "name": "second",
+            "type": "ASCII string"
+          }
+        ],
+        "outputContract": "Boolean indicating exact case-sensitive character multiplicity equality.",
+        "mutationBehavior": "Read-only inputs.",
+        "supportedInputDomain": "Printable ASCII (0x20..0x7E).",
+        "preconditions": "Non-null inputs; all characters within printable ASCII [32, 126].",
+        "errorBehavior": "Returns ALGOLENS_ERR_* status in C or throws invalid argument/RangeError in C++/Python/Java/JS.",
+        "timeComplexity": "O(n + |Sigma|) linear time",
+        "spaceComplexity": "O(|Sigma|) auxiliary",
+        "stability": "Preserves case, spaces, and punctuation",
+        "numericLimits": "32-bit signed lengths/indices (<= INT_MAX in C/C++/Java).",
+        "ownershipAndMemory": "Caller retains input ownership; C callers must free heap-allocated result buffers via algolens_*_free.",
+        "browserVsNativeLimits": "Browser limits text/palindrome inputs to 100 chars, patterns to 50 chars, collections to 10x50, and 5000 frames; native libraries allow up to INT_MAX."
+      }
+    },
+    {
+      "id": "isomorphic-strings",
+      "name": "Isomorphic Strings",
+      "category": "strings",
+      "publicApi": {
+        "c": "algolens_isomorphic_strings",
+        "cpp": "algolens::strings::isomorphic_strings",
+        "python": "algolens.strings.isomorphic_strings",
+        "java": "org.algolens.strings.StringAlgorithms#isomorphicStrings",
+        "javascript": "isomorphicStrings"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/isomorphic_strings.c",
+          "publicEntryPoint": "algolens_isomorphic_strings",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C99 translation unit directly includes the canonical C99 implementation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/isomorphic_strings.cpp",
+          "publicEntryPoint": "algolens::strings::isomorphic_strings",
+          "strategy": "direct-reuse",
+          "justification": "Isolated C++17 translation unit directly includes the standalone C++17 implementation."
+        },
+        "python": {
+          "nativePath": "implementations/python/isomorphic_strings.py",
+          "publicEntryPoint": "algolens.strings.isomorphic_strings",
+          "strategy": "thin-wrapper",
+          "justification": "Loads implementations/python module via importlib.util and exposes typed wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/isomorphic_strings.js",
+          "publicEntryPoint": "isomorphicStrings",
+          "strategy": "direct-reuse",
+          "justification": "Direct ESM re-export from implementations/javascript/*.js without duplication."
+        },
+        "java": {
+          "nativePath": "implementations/java/IsomorphicStrings.java",
+          "publicEntryPoint": "org.algolens.strings.StringAlgorithms#isomorphicStrings",
+          "strategy": "build-time-adaptation",
+          "justification": "Build-time package injection stages implementations/java class under org.algolens.internal.strings."
+        }
+      },
+      "contract": {
+        "parameters": [
+          {
+            "name": "first",
+            "type": "ASCII string"
+          },
+          {
+            "name": "second",
+            "type": "ASCII string"
+          }
+        ],
+        "outputContract": "Boolean indicating existence of a bijective character mapping between first and second.",
+        "mutationBehavior": "Read-only inputs.",
+        "supportedInputDomain": "Printable ASCII (0x20..0x7E).",
+        "preconditions": "Non-null inputs; all characters within printable ASCII [32, 126].",
+        "errorBehavior": "Returns ALGOLENS_ERR_* status in C or throws invalid argument/RangeError in C++/Python/Java/JS.",
+        "timeComplexity": "O(n + |Sigma|) linear time",
+        "spaceComplexity": "O(|Sigma|) auxiliary",
+        "stability": "Enforces both forward and reverse uniqueness",
+        "numericLimits": "32-bit signed lengths/indices (<= INT_MAX in C/C++/Java).",
+        "ownershipAndMemory": "Caller retains input ownership; C callers must free heap-allocated result buffers via algolens_*_free.",
+        "browserVsNativeLimits": "Browser limits text/palindrome inputs to 100 chars, patterns to 50 chars, collections to 10x50, and 5000 frames; native libraries allow up to INT_MAX."
       }
     }
   ]

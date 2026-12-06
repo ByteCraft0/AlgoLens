@@ -1,6 +1,6 @@
 # AlgoLens C99 Library (`libalgolens.a`)
 
-Standalone portable ISO C99 algorithm library covering all **74** AlgoLens algorithms across Sorting (`25`), Searching (`20`), Two Pointers (`14`), and Sliding Windows (`15`).
+Standalone portable ISO C99 algorithm library covering all **89** AlgoLens algorithms across Sorting (`25`), Searching (`20`), Two Pointers (`14`), Sliding Windows (`15`), and String Algorithms (`15`).
 
 ## Public Headers
 
@@ -9,6 +9,8 @@ Standalone portable ISO C99 algorithm library covering all **74** AlgoLens algor
 - `#include "algolens/sorting.h"` (25 `algolens_*` sorting functions)
 - `#include "algolens/searching.h"` (20 `algolens_*` searching functions)
 - `#include "algolens/two_pointers.h"` (14 `algolens_*` two-pointer functions)
+- `#include "algolens/sliding_window.h"` (15 `algolens_*` sliding-window functions)
+- `#include "algolens/strings.h"` (15 `algolens_*` string functions)
 
 ## Build & Test (CMake)
 

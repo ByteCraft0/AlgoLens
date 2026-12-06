@@ -1,9 +1,11 @@
 # AlgoLens C++17 Library (`libalgolens_cpp.a`)
 
-Standalone ISO C++17 algorithm library covering all **74** AlgoLens algorithms organized into:
+Standalone ISO C++17 algorithm library covering all **89** AlgoLens algorithms organized into:
 - `algolens::sorting` (`25` algorithms)
 - `algolens::searching` (`20` algorithms)
 - `algolens::two_pointers` (`14` algorithms)
+- `algolens::sliding_window` (`15` algorithms)
+- `algolens::strings` (`15` algorithms)
 
 ## Headers
 
@@ -11,6 +13,8 @@ Standalone ISO C++17 algorithm library covering all **74** AlgoLens algorithms o
 - `#include "algolens/sorting.hpp"`
 - `#include "algolens/searching.hpp"`
 - `#include "algolens/two_pointers.hpp"`
+- `#include "algolens/sliding_window.hpp"`
+- `#include "algolens/strings.hpp"`
 
 ## Build & Test (CMake)
 

@@ -135,6 +135,23 @@ const ALGORITHM_SPECS = [
   ['longest-repeating-character-replacement', 'sliding-window', 'longest_repeating_character_replacement', 'LongestRepeatingCharacterReplacement'],
   ['permutation-in-string', 'sliding-window', 'permutation_in_string', 'PermutationInString'],
   ['find-all-anagrams', 'sliding-window', 'find_all_anagrams', 'FindAllAnagrams'],
+
+  // String Algorithms (15)
+  ['naive-pattern-matching', 'strings', 'naive_pattern_matching', 'NaivePatternMatching'],
+  ['knuth-morris-pratt', 'strings', 'knuth_morris_pratt', 'KnuthMorrisPratt'],
+  ['rabin-karp', 'strings', 'rabin_karp', 'RabinKarp'],
+  ['z-algorithm', 'strings', 'z_algorithm', 'ZAlgorithm'],
+  ['boyer-moore', 'strings', 'boyer_moore', 'BoyerMoore'],
+  ['horspool', 'strings', 'horspool', 'Horspool'],
+  ['finite-automaton-pattern-matching', 'strings', 'finite_automaton_pattern_matching', 'FiniteAutomatonPatternMatching'],
+  ['manachers-algorithm', 'strings', 'manachers_algorithm', 'ManachersAlgorithm'],
+  ['longest-common-prefix', 'strings', 'longest_common_prefix', 'LongestCommonPrefix'],
+  ['longest-palindromic-substring', 'strings', 'longest_palindromic_substring', 'LongestPalindromicSubstring'],
+  ['string-rotation', 'strings', 'string_rotation', 'StringRotation'],
+  ['string-periodicity', 'strings', 'string_periodicity', 'StringPeriodicity'],
+  ['run-length-encoding', 'strings', 'run_length_encoding', 'RunLengthEncoding'],
+  ['string-anagram-checking', 'strings', 'string_anagram_checking', 'StringAnagramChecking'],
+  ['isomorphic-strings', 'strings', 'isomorphic_strings', 'IsomorphicStrings'],
 ];
 
 function buildFilename(language, snakeName, javaClassName) {
@@ -275,7 +292,7 @@ export async function loadNativeSource(algorithmId, language, options = {}) {
  * Returns counts per category and language for auditing.
  */
 export function getSourceRegistrySummary() {
-  const byCategory = { sorting: 0, searching: 0, 'two-pointers': 0, 'sliding-window': 0 };
+  const byCategory = { sorting: 0, searching: 0, 'two-pointers': 0, 'sliding-window': 0, strings: 0 };
   const byLanguage = { c: 0, cpp: 0, javascript: 0, python: 0, java: 0 };
 
   for (const [, category] of ALGORITHM_SPECS) {

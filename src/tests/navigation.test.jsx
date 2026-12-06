@@ -121,14 +121,19 @@ describe('Application Shell & Route Navigation', () => {
     });
   });
 
-  it('navigates to Planned Modules (e.g. Strings) and displays coming soon notice without dead links', async () => {
+  it('navigates to Planned Modules (e.g. Graphs) and displays coming soon notice without dead links', async () => {
+    window.location.hash = '#/workspace/graphs';
+    render(<App />);
+
+    expect(screen.getByRole('heading', { name: /Graphs & Network Topologies/i })).toBeInTheDocument();
+    expect(screen.getByText(/Educational Module In Planned Curriculum/i)).toBeInTheDocument();
+  });
+
+  it('navigates to String Algorithms Explorer at /workspace/strings', async () => {
     window.location.hash = '#/workspace/strings';
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: /Strings & Sequence Matching/i })).toBeInTheDocument();
-    expect(screen.getByText(/Educational Module In Planned Curriculum/i)).toBeInTheDocument();
-    expect(screen.getByText('Pattern Matching')).toBeInTheDocument();
-    expect(screen.getByText('KMP Algorithm')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /String Algorithms Explorer/i })).toBeInTheDocument();
   });
 
   it('navigates to Complexity Reference page', async () => {

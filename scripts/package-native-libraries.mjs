@@ -64,26 +64,28 @@ function packagePython() {
     : path.join(env, 'bin', 'python');
   run(interpreter, ['-m', 'pip', 'install', '--no-deps', '--no-index', wheel], env, 'Install Python wheel');
   run(interpreter, ['-I', '-c', `
-from algolens import contracts, searching, sorting, two_pointers
+from algolens import contracts, searching, sorting, strings, two_pointers
 from algolens._loader import load_native_module
 import algolens
 from pathlib import Path
 assert Path(algolens.__file__).is_relative_to(Path.cwd())
 entries = contracts.load_algorithm_contracts()["algorithms"]
-assert len(entries) == 74
+assert len(entries) == 89
 for entry in entries:
     category, name = entry["publicApi"]["python"].split(".")[-2:]
     assert callable(getattr(getattr(algolens, category), name)), name
 for source in (Path(algolens.__file__).parent / "_implementations").glob("*.py"):
     load_native_module(source.stem)
-assert len(list((Path(algolens.__file__).parent / "_implementations").glob("*.py"))) == 74
+assert len(list((Path(algolens.__file__).parent / "_implementations").glob("*.py"))) == 89
 assert algolens.sliding_window.find_all_anagrams("abab", "ab") == [0, 1, 2]
+assert strings.knuth_morris_pratt("aaaaa", "aaa") == [0, 1, 2]
+assert strings.manachers_algorithm("babad")["substring"] == "bab"
 values = [3, 1, 2]
 sorting.bubble_sort(values)
 assert values == [1, 2, 3]
 assert searching.binary_search_iterative(values, 2) == 1
 assert two_pointers.sorted_squares([-3, 0, 2]) == [0, 4, 9]
-print("Isolated Python wheel: 74 APIs, 74 implementations and 4 representative calls passed")
+print("Isolated Python wheel: 89 APIs, 89 implementations and 6 representative calls passed")
 `], env, 'Verify installed Python APIs');
   return wheel;
 }
@@ -98,7 +100,7 @@ function packageJavaScript() {
   copyImplementations('javascript', '.js', path.join(src, 'implementations'));
   fs.mkdirSync(path.join(source, 'contracts'));
   fs.copyFileSync(contract, path.join(source, 'contracts', 'algorithms.json'));
-  for (const file of ['sorting.js', 'searching.js', 'twoPointers.js', 'slidingWindow.js', 'contracts.js']) {
+  for (const file of ['sorting.js', 'searching.js', 'twoPointers.js', 'slidingWindow.js', 'strings.js', 'contracts.js']) {
     const staged = path.join(src, file);
     const content = fs.readFileSync(staged, 'utf8')
       .replaceAll('../../../implementations/javascript/', './implementations/')
@@ -119,19 +121,22 @@ import * as api from '@algolens/native-js';
 import { bubbleSort } from '@algolens/native-js/sorting';
 import { binarySearchIterative } from '@algolens/native-js/searching';
 import { sortedSquares } from '@algolens/native-js/two-pointers';
+import { knuthMorrisPratt, manachersAlgorithm } from '@algolens/native-js/strings';
 import { loadAlgorithmContracts } from '@algolens/native-js/contracts';
 const { algorithms } = loadAlgorithmContracts();
-assert.equal(new Set(algorithms.map(entry => entry.publicApi.javascript)).size, 74);
+assert.equal(new Set(algorithms.map(entry => entry.publicApi.javascript)).size, 89);
 for (const entry of algorithms) {
   assert.equal(typeof api[entry.publicApi.javascript], 'function', entry.id);
 }
 assert.deepEqual(api.findAllAnagrams("abab", "ab"), [0, 1, 2]);
+assert.deepEqual(knuthMorrisPratt("aaaaa", "aaa"), [0, 1, 2]);
+assert.equal(manachersAlgorithm("babad").substring, "bab");
 const values = [3, 1, 2];
 bubbleSort(values);
 assert.deepEqual(values, [1, 2, 3]);
 assert.equal(binarySearchIterative(values, 2), 1);
 assert.deepEqual(sortedSquares([-3, 0, 2]), [0, 4, 9]);
-console.log('Isolated JavaScript tarball: 74 named APIs and 4 representative calls passed');
+console.log('Isolated JavaScript tarball: 89 named APIs and 6 representative calls passed');
 `], consumer, 'Verify installed ESM APIs');
   return tarball;
 }

@@ -13,6 +13,7 @@ import {
   GitCompare,
 } from 'lucide-react';
 import { slidingWindows } from '../algorithms/slidingWindow/catalogue.js';
+import { STRING_INDEX } from '../algorithms/strings/stringIndex.js';
 import { CATEGORIES } from '../algorithms/registry.js';
 import { getAvailableSortingEntries } from '../algorithms/sorting/sortingCatalogue.js';
 import { getAvailableSearchingEntries } from '../algorithms/searching/searchingIndex.js';
@@ -35,8 +36,9 @@ export function OverviewPage() {
   const availableSortingCount = getAvailableSortingEntries().length;
   const availableSearchingCount = getAvailableSearchingEntries().length;
   const availableTwoPointerCount = getImplementedTwoPointerIndexEntries().length;
+  const availableStringsCount = STRING_INDEX.length;
   const totalAlgorithms =
-    availableSortingCount + availableSearchingCount + availableTwoPointerCount + slidingWindows.length;
+    availableSortingCount + availableSearchingCount + availableTwoPointerCount + slidingWindows.length + availableStringsCount;
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-10">
@@ -46,7 +48,7 @@ export function OverviewPage() {
           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-mono">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             <span>
-              Sliding Windows ({slidingWindows.length}) + Two-Pointers ({availableTwoPointerCount}/14) + Searching ({availableSearchingCount}/20) + Sorting ({availableSortingCount}/25) = {totalAlgorithms} Algorithms
+              Strings ({availableStringsCount}) + Sliding Windows ({slidingWindows.length}) + Two-Pointers ({availableTwoPointerCount}/14) + Searching ({availableSearchingCount}/20) + Sorting ({availableSortingCount}/25) = {totalAlgorithms} Algorithms
             </span>
           </div>
 
@@ -113,10 +115,10 @@ export function OverviewPage() {
             <Sparkles className="w-4 h-4 text-amber-400" />
           </div>
           <div className="text-xl font-bold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
-            Phase 02.2.1 Native Architecture (v1.2.1)
+            Phase 02.4 String Algorithms (v1.4.0)
           </div>
           <p className="text-xs text-[#8B949E] leading-relaxed">
-            {slidingWindows.length} Sliding Window, {availableTwoPointerCount} Two-Pointer, {availableSearchingCount} Searching, and {availableSortingCount} Sorting algorithms ({totalAlgorithms} total) are implemented across C, C++, JavaScript, Python, and Java with synchronized visualizers and Labs.
+            {availableStringsCount} String, {slidingWindows.length} Sliding Window, {availableTwoPointerCount} Two-Pointer, {availableSearchingCount} Searching, and {availableSortingCount} Sorting algorithms ({totalAlgorithms} total) are implemented across C, C++, JavaScript, Python, and Java with synchronized visualizers and Labs.
           </p>
         </div>
 
@@ -148,7 +150,7 @@ export function OverviewPage() {
             {totalAlgorithms + 1} Available
           </div>
           <p className="text-xs text-[#8B949E] leading-relaxed">
-            {availableTwoPointerCount} two-pointer visualizers, {availableSearchingCount} searching visualizers, {availableSortingCount} sorting visualizers, and the Array Engine harness.
+            {availableStringsCount} string, {slidingWindows.length} sliding-window, {availableTwoPointerCount} two-pointer, {availableSearchingCount} searching, {availableSortingCount} sorting visualizers, and the Array Engine harness.
           </p>
         </div>
       </div>
@@ -161,11 +163,49 @@ export function OverviewPage() {
             <span>Available Visualization Workspaces</span>
           </h2>
           <span className="text-xs text-emerald-400 font-mono">
-            Two-Pointers ({availableTwoPointerCount}/14) • Searching ({availableSearchingCount}/20) • Sorting ({availableSortingCount}/25)
+            Strings ({availableStringsCount}/15) • Sliding Window ({slidingWindows.length}/15) • Two-Pointers ({availableTwoPointerCount}/14) • Searching ({availableSearchingCount}/20) • Sorting ({availableSortingCount}/25)
           </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <Link
+            to="/workspace/strings/explorer"
+            className="group block p-5 rounded-xl bg-[#161B22] dark:bg-[#161B22] light:bg-white border border-emerald-500/40 hover:border-emerald-400 shadow-xs transition-colors"
+          >
+            <div className="flex items-start justify-between">
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  <span>Phase 02.4 • All {availableStringsCount} String Algorithms</span>
+                </div>
+                <h3 className="text-sm font-semibold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] group-hover:text-emerald-400 transition-colors">
+                  String Algorithms Explorer
+                </h3>
+                <p className="text-xs text-[#8B949E] line-clamp-2">
+                  Explore KMP, Rabin–Karp, Z-Algorithm, Boyer–Moore, Horspool, Finite Automaton, Manacher, LCP, and string properties.
+                </p>
+              </div>
+              <ArrowRight className="w-5 h-5 text-[#8B949E] group-hover:text-emerald-400 transition-colors shrink-0 ml-3 mt-1" />
+            </div>
+          </Link>
+          <Link
+            to="/workspace/strings/compare"
+            className="group block p-5 rounded-xl bg-[#161B22] dark:bg-[#161B22] light:bg-white border border-indigo-500/40 hover:border-indigo-400 shadow-xs transition-colors"
+          >
+            <div className="flex items-start justify-between">
+              <div className="space-y-1.5">
+                <div className="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded text-[10px] font-mono bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                  <span>String Comparison Lab</span>
+                </div>
+                <h3 className="text-sm font-semibold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] group-hover:text-indigo-400 transition-colors">
+                  String Comparison Laboratory
+                </h3>
+                <p className="text-xs text-[#8B949E] line-clamp-2">
+                  Compare pattern-matching and palindrome algorithms side-by-side on identical inputs.
+                </p>
+              </div>
+              <ArrowRight className="w-5 h-5 text-[#8B949E] group-hover:text-indigo-400 transition-colors shrink-0 ml-3 mt-1" />
+            </div>
+          </Link>
           <Link
             to="/workspace/two-pointers/explorer"
             className="group block p-5 rounded-xl bg-[#161B22] dark:bg-[#161B22] light:bg-white border border-emerald-500/40 hover:border-emerald-400 shadow-xs transition-colors"

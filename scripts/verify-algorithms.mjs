@@ -112,7 +112,7 @@ const summary = {
   cpp: { algos: 0, cases: 0, passed: 0, failed: 0, skipped: 0 },
   javascript: { algos: 0, cases: 0, passed: 0, failed: 0, skipped: 0 },
   python: { algos: 0, cases: 0, passed: 0, failed: 0, skipped: 0 },
-  java: { algos: 0, cases: 0, passed: 0, failed: 0, skipped: 74 },
+  java: { algos: 0, cases: 0, passed: 0, failed: 0, skipped: 89 },
 };
 
 function resolveWorkingPython() {
@@ -169,9 +169,9 @@ try {
   }
   console.log(`C++17 -std=c++17 flag: ACCEPTED | <optional> header: ${cpp17OptionalSupported ? 'SUPPORTED' : 'NOT_IN_LOCAL_LIBSTDCXX_6_3'}`);
 
-  console.log(`\n=== 2. 370 NATIVE SOURCE REGISTRY & 74 CANONICAL C99 LF-NORMALIZED INTEGRITY (vs ${TRUSTED_BASELINE_COMMIT.slice(0, 7)}) ===`);
+  console.log(`\n=== 2. 445 NATIVE SOURCE REGISTRY & 89 CANONICAL C99 LF-NORMALIZED INTEGRITY (vs ${TRUSTED_BASELINE_COMMIT.slice(0, 7)}) ===`);
   const allEntries = getAllSourceEntries();
-  if (allEntries.length !== 370) throw new Error(`Expected 370 source entries, found ${allEntries.length}`);
+  if (allEntries.length !== 445) throw new Error(`Expected 445 source entries, found ${allEntries.length}`);
   for (const entry of allEntries) {
     const abs = path.join(repoRoot, entry.relativePath);
     if (!fs.existsSync(abs)) throw new Error(`Missing native source file: ${entry.relativePath}`);
@@ -646,7 +646,73 @@ for slug, spec in json.loads(Path(sys.argv[2]).read_text(encoding="utf8"))["slid
     summary[lang].passed += windowCaseCount;
   }
 
-  console.log('\n=== 6. JAVA 17 VALIDATION, COMPILATION & RUNTIME HARNESS (74 FILES) ===');
+  console.log('\n=== 5B. ALL 15 STRING ALGORITHMS (C99, C++17, JS ESM, PYTHON 3) ===');
+  const stringEntries = REGISTERED_SOURCE_ALGORITHM_IDS.map(getAlgorithmSourceEntries)
+    .filter(entry => entry.category === 'strings');
+  const stringFixtureGenerator = path.join(repoRoot, 'scripts', 'string-fixtures.py');
+  const stringFixtures = JSON.parse(fs.readFileSync(fixturesFile, 'utf8')).strings;
+  const stringCaseCount = stringEntries.reduce(
+    (count, entry) => count + stringFixtures[entry.algorithmId].valid.length + stringFixtures[entry.algorithmId].invalid.length,
+    0
+  );
+  // Standalone C99 demo compile & run for all 15 string algorithms
+  for (const entry of stringEntries) {
+    const cPath = path.join(repoRoot, entry.languages.c.relativePath);
+    const cExe = path.join(tmpDir, `${entry.algorithmId}_demo${EXE_EXT}`);
+    execFileSync('gcc', ['-std=c99', '-Wall', '-Wextra', '-Werror', '-pedantic', '-DALGOLENS_DEMO', cPath, '-o', cExe], { stdio: 'pipe' });
+    execFileSync(cExe, [], { stdio: 'pipe' });
+  }
+  for (const lang of ['c', 'cpp']) {
+    const harness = path.join(tmpDir, 'string_cases.' + lang);
+    const executable = path.join(tmpDir, 'strings_' + lang + EXE_EXT);
+    execFileSync(pythonBin, [stringFixtureGenerator, lang, harness], { stdio: 'inherit' });
+    const sourceFiles = stringEntries.map(entry => path.join(repoRoot, entry.languages[lang].relativePath));
+    const flags = ['-Wall', '-Wextra', '-Werror', '-pedantic'];
+    if (sanitizerSupported) flags.push('-fsanitize=address,undefined', '-fno-omit-frame-pointer');
+    execFileSync(lang === 'c' ? 'gcc' : 'g++', [lang === 'c' ? '-std=c99' : '-std=c++17', ...flags,
+      '-I', path.join(repoRoot, 'libraries', lang, 'include'), harness, ...sourceFiles, '-o', executable], { stdio: 'inherit' });
+    execFileSync(executable, [], { stdio: 'inherit' });
+  }
+  for (const entry of stringEntries) {
+    const mod = await import(pathToFileURL(path.join(repoRoot, entry.languages.javascript.relativePath)));
+    const name = entry.snakeName.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+    for (const sample of stringFixtures[entry.algorithmId].valid) {
+      if (!isDeepStrictEqual(mod[name](...sample.args), sample.expected)) throw new Error(entry.algorithmId + '/' + sample.name);
+    }
+    for (const sample of stringFixtures[entry.algorithmId].invalid) {
+      let threw = false;
+      try { mod[name](...sample.args); } catch { threw = true; }
+      if (!threw) throw new Error('Expected RangeError for ' + entry.algorithmId + '/' + sample.name);
+    }
+  }
+  execFileSync(pythonBin, ['-B', '-c', `
+import importlib, json, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(sys.argv[1]) / "implementations" / "python"))
+for slug, spec in json.loads(Path(sys.argv[2]).read_text(encoding="utf8"))["strings"].items():
+    name = slug.replace("-", "_")
+    fn = getattr(importlib.import_module(name), name)
+    for case in spec["valid"]:
+        got = fn(*case["args"])
+        expected = case["expected"]
+        if isinstance(expected, dict) and "isPeriodic" in expected:
+            expected = {("is_periodic" if k == "isPeriodic" else k): v for k, v in expected.items()}
+        if got != expected:
+            raise AssertionError((slug, case["name"], got, expected))
+    for case in spec["invalid"]:
+        try:
+            fn(*case["args"])
+            raise AssertionError(("expected ValueError", slug, case["name"]))
+        except ValueError:
+            pass
+`, repoRoot, fixturesFile], { stdio: 'inherit' });
+  for (const lang of ['c', 'cpp', 'javascript', 'python']) {
+    summary[lang].algos += stringEntries.length;
+    summary[lang].cases += stringCaseCount;
+    summary[lang].passed += stringCaseCount;
+  }
+
+  console.log('\n=== 6. JAVA 17 VALIDATION, COMPILATION & RUNTIME HARNESS (89 FILES) ===');
   for (const id of REGISTERED_SOURCE_ALGORITHM_IDS) {
     const entry = getAlgorithmSourceEntries(id).languages.java;
     const javaSrc = fs.readFileSync(path.join(repoRoot, entry.relativePath), 'utf8');
@@ -851,25 +917,28 @@ public class AlgoLensJavaVerifier {
 `;
     fs.writeFileSync(javaHarnessPath, javaHarnessSrc, 'utf8');
     const windowJava = path.join(tmpDir, 'SlidingWindowFixtures.java');
+    const stringJava = path.join(tmpDir, 'StringFixtures.java');
     execFileSync(pythonBin, [fixtureGenerator, 'java', windowJava, '--educational']);
-    execFileSync(javacPath, ['-encoding', 'UTF-8', '-d', javaOutDir, ...allJavaFiles, javaHarnessPath, windowJava], { stdio: 'pipe' });
+    execFileSync(pythonBin, [stringFixtureGenerator, 'java', stringJava, '--educational']);
+    execFileSync(javacPath, ['-encoding', 'UTF-8', '-d', javaOutDir, ...allJavaFiles, javaHarnessPath, windowJava, stringJava], { stdio: 'pipe' });
     const javaOut = execFileSync(javaPath, ['-cp', javaOutDir, 'AlgoLensJavaVerifier'], { encoding: 'utf8', stdio: 'pipe' });
     const caseMatch = javaOut.match(/cases=(\d+)/);
     if (!caseMatch) throw new Error('Missing Java harness case count');
     execFileSync(javaPath, ['-cp', javaOutDir, 'SlidingWindowFixtures'], { stdio: 'inherit' });
-    const executedCases = Number(caseMatch[1]) + windowCaseCount;
-    summary.java.algos = 74;
+    execFileSync(javaPath, ['-cp', javaOutDir, 'StringFixtures'], { stdio: 'inherit' });
+    const executedCases = Number(caseMatch[1]) + windowCaseCount + stringCaseCount;
+    summary.java.algos = 89;
     summary.java.cases = executedCases;
     summary.java.passed = executedCases;
     summary.java.skipped = 0;
-    console.log(`Java 17 compilation + harness PASSED: 74/74 classes, ${executedCases}/${executedCases} cases via ${javacPath}`);
+    console.log(`Java 17 compilation + harness PASSED: 89/89 classes, ${executedCases}/${executedCases} cases via ${javacPath}`);
   } else {
     if (requireAllToolchains) {
       throw new Error(
         'Java 17 toolchain (javac/java) is missing while --require-all / CI mode is enabled.'
       );
     }
-    console.log('Java Verification: UNAVAILABLE locally (javac NOT_FOUND; 74/74 static syntax/class audits passed, 74 compilation/execution checks skipped; JDK 17 job configured in .github/workflows/ci.yml).');
+    console.log('Java Verification: UNAVAILABLE locally (javac NOT_FOUND; 89/89 static syntax/class audits passed, 89 compilation/execution checks skipped; JDK 17 job configured in .github/workflows/ci.yml).');
     console.log('Reproducible JDK 17 command: javac -d out implementations/java/*.java && node scripts/verify-algorithms.mjs --require-all');
   }
 

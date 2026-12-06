@@ -1,4 +1,5 @@
 import { slidingWindows } from './slidingWindow/catalogue.js';
+import { STRING_INDEX } from './strings/stringIndex.js';
 /**
  * @file registry.js
  * Central Algorithm & Data Structure Registry for AlgoLens.
@@ -82,11 +83,12 @@ export const CATEGORIES = [
       {
         id: 'strings',
         name: 'Strings',
-        path: '/workspace/strings',
-        status: ModuleStatus.PLANNED,
-        description: 'Character arrays, immutability, pattern matching, and string manipulation algorithms.',
-        availableAlgorithms: [],
-        plannedAlgorithms: ['Pattern Matching', 'KMP Algorithm', 'Rabin-Karp'],
+        path: '/workspace/strings/explorer',
+        status: ModuleStatus.AVAILABLE,
+        adapterId: 'knuth-morris-pratt',
+        description: 'Exact pattern matching, prefix/Z tables, rolling hashes, shift heuristics, finite automata, palindromes, and string transformations.',
+        availableAlgorithms: STRING_INDEX.map((entry) => entry.id),
+        plannedAlgorithms: [],
       },
       {
         id: 'searching',
@@ -257,6 +259,10 @@ export async function loadAdapterById(id) {
     const { loadWindowAdapter } = await import('./slidingWindow/adapter.js');
     return loadWindowAdapter(id);
   }
+  if (STRING_INDEX.some((entry) => entry.id === id)) {
+    const { loadStringAdapter } = await import('./strings/adapter.js');
+    return loadStringAdapter(id);
+  }
   const sorting = await loadSortingAdapterById(id);
   if (sorting) return sorting;
   const searching = await loadSearchingAdapterById(id);
@@ -422,6 +428,22 @@ export function searchRegistry(query) {
       status: ModuleStatus.AVAILABLE,
       description: 'Explore Two-Pointer invariants or execute compatible cohorts side-by-side.',
     },
+    {
+      id: 'string-explorer',
+      name: 'String Algorithms Explorer (All 15)',
+      path: '/workspace/strings/explorer',
+      categoryName: 'String Tools',
+      status: ModuleStatus.AVAILABLE,
+      description: 'Search and filter all 15 string matching, palindrome, and transformation algorithms.',
+    },
+    {
+      id: 'string-compare',
+      name: 'String Comparison Laboratory',
+      path: '/workspace/strings/compare',
+      categoryName: 'String Tools',
+      status: ModuleStatus.AVAILABLE,
+      description: 'Compare pattern-matching or palindrome algorithms side-by-side on shared inputs.',
+    },
   ]) {
     if (
       tool.name.toLowerCase().includes(q) ||
@@ -456,6 +478,24 @@ export function searchRegistry(query) {
 
   for (const entry of slidingWindows) {
     if ((entry.name + ' ' + entry.technique).toLowerCase().includes(q)) results.push({ ...entry, path: '/workspace/sliding-window/' + entry.id, categoryName: 'Sliding Window', status: ModuleStatus.AVAILABLE });
+  }
+
+  for (const entry of STRING_INDEX) {
+    if (
+      entry.name.toLowerCase().includes(q) ||
+      entry.description.toLowerCase().includes(q) ||
+      entry.category.toLowerCase().includes(q) ||
+      entry.technique.toLowerCase().includes(q)
+    ) {
+      results.push({
+        id: entry.id,
+        name: entry.name,
+        path: `/workspace/strings/${entry.slug}`,
+        categoryName: `Strings • ${entry.category}`,
+        status: ModuleStatus.AVAILABLE,
+        description: entry.description,
+      });
+    }
   }
 
   // Also match static resources

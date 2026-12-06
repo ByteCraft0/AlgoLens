@@ -1,8 +1,8 @@
-# AlgoLens Standalone Native Library Architecture (Phase 02.3 — v1.3.0)
+# AlgoLens Standalone Native Library Architecture (Phase 02.4 — v1.4.0)
 
 ## 1. Overview
 
-Phase 02.2.2 transforms AlgoLens into a **hybrid interactive DSA learning platform and reusable multilingual algorithm library** covering all **74** implemented algorithms (**25 Sorting**, **20 Searching**, **14 Two Pointers**, **15 Sliding Windows**) across **5 languages** (**C99**, **C++17**, **Python 3**, **Java 17**, **JavaScript ESM**).
+Phase 02.4 expands AlgoLens into a **hybrid interactive DSA learning platform and reusable multilingual algorithm library** covering all **89** implemented algorithms (**25 Sorting**, **20 Searching**, **14 Two Pointers**, **15 Sliding Windows**, **15 String Algorithms**) across **5 languages** (**C99**, **C++17**, **Python 3**, **Java 17**, **JavaScript ESM**).
 
 Consumers can clone the repository, build or import any language library independently under `libraries/`, and execute algorithms without starting React, Vite, Monaco Editor, or the browser visualization engine—while the web application continues to run on its deterministic JavaScript visualization engine (`src/engine/` + `src/algorithms/*Adapter.js`) with zero eager dependency on `libraries/`.
 
@@ -12,28 +12,28 @@ Consumers can clone the repository, build or import any language library indepen
 
 ```
 AlgoLens/
-├── implementations/                 # Protected 370-file educational source tree (74 x 5)
-│   ├── c/                           # 74 canonical C99 files (SHA-256 LF-integrity verified)
-│   ├── cpp/                         # 74 standalone C++17 implementations
-│   ├── python/                      # 74 standalone Python 3 implementations
-│   ├── java/                        # 74 standalone Java 17 implementations
-│   └── javascript/                  # 74 standalone Node.js ESM implementations
+├── implementations/                 # Protected 445-file educational source tree (89 x 5)
+│   ├── c/                           # 89 canonical C99 files (SHA-256 LF-integrity verified)
+│   ├── cpp/                         # 89 standalone C++17 implementations
+│   ├── python/                      # 89 standalone Python 3 implementations
+│   ├── java/                        # 89 standalone Java 17 implementations
+│   └── javascript/                  # 89 standalone Node.js ESM implementations
 ├── libraries/
 │   ├── contracts/
-│   │   ├── algorithms.json          # 74-algorithm API contract & 370-entry reuse audit
+│   │   ├── algorithms.json          # 89-algorithm API contract & 445-entry reuse audit
 │   │   ├── fixtures.json            # Language-neutral correctness & invalid-input fixtures
 │   │   └── README.md
 │   ├── c/
-│   │   ├── include/algolens/        # algolens.h, common.h, sorting.h, searching.h, two_pointers.h
-│   │   ├── src/                     # common.c + 74 isolated C99 translation units
+│   │   ├── include/algolens/        # algolens.h, common.h, sorting.h, searching.h, two_pointers.h, sliding_window.h, strings.h
+│   │   ├── src/                     # common.c + 89 isolated C99 translation units
 │   │   ├── tests/test_algolens.c    # Standalone C99 test suite
 │   │   ├── examples/basic_usage.c
 │   │   ├── benchmarks/benchmark_c.c
 │   │   ├── CMakeLists.txt
 │   │   └── README.md
 │   ├── cpp/
-│   │   ├── include/algolens/        # algolens.hpp, common.hpp, sorting.hpp, searching.hpp, two_pointers.hpp
-│   │   ├── src/                     # 74 namespace-isolated C++17 translation units
+│   │   ├── include/algolens/        # algolens.hpp, common.hpp, sorting.hpp, searching.hpp, two_pointers.hpp, sliding_window.hpp, strings.hpp
+│   │   ├── src/                     # 89 namespace-isolated C++17 translation units
 │   │   ├── tests/test_algolens_cpp.cpp
 │   │   ├── examples/basic_usage.cpp
 │   │   ├── benchmarks/benchmark_cpp.cpp
@@ -102,4 +102,4 @@ Every one of the **370** files under `implementations/` is mapped in `libraries/
 
 ## Phase 02.3 sliding windows
 
-The current inventory contains 74 public algorithms per language. Window wrappers reuse educational source files during compilation, staging or import. See [Sliding window architecture](SLIDING_WINDOW_ARCHITECTURE.md) for result ownership and absence rules.
+The current inventory contains 89 public algorithms per language (445 total APIs). Window and string wrappers reuse educational source files during compilation, staging or import. See [Sliding window architecture](SLIDING_WINDOW_ARCHITECTURE.md) and [String algorithms architecture](STRING_ALGORITHMS_ARCHITECTURE.md) for result ownership and domain rules.

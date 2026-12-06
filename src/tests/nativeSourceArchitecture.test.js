@@ -40,25 +40,25 @@ describe('Phase 02.2.1 Native Multilingual Source Architecture & Line Mapping In
     }
   });
 
-  it('registers exactly 74 algorithms x 5 languages = 370 unique native source entries', () => {
-    expect(REGISTERED_SOURCE_ALGORITHM_IDS).toHaveLength(74);
-    expect(new Set(REGISTERED_SOURCE_ALGORITHM_IDS).size).toBe(74);
-    expect(SOURCE_REGISTRY).toHaveLength(370);
-    expect(getAllSourceEntries()).toHaveLength(370);
+  it('registers exactly 89 algorithms x 5 languages = 445 unique native source entries', () => {
+    expect(REGISTERED_SOURCE_ALGORITHM_IDS).toHaveLength(89);
+    expect(new Set(REGISTERED_SOURCE_ALGORITHM_IDS).size).toBe(89);
+    expect(SOURCE_REGISTRY).toHaveLength(445);
+    expect(getAllSourceEntries()).toHaveLength(445);
 
     const summary = getSourceRegistrySummary();
-    expect(summary.algorithmCount).toBe(74);
-    expect(summary.totalFiles).toBe(370);
-    expect(summary.byCategory).toEqual({ sorting: 25, searching: 20, 'two-pointers': 14, 'sliding-window': 15 });
-    expect(summary.byLanguage).toEqual({ c: 74, cpp: 74, javascript: 74, python: 74, java: 74 });
+    expect(summary.algorithmCount).toBe(89);
+    expect(summary.totalFiles).toBe(445);
+    expect(summary.byCategory).toEqual({ sorting: 25, searching: 20, 'two-pointers': 14, 'sliding-window': 15, strings: 15 });
+    expect(summary.byLanguage).toEqual({ c: 89, cpp: 89, javascript: 89, python: 89, java: 89 });
   });
 
-  it('verifies exact 74-file inventory on disk per language (370 total) and matches adapter.code verbatim', () => {
+  it('verifies exact 89-file inventory on disk per language (445 total) and matches adapter.code verbatim', () => {
     const expectedExt = { c: '.c', cpp: '.cpp', javascript: '.js', python: '.py', java: '.java' };
     for (const lang of SUPPORTED_SOURCE_LANGUAGE_IDS) {
       const dir = path.resolve(process.cwd(), 'implementations', lang);
       const files = fs.readdirSync(dir).filter((f) => !f.endsWith('.md'));
-      expect(files, `${lang} file count`).toHaveLength(74);
+      expect(files, `${lang} file count`).toHaveLength(89);
       for (const f of files) {
         expect(path.extname(f)).toBe(expectedExt[lang]);
       }
@@ -240,11 +240,11 @@ describe('Phase 02.2.1 Native Multilingual Source Architecture & Line Mapping In
 
   it('enforces cross-platform canonical C99 integrity (LF == CRLF) while rejecting source, whitespace, missing, and extra-file drift', () => {
     const cDir = path.resolve(process.cwd(), 'implementations', 'c');
-    expect(Object.keys(BASELINE_C_LF_HASHES)).toHaveLength(74);
+    expect(Object.keys(BASELINE_C_LF_HASHES)).toHaveLength(89);
 
     // 1. Live workspace canonical directory passes against trusted 452e396 LF baseline hashes
     const liveCheck = verifyCanonicalCDirectory(cDir);
-    expect(liveCheck.verifiedCount).toBe(74);
+    expect(liveCheck.verifiedCount).toBe(89);
 
     // 2. Identical LF vs CRLF content produces identical normalized SHA-256
     const samplePath = path.join(cDir, 'binary_search_iterative.c');
@@ -271,7 +271,7 @@ describe('Phase 02.2.1 Native Multilingual Source Architecture & Line Mapping In
         const lfBuf = normalizeCrlfToLfBuffer(fs.readFileSync(path.join(cDir, file)));
         fs.writeFileSync(path.join(tmpRoot, file), lfBuf);
       }
-      expect(verifyCanonicalCDirectory(tmpRoot).verifiedCount).toBe(74);
+      expect(verifyCanonicalCDirectory(tmpRoot).verifiedCount).toBe(89);
 
       // Extra unexpected .c file
       fs.writeFileSync(path.join(tmpRoot, 'unexpected_algo.c'), 'int main(void){return 0;}\n');

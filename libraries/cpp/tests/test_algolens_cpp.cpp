@@ -104,7 +104,7 @@ static void expect_invalid_arg(Fn fn) {
 }
 
 int main() {
-    assert(std::string(algolens::version()) == "1.3.0");
+    assert(std::string(algolens::version()) == "1.4.0");
     (void)jump_default;
 
     using namespace algolens;
@@ -260,6 +260,19 @@ int main() {
         g_cases += 17;
     }
 
-    std::cout << "CPP17_LIBRARY_TESTS_PASS algorithms=59 cases=" << g_cases << "\n";
+    {
+        using namespace algolens::strings;
+        assert((knuth_morris_pratt("aaaaa", "aaa") == std::vector<int>{0, 1, 2}));
+        assert(manachers_algorithm("babad").substring == "bab");
+        assert(longest_common_prefix({"flower", "flow", "flight"}) == "fl");
+        assert(string_rotation("waterbottle", "erbottlewat"));
+        assert(string_periodicity("ababab").repetitions == 3);
+        assert(run_length_encoding("aa11").size() == 2);
+        assert(string_anagram_checking("listen", "silent"));
+        assert(isomorphic_strings("paper", "title"));
+        g_cases += 8;
+    }
+
+    std::cout << "CPP17_LIBRARY_TESTS_PASS algorithms=74+15 cases=" << g_cases << "\n";
     return 0;
 }

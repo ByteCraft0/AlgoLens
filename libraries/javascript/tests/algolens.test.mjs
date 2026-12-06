@@ -8,6 +8,7 @@ import * as allExports from '../src/index.js';
 import * as sorting from '../src/sorting.js';
 import * as searching from '../src/searching.js';
 import * as slidingWindow from '../src/slidingWindow.js';
+import * as strings from '../src/strings.js';
 import * as twoPointers from '../src/twoPointers.js';
 import { AlgoLensError, VERSION } from '../src/contracts.js';
 
@@ -15,9 +16,9 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const contracts = JSON.parse(fs.readFileSync(path.resolve(here, '..', '..', 'contracts', 'algorithms.json'), 'utf8'));
 const fixtures = JSON.parse(fs.readFileSync(path.resolve(here, '..', '..', 'contracts', 'fixtures.json'), 'utf8'));
 
-test('ESM library version and all 74 named exports are present', () => {
-  assert.equal(VERSION, '1.3.0');
-  assert.equal(contracts.algorithms.length, 74);
+test('ESM library version and all 89 named exports are present', () => {
+  assert.equal(VERSION, '1.4.0');
+  assert.equal(contracts.algorithms.length, 89);
   for (const entry of contracts.algorithms) {
     const fnName = entry.publicApi.javascript;
     assert.equal(typeof allExports[fnName], 'function', `Missing root export ${fnName}`);
@@ -27,6 +28,8 @@ test('ESM library version and all 74 named exports are present', () => {
       assert.equal(typeof searching[fnName], 'function', `Missing searching export ${fnName}`);
     } else if (entry.category === 'sliding-window') {
       assert.equal(typeof slidingWindow[fnName], 'function');
+    } else if (entry.category === 'strings') {
+      assert.equal(typeof strings[fnName], 'function', `Missing strings export ${fnName}`);
     } else {
       assert.equal(typeof twoPointers[fnName], 'function', `Missing twoPointers export ${fnName}`);
     }
@@ -168,6 +171,17 @@ test('sliding-window results match shared fixtures', () => {
     for (const sample of fixtures.slidingWindow[entry.id].invalid) assert.throws(() => slidingWindow[entry.publicApi.javascript](...sample.args));
     for (const sample of fixtures.slidingWindow[entry.id].valid) {
       assert.deepEqual(slidingWindow[entry.publicApi.javascript](...sample.args), sample.expected, entry.id);
+    }
+  }
+});
+
+test('string algorithms results match shared fixtures', () => {
+  for (const entry of contracts.algorithms.filter(a => a.category === 'strings')) {
+    for (const sample of fixtures.strings[entry.id].invalid) {
+      assert.throws(() => strings[entry.publicApi.javascript](...sample.args), RangeError);
+    }
+    for (const sample of fixtures.strings[entry.id].valid) {
+      assert.deepEqual(strings[entry.publicApi.javascript](...sample.args), sample.expected, `${entry.id}/${sample.name}`);
     }
   }
 });
