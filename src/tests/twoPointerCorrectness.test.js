@@ -360,7 +360,7 @@ describe('Phase 02.2 Complete Two-Pointer Curriculum — Correctness, Oracles & 
 
     const cDir = path.resolve(process.cwd(), 'implementations', 'c');
     const cFiles = fs.readdirSync(cDir).filter((f) => f.endsWith('.c')).sort();
-    expect(cFiles).toHaveLength(89);
+    expect(cFiles).toHaveLength(139);
 
     expect(validateAdapter(TEMPLATE_TWO_POINTER_ADAPTER).valid).toBe(true);
     expect(ADAPTER_REGISTRY[TEMPLATE_TWO_POINTER_ADAPTER.id]).toBeUndefined();

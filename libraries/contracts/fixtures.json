@@ -1,6 +1,6 @@
 {
-  "version": "1.5.0",
-  "totalAlgorithms": 89,
+  "version": "3.0.0",
+  "totalAlgorithms": 139,
   "sorting": {
     "bubble-sort": {
       "valid": [
@@ -13058,5 +13058,209 @@
         }
       ]
     }
-  }
+  },
+  "dataStructures": {
+    "singly-linked-list-traversal": {
+      "valid": [
+        {
+          "name": "default"
+        }
+      ]
+    },
+    "singly-linked-list-insert-beginning": {
+      "valid": [
+        {
+          "name": "default"
+        }
+      ]
+    },
+    "singly-linked-list-insert-end": {
+      "valid": [
+        {
+          "name": "default"
+        }
+      ]
+    },
+    "singly-linked-list-insert-position": {
+      "valid": [
+        {
+          "name": "default"
+        }
+      ]
+    },
+    "singly-linked-list-deletion": {
+      "valid": [
+        {
+          "name": "default"
+        }
+      ]
+    },
+    "singly-linked-list-searching": {
+      "valid": [
+        {
+          "name": "default"
+        }
+      ]
+    },
+    "doubly-linked-list-insertion": {
+      "valid": [
+        {
+          "name": "default"
+        }
+      ]
+    },
+    "doubly-linked-list-deletion": {
+      "valid": [
+        {
+          "name": "default"
+        }
+      ]
+    },
+    "doubly-linked-list-traversal": {
+      "valid": [
+        {
+          "name": "default"
+        }
+      ]
+    },
+    "doubly-linked-list-reversal": {
+      "valid": [
+        {
+          "name": "default"
+        }
+      ]
+    },
+    "circular-linked-list-insertion": {
+      "valid": [
+        {
+          "name": "default"
+        }
+      ]
+    },
+    "circular-linked-list-deletion": {
+      "valid": [
+        {
+          "name": "default"
+        }
+      ]
+    },
+    "circular-linked-list-traversal": {
+      "valid": [
+        {
+          "name": "default"
+        }
+      ]
+    },
+    "array-stack": {
+      "valid": [
+        {
+          "name": "default"
+        }
+      ]
+    },
+    "linked-stack": {
+      "valid": [
+        {
+          "name": "default"
+        }
+      ]
+    },
+    "balanced-parentheses": {
+      "valid": [
+        {
+          "name": "default"
+        }
+      ]
+    },
+    "postfix-evaluation": {
+      "valid": [
+        {
+          "name": "default"
+        }
+      ]
+    },
+    "array-queue": {
+      "valid": [
+        {
+          "name": "default"
+        }
+      ]
+    },
+    "linked-queue": {
+      "valid": [
+        {
+          "name": "default"
+        }
+      ]
+    },
+    "circular-queue": {
+      "valid": [
+        {
+          "name": "default"
+        }
+      ]
+    },
+    "queue-using-stacks": {
+      "valid": [
+        {
+          "name": "default"
+        }
+      ]
+    },
+    "array-deque": {
+      "valid": [
+        {
+          "name": "default"
+        }
+      ]
+    },
+    "linked-deque": {
+      "valid": [
+        {
+          "name": "default"
+        }
+      ]
+    },
+    "floyd-cycle-detection": {
+      "valid": [
+        {
+          "name": "default"
+        }
+      ]
+    },
+    "singly-linked-list-reversal": {
+      "valid": [
+        {
+          "name": "default"
+        }
+      ]
+    }
+  },
+  "treesAndHashing": [
+    "binary-tree-preorder",
+    "binary-tree-inorder",
+    "binary-tree-postorder",
+    "binary-tree-level-order",
+    "binary-tree-height",
+    "binary-tree-diameter",
+    "bst-insertion",
+    "bst-deletion",
+    "bst-searching",
+    "bst-validation",
+    "avl-tree-insertion",
+    "avl-tree-deletion",
+    "red-black-tree-insertion",
+    "min-heap",
+    "max-heap",
+    "priority-queue",
+    "trie-insertion",
+    "trie-searching",
+    "trie-prefix-matching",
+    "segment-tree",
+    "fenwick-tree",
+    "hash-separate-chaining",
+    "hash-linear-probing",
+    "hash-quadratic-probing",
+    "hash-double-hashing"
+  ]
 }

@@ -61,7 +61,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Verify 89 Java 17 implementations and all native C/C++/JS/Python harnesses
+      - name: Verify 139 Java 17 implementations and all native C/C++/JS/Python harnesses
         run: node scripts/verify-algorithms.mjs --require-all
 
   native-libraries-verification:
@@ -140,6 +140,22 @@ jobs:
             libraries/cpp/tests/test_algolens_cpp.cpp libraries/cpp/src/*/*.cpp \
             .tmp-san/c_objs/*.o -lm -o .tmp-san/test_cpp_san
           ./.tmp-san/test_cpp_san
+          python3 scripts/data-structure-fixtures.py c .tmp-san/test_ds.c
+          gcc -std=c99 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -Wall -Wextra -Werror \
+            -Ilibraries/c/include .tmp-san/test_ds.c .tmp-san/c_objs/*.o -lm -o .tmp-san/test_ds_c_san
+          ./.tmp-san/test_ds_c_san
+          python3 scripts/data-structure-fixtures.py cpp .tmp-san/test_ds.cpp
+          g++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -Wall -Wextra -Werror \
+            -Ilibraries/cpp/include .tmp-san/test_ds.cpp libraries/cpp/src/*/*.cpp -o .tmp-san/test_ds_cpp_san
+          ./.tmp-san/test_ds_cpp_san
+          python3 scripts/tree-hashing-fixtures.py c .tmp-san/test_th.c
+          gcc -std=c99 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -Wall -Wextra -Werror \
+            -Ilibraries/c/include .tmp-san/test_th.c .tmp-san/c_objs/*.o -lm -o .tmp-san/test_th_c_san
+          ./.tmp-san/test_th_c_san
+          python3 scripts/tree-hashing-fixtures.py cpp .tmp-san/test_th.cpp
+          g++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -Wall -Wextra -Werror \
+            -Ilibraries/cpp/include .tmp-san/test_th.cpp libraries/cpp/src/*/*.cpp -o .tmp-san/test_th_cpp_san
+          ./.tmp-san/test_th_cpp_san
           rm -rf .tmp-san
 
   wasm-verification:

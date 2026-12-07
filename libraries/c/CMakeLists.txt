@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(algolens_c VERSION 1.5.0 LANGUAGES C)
+project(algolens_c VERSION 3.0.0 LANGUAGES C)
 
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -96,6 +96,56 @@ set(ALGOLENS_C_SOURCES
     src/strings/run_length_encoding.c
     src/strings/string_anagram_checking.c
     src/strings/isomorphic_strings.c
+    src/data_structures/singly_linked_list_traversal.c
+    src/data_structures/singly_linked_list_insert_beginning.c
+    src/data_structures/singly_linked_list_insert_end.c
+    src/data_structures/singly_linked_list_insert_position.c
+    src/data_structures/singly_linked_list_deletion.c
+    src/data_structures/singly_linked_list_searching.c
+    src/data_structures/doubly_linked_list_insertion.c
+    src/data_structures/doubly_linked_list_deletion.c
+    src/data_structures/doubly_linked_list_traversal.c
+    src/data_structures/doubly_linked_list_reversal.c
+    src/data_structures/circular_linked_list_insertion.c
+    src/data_structures/circular_linked_list_deletion.c
+    src/data_structures/circular_linked_list_traversal.c
+    src/data_structures/array_stack.c
+    src/data_structures/linked_stack.c
+    src/data_structures/balanced_parentheses.c
+    src/data_structures/postfix_evaluation.c
+    src/data_structures/array_queue.c
+    src/data_structures/linked_queue.c
+    src/data_structures/circular_queue.c
+    src/data_structures/queue_using_stacks.c
+    src/data_structures/array_deque.c
+    src/data_structures/linked_deque.c
+    src/data_structures/floyd_cycle_detection.c
+    src/data_structures/singly_linked_list_reversal.c
+    src/trees_hashing/binary_tree_preorder.c
+    src/trees_hashing/binary_tree_inorder.c
+    src/trees_hashing/binary_tree_postorder.c
+    src/trees_hashing/binary_tree_level_order.c
+    src/trees_hashing/binary_tree_height.c
+    src/trees_hashing/binary_tree_diameter.c
+    src/trees_hashing/bst_insertion.c
+    src/trees_hashing/bst_deletion.c
+    src/trees_hashing/bst_searching.c
+    src/trees_hashing/bst_validation.c
+    src/trees_hashing/avl_tree_insertion.c
+    src/trees_hashing/avl_tree_deletion.c
+    src/trees_hashing/red_black_tree_insertion.c
+    src/trees_hashing/min_heap.c
+    src/trees_hashing/max_heap.c
+    src/trees_hashing/priority_queue.c
+    src/trees_hashing/trie_insertion.c
+    src/trees_hashing/trie_searching.c
+    src/trees_hashing/trie_prefix_matching.c
+    src/trees_hashing/segment_tree.c
+    src/trees_hashing/fenwick_tree.c
+    src/trees_hashing/hash_separate_chaining.c
+    src/trees_hashing/hash_linear_probing.c
+    src/trees_hashing/hash_quadratic_probing.c
+    src/trees_hashing/hash_double_hashing.c
 )
 
 add_library(algolens STATIC ${ALGOLENS_C_SOURCES})

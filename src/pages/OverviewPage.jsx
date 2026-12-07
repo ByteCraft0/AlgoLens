@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { slidingWindows } from '../algorithms/slidingWindow/catalogue.js';
 import { STRING_INDEX } from '../algorithms/strings/stringIndex.js';
+import { DS_INDEX } from '../algorithms/dataStructures/dsIndex.js';
 import { CATEGORIES } from '../algorithms/registry.js';
 import { getAvailableSortingEntries } from '../algorithms/sorting/sortingCatalogue.js';
 import { getAvailableSearchingEntries } from '../algorithms/searching/searchingIndex.js';
@@ -37,8 +38,9 @@ export function OverviewPage() {
   const availableSearchingCount = getAvailableSearchingEntries().length;
   const availableTwoPointerCount = getImplementedTwoPointerIndexEntries().length;
   const availableStringsCount = STRING_INDEX.length;
+  const availableDSCount = DS_INDEX.length;
   const totalAlgorithms =
-    availableSortingCount + availableSearchingCount + availableTwoPointerCount + slidingWindows.length + availableStringsCount;
+    availableSortingCount + availableSearchingCount + availableTwoPointerCount + slidingWindows.length + availableStringsCount + availableDSCount;
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-10">
@@ -48,7 +50,7 @@ export function OverviewPage() {
           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-mono">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             <span>
-              Strings ({availableStringsCount}) + Sliding Windows ({slidingWindows.length}) + Two-Pointers ({availableTwoPointerCount}/14) + Searching ({availableSearchingCount}/20) + Sorting ({availableSortingCount}/25) = {totalAlgorithms} Algorithms
+              Data Structures ({availableDSCount}) + Strings ({availableStringsCount}) + Sliding Windows ({slidingWindows.length}) + Two-Pointers ({availableTwoPointerCount}/14) + Searching ({availableSearchingCount}/20) + Sorting ({availableSortingCount}/25) = {totalAlgorithms} Entries
             </span>
           </div>
 
@@ -63,6 +65,14 @@ export function OverviewPage() {
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
+            <Link
+              to="/workspace/data-structures/explorer"
+              className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/35 text-cyan-300 font-medium text-xs sm:text-sm transition-colors"
+            >
+              <Layers className="w-4 h-4" />
+              <span>Data Structures ({availableDSCount})</span>
+            </Link>
+
             <Link
               to="/workspace/two-pointers/explorer"
               className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs sm:text-sm shadow-md transition-colors"

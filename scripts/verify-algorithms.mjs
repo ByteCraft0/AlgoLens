@@ -23,6 +23,7 @@ import {
   getAllSourceEntries,
 } from '../src/algorithms/sourceRegistry.js';
 import {
+  ALL_CANONICAL_C_LF_HASHES,
   BASELINE_C_LF_HASHES,
   TRUSTED_BASELINE_COMMIT,
   verifyCanonicalCDirectory,
@@ -112,7 +113,7 @@ const summary = {
   cpp: { algos: 0, cases: 0, passed: 0, failed: 0, skipped: 0 },
   javascript: { algos: 0, cases: 0, passed: 0, failed: 0, skipped: 0 },
   python: { algos: 0, cases: 0, passed: 0, failed: 0, skipped: 0 },
-  java: { algos: 0, cases: 0, passed: 0, failed: 0, skipped: 89 },
+  java: { algos: 0, cases: 0, passed: 0, failed: 0, skipped: 139 },
 };
 
 function resolveWorkingPython() {
@@ -169,9 +170,9 @@ try {
   }
   console.log(`C++17 -std=c++17 flag: ACCEPTED | <optional> header: ${cpp17OptionalSupported ? 'SUPPORTED' : 'NOT_IN_LOCAL_LIBSTDCXX_6_3'}`);
 
-  console.log(`\n=== 2. 445 NATIVE SOURCE REGISTRY & 89 CANONICAL C99 LF-NORMALIZED INTEGRITY (vs ${TRUSTED_BASELINE_COMMIT.slice(0, 7)}) ===`);
+  console.log(`\n=== 2. 695 NATIVE SOURCE REGISTRY & 139 CANONICAL C99 LF-NORMALIZED INTEGRITY (vs ${TRUSTED_BASELINE_COMMIT.slice(0, 7)}) ===`);
   const allEntries = getAllSourceEntries();
-  if (allEntries.length !== 445) throw new Error(`Expected 445 source entries, found ${allEntries.length}`);
+  if (allEntries.length !== 695) throw new Error(`Expected 695 source entries, found ${allEntries.length}`);
   for (const entry of allEntries) {
     const abs = path.join(repoRoot, entry.relativePath);
     if (!fs.existsSync(abs)) throw new Error(`Missing native source file: ${entry.relativePath}`);
@@ -179,7 +180,7 @@ try {
     if (!content.trim()) throw new Error(`Empty native source file: ${entry.relativePath}`);
   }
 
-  const cIntegrity = verifyCanonicalCDirectory(cDir, BASELINE_C_LF_HASHES);
+  const cIntegrity = verifyCanonicalCDirectory(cDir, ALL_CANONICAL_C_LF_HASHES);
   for (const { file, sha256Lf } of cIntegrity.verified) {
     console.log(`${file.padEnd(34)} ${sha256Lf} [LF-OK]`);
   }
@@ -712,7 +713,73 @@ for slug, spec in json.loads(Path(sys.argv[2]).read_text(encoding="utf8"))["stri
     summary[lang].passed += stringCaseCount;
   }
 
-  console.log('\n=== 6. JAVA 17 VALIDATION, COMPILATION & RUNTIME HARNESS (89 FILES) ===');
+  console.log('\n=== 5C. ALL 25 PHASE 03 DATA STRUCTURES (C99, C++17, JS ESM, PYTHON 3) ===');
+  const dsEntries = REGISTERED_SOURCE_ALGORITHM_IDS.map(getAlgorithmSourceEntries)
+    .filter(entry => entry.category === 'data-structures');
+  const dsFixtureGenerator = path.join(repoRoot, 'scripts', 'data-structure-fixtures.py');
+  const dsCaseCount = 52;
+  for (const lang of ['c', 'cpp']) {
+    const harness = path.join(tmpDir, 'ds_cases.' + lang);
+    const executable = path.join(tmpDir, 'ds_' + lang + EXE_EXT);
+    execFileSync(pythonBin, [dsFixtureGenerator, lang, harness, '--educational'], { stdio: 'inherit' });
+    const sourceFiles = dsEntries.map(entry => path.join(repoRoot, entry.languages[lang].relativePath));
+    if (lang === 'c') sourceFiles.push(path.join(repoRoot, 'libraries', 'c', 'src', 'common.c'));
+    const flags = ['-Wall', '-Wextra', '-Werror', '-pedantic'];
+    if (sanitizerSupported) flags.push('-fsanitize=address,undefined', '-fno-omit-frame-pointer');
+    const incFlags = ['-I', repoRoot, '-I', path.join(repoRoot, 'libraries', lang, 'include')];
+    if (lang === 'c') incFlags.push('-I', path.join(repoRoot, 'libraries', 'c', 'src'));
+    execFileSync(lang === 'c' ? 'gcc' : 'g++', [lang === 'c' ? '-std=c99' : '-std=c++17', ...flags,
+      ...incFlags, harness, ...sourceFiles, '-o', executable], { stdio: 'inherit' });
+    execFileSync(executable, [], { stdio: 'inherit' });
+  }
+  {
+    const jsHarness = path.join(tmpDir, 'ds_cases.mjs');
+    execFileSync(pythonBin, [dsFixtureGenerator, 'javascript', jsHarness, '--educational'], { stdio: 'inherit' });
+    execFileSync(process.execPath, [jsHarness], { stdio: 'inherit' });
+    const pyHarness = path.join(tmpDir, 'ds_cases.py');
+    execFileSync(pythonBin, [dsFixtureGenerator, 'python', pyHarness, '--educational'], { stdio: 'inherit' });
+    execFileSync(pythonBin, ['-B', pyHarness], { stdio: 'inherit' });
+  }
+  for (const lang of ['c', 'cpp', 'javascript', 'python']) {
+    summary[lang].algos += dsEntries.length;
+    summary[lang].cases += dsCaseCount;
+    summary[lang].passed += dsCaseCount;
+  }
+
+  console.log('\n=== 5D. ALL 25 PHASE 04 TREES & HASHING (C99, C++17, JS ESM, PYTHON 3) ===');
+  const thEntries = REGISTERED_SOURCE_ALGORITHM_IDS.map(getAlgorithmSourceEntries)
+    .filter(entry => entry.category === 'trees' || entry.category === 'hashing');
+  const thFixtureGenerator = path.join(repoRoot, 'scripts', 'tree-hashing-fixtures.py');
+  const thCaseCount = 50;
+  for (const lang of ['c', 'cpp']) {
+    const harness = path.join(tmpDir, 'th_cases.' + lang);
+    const executable = path.join(tmpDir, 'th_' + lang + EXE_EXT);
+    execFileSync(pythonBin, [thFixtureGenerator, lang, harness, '--educational'], { stdio: 'inherit' });
+    const sourceFiles = thEntries.map(entry => path.join(repoRoot, entry.languages[lang].relativePath));
+    if (lang === 'c') sourceFiles.push(path.join(repoRoot, 'libraries', 'c', 'src', 'common.c'));
+    const flags = ['-Wall', '-Wextra', '-Werror', '-pedantic'];
+    if (sanitizerSupported) flags.push('-fsanitize=address,undefined', '-fno-omit-frame-pointer');
+    const incFlags = ['-I', repoRoot, '-I', path.join(repoRoot, 'libraries', lang, 'include')];
+    if (lang === 'c') incFlags.push('-I', path.join(repoRoot, 'libraries', 'c', 'src'));
+    execFileSync(lang === 'c' ? 'gcc' : 'g++', [lang === 'c' ? '-std=c99' : '-std=c++17', ...flags,
+      ...incFlags, harness, ...sourceFiles, '-o', executable], { stdio: 'inherit' });
+    execFileSync(executable, [], { stdio: 'inherit' });
+  }
+  {
+    const jsHarness = path.join(tmpDir, 'th_cases.mjs');
+    execFileSync(pythonBin, [thFixtureGenerator, 'javascript', jsHarness, '--educational'], { stdio: 'inherit' });
+    execFileSync(process.execPath, [jsHarness], { stdio: 'inherit' });
+    const pyHarness = path.join(tmpDir, 'th_cases.py');
+    execFileSync(pythonBin, [thFixtureGenerator, 'python', pyHarness, '--educational'], { stdio: 'inherit' });
+    execFileSync(pythonBin, ['-B', pyHarness], { stdio: 'inherit' });
+  }
+  for (const lang of ['c', 'cpp', 'javascript', 'python']) {
+    summary[lang].algos += thEntries.length;
+    summary[lang].cases += thCaseCount;
+    summary[lang].passed += thCaseCount;
+  }
+
+  console.log('\n=== 6. JAVA 17 VALIDATION, COMPILATION & RUNTIME HARNESS (139 FILES) ===');
   for (const id of REGISTERED_SOURCE_ALGORITHM_IDS) {
     const entry = getAlgorithmSourceEntries(id).languages.java;
     const javaSrc = fs.readFileSync(path.join(repoRoot, entry.relativePath), 'utf8');
@@ -918,27 +985,33 @@ public class AlgoLensJavaVerifier {
     fs.writeFileSync(javaHarnessPath, javaHarnessSrc, 'utf8');
     const windowJava = path.join(tmpDir, 'SlidingWindowFixtures.java');
     const stringJava = path.join(tmpDir, 'StringFixtures.java');
+    const dsJava = path.join(tmpDir, 'DataStructureFixtures.java');
+    const thJava = path.join(tmpDir, 'TreeHashingFixtures.java');
     execFileSync(pythonBin, [fixtureGenerator, 'java', windowJava, '--educational']);
     execFileSync(pythonBin, [stringFixtureGenerator, 'java', stringJava, '--educational']);
-    execFileSync(javacPath, ['-encoding', 'UTF-8', '-d', javaOutDir, ...allJavaFiles, javaHarnessPath, windowJava, stringJava], { stdio: 'pipe' });
+    execFileSync(pythonBin, [dsFixtureGenerator, 'java', dsJava, '--educational']);
+    execFileSync(pythonBin, [thFixtureGenerator, 'java', thJava, '--educational']);
+    execFileSync(javacPath, ['-encoding', 'UTF-8', '-d', javaOutDir, ...allJavaFiles, javaHarnessPath, windowJava, stringJava, dsJava, thJava], { stdio: 'pipe' });
     const javaOut = execFileSync(javaPath, ['-cp', javaOutDir, 'AlgoLensJavaVerifier'], { encoding: 'utf8', stdio: 'pipe' });
     const caseMatch = javaOut.match(/cases=(\d+)/);
     if (!caseMatch) throw new Error('Missing Java harness case count');
     execFileSync(javaPath, ['-cp', javaOutDir, 'SlidingWindowFixtures'], { stdio: 'inherit' });
     execFileSync(javaPath, ['-cp', javaOutDir, 'StringFixtures'], { stdio: 'inherit' });
-    const executedCases = Number(caseMatch[1]) + windowCaseCount + stringCaseCount;
-    summary.java.algos = 89;
+    execFileSync(javaPath, ['-cp', javaOutDir, 'DataStructureFixtures'], { stdio: 'inherit' });
+    execFileSync(javaPath, ['-cp', javaOutDir, 'TreeHashingFixtures'], { stdio: 'inherit' });
+    const executedCases = Number(caseMatch[1]) + windowCaseCount + stringCaseCount + dsCaseCount + thCaseCount;
+    summary.java.algos = 139;
     summary.java.cases = executedCases;
     summary.java.passed = executedCases;
     summary.java.skipped = 0;
-    console.log(`Java 17 compilation + harness PASSED: 89/89 classes, ${executedCases}/${executedCases} cases via ${javacPath}`);
+    console.log(`Java 17 compilation + harness PASSED: 139/139 classes, ${executedCases}/${executedCases} cases via ${javacPath}`);
   } else {
     if (requireAllToolchains) {
       throw new Error(
         'Java 17 toolchain (javac/java) is missing while --require-all / CI mode is enabled.'
       );
     }
-    console.log('Java Verification: UNAVAILABLE locally (javac NOT_FOUND; 89/89 static syntax/class audits passed, 89 compilation/execution checks skipped; JDK 17 job configured in .github/workflows/ci.yml).');
+    console.log('Java Verification: UNAVAILABLE locally (javac NOT_FOUND; 114/114 static syntax/class audits passed, 114 compilation/execution checks skipped; JDK 17 job configured in .github/workflows/ci.yml).');
     console.log('Reproducible JDK 17 command: javac -d out implementations/java/*.java && node scripts/verify-algorithms.mjs --require-all');
   }
 

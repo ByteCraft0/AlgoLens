@@ -1,6 +1,6 @@
 {
-  "version": "1.5.0",
-  "totalAlgorithms": 89,
+  "version": "3.0.0",
+  "totalAlgorithms": 139,
   "algorithms": [
     {
       "id": "bubble-sort",
@@ -5795,6 +5795,2906 @@
         "numericLimits": "32-bit signed lengths/indices (<= INT_MAX in C/C++/Java).",
         "ownershipAndMemory": "Caller retains input ownership; C callers must free heap-allocated result buffers via algolens_*_free.",
         "browserVsNativeLimits": "Browser limits text/palindrome inputs to 100 chars, patterns to 50 chars, collections to 10x50, and 5000 frames; native libraries allow up to INT_MAX."
+      }
+    },
+    {
+      "id": "singly-linked-list-traversal",
+      "name": "Singly Linked List Traversal",
+      "category": "data-structures",
+      "publicApi": {
+        "c": "algolens_singly_linked_list_traversal",
+        "cpp": "algolens::data_structures::singly_linked_list_traversal",
+        "python": "algolens.data_structures.singly_linked_list_traversal",
+        "java": "org.algolens.datastructures.DataStructures#singlyLinkedListTraversal",
+        "javascript": "singlyLinkedListTraversal"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/singly_linked_list_traversal.c",
+          "publicEntryPoint": "algolens_singly_linked_list_traversal",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone c implementation reused via build-time-adaptation under shared contracts."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/singly_linked_list_traversal.cpp",
+          "publicEntryPoint": "algolens::data_structures::singly_linked_list_traversal",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone cpp implementation reused via build-time-adaptation under shared contracts."
+        },
+        "python": {
+          "nativePath": "implementations/python/singly_linked_list_traversal.py",
+          "publicEntryPoint": "algolens.data_structures.singly_linked_list_traversal",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone python implementation reused via thin-wrapper under shared contracts."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/singly_linked_list_traversal.js",
+          "publicEntryPoint": "singlyLinkedListTraversal",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone javascript implementation reused via thin-wrapper under shared contracts."
+        },
+        "java": {
+          "nativePath": "implementations/java/SinglyLinkedListTraversal.java",
+          "publicEntryPoint": "org.algolens.datastructures.DataStructures#singlyLinkedListTraversal",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone java implementation reused via build-time-adaptation under shared contracts."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 03 data structure contract for Singly Linked List Traversal.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and printable ASCII expressions.",
+        "preconditions": "Valid non-null inputs and valid 0-based indices.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false in C/C++/Java/Python/JS.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "numericLimits": "32-bit signed integer range [-2147483648, 2147483647].",
+        "ownershipAndMemory": "C callers must free algolens_ds_result_t via algolens_ds_result_free.",
+        "browserVsNativeLimits": "Browser limits linked nodes to 30, array capacity to 32, ops to 100; native libraries allow up to 1000000.",
+        "stability": "Preserves structural invariants and element order per operation contract."
+      }
+    },
+    {
+      "id": "singly-linked-list-insert-beginning",
+      "name": "Singly Linked List Insertion at Beginning",
+      "category": "data-structures",
+      "publicApi": {
+        "c": "algolens_singly_linked_list_insert_beginning",
+        "cpp": "algolens::data_structures::singly_linked_list_insert_beginning",
+        "python": "algolens.data_structures.singly_linked_list_insert_beginning",
+        "java": "org.algolens.datastructures.DataStructures#singlyLinkedListInsertBeginning",
+        "javascript": "singlyLinkedListInsertBeginning"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/singly_linked_list_insert_beginning.c",
+          "publicEntryPoint": "algolens_singly_linked_list_insert_beginning",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone c implementation reused via build-time-adaptation under shared contracts."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/singly_linked_list_insert_beginning.cpp",
+          "publicEntryPoint": "algolens::data_structures::singly_linked_list_insert_beginning",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone cpp implementation reused via build-time-adaptation under shared contracts."
+        },
+        "python": {
+          "nativePath": "implementations/python/singly_linked_list_insert_beginning.py",
+          "publicEntryPoint": "algolens.data_structures.singly_linked_list_insert_beginning",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone python implementation reused via thin-wrapper under shared contracts."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/singly_linked_list_insert_beginning.js",
+          "publicEntryPoint": "singlyLinkedListInsertBeginning",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone javascript implementation reused via thin-wrapper under shared contracts."
+        },
+        "java": {
+          "nativePath": "implementations/java/SinglyLinkedListInsertBeginning.java",
+          "publicEntryPoint": "org.algolens.datastructures.DataStructures#singlyLinkedListInsertBeginning",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone java implementation reused via build-time-adaptation under shared contracts."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 03 data structure contract for Singly Linked List Insertion at Beginning.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and printable ASCII expressions.",
+        "preconditions": "Valid non-null inputs and valid 0-based indices.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false in C/C++/Java/Python/JS.",
+        "timeComplexity": "O(1)",
+        "spaceComplexity": "O(1)",
+        "numericLimits": "32-bit signed integer range [-2147483648, 2147483647].",
+        "ownershipAndMemory": "C callers must free algolens_ds_result_t via algolens_ds_result_free.",
+        "browserVsNativeLimits": "Browser limits linked nodes to 30, array capacity to 32, ops to 100; native libraries allow up to 1000000.",
+        "stability": "Preserves structural invariants and element order per operation contract."
+      }
+    },
+    {
+      "id": "singly-linked-list-insert-end",
+      "name": "Singly Linked List Insertion at End",
+      "category": "data-structures",
+      "publicApi": {
+        "c": "algolens_singly_linked_list_insert_end",
+        "cpp": "algolens::data_structures::singly_linked_list_insert_end",
+        "python": "algolens.data_structures.singly_linked_list_insert_end",
+        "java": "org.algolens.datastructures.DataStructures#singlyLinkedListInsertEnd",
+        "javascript": "singlyLinkedListInsertEnd"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/singly_linked_list_insert_end.c",
+          "publicEntryPoint": "algolens_singly_linked_list_insert_end",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone c implementation reused via build-time-adaptation under shared contracts."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/singly_linked_list_insert_end.cpp",
+          "publicEntryPoint": "algolens::data_structures::singly_linked_list_insert_end",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone cpp implementation reused via build-time-adaptation under shared contracts."
+        },
+        "python": {
+          "nativePath": "implementations/python/singly_linked_list_insert_end.py",
+          "publicEntryPoint": "algolens.data_structures.singly_linked_list_insert_end",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone python implementation reused via thin-wrapper under shared contracts."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/singly_linked_list_insert_end.js",
+          "publicEntryPoint": "singlyLinkedListInsertEnd",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone javascript implementation reused via thin-wrapper under shared contracts."
+        },
+        "java": {
+          "nativePath": "implementations/java/SinglyLinkedListInsertEnd.java",
+          "publicEntryPoint": "org.algolens.datastructures.DataStructures#singlyLinkedListInsertEnd",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone java implementation reused via build-time-adaptation under shared contracts."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 03 data structure contract for Singly Linked List Insertion at End.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and printable ASCII expressions.",
+        "preconditions": "Valid non-null inputs and valid 0-based indices.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false in C/C++/Java/Python/JS.",
+        "timeComplexity": "O(1) with tail",
+        "spaceComplexity": "O(1)",
+        "numericLimits": "32-bit signed integer range [-2147483648, 2147483647].",
+        "ownershipAndMemory": "C callers must free algolens_ds_result_t via algolens_ds_result_free.",
+        "browserVsNativeLimits": "Browser limits linked nodes to 30, array capacity to 32, ops to 100; native libraries allow up to 1000000.",
+        "stability": "Preserves structural invariants and element order per operation contract."
+      }
+    },
+    {
+      "id": "singly-linked-list-insert-position",
+      "name": "Singly Linked List Insertion at Position",
+      "category": "data-structures",
+      "publicApi": {
+        "c": "algolens_singly_linked_list_insert_position",
+        "cpp": "algolens::data_structures::singly_linked_list_insert_position",
+        "python": "algolens.data_structures.singly_linked_list_insert_position",
+        "java": "org.algolens.datastructures.DataStructures#singlyLinkedListInsertPosition",
+        "javascript": "singlyLinkedListInsertPosition"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/singly_linked_list_insert_position.c",
+          "publicEntryPoint": "algolens_singly_linked_list_insert_position",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone c implementation reused via build-time-adaptation under shared contracts."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/singly_linked_list_insert_position.cpp",
+          "publicEntryPoint": "algolens::data_structures::singly_linked_list_insert_position",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone cpp implementation reused via build-time-adaptation under shared contracts."
+        },
+        "python": {
+          "nativePath": "implementations/python/singly_linked_list_insert_position.py",
+          "publicEntryPoint": "algolens.data_structures.singly_linked_list_insert_position",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone python implementation reused via thin-wrapper under shared contracts."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/singly_linked_list_insert_position.js",
+          "publicEntryPoint": "singlyLinkedListInsertPosition",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone javascript implementation reused via thin-wrapper under shared contracts."
+        },
+        "java": {
+          "nativePath": "implementations/java/SinglyLinkedListInsertPosition.java",
+          "publicEntryPoint": "org.algolens.datastructures.DataStructures#singlyLinkedListInsertPosition",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone java implementation reused via build-time-adaptation under shared contracts."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 03 data structure contract for Singly Linked List Insertion at Position.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and printable ASCII expressions.",
+        "preconditions": "Valid non-null inputs and valid 0-based indices.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false in C/C++/Java/Python/JS.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "numericLimits": "32-bit signed integer range [-2147483648, 2147483647].",
+        "ownershipAndMemory": "C callers must free algolens_ds_result_t via algolens_ds_result_free.",
+        "browserVsNativeLimits": "Browser limits linked nodes to 30, array capacity to 32, ops to 100; native libraries allow up to 1000000.",
+        "stability": "Preserves structural invariants and element order per operation contract."
+      }
+    },
+    {
+      "id": "singly-linked-list-deletion",
+      "name": "Singly Linked List Deletion",
+      "category": "data-structures",
+      "publicApi": {
+        "c": "algolens_singly_linked_list_deletion",
+        "cpp": "algolens::data_structures::singly_linked_list_deletion",
+        "python": "algolens.data_structures.singly_linked_list_deletion",
+        "java": "org.algolens.datastructures.DataStructures#singlyLinkedListDeletion",
+        "javascript": "singlyLinkedListDeletion"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/singly_linked_list_deletion.c",
+          "publicEntryPoint": "algolens_singly_linked_list_deletion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone c implementation reused via build-time-adaptation under shared contracts."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/singly_linked_list_deletion.cpp",
+          "publicEntryPoint": "algolens::data_structures::singly_linked_list_deletion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone cpp implementation reused via build-time-adaptation under shared contracts."
+        },
+        "python": {
+          "nativePath": "implementations/python/singly_linked_list_deletion.py",
+          "publicEntryPoint": "algolens.data_structures.singly_linked_list_deletion",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone python implementation reused via thin-wrapper under shared contracts."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/singly_linked_list_deletion.js",
+          "publicEntryPoint": "singlyLinkedListDeletion",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone javascript implementation reused via thin-wrapper under shared contracts."
+        },
+        "java": {
+          "nativePath": "implementations/java/SinglyLinkedListDeletion.java",
+          "publicEntryPoint": "org.algolens.datastructures.DataStructures#singlyLinkedListDeletion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone java implementation reused via build-time-adaptation under shared contracts."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 03 data structure contract for Singly Linked List Deletion.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and printable ASCII expressions.",
+        "preconditions": "Valid non-null inputs and valid 0-based indices.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false in C/C++/Java/Python/JS.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "numericLimits": "32-bit signed integer range [-2147483648, 2147483647].",
+        "ownershipAndMemory": "C callers must free algolens_ds_result_t via algolens_ds_result_free.",
+        "browserVsNativeLimits": "Browser limits linked nodes to 30, array capacity to 32, ops to 100; native libraries allow up to 1000000.",
+        "stability": "Preserves structural invariants and element order per operation contract."
+      }
+    },
+    {
+      "id": "singly-linked-list-searching",
+      "name": "Singly Linked List Searching",
+      "category": "data-structures",
+      "publicApi": {
+        "c": "algolens_singly_linked_list_searching",
+        "cpp": "algolens::data_structures::singly_linked_list_searching",
+        "python": "algolens.data_structures.singly_linked_list_searching",
+        "java": "org.algolens.datastructures.DataStructures#singlyLinkedListSearching",
+        "javascript": "singlyLinkedListSearching"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/singly_linked_list_searching.c",
+          "publicEntryPoint": "algolens_singly_linked_list_searching",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone c implementation reused via build-time-adaptation under shared contracts."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/singly_linked_list_searching.cpp",
+          "publicEntryPoint": "algolens::data_structures::singly_linked_list_searching",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone cpp implementation reused via build-time-adaptation under shared contracts."
+        },
+        "python": {
+          "nativePath": "implementations/python/singly_linked_list_searching.py",
+          "publicEntryPoint": "algolens.data_structures.singly_linked_list_searching",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone python implementation reused via thin-wrapper under shared contracts."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/singly_linked_list_searching.js",
+          "publicEntryPoint": "singlyLinkedListSearching",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone javascript implementation reused via thin-wrapper under shared contracts."
+        },
+        "java": {
+          "nativePath": "implementations/java/SinglyLinkedListSearching.java",
+          "publicEntryPoint": "org.algolens.datastructures.DataStructures#singlyLinkedListSearching",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone java implementation reused via build-time-adaptation under shared contracts."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 03 data structure contract for Singly Linked List Searching.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and printable ASCII expressions.",
+        "preconditions": "Valid non-null inputs and valid 0-based indices.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false in C/C++/Java/Python/JS.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "numericLimits": "32-bit signed integer range [-2147483648, 2147483647].",
+        "ownershipAndMemory": "C callers must free algolens_ds_result_t via algolens_ds_result_free.",
+        "browserVsNativeLimits": "Browser limits linked nodes to 30, array capacity to 32, ops to 100; native libraries allow up to 1000000.",
+        "stability": "Preserves structural invariants and element order per operation contract."
+      }
+    },
+    {
+      "id": "doubly-linked-list-insertion",
+      "name": "Doubly Linked List Insertion",
+      "category": "data-structures",
+      "publicApi": {
+        "c": "algolens_doubly_linked_list_insertion",
+        "cpp": "algolens::data_structures::doubly_linked_list_insertion",
+        "python": "algolens.data_structures.doubly_linked_list_insertion",
+        "java": "org.algolens.datastructures.DataStructures#doublyLinkedListInsertion",
+        "javascript": "doublyLinkedListInsertion"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/doubly_linked_list_insertion.c",
+          "publicEntryPoint": "algolens_doubly_linked_list_insertion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone c implementation reused via build-time-adaptation under shared contracts."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/doubly_linked_list_insertion.cpp",
+          "publicEntryPoint": "algolens::data_structures::doubly_linked_list_insertion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone cpp implementation reused via build-time-adaptation under shared contracts."
+        },
+        "python": {
+          "nativePath": "implementations/python/doubly_linked_list_insertion.py",
+          "publicEntryPoint": "algolens.data_structures.doubly_linked_list_insertion",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone python implementation reused via thin-wrapper under shared contracts."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/doubly_linked_list_insertion.js",
+          "publicEntryPoint": "doublyLinkedListInsertion",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone javascript implementation reused via thin-wrapper under shared contracts."
+        },
+        "java": {
+          "nativePath": "implementations/java/DoublyLinkedListInsertion.java",
+          "publicEntryPoint": "org.algolens.datastructures.DataStructures#doublyLinkedListInsertion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone java implementation reused via build-time-adaptation under shared contracts."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 03 data structure contract for Doubly Linked List Insertion.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and printable ASCII expressions.",
+        "preconditions": "Valid non-null inputs and valid 0-based indices.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false in C/C++/Java/Python/JS.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "numericLimits": "32-bit signed integer range [-2147483648, 2147483647].",
+        "ownershipAndMemory": "C callers must free algolens_ds_result_t via algolens_ds_result_free.",
+        "browserVsNativeLimits": "Browser limits linked nodes to 30, array capacity to 32, ops to 100; native libraries allow up to 1000000.",
+        "stability": "Preserves structural invariants and element order per operation contract."
+      }
+    },
+    {
+      "id": "doubly-linked-list-deletion",
+      "name": "Doubly Linked List Deletion",
+      "category": "data-structures",
+      "publicApi": {
+        "c": "algolens_doubly_linked_list_deletion",
+        "cpp": "algolens::data_structures::doubly_linked_list_deletion",
+        "python": "algolens.data_structures.doubly_linked_list_deletion",
+        "java": "org.algolens.datastructures.DataStructures#doublyLinkedListDeletion",
+        "javascript": "doublyLinkedListDeletion"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/doubly_linked_list_deletion.c",
+          "publicEntryPoint": "algolens_doubly_linked_list_deletion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone c implementation reused via build-time-adaptation under shared contracts."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/doubly_linked_list_deletion.cpp",
+          "publicEntryPoint": "algolens::data_structures::doubly_linked_list_deletion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone cpp implementation reused via build-time-adaptation under shared contracts."
+        },
+        "python": {
+          "nativePath": "implementations/python/doubly_linked_list_deletion.py",
+          "publicEntryPoint": "algolens.data_structures.doubly_linked_list_deletion",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone python implementation reused via thin-wrapper under shared contracts."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/doubly_linked_list_deletion.js",
+          "publicEntryPoint": "doublyLinkedListDeletion",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone javascript implementation reused via thin-wrapper under shared contracts."
+        },
+        "java": {
+          "nativePath": "implementations/java/DoublyLinkedListDeletion.java",
+          "publicEntryPoint": "org.algolens.datastructures.DataStructures#doublyLinkedListDeletion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone java implementation reused via build-time-adaptation under shared contracts."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 03 data structure contract for Doubly Linked List Deletion.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and printable ASCII expressions.",
+        "preconditions": "Valid non-null inputs and valid 0-based indices.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false in C/C++/Java/Python/JS.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "numericLimits": "32-bit signed integer range [-2147483648, 2147483647].",
+        "ownershipAndMemory": "C callers must free algolens_ds_result_t via algolens_ds_result_free.",
+        "browserVsNativeLimits": "Browser limits linked nodes to 30, array capacity to 32, ops to 100; native libraries allow up to 1000000.",
+        "stability": "Preserves structural invariants and element order per operation contract."
+      }
+    },
+    {
+      "id": "doubly-linked-list-traversal",
+      "name": "Doubly Linked List Bidirectional Traversal",
+      "category": "data-structures",
+      "publicApi": {
+        "c": "algolens_doubly_linked_list_traversal",
+        "cpp": "algolens::data_structures::doubly_linked_list_traversal",
+        "python": "algolens.data_structures.doubly_linked_list_traversal",
+        "java": "org.algolens.datastructures.DataStructures#doublyLinkedListTraversal",
+        "javascript": "doublyLinkedListTraversal"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/doubly_linked_list_traversal.c",
+          "publicEntryPoint": "algolens_doubly_linked_list_traversal",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone c implementation reused via build-time-adaptation under shared contracts."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/doubly_linked_list_traversal.cpp",
+          "publicEntryPoint": "algolens::data_structures::doubly_linked_list_traversal",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone cpp implementation reused via build-time-adaptation under shared contracts."
+        },
+        "python": {
+          "nativePath": "implementations/python/doubly_linked_list_traversal.py",
+          "publicEntryPoint": "algolens.data_structures.doubly_linked_list_traversal",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone python implementation reused via thin-wrapper under shared contracts."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/doubly_linked_list_traversal.js",
+          "publicEntryPoint": "doublyLinkedListTraversal",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone javascript implementation reused via thin-wrapper under shared contracts."
+        },
+        "java": {
+          "nativePath": "implementations/java/DoublyLinkedListTraversal.java",
+          "publicEntryPoint": "org.algolens.datastructures.DataStructures#doublyLinkedListTraversal",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone java implementation reused via build-time-adaptation under shared contracts."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 03 data structure contract for Doubly Linked List Bidirectional Traversal.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and printable ASCII expressions.",
+        "preconditions": "Valid non-null inputs and valid 0-based indices.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false in C/C++/Java/Python/JS.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "numericLimits": "32-bit signed integer range [-2147483648, 2147483647].",
+        "ownershipAndMemory": "C callers must free algolens_ds_result_t via algolens_ds_result_free.",
+        "browserVsNativeLimits": "Browser limits linked nodes to 30, array capacity to 32, ops to 100; native libraries allow up to 1000000.",
+        "stability": "Preserves structural invariants and element order per operation contract."
+      }
+    },
+    {
+      "id": "doubly-linked-list-reversal",
+      "name": "Doubly Linked List Reversal",
+      "category": "data-structures",
+      "publicApi": {
+        "c": "algolens_doubly_linked_list_reversal",
+        "cpp": "algolens::data_structures::doubly_linked_list_reversal",
+        "python": "algolens.data_structures.doubly_linked_list_reversal",
+        "java": "org.algolens.datastructures.DataStructures#doublyLinkedListReversal",
+        "javascript": "doublyLinkedListReversal"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/doubly_linked_list_reversal.c",
+          "publicEntryPoint": "algolens_doubly_linked_list_reversal",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone c implementation reused via build-time-adaptation under shared contracts."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/doubly_linked_list_reversal.cpp",
+          "publicEntryPoint": "algolens::data_structures::doubly_linked_list_reversal",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone cpp implementation reused via build-time-adaptation under shared contracts."
+        },
+        "python": {
+          "nativePath": "implementations/python/doubly_linked_list_reversal.py",
+          "publicEntryPoint": "algolens.data_structures.doubly_linked_list_reversal",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone python implementation reused via thin-wrapper under shared contracts."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/doubly_linked_list_reversal.js",
+          "publicEntryPoint": "doublyLinkedListReversal",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone javascript implementation reused via thin-wrapper under shared contracts."
+        },
+        "java": {
+          "nativePath": "implementations/java/DoublyLinkedListReversal.java",
+          "publicEntryPoint": "org.algolens.datastructures.DataStructures#doublyLinkedListReversal",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone java implementation reused via build-time-adaptation under shared contracts."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 03 data structure contract for Doubly Linked List Reversal.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and printable ASCII expressions.",
+        "preconditions": "Valid non-null inputs and valid 0-based indices.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false in C/C++/Java/Python/JS.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "numericLimits": "32-bit signed integer range [-2147483648, 2147483647].",
+        "ownershipAndMemory": "C callers must free algolens_ds_result_t via algolens_ds_result_free.",
+        "browserVsNativeLimits": "Browser limits linked nodes to 30, array capacity to 32, ops to 100; native libraries allow up to 1000000.",
+        "stability": "Preserves structural invariants and element order per operation contract."
+      }
+    },
+    {
+      "id": "circular-linked-list-insertion",
+      "name": "Circular Linked List Insertion",
+      "category": "data-structures",
+      "publicApi": {
+        "c": "algolens_circular_linked_list_insertion",
+        "cpp": "algolens::data_structures::circular_linked_list_insertion",
+        "python": "algolens.data_structures.circular_linked_list_insertion",
+        "java": "org.algolens.datastructures.DataStructures#circularLinkedListInsertion",
+        "javascript": "circularLinkedListInsertion"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/circular_linked_list_insertion.c",
+          "publicEntryPoint": "algolens_circular_linked_list_insertion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone c implementation reused via build-time-adaptation under shared contracts."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/circular_linked_list_insertion.cpp",
+          "publicEntryPoint": "algolens::data_structures::circular_linked_list_insertion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone cpp implementation reused via build-time-adaptation under shared contracts."
+        },
+        "python": {
+          "nativePath": "implementations/python/circular_linked_list_insertion.py",
+          "publicEntryPoint": "algolens.data_structures.circular_linked_list_insertion",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone python implementation reused via thin-wrapper under shared contracts."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/circular_linked_list_insertion.js",
+          "publicEntryPoint": "circularLinkedListInsertion",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone javascript implementation reused via thin-wrapper under shared contracts."
+        },
+        "java": {
+          "nativePath": "implementations/java/CircularLinkedListInsertion.java",
+          "publicEntryPoint": "org.algolens.datastructures.DataStructures#circularLinkedListInsertion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone java implementation reused via build-time-adaptation under shared contracts."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 03 data structure contract for Circular Linked List Insertion.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and printable ASCII expressions.",
+        "preconditions": "Valid non-null inputs and valid 0-based indices.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false in C/C++/Java/Python/JS.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "numericLimits": "32-bit signed integer range [-2147483648, 2147483647].",
+        "ownershipAndMemory": "C callers must free algolens_ds_result_t via algolens_ds_result_free.",
+        "browserVsNativeLimits": "Browser limits linked nodes to 30, array capacity to 32, ops to 100; native libraries allow up to 1000000.",
+        "stability": "Preserves structural invariants and element order per operation contract."
+      }
+    },
+    {
+      "id": "circular-linked-list-deletion",
+      "name": "Circular Linked List Deletion",
+      "category": "data-structures",
+      "publicApi": {
+        "c": "algolens_circular_linked_list_deletion",
+        "cpp": "algolens::data_structures::circular_linked_list_deletion",
+        "python": "algolens.data_structures.circular_linked_list_deletion",
+        "java": "org.algolens.datastructures.DataStructures#circularLinkedListDeletion",
+        "javascript": "circularLinkedListDeletion"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/circular_linked_list_deletion.c",
+          "publicEntryPoint": "algolens_circular_linked_list_deletion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone c implementation reused via build-time-adaptation under shared contracts."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/circular_linked_list_deletion.cpp",
+          "publicEntryPoint": "algolens::data_structures::circular_linked_list_deletion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone cpp implementation reused via build-time-adaptation under shared contracts."
+        },
+        "python": {
+          "nativePath": "implementations/python/circular_linked_list_deletion.py",
+          "publicEntryPoint": "algolens.data_structures.circular_linked_list_deletion",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone python implementation reused via thin-wrapper under shared contracts."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/circular_linked_list_deletion.js",
+          "publicEntryPoint": "circularLinkedListDeletion",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone javascript implementation reused via thin-wrapper under shared contracts."
+        },
+        "java": {
+          "nativePath": "implementations/java/CircularLinkedListDeletion.java",
+          "publicEntryPoint": "org.algolens.datastructures.DataStructures#circularLinkedListDeletion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone java implementation reused via build-time-adaptation under shared contracts."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 03 data structure contract for Circular Linked List Deletion.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and printable ASCII expressions.",
+        "preconditions": "Valid non-null inputs and valid 0-based indices.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false in C/C++/Java/Python/JS.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "numericLimits": "32-bit signed integer range [-2147483648, 2147483647].",
+        "ownershipAndMemory": "C callers must free algolens_ds_result_t via algolens_ds_result_free.",
+        "browserVsNativeLimits": "Browser limits linked nodes to 30, array capacity to 32, ops to 100; native libraries allow up to 1000000.",
+        "stability": "Preserves structural invariants and element order per operation contract."
+      }
+    },
+    {
+      "id": "circular-linked-list-traversal",
+      "name": "Circular Linked List Traversal",
+      "category": "data-structures",
+      "publicApi": {
+        "c": "algolens_circular_linked_list_traversal",
+        "cpp": "algolens::data_structures::circular_linked_list_traversal",
+        "python": "algolens.data_structures.circular_linked_list_traversal",
+        "java": "org.algolens.datastructures.DataStructures#circularLinkedListTraversal",
+        "javascript": "circularLinkedListTraversal"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/circular_linked_list_traversal.c",
+          "publicEntryPoint": "algolens_circular_linked_list_traversal",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone c implementation reused via build-time-adaptation under shared contracts."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/circular_linked_list_traversal.cpp",
+          "publicEntryPoint": "algolens::data_structures::circular_linked_list_traversal",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone cpp implementation reused via build-time-adaptation under shared contracts."
+        },
+        "python": {
+          "nativePath": "implementations/python/circular_linked_list_traversal.py",
+          "publicEntryPoint": "algolens.data_structures.circular_linked_list_traversal",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone python implementation reused via thin-wrapper under shared contracts."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/circular_linked_list_traversal.js",
+          "publicEntryPoint": "circularLinkedListTraversal",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone javascript implementation reused via thin-wrapper under shared contracts."
+        },
+        "java": {
+          "nativePath": "implementations/java/CircularLinkedListTraversal.java",
+          "publicEntryPoint": "org.algolens.datastructures.DataStructures#circularLinkedListTraversal",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone java implementation reused via build-time-adaptation under shared contracts."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 03 data structure contract for Circular Linked List Traversal.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and printable ASCII expressions.",
+        "preconditions": "Valid non-null inputs and valid 0-based indices.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false in C/C++/Java/Python/JS.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "numericLimits": "32-bit signed integer range [-2147483648, 2147483647].",
+        "ownershipAndMemory": "C callers must free algolens_ds_result_t via algolens_ds_result_free.",
+        "browserVsNativeLimits": "Browser limits linked nodes to 30, array capacity to 32, ops to 100; native libraries allow up to 1000000.",
+        "stability": "Preserves structural invariants and element order per operation contract."
+      }
+    },
+    {
+      "id": "array-stack",
+      "name": "Array-Based Stack",
+      "category": "data-structures",
+      "publicApi": {
+        "c": "algolens_array_stack",
+        "cpp": "algolens::data_structures::array_stack",
+        "python": "algolens.data_structures.array_stack",
+        "java": "org.algolens.datastructures.DataStructures#arrayStack",
+        "javascript": "arrayStack"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/array_stack.c",
+          "publicEntryPoint": "algolens_array_stack",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone c implementation reused via build-time-adaptation under shared contracts."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/array_stack.cpp",
+          "publicEntryPoint": "algolens::data_structures::array_stack",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone cpp implementation reused via build-time-adaptation under shared contracts."
+        },
+        "python": {
+          "nativePath": "implementations/python/array_stack.py",
+          "publicEntryPoint": "algolens.data_structures.array_stack",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone python implementation reused via thin-wrapper under shared contracts."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/array_stack.js",
+          "publicEntryPoint": "arrayStack",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone javascript implementation reused via thin-wrapper under shared contracts."
+        },
+        "java": {
+          "nativePath": "implementations/java/ArrayStack.java",
+          "publicEntryPoint": "org.algolens.datastructures.DataStructures#arrayStack",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone java implementation reused via build-time-adaptation under shared contracts."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 03 data structure contract for Array-Based Stack.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and printable ASCII expressions.",
+        "preconditions": "Valid non-null inputs and valid 0-based indices.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false in C/C++/Java/Python/JS.",
+        "timeComplexity": "O(1)",
+        "spaceComplexity": "O(capacity)",
+        "numericLimits": "32-bit signed integer range [-2147483648, 2147483647].",
+        "ownershipAndMemory": "C callers must free algolens_ds_result_t via algolens_ds_result_free.",
+        "browserVsNativeLimits": "Browser limits linked nodes to 30, array capacity to 32, ops to 100; native libraries allow up to 1000000.",
+        "stability": "Preserves structural invariants and element order per operation contract."
+      }
+    },
+    {
+      "id": "linked-stack",
+      "name": "Linked List-Based Stack",
+      "category": "data-structures",
+      "publicApi": {
+        "c": "algolens_linked_stack",
+        "cpp": "algolens::data_structures::linked_stack",
+        "python": "algolens.data_structures.linked_stack",
+        "java": "org.algolens.datastructures.DataStructures#linkedStack",
+        "javascript": "linkedStack"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/linked_stack.c",
+          "publicEntryPoint": "algolens_linked_stack",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone c implementation reused via build-time-adaptation under shared contracts."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/linked_stack.cpp",
+          "publicEntryPoint": "algolens::data_structures::linked_stack",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone cpp implementation reused via build-time-adaptation under shared contracts."
+        },
+        "python": {
+          "nativePath": "implementations/python/linked_stack.py",
+          "publicEntryPoint": "algolens.data_structures.linked_stack",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone python implementation reused via thin-wrapper under shared contracts."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/linked_stack.js",
+          "publicEntryPoint": "linkedStack",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone javascript implementation reused via thin-wrapper under shared contracts."
+        },
+        "java": {
+          "nativePath": "implementations/java/LinkedStack.java",
+          "publicEntryPoint": "org.algolens.datastructures.DataStructures#linkedStack",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone java implementation reused via build-time-adaptation under shared contracts."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 03 data structure contract for Linked List-Based Stack.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and printable ASCII expressions.",
+        "preconditions": "Valid non-null inputs and valid 0-based indices.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false in C/C++/Java/Python/JS.",
+        "timeComplexity": "O(1)",
+        "spaceComplexity": "O(n)",
+        "numericLimits": "32-bit signed integer range [-2147483648, 2147483647].",
+        "ownershipAndMemory": "C callers must free algolens_ds_result_t via algolens_ds_result_free.",
+        "browserVsNativeLimits": "Browser limits linked nodes to 30, array capacity to 32, ops to 100; native libraries allow up to 1000000.",
+        "stability": "Preserves structural invariants and element order per operation contract."
+      }
+    },
+    {
+      "id": "balanced-parentheses",
+      "name": "Balanced Parentheses",
+      "category": "data-structures",
+      "publicApi": {
+        "c": "algolens_balanced_parentheses",
+        "cpp": "algolens::data_structures::balanced_parentheses",
+        "python": "algolens.data_structures.balanced_parentheses",
+        "java": "org.algolens.datastructures.DataStructures#balancedParentheses",
+        "javascript": "balancedParentheses"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/balanced_parentheses.c",
+          "publicEntryPoint": "algolens_balanced_parentheses",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone c implementation reused via build-time-adaptation under shared contracts."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/balanced_parentheses.cpp",
+          "publicEntryPoint": "algolens::data_structures::balanced_parentheses",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone cpp implementation reused via build-time-adaptation under shared contracts."
+        },
+        "python": {
+          "nativePath": "implementations/python/balanced_parentheses.py",
+          "publicEntryPoint": "algolens.data_structures.balanced_parentheses",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone python implementation reused via thin-wrapper under shared contracts."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/balanced_parentheses.js",
+          "publicEntryPoint": "balancedParentheses",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone javascript implementation reused via thin-wrapper under shared contracts."
+        },
+        "java": {
+          "nativePath": "implementations/java/BalancedParentheses.java",
+          "publicEntryPoint": "org.algolens.datastructures.DataStructures#balancedParentheses",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone java implementation reused via build-time-adaptation under shared contracts."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 03 data structure contract for Balanced Parentheses.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and printable ASCII expressions.",
+        "preconditions": "Valid non-null inputs and valid 0-based indices.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false in C/C++/Java/Python/JS.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "numericLimits": "32-bit signed integer range [-2147483648, 2147483647].",
+        "ownershipAndMemory": "C callers must free algolens_ds_result_t via algolens_ds_result_free.",
+        "browserVsNativeLimits": "Browser limits linked nodes to 30, array capacity to 32, ops to 100; native libraries allow up to 1000000.",
+        "stability": "Preserves structural invariants and element order per operation contract."
+      }
+    },
+    {
+      "id": "postfix-evaluation",
+      "name": "Postfix Expression Evaluation",
+      "category": "data-structures",
+      "publicApi": {
+        "c": "algolens_postfix_evaluation",
+        "cpp": "algolens::data_structures::postfix_evaluation",
+        "python": "algolens.data_structures.postfix_evaluation",
+        "java": "org.algolens.datastructures.DataStructures#postfixEvaluation",
+        "javascript": "postfixEvaluation"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/postfix_evaluation.c",
+          "publicEntryPoint": "algolens_postfix_evaluation",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone c implementation reused via build-time-adaptation under shared contracts."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/postfix_evaluation.cpp",
+          "publicEntryPoint": "algolens::data_structures::postfix_evaluation",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone cpp implementation reused via build-time-adaptation under shared contracts."
+        },
+        "python": {
+          "nativePath": "implementations/python/postfix_evaluation.py",
+          "publicEntryPoint": "algolens.data_structures.postfix_evaluation",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone python implementation reused via thin-wrapper under shared contracts."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/postfix_evaluation.js",
+          "publicEntryPoint": "postfixEvaluation",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone javascript implementation reused via thin-wrapper under shared contracts."
+        },
+        "java": {
+          "nativePath": "implementations/java/PostfixEvaluation.java",
+          "publicEntryPoint": "org.algolens.datastructures.DataStructures#postfixEvaluation",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone java implementation reused via build-time-adaptation under shared contracts."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 03 data structure contract for Postfix Expression Evaluation.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and printable ASCII expressions.",
+        "preconditions": "Valid non-null inputs and valid 0-based indices.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false in C/C++/Java/Python/JS.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "numericLimits": "32-bit signed integer range [-2147483648, 2147483647].",
+        "ownershipAndMemory": "C callers must free algolens_ds_result_t via algolens_ds_result_free.",
+        "browserVsNativeLimits": "Browser limits linked nodes to 30, array capacity to 32, ops to 100; native libraries allow up to 1000000.",
+        "stability": "Preserves structural invariants and element order per operation contract."
+      }
+    },
+    {
+      "id": "array-queue",
+      "name": "Array-Based Linear Queue",
+      "category": "data-structures",
+      "publicApi": {
+        "c": "algolens_array_queue",
+        "cpp": "algolens::data_structures::array_queue",
+        "python": "algolens.data_structures.array_queue",
+        "java": "org.algolens.datastructures.DataStructures#arrayQueue",
+        "javascript": "arrayQueue"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/array_queue.c",
+          "publicEntryPoint": "algolens_array_queue",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone c implementation reused via build-time-adaptation under shared contracts."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/array_queue.cpp",
+          "publicEntryPoint": "algolens::data_structures::array_queue",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone cpp implementation reused via build-time-adaptation under shared contracts."
+        },
+        "python": {
+          "nativePath": "implementations/python/array_queue.py",
+          "publicEntryPoint": "algolens.data_structures.array_queue",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone python implementation reused via thin-wrapper under shared contracts."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/array_queue.js",
+          "publicEntryPoint": "arrayQueue",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone javascript implementation reused via thin-wrapper under shared contracts."
+        },
+        "java": {
+          "nativePath": "implementations/java/ArrayQueue.java",
+          "publicEntryPoint": "org.algolens.datastructures.DataStructures#arrayQueue",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone java implementation reused via build-time-adaptation under shared contracts."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 03 data structure contract for Array-Based Linear Queue.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and printable ASCII expressions.",
+        "preconditions": "Valid non-null inputs and valid 0-based indices.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false in C/C++/Java/Python/JS.",
+        "timeComplexity": "O(1)",
+        "spaceComplexity": "O(capacity)",
+        "numericLimits": "32-bit signed integer range [-2147483648, 2147483647].",
+        "ownershipAndMemory": "C callers must free algolens_ds_result_t via algolens_ds_result_free.",
+        "browserVsNativeLimits": "Browser limits linked nodes to 30, array capacity to 32, ops to 100; native libraries allow up to 1000000.",
+        "stability": "Preserves structural invariants and element order per operation contract."
+      }
+    },
+    {
+      "id": "linked-queue",
+      "name": "Linked List-Based Queue",
+      "category": "data-structures",
+      "publicApi": {
+        "c": "algolens_linked_queue",
+        "cpp": "algolens::data_structures::linked_queue",
+        "python": "algolens.data_structures.linked_queue",
+        "java": "org.algolens.datastructures.DataStructures#linkedQueue",
+        "javascript": "linkedQueue"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/linked_queue.c",
+          "publicEntryPoint": "algolens_linked_queue",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone c implementation reused via build-time-adaptation under shared contracts."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/linked_queue.cpp",
+          "publicEntryPoint": "algolens::data_structures::linked_queue",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone cpp implementation reused via build-time-adaptation under shared contracts."
+        },
+        "python": {
+          "nativePath": "implementations/python/linked_queue.py",
+          "publicEntryPoint": "algolens.data_structures.linked_queue",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone python implementation reused via thin-wrapper under shared contracts."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/linked_queue.js",
+          "publicEntryPoint": "linkedQueue",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone javascript implementation reused via thin-wrapper under shared contracts."
+        },
+        "java": {
+          "nativePath": "implementations/java/LinkedQueue.java",
+          "publicEntryPoint": "org.algolens.datastructures.DataStructures#linkedQueue",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone java implementation reused via build-time-adaptation under shared contracts."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 03 data structure contract for Linked List-Based Queue.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and printable ASCII expressions.",
+        "preconditions": "Valid non-null inputs and valid 0-based indices.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false in C/C++/Java/Python/JS.",
+        "timeComplexity": "O(1)",
+        "spaceComplexity": "O(n)",
+        "numericLimits": "32-bit signed integer range [-2147483648, 2147483647].",
+        "ownershipAndMemory": "C callers must free algolens_ds_result_t via algolens_ds_result_free.",
+        "browserVsNativeLimits": "Browser limits linked nodes to 30, array capacity to 32, ops to 100; native libraries allow up to 1000000.",
+        "stability": "Preserves structural invariants and element order per operation contract."
+      }
+    },
+    {
+      "id": "circular-queue",
+      "name": "Circular Queue",
+      "category": "data-structures",
+      "publicApi": {
+        "c": "algolens_circular_queue",
+        "cpp": "algolens::data_structures::circular_queue",
+        "python": "algolens.data_structures.circular_queue",
+        "java": "org.algolens.datastructures.DataStructures#circularQueue",
+        "javascript": "circularQueue"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/circular_queue.c",
+          "publicEntryPoint": "algolens_circular_queue",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone c implementation reused via build-time-adaptation under shared contracts."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/circular_queue.cpp",
+          "publicEntryPoint": "algolens::data_structures::circular_queue",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone cpp implementation reused via build-time-adaptation under shared contracts."
+        },
+        "python": {
+          "nativePath": "implementations/python/circular_queue.py",
+          "publicEntryPoint": "algolens.data_structures.circular_queue",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone python implementation reused via thin-wrapper under shared contracts."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/circular_queue.js",
+          "publicEntryPoint": "circularQueue",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone javascript implementation reused via thin-wrapper under shared contracts."
+        },
+        "java": {
+          "nativePath": "implementations/java/CircularQueue.java",
+          "publicEntryPoint": "org.algolens.datastructures.DataStructures#circularQueue",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone java implementation reused via build-time-adaptation under shared contracts."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 03 data structure contract for Circular Queue.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and printable ASCII expressions.",
+        "preconditions": "Valid non-null inputs and valid 0-based indices.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false in C/C++/Java/Python/JS.",
+        "timeComplexity": "O(1)",
+        "spaceComplexity": "O(capacity)",
+        "numericLimits": "32-bit signed integer range [-2147483648, 2147483647].",
+        "ownershipAndMemory": "C callers must free algolens_ds_result_t via algolens_ds_result_free.",
+        "browserVsNativeLimits": "Browser limits linked nodes to 30, array capacity to 32, ops to 100; native libraries allow up to 1000000.",
+        "stability": "Preserves structural invariants and element order per operation contract."
+      }
+    },
+    {
+      "id": "queue-using-stacks",
+      "name": "Queue Using Two Stacks",
+      "category": "data-structures",
+      "publicApi": {
+        "c": "algolens_queue_using_stacks",
+        "cpp": "algolens::data_structures::queue_using_stacks",
+        "python": "algolens.data_structures.queue_using_stacks",
+        "java": "org.algolens.datastructures.DataStructures#queueUsingStacks",
+        "javascript": "queueUsingStacks"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/queue_using_stacks.c",
+          "publicEntryPoint": "algolens_queue_using_stacks",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone c implementation reused via build-time-adaptation under shared contracts."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/queue_using_stacks.cpp",
+          "publicEntryPoint": "algolens::data_structures::queue_using_stacks",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone cpp implementation reused via build-time-adaptation under shared contracts."
+        },
+        "python": {
+          "nativePath": "implementations/python/queue_using_stacks.py",
+          "publicEntryPoint": "algolens.data_structures.queue_using_stacks",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone python implementation reused via thin-wrapper under shared contracts."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/queue_using_stacks.js",
+          "publicEntryPoint": "queueUsingStacks",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone javascript implementation reused via thin-wrapper under shared contracts."
+        },
+        "java": {
+          "nativePath": "implementations/java/QueueUsingStacks.java",
+          "publicEntryPoint": "org.algolens.datastructures.DataStructures#queueUsingStacks",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone java implementation reused via build-time-adaptation under shared contracts."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 03 data structure contract for Queue Using Two Stacks.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and printable ASCII expressions.",
+        "preconditions": "Valid non-null inputs and valid 0-based indices.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false in C/C++/Java/Python/JS.",
+        "timeComplexity": "Amortized O(1)",
+        "spaceComplexity": "O(n)",
+        "numericLimits": "32-bit signed integer range [-2147483648, 2147483647].",
+        "ownershipAndMemory": "C callers must free algolens_ds_result_t via algolens_ds_result_free.",
+        "browserVsNativeLimits": "Browser limits linked nodes to 30, array capacity to 32, ops to 100; native libraries allow up to 1000000.",
+        "stability": "Preserves structural invariants and element order per operation contract."
+      }
+    },
+    {
+      "id": "array-deque",
+      "name": "Array-Based Deque",
+      "category": "data-structures",
+      "publicApi": {
+        "c": "algolens_array_deque",
+        "cpp": "algolens::data_structures::array_deque",
+        "python": "algolens.data_structures.array_deque",
+        "java": "org.algolens.datastructures.DataStructures#arrayDeque",
+        "javascript": "arrayDeque"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/array_deque.c",
+          "publicEntryPoint": "algolens_array_deque",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone c implementation reused via build-time-adaptation under shared contracts."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/array_deque.cpp",
+          "publicEntryPoint": "algolens::data_structures::array_deque",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone cpp implementation reused via build-time-adaptation under shared contracts."
+        },
+        "python": {
+          "nativePath": "implementations/python/array_deque.py",
+          "publicEntryPoint": "algolens.data_structures.array_deque",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone python implementation reused via thin-wrapper under shared contracts."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/array_deque.js",
+          "publicEntryPoint": "arrayDeque",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone javascript implementation reused via thin-wrapper under shared contracts."
+        },
+        "java": {
+          "nativePath": "implementations/java/ArrayDequeDS.java",
+          "publicEntryPoint": "org.algolens.datastructures.DataStructures#arrayDeque",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone java implementation reused via build-time-adaptation under shared contracts."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 03 data structure contract for Array-Based Deque.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and printable ASCII expressions.",
+        "preconditions": "Valid non-null inputs and valid 0-based indices.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false in C/C++/Java/Python/JS.",
+        "timeComplexity": "O(1)",
+        "spaceComplexity": "O(capacity)",
+        "numericLimits": "32-bit signed integer range [-2147483648, 2147483647].",
+        "ownershipAndMemory": "C callers must free algolens_ds_result_t via algolens_ds_result_free.",
+        "browserVsNativeLimits": "Browser limits linked nodes to 30, array capacity to 32, ops to 100; native libraries allow up to 1000000.",
+        "stability": "Preserves structural invariants and element order per operation contract."
+      }
+    },
+    {
+      "id": "linked-deque",
+      "name": "Doubly Linked List-Based Deque",
+      "category": "data-structures",
+      "publicApi": {
+        "c": "algolens_linked_deque",
+        "cpp": "algolens::data_structures::linked_deque",
+        "python": "algolens.data_structures.linked_deque",
+        "java": "org.algolens.datastructures.DataStructures#linkedDeque",
+        "javascript": "linkedDeque"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/linked_deque.c",
+          "publicEntryPoint": "algolens_linked_deque",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone c implementation reused via build-time-adaptation under shared contracts."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/linked_deque.cpp",
+          "publicEntryPoint": "algolens::data_structures::linked_deque",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone cpp implementation reused via build-time-adaptation under shared contracts."
+        },
+        "python": {
+          "nativePath": "implementations/python/linked_deque.py",
+          "publicEntryPoint": "algolens.data_structures.linked_deque",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone python implementation reused via thin-wrapper under shared contracts."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/linked_deque.js",
+          "publicEntryPoint": "linkedDeque",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone javascript implementation reused via thin-wrapper under shared contracts."
+        },
+        "java": {
+          "nativePath": "implementations/java/LinkedDeque.java",
+          "publicEntryPoint": "org.algolens.datastructures.DataStructures#linkedDeque",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone java implementation reused via build-time-adaptation under shared contracts."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 03 data structure contract for Doubly Linked List-Based Deque.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and printable ASCII expressions.",
+        "preconditions": "Valid non-null inputs and valid 0-based indices.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false in C/C++/Java/Python/JS.",
+        "timeComplexity": "O(1)",
+        "spaceComplexity": "O(n)",
+        "numericLimits": "32-bit signed integer range [-2147483648, 2147483647].",
+        "ownershipAndMemory": "C callers must free algolens_ds_result_t via algolens_ds_result_free.",
+        "browserVsNativeLimits": "Browser limits linked nodes to 30, array capacity to 32, ops to 100; native libraries allow up to 1000000.",
+        "stability": "Preserves structural invariants and element order per operation contract."
+      }
+    },
+    {
+      "id": "floyd-cycle-detection",
+      "name": "Floyd's Cycle Detection",
+      "category": "data-structures",
+      "publicApi": {
+        "c": "algolens_floyd_cycle_detection",
+        "cpp": "algolens::data_structures::floyd_cycle_detection",
+        "python": "algolens.data_structures.floyd_cycle_detection",
+        "java": "org.algolens.datastructures.DataStructures#floydCycleDetection",
+        "javascript": "floydCycleDetection"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/floyd_cycle_detection.c",
+          "publicEntryPoint": "algolens_floyd_cycle_detection",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone c implementation reused via build-time-adaptation under shared contracts."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/floyd_cycle_detection.cpp",
+          "publicEntryPoint": "algolens::data_structures::floyd_cycle_detection",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone cpp implementation reused via build-time-adaptation under shared contracts."
+        },
+        "python": {
+          "nativePath": "implementations/python/floyd_cycle_detection.py",
+          "publicEntryPoint": "algolens.data_structures.floyd_cycle_detection",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone python implementation reused via thin-wrapper under shared contracts."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/floyd_cycle_detection.js",
+          "publicEntryPoint": "floydCycleDetection",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone javascript implementation reused via thin-wrapper under shared contracts."
+        },
+        "java": {
+          "nativePath": "implementations/java/FloydCycleDetection.java",
+          "publicEntryPoint": "org.algolens.datastructures.DataStructures#floydCycleDetection",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone java implementation reused via build-time-adaptation under shared contracts."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 03 data structure contract for Floyd's Cycle Detection.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and printable ASCII expressions.",
+        "preconditions": "Valid non-null inputs and valid 0-based indices.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false in C/C++/Java/Python/JS.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "numericLimits": "32-bit signed integer range [-2147483648, 2147483647].",
+        "ownershipAndMemory": "C callers must free algolens_ds_result_t via algolens_ds_result_free.",
+        "browserVsNativeLimits": "Browser limits linked nodes to 30, array capacity to 32, ops to 100; native libraries allow up to 1000000.",
+        "stability": "Preserves structural invariants and element order per operation contract."
+      }
+    },
+    {
+      "id": "singly-linked-list-reversal",
+      "name": "Singly Linked List Reversal",
+      "category": "data-structures",
+      "publicApi": {
+        "c": "algolens_singly_linked_list_reversal",
+        "cpp": "algolens::data_structures::singly_linked_list_reversal",
+        "python": "algolens.data_structures.singly_linked_list_reversal",
+        "java": "org.algolens.datastructures.DataStructures#singlyLinkedListReversal",
+        "javascript": "singlyLinkedListReversal"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/singly_linked_list_reversal.c",
+          "publicEntryPoint": "algolens_singly_linked_list_reversal",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone c implementation reused via build-time-adaptation under shared contracts."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/singly_linked_list_reversal.cpp",
+          "publicEntryPoint": "algolens::data_structures::singly_linked_list_reversal",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone cpp implementation reused via build-time-adaptation under shared contracts."
+        },
+        "python": {
+          "nativePath": "implementations/python/singly_linked_list_reversal.py",
+          "publicEntryPoint": "algolens.data_structures.singly_linked_list_reversal",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone python implementation reused via thin-wrapper under shared contracts."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/singly_linked_list_reversal.js",
+          "publicEntryPoint": "singlyLinkedListReversal",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 03 standalone javascript implementation reused via thin-wrapper under shared contracts."
+        },
+        "java": {
+          "nativePath": "implementations/java/SinglyLinkedListReversal.java",
+          "publicEntryPoint": "org.algolens.datastructures.DataStructures#singlyLinkedListReversal",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 03 standalone java implementation reused via build-time-adaptation under shared contracts."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 03 data structure contract for Singly Linked List Reversal.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and printable ASCII expressions.",
+        "preconditions": "Valid non-null inputs and valid 0-based indices.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false in C/C++/Java/Python/JS.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "numericLimits": "32-bit signed integer range [-2147483648, 2147483647].",
+        "ownershipAndMemory": "C callers must free algolens_ds_result_t via algolens_ds_result_free.",
+        "browserVsNativeLimits": "Browser limits linked nodes to 30, array capacity to 32, ops to 100; native libraries allow up to 1000000.",
+        "stability": "Preserves structural invariants and element order per operation contract."
+      }
+    },
+    {
+      "id": "binary-tree-preorder",
+      "name": "Preorder Traversal",
+      "category": "trees",
+      "publicApi": {
+        "c": "algolens_binary_tree_preorder",
+        "cpp": "algolens::trees_hashing::binary_tree_preorder",
+        "python": "algolens.trees_hashing.binary_tree_preorder",
+        "java": "org.algolens.treeshashing.TreesAndHashing#binaryTreePreorder",
+        "javascript": "binaryTreePreorder"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/binary_tree_preorder.c",
+          "publicEntryPoint": "algolens_binary_tree_preorder",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C99 implementation reused via build-time-adaptation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/binary_tree_preorder.cpp",
+          "publicEntryPoint": "algolens::trees_hashing::binary_tree_preorder",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C++17 implementation reused via build-time-adaptation."
+        },
+        "python": {
+          "nativePath": "implementations/python/binary_tree_preorder.py",
+          "publicEntryPoint": "algolens.trees_hashing.binary_tree_preorder",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone Python 3 implementation reused via thin-wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/binary_tree_preorder.js",
+          "publicEntryPoint": "binaryTreePreorder",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone JS ESM implementation reused via thin-wrapper."
+        },
+        "java": {
+          "nativePath": "implementations/java/BinaryTreePreorder.java",
+          "publicEntryPoint": "org.algolens.treeshashing.TreesAndHashing#binaryTreePreorder",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone Java 17 implementation reused via build-time-adaptation."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 04 contract for Preorder Traversal.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and lowercase ASCII [a-z] for Tries.",
+        "preconditions": "Valid non-null inputs, valid 0-based indices, positive capacity for hash tables.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false across C/C++/Java/Python/JS.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(h)",
+        "numericLimits": "32-bit signed integer keys; 64-bit sums for Segment/Fenwick trees.",
+        "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
+        "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
+        "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
+      }
+    },
+    {
+      "id": "binary-tree-inorder",
+      "name": "Inorder Traversal",
+      "category": "trees",
+      "publicApi": {
+        "c": "algolens_binary_tree_inorder",
+        "cpp": "algolens::trees_hashing::binary_tree_inorder",
+        "python": "algolens.trees_hashing.binary_tree_inorder",
+        "java": "org.algolens.treeshashing.TreesAndHashing#binaryTreeInorder",
+        "javascript": "binaryTreeInorder"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/binary_tree_inorder.c",
+          "publicEntryPoint": "algolens_binary_tree_inorder",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C99 implementation reused via build-time-adaptation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/binary_tree_inorder.cpp",
+          "publicEntryPoint": "algolens::trees_hashing::binary_tree_inorder",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C++17 implementation reused via build-time-adaptation."
+        },
+        "python": {
+          "nativePath": "implementations/python/binary_tree_inorder.py",
+          "publicEntryPoint": "algolens.trees_hashing.binary_tree_inorder",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone Python 3 implementation reused via thin-wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/binary_tree_inorder.js",
+          "publicEntryPoint": "binaryTreeInorder",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone JS ESM implementation reused via thin-wrapper."
+        },
+        "java": {
+          "nativePath": "implementations/java/BinaryTreeInorder.java",
+          "publicEntryPoint": "org.algolens.treeshashing.TreesAndHashing#binaryTreeInorder",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone Java 17 implementation reused via build-time-adaptation."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 04 contract for Inorder Traversal.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and lowercase ASCII [a-z] for Tries.",
+        "preconditions": "Valid non-null inputs, valid 0-based indices, positive capacity for hash tables.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false across C/C++/Java/Python/JS.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(h)",
+        "numericLimits": "32-bit signed integer keys; 64-bit sums for Segment/Fenwick trees.",
+        "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
+        "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
+        "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
+      }
+    },
+    {
+      "id": "binary-tree-postorder",
+      "name": "Postorder Traversal",
+      "category": "trees",
+      "publicApi": {
+        "c": "algolens_binary_tree_postorder",
+        "cpp": "algolens::trees_hashing::binary_tree_postorder",
+        "python": "algolens.trees_hashing.binary_tree_postorder",
+        "java": "org.algolens.treeshashing.TreesAndHashing#binaryTreePostorder",
+        "javascript": "binaryTreePostorder"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/binary_tree_postorder.c",
+          "publicEntryPoint": "algolens_binary_tree_postorder",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C99 implementation reused via build-time-adaptation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/binary_tree_postorder.cpp",
+          "publicEntryPoint": "algolens::trees_hashing::binary_tree_postorder",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C++17 implementation reused via build-time-adaptation."
+        },
+        "python": {
+          "nativePath": "implementations/python/binary_tree_postorder.py",
+          "publicEntryPoint": "algolens.trees_hashing.binary_tree_postorder",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone Python 3 implementation reused via thin-wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/binary_tree_postorder.js",
+          "publicEntryPoint": "binaryTreePostorder",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone JS ESM implementation reused via thin-wrapper."
+        },
+        "java": {
+          "nativePath": "implementations/java/BinaryTreePostorder.java",
+          "publicEntryPoint": "org.algolens.treeshashing.TreesAndHashing#binaryTreePostorder",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone Java 17 implementation reused via build-time-adaptation."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 04 contract for Postorder Traversal.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and lowercase ASCII [a-z] for Tries.",
+        "preconditions": "Valid non-null inputs, valid 0-based indices, positive capacity for hash tables.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false across C/C++/Java/Python/JS.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(h)",
+        "numericLimits": "32-bit signed integer keys; 64-bit sums for Segment/Fenwick trees.",
+        "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
+        "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
+        "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
+      }
+    },
+    {
+      "id": "binary-tree-level-order",
+      "name": "Level-Order Traversal",
+      "category": "trees",
+      "publicApi": {
+        "c": "algolens_binary_tree_level_order",
+        "cpp": "algolens::trees_hashing::binary_tree_level_order",
+        "python": "algolens.trees_hashing.binary_tree_level_order",
+        "java": "org.algolens.treeshashing.TreesAndHashing#binaryTreeLevelOrder",
+        "javascript": "binaryTreeLevelOrder"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/binary_tree_level_order.c",
+          "publicEntryPoint": "algolens_binary_tree_level_order",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C99 implementation reused via build-time-adaptation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/binary_tree_level_order.cpp",
+          "publicEntryPoint": "algolens::trees_hashing::binary_tree_level_order",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C++17 implementation reused via build-time-adaptation."
+        },
+        "python": {
+          "nativePath": "implementations/python/binary_tree_level_order.py",
+          "publicEntryPoint": "algolens.trees_hashing.binary_tree_level_order",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone Python 3 implementation reused via thin-wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/binary_tree_level_order.js",
+          "publicEntryPoint": "binaryTreeLevelOrder",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone JS ESM implementation reused via thin-wrapper."
+        },
+        "java": {
+          "nativePath": "implementations/java/BinaryTreeLevelOrder.java",
+          "publicEntryPoint": "org.algolens.treeshashing.TreesAndHashing#binaryTreeLevelOrder",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone Java 17 implementation reused via build-time-adaptation."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 04 contract for Level-Order Traversal.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and lowercase ASCII [a-z] for Tries.",
+        "preconditions": "Valid non-null inputs, valid 0-based indices, positive capacity for hash tables.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false across C/C++/Java/Python/JS.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(w)",
+        "numericLimits": "32-bit signed integer keys; 64-bit sums for Segment/Fenwick trees.",
+        "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
+        "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
+        "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
+      }
+    },
+    {
+      "id": "binary-tree-height",
+      "name": "Binary Tree Height",
+      "category": "trees",
+      "publicApi": {
+        "c": "algolens_binary_tree_height",
+        "cpp": "algolens::trees_hashing::binary_tree_height",
+        "python": "algolens.trees_hashing.binary_tree_height",
+        "java": "org.algolens.treeshashing.TreesAndHashing#binaryTreeHeight",
+        "javascript": "binaryTreeHeight"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/binary_tree_height.c",
+          "publicEntryPoint": "algolens_binary_tree_height",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C99 implementation reused via build-time-adaptation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/binary_tree_height.cpp",
+          "publicEntryPoint": "algolens::trees_hashing::binary_tree_height",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C++17 implementation reused via build-time-adaptation."
+        },
+        "python": {
+          "nativePath": "implementations/python/binary_tree_height.py",
+          "publicEntryPoint": "algolens.trees_hashing.binary_tree_height",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone Python 3 implementation reused via thin-wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/binary_tree_height.js",
+          "publicEntryPoint": "binaryTreeHeight",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone JS ESM implementation reused via thin-wrapper."
+        },
+        "java": {
+          "nativePath": "implementations/java/BinaryTreeHeight.java",
+          "publicEntryPoint": "org.algolens.treeshashing.TreesAndHashing#binaryTreeHeight",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone Java 17 implementation reused via build-time-adaptation."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 04 contract for Binary Tree Height.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and lowercase ASCII [a-z] for Tries.",
+        "preconditions": "Valid non-null inputs, valid 0-based indices, positive capacity for hash tables.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false across C/C++/Java/Python/JS.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(h)",
+        "numericLimits": "32-bit signed integer keys; 64-bit sums for Segment/Fenwick trees.",
+        "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
+        "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
+        "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
+      }
+    },
+    {
+      "id": "binary-tree-diameter",
+      "name": "Binary Tree Diameter",
+      "category": "trees",
+      "publicApi": {
+        "c": "algolens_binary_tree_diameter",
+        "cpp": "algolens::trees_hashing::binary_tree_diameter",
+        "python": "algolens.trees_hashing.binary_tree_diameter",
+        "java": "org.algolens.treeshashing.TreesAndHashing#binaryTreeDiameter",
+        "javascript": "binaryTreeDiameter"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/binary_tree_diameter.c",
+          "publicEntryPoint": "algolens_binary_tree_diameter",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C99 implementation reused via build-time-adaptation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/binary_tree_diameter.cpp",
+          "publicEntryPoint": "algolens::trees_hashing::binary_tree_diameter",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C++17 implementation reused via build-time-adaptation."
+        },
+        "python": {
+          "nativePath": "implementations/python/binary_tree_diameter.py",
+          "publicEntryPoint": "algolens.trees_hashing.binary_tree_diameter",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone Python 3 implementation reused via thin-wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/binary_tree_diameter.js",
+          "publicEntryPoint": "binaryTreeDiameter",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone JS ESM implementation reused via thin-wrapper."
+        },
+        "java": {
+          "nativePath": "implementations/java/BinaryTreeDiameter.java",
+          "publicEntryPoint": "org.algolens.treeshashing.TreesAndHashing#binaryTreeDiameter",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone Java 17 implementation reused via build-time-adaptation."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 04 contract for Binary Tree Diameter.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and lowercase ASCII [a-z] for Tries.",
+        "preconditions": "Valid non-null inputs, valid 0-based indices, positive capacity for hash tables.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false across C/C++/Java/Python/JS.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(h)",
+        "numericLimits": "32-bit signed integer keys; 64-bit sums for Segment/Fenwick trees.",
+        "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
+        "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
+        "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
+      }
+    },
+    {
+      "id": "bst-insertion",
+      "name": "BST Insertion",
+      "category": "trees",
+      "publicApi": {
+        "c": "algolens_bst_insertion",
+        "cpp": "algolens::trees_hashing::bst_insertion",
+        "python": "algolens.trees_hashing.bst_insertion",
+        "java": "org.algolens.treeshashing.TreesAndHashing#bstInsertion",
+        "javascript": "bstInsertion"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/bst_insertion.c",
+          "publicEntryPoint": "algolens_bst_insertion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C99 implementation reused via build-time-adaptation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/bst_insertion.cpp",
+          "publicEntryPoint": "algolens::trees_hashing::bst_insertion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C++17 implementation reused via build-time-adaptation."
+        },
+        "python": {
+          "nativePath": "implementations/python/bst_insertion.py",
+          "publicEntryPoint": "algolens.trees_hashing.bst_insertion",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone Python 3 implementation reused via thin-wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/bst_insertion.js",
+          "publicEntryPoint": "bstInsertion",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone JS ESM implementation reused via thin-wrapper."
+        },
+        "java": {
+          "nativePath": "implementations/java/BstInsertion.java",
+          "publicEntryPoint": "org.algolens.treeshashing.TreesAndHashing#bstInsertion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone Java 17 implementation reused via build-time-adaptation."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 04 contract for BST Insertion.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and lowercase ASCII [a-z] for Tries.",
+        "preconditions": "Valid non-null inputs, valid 0-based indices, positive capacity for hash tables.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false across C/C++/Java/Python/JS.",
+        "timeComplexity": "O(h)",
+        "spaceComplexity": "O(1) / O(h)",
+        "numericLimits": "32-bit signed integer keys; 64-bit sums for Segment/Fenwick trees.",
+        "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
+        "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
+        "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
+      }
+    },
+    {
+      "id": "bst-deletion",
+      "name": "BST Deletion",
+      "category": "trees",
+      "publicApi": {
+        "c": "algolens_bst_deletion",
+        "cpp": "algolens::trees_hashing::bst_deletion",
+        "python": "algolens.trees_hashing.bst_deletion",
+        "java": "org.algolens.treeshashing.TreesAndHashing#bstDeletion",
+        "javascript": "bstDeletion"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/bst_deletion.c",
+          "publicEntryPoint": "algolens_bst_deletion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C99 implementation reused via build-time-adaptation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/bst_deletion.cpp",
+          "publicEntryPoint": "algolens::trees_hashing::bst_deletion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C++17 implementation reused via build-time-adaptation."
+        },
+        "python": {
+          "nativePath": "implementations/python/bst_deletion.py",
+          "publicEntryPoint": "algolens.trees_hashing.bst_deletion",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone Python 3 implementation reused via thin-wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/bst_deletion.js",
+          "publicEntryPoint": "bstDeletion",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone JS ESM implementation reused via thin-wrapper."
+        },
+        "java": {
+          "nativePath": "implementations/java/BstDeletion.java",
+          "publicEntryPoint": "org.algolens.treeshashing.TreesAndHashing#bstDeletion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone Java 17 implementation reused via build-time-adaptation."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 04 contract for BST Deletion.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and lowercase ASCII [a-z] for Tries.",
+        "preconditions": "Valid non-null inputs, valid 0-based indices, positive capacity for hash tables.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false across C/C++/Java/Python/JS.",
+        "timeComplexity": "O(h)",
+        "spaceComplexity": "O(h)",
+        "numericLimits": "32-bit signed integer keys; 64-bit sums for Segment/Fenwick trees.",
+        "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
+        "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
+        "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
+      }
+    },
+    {
+      "id": "bst-searching",
+      "name": "BST Searching",
+      "category": "trees",
+      "publicApi": {
+        "c": "algolens_bst_searching",
+        "cpp": "algolens::trees_hashing::bst_searching",
+        "python": "algolens.trees_hashing.bst_searching",
+        "java": "org.algolens.treeshashing.TreesAndHashing#bstSearching",
+        "javascript": "bstSearching"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/bst_searching.c",
+          "publicEntryPoint": "algolens_bst_searching",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C99 implementation reused via build-time-adaptation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/bst_searching.cpp",
+          "publicEntryPoint": "algolens::trees_hashing::bst_searching",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C++17 implementation reused via build-time-adaptation."
+        },
+        "python": {
+          "nativePath": "implementations/python/bst_searching.py",
+          "publicEntryPoint": "algolens.trees_hashing.bst_searching",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone Python 3 implementation reused via thin-wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/bst_searching.js",
+          "publicEntryPoint": "bstSearching",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone JS ESM implementation reused via thin-wrapper."
+        },
+        "java": {
+          "nativePath": "implementations/java/BstSearching.java",
+          "publicEntryPoint": "org.algolens.treeshashing.TreesAndHashing#bstSearching",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone Java 17 implementation reused via build-time-adaptation."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 04 contract for BST Searching.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and lowercase ASCII [a-z] for Tries.",
+        "preconditions": "Valid non-null inputs, valid 0-based indices, positive capacity for hash tables.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false across C/C++/Java/Python/JS.",
+        "timeComplexity": "O(h)",
+        "spaceComplexity": "O(1)",
+        "numericLimits": "32-bit signed integer keys; 64-bit sums for Segment/Fenwick trees.",
+        "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
+        "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
+        "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
+      }
+    },
+    {
+      "id": "bst-validation",
+      "name": "BST Validation",
+      "category": "trees",
+      "publicApi": {
+        "c": "algolens_bst_validation",
+        "cpp": "algolens::trees_hashing::bst_validation",
+        "python": "algolens.trees_hashing.bst_validation",
+        "java": "org.algolens.treeshashing.TreesAndHashing#bstValidation",
+        "javascript": "bstValidation"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/bst_validation.c",
+          "publicEntryPoint": "algolens_bst_validation",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C99 implementation reused via build-time-adaptation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/bst_validation.cpp",
+          "publicEntryPoint": "algolens::trees_hashing::bst_validation",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C++17 implementation reused via build-time-adaptation."
+        },
+        "python": {
+          "nativePath": "implementations/python/bst_validation.py",
+          "publicEntryPoint": "algolens.trees_hashing.bst_validation",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone Python 3 implementation reused via thin-wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/bst_validation.js",
+          "publicEntryPoint": "bstValidation",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone JS ESM implementation reused via thin-wrapper."
+        },
+        "java": {
+          "nativePath": "implementations/java/BstValidation.java",
+          "publicEntryPoint": "org.algolens.treeshashing.TreesAndHashing#bstValidation",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone Java 17 implementation reused via build-time-adaptation."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 04 contract for BST Validation.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and lowercase ASCII [a-z] for Tries.",
+        "preconditions": "Valid non-null inputs, valid 0-based indices, positive capacity for hash tables.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false across C/C++/Java/Python/JS.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(h)",
+        "numericLimits": "32-bit signed integer keys; 64-bit sums for Segment/Fenwick trees.",
+        "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
+        "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
+        "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
+      }
+    },
+    {
+      "id": "avl-tree-insertion",
+      "name": "AVL Tree Insertion",
+      "category": "trees",
+      "publicApi": {
+        "c": "algolens_avl_tree_insertion",
+        "cpp": "algolens::trees_hashing::avl_tree_insertion",
+        "python": "algolens.trees_hashing.avl_tree_insertion",
+        "java": "org.algolens.treeshashing.TreesAndHashing#avlTreeInsertion",
+        "javascript": "avlTreeInsertion"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/avl_tree_insertion.c",
+          "publicEntryPoint": "algolens_avl_tree_insertion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C99 implementation reused via build-time-adaptation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/avl_tree_insertion.cpp",
+          "publicEntryPoint": "algolens::trees_hashing::avl_tree_insertion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C++17 implementation reused via build-time-adaptation."
+        },
+        "python": {
+          "nativePath": "implementations/python/avl_tree_insertion.py",
+          "publicEntryPoint": "algolens.trees_hashing.avl_tree_insertion",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone Python 3 implementation reused via thin-wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/avl_tree_insertion.js",
+          "publicEntryPoint": "avlTreeInsertion",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone JS ESM implementation reused via thin-wrapper."
+        },
+        "java": {
+          "nativePath": "implementations/java/AvlTreeInsertion.java",
+          "publicEntryPoint": "org.algolens.treeshashing.TreesAndHashing#avlTreeInsertion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone Java 17 implementation reused via build-time-adaptation."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 04 contract for AVL Tree Insertion.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and lowercase ASCII [a-z] for Tries.",
+        "preconditions": "Valid non-null inputs, valid 0-based indices, positive capacity for hash tables.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false across C/C++/Java/Python/JS.",
+        "timeComplexity": "O(log n)",
+        "spaceComplexity": "O(log n)",
+        "numericLimits": "32-bit signed integer keys; 64-bit sums for Segment/Fenwick trees.",
+        "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
+        "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
+        "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
+      }
+    },
+    {
+      "id": "avl-tree-deletion",
+      "name": "AVL Tree Deletion",
+      "category": "trees",
+      "publicApi": {
+        "c": "algolens_avl_tree_deletion",
+        "cpp": "algolens::trees_hashing::avl_tree_deletion",
+        "python": "algolens.trees_hashing.avl_tree_deletion",
+        "java": "org.algolens.treeshashing.TreesAndHashing#avlTreeDeletion",
+        "javascript": "avlTreeDeletion"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/avl_tree_deletion.c",
+          "publicEntryPoint": "algolens_avl_tree_deletion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C99 implementation reused via build-time-adaptation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/avl_tree_deletion.cpp",
+          "publicEntryPoint": "algolens::trees_hashing::avl_tree_deletion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C++17 implementation reused via build-time-adaptation."
+        },
+        "python": {
+          "nativePath": "implementations/python/avl_tree_deletion.py",
+          "publicEntryPoint": "algolens.trees_hashing.avl_tree_deletion",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone Python 3 implementation reused via thin-wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/avl_tree_deletion.js",
+          "publicEntryPoint": "avlTreeDeletion",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone JS ESM implementation reused via thin-wrapper."
+        },
+        "java": {
+          "nativePath": "implementations/java/AvlTreeDeletion.java",
+          "publicEntryPoint": "org.algolens.treeshashing.TreesAndHashing#avlTreeDeletion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone Java 17 implementation reused via build-time-adaptation."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 04 contract for AVL Tree Deletion.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and lowercase ASCII [a-z] for Tries.",
+        "preconditions": "Valid non-null inputs, valid 0-based indices, positive capacity for hash tables.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false across C/C++/Java/Python/JS.",
+        "timeComplexity": "O(log n)",
+        "spaceComplexity": "O(log n)",
+        "numericLimits": "32-bit signed integer keys; 64-bit sums for Segment/Fenwick trees.",
+        "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
+        "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
+        "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
+      }
+    },
+    {
+      "id": "red-black-tree-insertion",
+      "name": "Red-Black Tree Insertion and Balancing",
+      "category": "trees",
+      "publicApi": {
+        "c": "algolens_red_black_tree_insertion",
+        "cpp": "algolens::trees_hashing::red_black_tree_insertion",
+        "python": "algolens.trees_hashing.red_black_tree_insertion",
+        "java": "org.algolens.treeshashing.TreesAndHashing#redBlackTreeInsertion",
+        "javascript": "redBlackTreeInsertion"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/red_black_tree_insertion.c",
+          "publicEntryPoint": "algolens_red_black_tree_insertion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C99 implementation reused via build-time-adaptation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/red_black_tree_insertion.cpp",
+          "publicEntryPoint": "algolens::trees_hashing::red_black_tree_insertion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C++17 implementation reused via build-time-adaptation."
+        },
+        "python": {
+          "nativePath": "implementations/python/red_black_tree_insertion.py",
+          "publicEntryPoint": "algolens.trees_hashing.red_black_tree_insertion",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone Python 3 implementation reused via thin-wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/red_black_tree_insertion.js",
+          "publicEntryPoint": "redBlackTreeInsertion",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone JS ESM implementation reused via thin-wrapper."
+        },
+        "java": {
+          "nativePath": "implementations/java/RedBlackTreeInsertion.java",
+          "publicEntryPoint": "org.algolens.treeshashing.TreesAndHashing#redBlackTreeInsertion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone Java 17 implementation reused via build-time-adaptation."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 04 contract for Red-Black Tree Insertion and Balancing.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and lowercase ASCII [a-z] for Tries.",
+        "preconditions": "Valid non-null inputs, valid 0-based indices, positive capacity for hash tables.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false across C/C++/Java/Python/JS.",
+        "timeComplexity": "O(log n)",
+        "spaceComplexity": "O(log n)",
+        "numericLimits": "32-bit signed integer keys; 64-bit sums for Segment/Fenwick trees.",
+        "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
+        "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
+        "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
+      }
+    },
+    {
+      "id": "min-heap",
+      "name": "Min Heap",
+      "category": "trees",
+      "publicApi": {
+        "c": "algolens_min_heap",
+        "cpp": "algolens::trees_hashing::min_heap",
+        "python": "algolens.trees_hashing.min_heap",
+        "java": "org.algolens.treeshashing.TreesAndHashing#minHeap",
+        "javascript": "minHeap"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/min_heap.c",
+          "publicEntryPoint": "algolens_min_heap",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C99 implementation reused via build-time-adaptation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/min_heap.cpp",
+          "publicEntryPoint": "algolens::trees_hashing::min_heap",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C++17 implementation reused via build-time-adaptation."
+        },
+        "python": {
+          "nativePath": "implementations/python/min_heap.py",
+          "publicEntryPoint": "algolens.trees_hashing.min_heap",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone Python 3 implementation reused via thin-wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/min_heap.js",
+          "publicEntryPoint": "minHeap",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone JS ESM implementation reused via thin-wrapper."
+        },
+        "java": {
+          "nativePath": "implementations/java/MinHeap.java",
+          "publicEntryPoint": "org.algolens.treeshashing.TreesAndHashing#minHeap",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone Java 17 implementation reused via build-time-adaptation."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 04 contract for Min Heap.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and lowercase ASCII [a-z] for Tries.",
+        "preconditions": "Valid non-null inputs, valid 0-based indices, positive capacity for hash tables.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false across C/C++/Java/Python/JS.",
+        "timeComplexity": "O(log n) push/pop, O(n) heapify",
+        "spaceComplexity": "O(n)",
+        "numericLimits": "32-bit signed integer keys; 64-bit sums for Segment/Fenwick trees.",
+        "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
+        "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
+        "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
+      }
+    },
+    {
+      "id": "max-heap",
+      "name": "Max Heap",
+      "category": "trees",
+      "publicApi": {
+        "c": "algolens_max_heap",
+        "cpp": "algolens::trees_hashing::max_heap",
+        "python": "algolens.trees_hashing.max_heap",
+        "java": "org.algolens.treeshashing.TreesAndHashing#maxHeap",
+        "javascript": "maxHeap"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/max_heap.c",
+          "publicEntryPoint": "algolens_max_heap",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C99 implementation reused via build-time-adaptation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/max_heap.cpp",
+          "publicEntryPoint": "algolens::trees_hashing::max_heap",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C++17 implementation reused via build-time-adaptation."
+        },
+        "python": {
+          "nativePath": "implementations/python/max_heap.py",
+          "publicEntryPoint": "algolens.trees_hashing.max_heap",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone Python 3 implementation reused via thin-wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/max_heap.js",
+          "publicEntryPoint": "maxHeap",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone JS ESM implementation reused via thin-wrapper."
+        },
+        "java": {
+          "nativePath": "implementations/java/MaxHeap.java",
+          "publicEntryPoint": "org.algolens.treeshashing.TreesAndHashing#maxHeap",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone Java 17 implementation reused via build-time-adaptation."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 04 contract for Max Heap.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and lowercase ASCII [a-z] for Tries.",
+        "preconditions": "Valid non-null inputs, valid 0-based indices, positive capacity for hash tables.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false across C/C++/Java/Python/JS.",
+        "timeComplexity": "O(log n) push/pop, O(n) heapify",
+        "spaceComplexity": "O(n)",
+        "numericLimits": "32-bit signed integer keys; 64-bit sums for Segment/Fenwick trees.",
+        "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
+        "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
+        "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
+      }
+    },
+    {
+      "id": "priority-queue",
+      "name": "Priority Queue",
+      "category": "trees",
+      "publicApi": {
+        "c": "algolens_priority_queue",
+        "cpp": "algolens::trees_hashing::priority_queue",
+        "python": "algolens.trees_hashing.priority_queue",
+        "java": "org.algolens.treeshashing.TreesAndHashing#priorityQueue",
+        "javascript": "priorityQueue"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/priority_queue.c",
+          "publicEntryPoint": "algolens_priority_queue",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C99 implementation reused via build-time-adaptation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/priority_queue.cpp",
+          "publicEntryPoint": "algolens::trees_hashing::priority_queue",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C++17 implementation reused via build-time-adaptation."
+        },
+        "python": {
+          "nativePath": "implementations/python/priority_queue.py",
+          "publicEntryPoint": "algolens.trees_hashing.priority_queue",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone Python 3 implementation reused via thin-wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/priority_queue.js",
+          "publicEntryPoint": "priorityQueue",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone JS ESM implementation reused via thin-wrapper."
+        },
+        "java": {
+          "nativePath": "implementations/java/PriorityQueueDS.java",
+          "publicEntryPoint": "org.algolens.treeshashing.TreesAndHashing#priorityQueue",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone Java 17 implementation reused via build-time-adaptation."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 04 contract for Priority Queue.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and lowercase ASCII [a-z] for Tries.",
+        "preconditions": "Valid non-null inputs, valid 0-based indices, positive capacity for hash tables.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false across C/C++/Java/Python/JS.",
+        "timeComplexity": "O(log n) enqueue/dequeue",
+        "spaceComplexity": "O(n)",
+        "numericLimits": "32-bit signed integer keys; 64-bit sums for Segment/Fenwick trees.",
+        "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
+        "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
+        "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
+      }
+    },
+    {
+      "id": "trie-insertion",
+      "name": "Trie Insertion",
+      "category": "trees",
+      "publicApi": {
+        "c": "algolens_trie_insertion",
+        "cpp": "algolens::trees_hashing::trie_insertion",
+        "python": "algolens.trees_hashing.trie_insertion",
+        "java": "org.algolens.treeshashing.TreesAndHashing#trieInsertion",
+        "javascript": "trieInsertion"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/trie_insertion.c",
+          "publicEntryPoint": "algolens_trie_insertion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C99 implementation reused via build-time-adaptation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/trie_insertion.cpp",
+          "publicEntryPoint": "algolens::trees_hashing::trie_insertion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C++17 implementation reused via build-time-adaptation."
+        },
+        "python": {
+          "nativePath": "implementations/python/trie_insertion.py",
+          "publicEntryPoint": "algolens.trees_hashing.trie_insertion",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone Python 3 implementation reused via thin-wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/trie_insertion.js",
+          "publicEntryPoint": "trieInsertion",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone JS ESM implementation reused via thin-wrapper."
+        },
+        "java": {
+          "nativePath": "implementations/java/TrieInsertion.java",
+          "publicEntryPoint": "org.algolens.treeshashing.TreesAndHashing#trieInsertion",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone Java 17 implementation reused via build-time-adaptation."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 04 contract for Trie Insertion.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and lowercase ASCII [a-z] for Tries.",
+        "preconditions": "Valid non-null inputs, valid 0-based indices, positive capacity for hash tables.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false across C/C++/Java/Python/JS.",
+        "timeComplexity": "O(L)",
+        "spaceComplexity": "O(ALPHABET * L)",
+        "numericLimits": "32-bit signed integer keys; 64-bit sums for Segment/Fenwick trees.",
+        "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
+        "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
+        "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
+      }
+    },
+    {
+      "id": "trie-searching",
+      "name": "Trie Searching",
+      "category": "trees",
+      "publicApi": {
+        "c": "algolens_trie_searching",
+        "cpp": "algolens::trees_hashing::trie_searching",
+        "python": "algolens.trees_hashing.trie_searching",
+        "java": "org.algolens.treeshashing.TreesAndHashing#trieSearching",
+        "javascript": "trieSearching"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/trie_searching.c",
+          "publicEntryPoint": "algolens_trie_searching",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C99 implementation reused via build-time-adaptation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/trie_searching.cpp",
+          "publicEntryPoint": "algolens::trees_hashing::trie_searching",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C++17 implementation reused via build-time-adaptation."
+        },
+        "python": {
+          "nativePath": "implementations/python/trie_searching.py",
+          "publicEntryPoint": "algolens.trees_hashing.trie_searching",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone Python 3 implementation reused via thin-wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/trie_searching.js",
+          "publicEntryPoint": "trieSearching",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone JS ESM implementation reused via thin-wrapper."
+        },
+        "java": {
+          "nativePath": "implementations/java/TrieSearching.java",
+          "publicEntryPoint": "org.algolens.treeshashing.TreesAndHashing#trieSearching",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone Java 17 implementation reused via build-time-adaptation."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 04 contract for Trie Searching.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and lowercase ASCII [a-z] for Tries.",
+        "preconditions": "Valid non-null inputs, valid 0-based indices, positive capacity for hash tables.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false across C/C++/Java/Python/JS.",
+        "timeComplexity": "O(L)",
+        "spaceComplexity": "O(1)",
+        "numericLimits": "32-bit signed integer keys; 64-bit sums for Segment/Fenwick trees.",
+        "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
+        "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
+        "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
+      }
+    },
+    {
+      "id": "trie-prefix-matching",
+      "name": "Trie Prefix Matching",
+      "category": "trees",
+      "publicApi": {
+        "c": "algolens_trie_prefix_matching",
+        "cpp": "algolens::trees_hashing::trie_prefix_matching",
+        "python": "algolens.trees_hashing.trie_prefix_matching",
+        "java": "org.algolens.treeshashing.TreesAndHashing#triePrefixMatching",
+        "javascript": "triePrefixMatching"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/trie_prefix_matching.c",
+          "publicEntryPoint": "algolens_trie_prefix_matching",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C99 implementation reused via build-time-adaptation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/trie_prefix_matching.cpp",
+          "publicEntryPoint": "algolens::trees_hashing::trie_prefix_matching",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C++17 implementation reused via build-time-adaptation."
+        },
+        "python": {
+          "nativePath": "implementations/python/trie_prefix_matching.py",
+          "publicEntryPoint": "algolens.trees_hashing.trie_prefix_matching",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone Python 3 implementation reused via thin-wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/trie_prefix_matching.js",
+          "publicEntryPoint": "triePrefixMatching",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone JS ESM implementation reused via thin-wrapper."
+        },
+        "java": {
+          "nativePath": "implementations/java/TriePrefixMatching.java",
+          "publicEntryPoint": "org.algolens.treeshashing.TreesAndHashing#triePrefixMatching",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone Java 17 implementation reused via build-time-adaptation."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 04 contract for Trie Prefix Matching.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and lowercase ASCII [a-z] for Tries.",
+        "preconditions": "Valid non-null inputs, valid 0-based indices, positive capacity for hash tables.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false across C/C++/Java/Python/JS.",
+        "timeComplexity": "O(P + K)",
+        "spaceComplexity": "O(K)",
+        "numericLimits": "32-bit signed integer keys; 64-bit sums for Segment/Fenwick trees.",
+        "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
+        "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
+        "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
+      }
+    },
+    {
+      "id": "segment-tree",
+      "name": "Segment Tree",
+      "category": "trees",
+      "publicApi": {
+        "c": "algolens_segment_tree",
+        "cpp": "algolens::trees_hashing::segment_tree",
+        "python": "algolens.trees_hashing.segment_tree",
+        "java": "org.algolens.treeshashing.TreesAndHashing#segmentTree",
+        "javascript": "segmentTree"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/segment_tree.c",
+          "publicEntryPoint": "algolens_segment_tree",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C99 implementation reused via build-time-adaptation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/segment_tree.cpp",
+          "publicEntryPoint": "algolens::trees_hashing::segment_tree",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C++17 implementation reused via build-time-adaptation."
+        },
+        "python": {
+          "nativePath": "implementations/python/segment_tree.py",
+          "publicEntryPoint": "algolens.trees_hashing.segment_tree",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone Python 3 implementation reused via thin-wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/segment_tree.js",
+          "publicEntryPoint": "segmentTree",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone JS ESM implementation reused via thin-wrapper."
+        },
+        "java": {
+          "nativePath": "implementations/java/SegmentTree.java",
+          "publicEntryPoint": "org.algolens.treeshashing.TreesAndHashing#segmentTree",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone Java 17 implementation reused via build-time-adaptation."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 04 contract for Segment Tree.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and lowercase ASCII [a-z] for Tries.",
+        "preconditions": "Valid non-null inputs, valid 0-based indices, positive capacity for hash tables.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false across C/C++/Java/Python/JS.",
+        "timeComplexity": "O(n) build, O(log n) query/update",
+        "spaceComplexity": "O(4n)",
+        "numericLimits": "32-bit signed integer keys; 64-bit sums for Segment/Fenwick trees.",
+        "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
+        "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
+        "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
+      }
+    },
+    {
+      "id": "fenwick-tree",
+      "name": "Fenwick Tree",
+      "category": "trees",
+      "publicApi": {
+        "c": "algolens_fenwick_tree",
+        "cpp": "algolens::trees_hashing::fenwick_tree",
+        "python": "algolens.trees_hashing.fenwick_tree",
+        "java": "org.algolens.treeshashing.TreesAndHashing#fenwickTree",
+        "javascript": "fenwickTree"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/fenwick_tree.c",
+          "publicEntryPoint": "algolens_fenwick_tree",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C99 implementation reused via build-time-adaptation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/fenwick_tree.cpp",
+          "publicEntryPoint": "algolens::trees_hashing::fenwick_tree",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C++17 implementation reused via build-time-adaptation."
+        },
+        "python": {
+          "nativePath": "implementations/python/fenwick_tree.py",
+          "publicEntryPoint": "algolens.trees_hashing.fenwick_tree",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone Python 3 implementation reused via thin-wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/fenwick_tree.js",
+          "publicEntryPoint": "fenwickTree",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone JS ESM implementation reused via thin-wrapper."
+        },
+        "java": {
+          "nativePath": "implementations/java/FenwickTree.java",
+          "publicEntryPoint": "org.algolens.treeshashing.TreesAndHashing#fenwickTree",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone Java 17 implementation reused via build-time-adaptation."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 04 contract for Fenwick Tree.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and lowercase ASCII [a-z] for Tries.",
+        "preconditions": "Valid non-null inputs, valid 0-based indices, positive capacity for hash tables.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false across C/C++/Java/Python/JS.",
+        "timeComplexity": "O(n) build, O(log n) query/update",
+        "spaceComplexity": "O(n)",
+        "numericLimits": "32-bit signed integer keys; 64-bit sums for Segment/Fenwick trees.",
+        "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
+        "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
+        "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
+      }
+    },
+    {
+      "id": "hash-separate-chaining",
+      "name": "Hash Table — Separate Chaining",
+      "category": "hashing",
+      "publicApi": {
+        "c": "algolens_hash_separate_chaining",
+        "cpp": "algolens::trees_hashing::hash_separate_chaining",
+        "python": "algolens.trees_hashing.hash_separate_chaining",
+        "java": "org.algolens.treeshashing.TreesAndHashing#hashSeparateChaining",
+        "javascript": "hashSeparateChaining"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/hash_separate_chaining.c",
+          "publicEntryPoint": "algolens_hash_separate_chaining",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C99 implementation reused via build-time-adaptation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/hash_separate_chaining.cpp",
+          "publicEntryPoint": "algolens::trees_hashing::hash_separate_chaining",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C++17 implementation reused via build-time-adaptation."
+        },
+        "python": {
+          "nativePath": "implementations/python/hash_separate_chaining.py",
+          "publicEntryPoint": "algolens.trees_hashing.hash_separate_chaining",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone Python 3 implementation reused via thin-wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/hash_separate_chaining.js",
+          "publicEntryPoint": "hashSeparateChaining",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone JS ESM implementation reused via thin-wrapper."
+        },
+        "java": {
+          "nativePath": "implementations/java/HashSeparateChaining.java",
+          "publicEntryPoint": "org.algolens.treeshashing.TreesAndHashing#hashSeparateChaining",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone Java 17 implementation reused via build-time-adaptation."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 04 contract for Hash Table — Separate Chaining.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and lowercase ASCII [a-z] for Tries.",
+        "preconditions": "Valid non-null inputs, valid 0-based indices, positive capacity for hash tables.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false across C/C++/Java/Python/JS.",
+        "timeComplexity": "O(1 + α) avg",
+        "spaceComplexity": "O(n + m)",
+        "numericLimits": "32-bit signed integer keys; 64-bit sums for Segment/Fenwick trees.",
+        "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
+        "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
+        "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
+      }
+    },
+    {
+      "id": "hash-linear-probing",
+      "name": "Hash Table — Linear Probing",
+      "category": "hashing",
+      "publicApi": {
+        "c": "algolens_hash_linear_probing",
+        "cpp": "algolens::trees_hashing::hash_linear_probing",
+        "python": "algolens.trees_hashing.hash_linear_probing",
+        "java": "org.algolens.treeshashing.TreesAndHashing#hashLinearProbing",
+        "javascript": "hashLinearProbing"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/hash_linear_probing.c",
+          "publicEntryPoint": "algolens_hash_linear_probing",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C99 implementation reused via build-time-adaptation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/hash_linear_probing.cpp",
+          "publicEntryPoint": "algolens::trees_hashing::hash_linear_probing",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C++17 implementation reused via build-time-adaptation."
+        },
+        "python": {
+          "nativePath": "implementations/python/hash_linear_probing.py",
+          "publicEntryPoint": "algolens.trees_hashing.hash_linear_probing",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone Python 3 implementation reused via thin-wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/hash_linear_probing.js",
+          "publicEntryPoint": "hashLinearProbing",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone JS ESM implementation reused via thin-wrapper."
+        },
+        "java": {
+          "nativePath": "implementations/java/HashLinearProbing.java",
+          "publicEntryPoint": "org.algolens.treeshashing.TreesAndHashing#hashLinearProbing",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone Java 17 implementation reused via build-time-adaptation."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 04 contract for Hash Table — Linear Probing.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and lowercase ASCII [a-z] for Tries.",
+        "preconditions": "Valid non-null inputs, valid 0-based indices, positive capacity for hash tables.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false across C/C++/Java/Python/JS.",
+        "timeComplexity": "O(1 / (1 - α)) avg",
+        "spaceComplexity": "O(m)",
+        "numericLimits": "32-bit signed integer keys; 64-bit sums for Segment/Fenwick trees.",
+        "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
+        "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
+        "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
+      }
+    },
+    {
+      "id": "hash-quadratic-probing",
+      "name": "Hash Table — Quadratic Probing",
+      "category": "hashing",
+      "publicApi": {
+        "c": "algolens_hash_quadratic_probing",
+        "cpp": "algolens::trees_hashing::hash_quadratic_probing",
+        "python": "algolens.trees_hashing.hash_quadratic_probing",
+        "java": "org.algolens.treeshashing.TreesAndHashing#hashQuadraticProbing",
+        "javascript": "hashQuadraticProbing"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/hash_quadratic_probing.c",
+          "publicEntryPoint": "algolens_hash_quadratic_probing",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C99 implementation reused via build-time-adaptation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/hash_quadratic_probing.cpp",
+          "publicEntryPoint": "algolens::trees_hashing::hash_quadratic_probing",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C++17 implementation reused via build-time-adaptation."
+        },
+        "python": {
+          "nativePath": "implementations/python/hash_quadratic_probing.py",
+          "publicEntryPoint": "algolens.trees_hashing.hash_quadratic_probing",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone Python 3 implementation reused via thin-wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/hash_quadratic_probing.js",
+          "publicEntryPoint": "hashQuadraticProbing",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone JS ESM implementation reused via thin-wrapper."
+        },
+        "java": {
+          "nativePath": "implementations/java/HashQuadraticProbing.java",
+          "publicEntryPoint": "org.algolens.treeshashing.TreesAndHashing#hashQuadraticProbing",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone Java 17 implementation reused via build-time-adaptation."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 04 contract for Hash Table — Quadratic Probing.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and lowercase ASCII [a-z] for Tries.",
+        "preconditions": "Valid non-null inputs, valid 0-based indices, positive capacity for hash tables.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false across C/C++/Java/Python/JS.",
+        "timeComplexity": "O(1 / (1 - α)) avg",
+        "spaceComplexity": "O(m)",
+        "numericLimits": "32-bit signed integer keys; 64-bit sums for Segment/Fenwick trees.",
+        "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
+        "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
+        "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
+      }
+    },
+    {
+      "id": "hash-double-hashing",
+      "name": "Hash Table — Double Hashing",
+      "category": "hashing",
+      "publicApi": {
+        "c": "algolens_hash_double_hashing",
+        "cpp": "algolens::trees_hashing::hash_double_hashing",
+        "python": "algolens.trees_hashing.hash_double_hashing",
+        "java": "org.algolens.treeshashing.TreesAndHashing#hashDoubleHashing",
+        "javascript": "hashDoubleHashing"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/hash_double_hashing.c",
+          "publicEntryPoint": "algolens_hash_double_hashing",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C99 implementation reused via build-time-adaptation."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/hash_double_hashing.cpp",
+          "publicEntryPoint": "algolens::trees_hashing::hash_double_hashing",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone C++17 implementation reused via build-time-adaptation."
+        },
+        "python": {
+          "nativePath": "implementations/python/hash_double_hashing.py",
+          "publicEntryPoint": "algolens.trees_hashing.hash_double_hashing",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone Python 3 implementation reused via thin-wrapper."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/hash_double_hashing.js",
+          "publicEntryPoint": "hashDoubleHashing",
+          "strategy": "thin-wrapper",
+          "justification": "Phase 04 standalone JS ESM implementation reused via thin-wrapper."
+        },
+        "java": {
+          "nativePath": "implementations/java/HashDoubleHashing.java",
+          "publicEntryPoint": "org.algolens.treeshashing.TreesAndHashing#hashDoubleHashing",
+          "strategy": "build-time-adaptation",
+          "justification": "Phase 04 standalone Java 17 implementation reused via build-time-adaptation."
+        }
+      },
+      "contract": {
+        "parameters": [],
+        "outputContract": "Normalized Phase 04 contract for Hash Table — Double Hashing.",
+        "mutationBehavior": "Operation-sequence or read-only structural evaluation.",
+        "supportedInputDomain": "32-bit signed integers (int32) and lowercase ASCII [a-z] for Tries.",
+        "preconditions": "Valid non-null inputs, valid 0-based indices, positive capacity for hash tables.",
+        "errorBehavior": "Returns ALGOLENS_ERR_* or last_op_ok=false across C/C++/Java/Python/JS.",
+        "timeComplexity": "O(1 / (1 - α)) avg",
+        "spaceComplexity": "O(m)",
+        "numericLimits": "32-bit signed integer keys; 64-bit sums for Segment/Fenwick trees.",
+        "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
+        "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
+        "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
       }
     }
   ]

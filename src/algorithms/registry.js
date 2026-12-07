@@ -1,5 +1,7 @@
 import { slidingWindows } from './slidingWindow/catalogue.js';
 import { STRING_INDEX } from './strings/stringIndex.js';
+import { DS_INDEX } from './dataStructures/dsIndex.js';
+import { TREE_HASH_INDEX } from './trees/treeIndex.js';
 /**
  * @file registry.js
  * Central Algorithm & Data Structure Registry for AlgoLens.
@@ -120,29 +122,29 @@ export const CATEGORIES = [
       {
         id: 'linked-lists',
         name: 'Linked Lists',
-        path: '/workspace/linked-lists',
-        status: ModuleStatus.PLANNED,
-        description: 'Node-pointer based sequential structures: Singly, Doubly, and Circular Linked Lists.',
-        availableAlgorithms: [],
-        plannedAlgorithms: ['Singly Linked List', 'Doubly Linked List', 'Fast & Slow Pointers', 'Cycle Detection'],
+        path: '/workspace/data-structures/explorer',
+        status: ModuleStatus.AVAILABLE,
+        description: 'Node-pointer based sequential structures: Singly, Doubly, Circular Linked Lists, Reversal, and Floyd Cycle Detection.',
+        availableAlgorithms: DS_INDEX.filter((e) => e.group === 'linked-lists').map((e) => e.id),
+        plannedAlgorithms: [],
       },
       {
         id: 'stacks',
         name: 'Stacks',
-        path: '/workspace/stacks',
-        status: ModuleStatus.PLANNED,
-        description: 'LIFO (Last In First Out) structures, function call tracking, and expression parsing.',
-        availableAlgorithms: [],
-        plannedAlgorithms: ['Array Stack', 'Linked Stack', 'Monotonic Stack', 'Parentheses Validation'],
+        path: '/workspace/data-structures/array-stack',
+        status: ModuleStatus.AVAILABLE,
+        description: 'LIFO (Last In First Out) structures, Array & Linked Stacks, Balanced Parentheses, and Postfix Evaluation.',
+        availableAlgorithms: DS_INDEX.filter((e) => e.group === 'stacks').map((e) => e.id),
+        plannedAlgorithms: [],
       },
       {
         id: 'queues',
-        name: 'Queues',
-        path: '/workspace/queues',
-        status: ModuleStatus.PLANNED,
-        description: 'FIFO (First In First Out) buffers, circular queues, deques, and priority queues.',
-        availableAlgorithms: [],
-        plannedAlgorithms: ['Circular Queue', 'Double-Ended Queue (Deque)', 'Priority Queue'],
+        name: 'Queues & Deques',
+        path: '/workspace/data-structures/array-queue',
+        status: ModuleStatus.AVAILABLE,
+        description: 'FIFO (First In First Out) buffers, linear/circular/linked queues, two-stack queue, and array/linked deques.',
+        availableAlgorithms: DS_INDEX.filter((e) => e.group === 'queues').map((e) => e.id),
+        plannedAlgorithms: [],
       },
     ],
   },
@@ -154,11 +156,11 @@ export const CATEGORIES = [
       {
         id: 'trees',
         name: 'Trees',
-        path: '/workspace/trees',
-        status: ModuleStatus.PLANNED,
-        description: 'Hierarchical node graphs: Binary Search Trees, AVL Trees, and Traversals.',
-        availableAlgorithms: [],
-        plannedAlgorithms: ['BST Insertion & Deletion', 'In-Order Traversal', 'Pre-Order Traversal', 'Post-Order Traversal', 'AVL Balancing'],
+        path: '/workspace/trees/explorer',
+        status: ModuleStatus.AVAILABLE,
+        description: 'Binary trees, BSTs, AVL rotations, Red-Black trees, Heaps, Tries, Segment & Fenwick trees.',
+        availableAlgorithms: TREE_HASH_INDEX.filter((e) => e.group === 'trees').map((e) => e.id),
+        plannedAlgorithms: [],
       },
       {
         id: 'graphs',
@@ -172,11 +174,11 @@ export const CATEGORIES = [
       {
         id: 'hashing',
         name: 'Hashing',
-        path: '/workspace/hashing',
-        status: ModuleStatus.PLANNED,
-        description: 'Hash functions, hash tables, collision resolution via chaining and open addressing.',
-        availableAlgorithms: [],
-        plannedAlgorithms: ['Separate Chaining', 'Linear Probing', 'Quadratic Probing'],
+        path: '/workspace/hashing/hash-separate-chaining',
+        status: ModuleStatus.AVAILABLE,
+        description: 'Hash functions, load factor distribution, separate chaining, linear/quadratic probing, and double hashing.',
+        availableAlgorithms: TREE_HASH_INDEX.filter((e) => e.group === 'hashing').map((e) => e.id),
+        plannedAlgorithms: [],
       },
     ],
   },
@@ -262,6 +264,14 @@ export async function loadAdapterById(id) {
   if (STRING_INDEX.some((entry) => entry.id === id)) {
     const { loadStringAdapter } = await import('./strings/adapter.js');
     return loadStringAdapter(id);
+  }
+  if (DS_INDEX.some((entry) => entry.id === id)) {
+    const { loadDataStructureAdapter } = await import('./dataStructures/adapter.js');
+    return loadDataStructureAdapter(id);
+  }
+  if (TREE_HASH_INDEX.some((entry) => entry.id === id)) {
+    const { loadTreeOrHashAdapter } = await import('./trees/adapter.js');
+    return loadTreeOrHashAdapter(id);
   }
   const sorting = await loadSortingAdapterById(id);
   if (sorting) return sorting;
@@ -492,6 +502,41 @@ export function searchRegistry(query) {
         name: entry.name,
         path: `/workspace/strings/${entry.slug}`,
         categoryName: `Strings • ${entry.category}`,
+        status: ModuleStatus.AVAILABLE,
+        description: entry.description,
+      });
+    }
+  }
+
+  for (const entry of DS_INDEX) {
+    if (
+      entry.name.toLowerCase().includes(q) ||
+      entry.description.toLowerCase().includes(q) ||
+      entry.category.toLowerCase().includes(q)
+    ) {
+      results.push({
+        id: entry.id,
+        name: entry.name,
+        path: `/workspace/data-structures/${entry.slug}`,
+        categoryName: `Data Structures • ${entry.category}`,
+        status: ModuleStatus.AVAILABLE,
+        description: entry.description,
+      });
+    }
+  }
+
+  for (const entry of TREE_HASH_INDEX) {
+    if (
+      entry.name.toLowerCase().includes(q) ||
+      entry.description.toLowerCase().includes(q) ||
+      entry.category.toLowerCase().includes(q)
+    ) {
+      const base = entry.group === 'hashing' ? '/workspace/hashing' : '/workspace/trees';
+      results.push({
+        id: entry.id,
+        name: entry.name,
+        path: `${base}/${entry.slug}`,
+        categoryName: `${entry.group === 'hashing' ? 'Hashing' : 'Trees'} • ${entry.category}`,
         status: ModuleStatus.AVAILABLE,
         description: entry.description,
       });

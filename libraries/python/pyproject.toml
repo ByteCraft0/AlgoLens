@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "algolens"
-version = "1.5.0"
-description = "Standalone reusable Python 3 algorithm library for AlgoLens (89 algorithms across sorting, searching, two-pointers, sliding-window, and strings)."
+version = "3.0.0"
+description = "Standalone reusable Python 3 algorithm library for AlgoLens (139 entries across sorting, searching, two-pointers, sliding-window, strings, data-structures, trees, and hashing)."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }

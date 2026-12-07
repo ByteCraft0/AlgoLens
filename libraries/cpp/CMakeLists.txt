@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(algolens_cpp VERSION 1.5.0 LANGUAGES CXX)
+project(algolens_cpp VERSION 3.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -95,6 +95,56 @@ set(ALGOLENS_CPP_SOURCES
     src/strings/run_length_encoding.cpp
     src/strings/string_anagram_checking.cpp
     src/strings/isomorphic_strings.cpp
+    src/data_structures/singly_linked_list_traversal.cpp
+    src/data_structures/singly_linked_list_insert_beginning.cpp
+    src/data_structures/singly_linked_list_insert_end.cpp
+    src/data_structures/singly_linked_list_insert_position.cpp
+    src/data_structures/singly_linked_list_deletion.cpp
+    src/data_structures/singly_linked_list_searching.cpp
+    src/data_structures/doubly_linked_list_insertion.cpp
+    src/data_structures/doubly_linked_list_deletion.cpp
+    src/data_structures/doubly_linked_list_traversal.cpp
+    src/data_structures/doubly_linked_list_reversal.cpp
+    src/data_structures/circular_linked_list_insertion.cpp
+    src/data_structures/circular_linked_list_deletion.cpp
+    src/data_structures/circular_linked_list_traversal.cpp
+    src/data_structures/array_stack.cpp
+    src/data_structures/linked_stack.cpp
+    src/data_structures/balanced_parentheses.cpp
+    src/data_structures/postfix_evaluation.cpp
+    src/data_structures/array_queue.cpp
+    src/data_structures/linked_queue.cpp
+    src/data_structures/circular_queue.cpp
+    src/data_structures/queue_using_stacks.cpp
+    src/data_structures/array_deque.cpp
+    src/data_structures/linked_deque.cpp
+    src/data_structures/floyd_cycle_detection.cpp
+    src/data_structures/singly_linked_list_reversal.cpp
+    src/trees_hashing/binary_tree_preorder.cpp
+    src/trees_hashing/binary_tree_inorder.cpp
+    src/trees_hashing/binary_tree_postorder.cpp
+    src/trees_hashing/binary_tree_level_order.cpp
+    src/trees_hashing/binary_tree_height.cpp
+    src/trees_hashing/binary_tree_diameter.cpp
+    src/trees_hashing/bst_insertion.cpp
+    src/trees_hashing/bst_deletion.cpp
+    src/trees_hashing/bst_searching.cpp
+    src/trees_hashing/bst_validation.cpp
+    src/trees_hashing/avl_tree_insertion.cpp
+    src/trees_hashing/avl_tree_deletion.cpp
+    src/trees_hashing/red_black_tree_insertion.cpp
+    src/trees_hashing/min_heap.cpp
+    src/trees_hashing/max_heap.cpp
+    src/trees_hashing/priority_queue.cpp
+    src/trees_hashing/trie_insertion.cpp
+    src/trees_hashing/trie_searching.cpp
+    src/trees_hashing/trie_prefix_matching.cpp
+    src/trees_hashing/segment_tree.cpp
+    src/trees_hashing/fenwick_tree.cpp
+    src/trees_hashing/hash_separate_chaining.cpp
+    src/trees_hashing/hash_linear_probing.cpp
+    src/trees_hashing/hash_quadratic_probing.cpp
+    src/trees_hashing/hash_double_hashing.cpp
 )
 
 add_library(algolens_cpp STATIC ${ALGOLENS_CPP_SOURCES})

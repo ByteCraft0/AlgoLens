@@ -386,7 +386,7 @@ describe('Phase 02.1 Complete Searching Curriculum — Correctness, Oracles & Fr
 
     const cDir = path.resolve(process.cwd(), 'implementations', 'c');
     const cFiles = fs.readdirSync(cDir).filter((f) => f.endsWith('.c')).sort();
-    expect(cFiles).toHaveLength(89);
+    expect(cFiles).toHaveLength(139);
 
     const templateValidation = validateAdapter(SEARCHING_ADAPTER_TEMPLATE_SPEC);
     expect(templateValidation.valid).toBe(true);

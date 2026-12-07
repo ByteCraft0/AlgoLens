@@ -2,6 +2,7 @@ import { Suspense, lazy } from 'react';
 import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { SettingsProvider } from './context/SettingsContext.jsx';
+import { TreeStudioProvider } from './context/TreeStudioContext.jsx';
 import { AppShell } from './components/layout/AppShell.jsx';
 
 import { OverviewPage } from './pages/OverviewPage.jsx';
@@ -63,12 +64,31 @@ const StringWorkspacePage = lazy(() =>
 const StringLaboratoryPage = lazy(() =>
   import('./pages/StringLaboratoryPage.jsx').then((m) => ({ default: m.StringLaboratoryPage }))
 );
+const DataStructuresExplorerPage = lazy(() =>
+  import('./pages/DataStructuresExplorerPage.jsx').then((m) => ({ default: m.DataStructuresExplorerPage }))
+);
+const DataStructureWorkspacePage = lazy(() =>
+  import('./pages/DataStructureWorkspacePage.jsx').then((m) => ({ default: m.DataStructureWorkspacePage }))
+);
+const DataStructureLaboratoryPage = lazy(() =>
+  import('./pages/DataStructureLaboratoryPage.jsx').then((m) => ({ default: m.DataStructureLaboratoryPage }))
+);
+const TreeHashExplorerPage = lazy(() =>
+  import('./pages/TreeHashExplorerPage.jsx').then((m) => ({ default: m.TreeHashExplorerPage }))
+);
+const TreeHashWorkspacePage = lazy(() =>
+  import('./pages/TreeHashWorkspacePage.jsx').then((m) => ({ default: m.TreeHashWorkspacePage }))
+);
+const TreeHashLaboratoryPage = lazy(() =>
+  import('./pages/TreeHashLaboratoryPage.jsx').then((m) => ({ default: m.TreeHashLaboratoryPage }))
+);
 
 export function App() {
   return (
     <ThemeProvider>
       <SettingsProvider>
-        <HashRouter>
+        <TreeStudioProvider>
+          <HashRouter>
           <Routes>
             <Route element={<AppShell />}>
               {/* Workspace Root & Overview */}
@@ -262,41 +282,69 @@ export function App() {
                 element={<LazySortingWorkspace />}
               />
 
-              {/* Linear Data Structures */}
+              {/* Linear Data Structures (Phase 03) */}
+              <Route
+                path="/workspace/data-structures"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Data Structures Explorer...</div>}>
+                    <DataStructuresExplorerPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/data-structures/explorer"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Data Structures Explorer...</div>}>
+                    <DataStructuresExplorerPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/data-structures/compare"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Data Structure Laboratory...</div>}>
+                    <DataStructureLaboratoryPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/data-structures/laboratory"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Data Structure Laboratory...</div>}>
+                    <DataStructureLaboratoryPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/data-structures/:algorithmId"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Data Structure Workspace...</div>}>
+                    <DataStructureWorkspacePage />
+                  </Suspense>
+                }
+              />
               <Route
                 path="/workspace/linked-lists"
                 element={
-                  <PlannedModulePage
-                    category="Linear Data Structures"
-                    title="Linked Lists"
-                    description="Dynamic node pointer references: Singly linked lists, doubly linked lists, and circular variations."
-                    plannedAlgorithms={['Singly Linked List', 'Doubly Linked List', 'Cycle Detection', 'List Reversal']}
-                    targetPhase="Phase 03: Pointer-Based Structures"
-                  />
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Data Structures Explorer...</div>}>
+                    <DataStructuresExplorerPage />
+                  </Suspense>
                 }
               />
               <Route
                 path="/workspace/stacks"
                 element={
-                  <PlannedModulePage
-                    category="Linear Data Structures"
-                    title="Stacks (LIFO)"
-                    description="Last-In First-Out mechanics, call frame simulation, postfix expression evaluation, and monotonic stacks."
-                    plannedAlgorithms={['Array Stack', 'Linked Stack', 'Balanced Parentheses', 'Monotonic Stack']}
-                    targetPhase="Phase 03: Pointer-Based Structures"
-                  />
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Stack Workspace...</div>}>
+                    <DataStructureWorkspacePage algorithmId="array-stack" />
+                  </Suspense>
                 }
               />
               <Route
                 path="/workspace/queues"
                 element={
-                  <PlannedModulePage
-                    category="Linear Data Structures"
-                    title="Queues (FIFO)"
-                    description="First-In First-Out buffer mechanics, circular array queues, double-ended queues (deques), and priority queues."
-                    plannedAlgorithms={['Circular Queue', 'Deque', 'Priority Queue Buffer']}
-                    targetPhase="Phase 03: Pointer-Based Structures"
-                  />
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Queue Workspace...</div>}>
+                    <DataStructureWorkspacePage algorithmId="array-queue" />
+                  </Suspense>
                 }
               />
 
@@ -304,13 +352,41 @@ export function App() {
               <Route
                 path="/workspace/trees"
                 element={
-                  <PlannedModulePage
-                    category="Non-Linear Data Structures"
-                    title="Trees & Hierarchical Graphs"
-                    description="Binary trees, Binary Search Trees (BST), tree traversals (In-order, Pre-order, Post-order), and balanced AVL rotations."
-                    plannedAlgorithms={['BST Operations', 'In-Order Traversal', 'Level-Order BFS', 'AVL Balancing']}
-                    targetPhase="Phase 04: Trees & Hierarchies"
-                  />
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Tree Studio...</div>}>
+                    <TreeHashWorkspacePage algorithmId="binary-tree-preorder" />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/trees/explorer"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Trees &amp; Hashing Explorer...</div>}>
+                    <TreeHashExplorerPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/trees/laboratory"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Trees &amp; Hashing Laboratory...</div>}>
+                    <TreeHashLaboratoryPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/trees/compare"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Trees &amp; Hashing Laboratory...</div>}>
+                    <TreeHashLaboratoryPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/trees/:algorithmId"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Tree Studio...</div>}>
+                    <TreeHashWorkspacePage />
+                  </Suspense>
                 }
               />
               <Route
@@ -328,13 +404,33 @@ export function App() {
               <Route
                 path="/workspace/hashing"
                 element={
-                  <PlannedModulePage
-                    category="Non-Linear Data Structures"
-                    title="Hashing & Hash Tables"
-                    description="Hash functions, load factor distribution, collision resolution via separate chaining and open addressing."
-                    plannedAlgorithms={['Separate Chaining', 'Linear Probing', 'Quadratic Probing']}
-                    targetPhase="Phase 04: Trees & Hierarchies"
-                  />
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Hashing Studio...</div>}>
+                    <TreeHashWorkspacePage algorithmId="hash-separate-chaining" defaultGroup="hashing" />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/hashing/explorer"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Hashing Explorer...</div>}>
+                    <TreeHashExplorerPage defaultGroup="hashing" />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/hashing/laboratory"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Hashing Laboratory...</div>}>
+                    <TreeHashLaboratoryPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/hashing/:algorithmId"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Hashing Studio...</div>}>
+                    <TreeHashWorkspacePage defaultGroup="hashing" />
+                  </Suspense>
                 }
               />
 
@@ -398,6 +494,7 @@ export function App() {
             </Route>
           </Routes>
         </HashRouter>
+        </TreeStudioProvider>
       </SettingsProvider>
     </ThemeProvider>
   );
