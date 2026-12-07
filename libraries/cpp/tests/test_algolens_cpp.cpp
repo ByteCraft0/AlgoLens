@@ -3,6 +3,15 @@
 #undef NDEBUG
 #endif
 
+/* Guard against Windows DELETE macro collision with public C++ headers. */
+#if defined(_WIN32)
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
+#ifndef DELETE
+#define DELETE (0x00010000L)
+#endif
+
 #include "algolens/algolens.hpp"
 #include <algorithm>
 #include <cassert>
@@ -271,6 +280,19 @@ int main() {
         assert(string_anagram_checking("listen", "silent"));
         assert(isomorphic_strings("paper", "title"));
         g_cases += 8;
+    }
+
+    {
+        using namespace algolens::trees_hashing;
+        auto bst_res = bst_deletion({50, 30, 70}, {{ThOpKind::DELETE_KEY, 30, 0}});
+        assert(bst_res.last_op_ok && bst_res.values == std::vector<int>({50, 70}));
+        auto hash_res = hash_linear_probing(7, {
+            {ThOpKind::INSERT, 10, 0},
+            {ThOpKind::DELETE_KEY, 10, 0},
+            {ThOpKind::SEARCH, 10, 0},
+        });
+        assert(hash_res.last_op_ok && !hash_res.found && hash_res.last_value == 0);
+        g_cases += 2;
     }
 
     std::cout << "CPP17_LIBRARY_TESTS_PASS algorithms=74+15 cases=" << g_cases << "\n";

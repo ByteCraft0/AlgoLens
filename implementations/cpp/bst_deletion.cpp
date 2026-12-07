@@ -57,7 +57,7 @@ ThResult bst_deletion(const std::vector<int>& initial, const std::vector<ThOp>& 
     for (const auto& op : ops) {
         if (op.kind == ThOpKind::INSERT) {
             res.last_op_ok = insert_bst(root, op.value);
-        } else if (op.kind == ThOpKind::DELETE) {
+        } else if (op.kind == ThOpKind::DELETE_KEY) {
             res.last_op_ok = delete_bst(root, op.value);
         }
         res.last_value = op.value;

@@ -35,7 +35,7 @@ ThResult hash_separate_chaining(std::size_t capacity, const std::vector<ThOp>& o
         } else if (op.kind == ThOpKind::SEARCH) {
             res.found = std::find(chain.begin(), chain.end(), op.value) != chain.end();
             res.last_op_ok = true;
-        } else if (op.kind == ThOpKind::DELETE) {
+        } else if (op.kind == ThOpKind::DELETE_KEY) {
             auto it = std::find(chain.begin(), chain.end(), op.value);
             if (it == chain.end()) { res.last_op_ok = false; continue; }
             chain.erase(it);

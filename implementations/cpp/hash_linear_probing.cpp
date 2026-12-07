@@ -55,7 +55,7 @@ ThResult hash_linear_probing(std::size_t capacity, const std::vector<ThOp>& ops)
             }
             res.found = found;
             res.last_op_ok = true;
-        } else if (op.kind == ThOpKind::DELETE) {
+        } else if (op.kind == ThOpKind::DELETE_KEY) {
             bool del = false;
             for (std::size_t s = 0; s < capacity; ++s) {
                 std::size_t idx = (h1 + s) % capacity;

@@ -95,7 +95,7 @@ ThResult avl_tree_deletion(const std::vector<int>& initial, const std::vector<Th
         if (op.kind == ThOpKind::INSERT) {
             root = avl_insert(std::move(root), op.value, ok);
             res.last_op_ok = ok;
-        } else if (op.kind == ThOpKind::DELETE) {
+        } else if (op.kind == ThOpKind::DELETE_KEY) {
             bool del = false;
             root = avl_delete(std::move(root), op.value, del);
             res.last_op_ok = del;

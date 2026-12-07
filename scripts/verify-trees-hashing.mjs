@@ -393,12 +393,12 @@ int main() {
 
     std::vector<int> bst_init{50, 30, 70, 20, 40, 60, 80};
     chk(!bst_insertion(bst_init, {{ThOpKind::INSERT, 40, 0}}).last_op_ok, "bst dup");
-    chk(bst_deletion(bst_init, {{ThOpKind::DELETE, 50, 0}}).values.size() == 6, "bst del");
+    chk(bst_deletion(bst_init, {{ThOpKind::DELETE_KEY, 50, 0}}).values.size() == 6, "bst del");
     chk(bst_searching(bst_init, 60).found && !bst_searching(bst_init, 99).found, "bst search");
     chk(!bst_validation({50, 30, 70, 20, 55}, {}).found, "bst val");
 
     chk(avl_tree_insertion({30, 20, 10}, {}).values == std::vector<int>({10, 20, 30}), "avl ll");
-    chk(avl_tree_deletion({50, 25, 75, 10, 30, 60, 80, 5}, {{ThOpKind::DELETE, 80, 0}, {ThOpKind::DELETE, 75, 0}}).values.size() == 6, "avl del");
+    chk(avl_tree_deletion({50, 25, 75, 10, 30, 60, 80, 5}, {{ThOpKind::DELETE_KEY, 80, 0}, {ThOpKind::DELETE_KEY, 75, 0}}).values.size() == 6, "avl del");
     chk(red_black_tree_insertion({10, 20, 30, 15, 25, 5, 1}, {{ThOpKind::INSERT, 50, 0}}).values.size() == 8, "rb");
 
     chk(min_heap({15, -3, 7, 20}, {{ThOpKind::EXTRACT, 0, 0}, {ThOpKind::INSERT, -10, 0}, {ThOpKind::PEEK, 0, 0}}).last_value == -10, "minh");
@@ -412,7 +412,7 @@ int main() {
     chk(segment_tree({2, 5, -1, 4, 9, 3}, {{ThOpKind::RANGE_QUERY, 1, 4}, {ThOpKind::POINT_UPDATE, 2, 10}, {ThOpKind::RANGE_QUERY, 0, 5}}).values == std::vector<int>({17, 33}), "seg");
     chk(fenwick_tree({2, 5, -1, 4, 9, 3}, {{ThOpKind::PREFIX_QUERY, 3, 0}, {ThOpKind::RANGE_QUERY, 1, 4}, {ThOpKind::POINT_UPDATE, 2, 11}, {ThOpKind::RANGE_QUERY, 0, 5}}).values == std::vector<int>({10, 17, 33}), "bit");
 
-    std::vector<ThOp> hops{{ThOpKind::INSERT, -5, 0}, {ThOpKind::INSERT, 2, 0}, {ThOpKind::INSERT, 9, 0}, {ThOpKind::INSERT, 16, 0}, {ThOpKind::DELETE, 2, 0}, {ThOpKind::SEARCH, 16, 0}};
+    std::vector<ThOp> hops{{ThOpKind::INSERT, -5, 0}, {ThOpKind::INSERT, 2, 0}, {ThOpKind::INSERT, 9, 0}, {ThOpKind::INSERT, 16, 0}, {ThOpKind::DELETE_KEY, 2, 0}, {ThOpKind::SEARCH, 16, 0}};
     chk(hash_separate_chaining(7, hops).found, "hsc");
     chk(hash_linear_probing(7, hops).found, "hlp");
     chk(hash_quadratic_probing(7, hops).found, "hqp");

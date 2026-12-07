@@ -210,10 +210,10 @@ int main() {{
     chk(!bst_insertion(bst_i, {{{{ThOpKind::INSERT, 40, 0}}}}).last_op_ok, "bst dup");
     int imin = std::numeric_limits<int>::min(), imax = std::numeric_limits<int>::max();
     chk(bst_insertion({{}}, {{{{ThOpKind::INSERT, imin, 0}}, {{ThOpKind::INSERT, imax, 0}}}}).values == std::vector<int>({{imin, imax}}), "bst int32");
-    chk(bst_deletion(bst_i, {{{{ThOpKind::DELETE, 20, 0}}}}).values.size() == 6, "bst del leaf");
-    chk(bst_deletion({{50, 30, 20}}, {{{{ThOpKind::DELETE, 30, 0}}}}).values == std::vector<int>({{20, 50}}), "bst del 1c");
-    chk(bst_deletion(bst_i, {{{{ThOpKind::DELETE, 50, 0}}}}).values.size() == 6, "bst del root 2c");
-    chk(!bst_deletion(bst_i, {{{{ThOpKind::DELETE, 99, 0}}}}).last_op_ok, "bst del miss");
+    chk(bst_deletion(bst_i, {{{{ThOpKind::DELETE_KEY, 20, 0}}}}).values.size() == 6, "bst del leaf");
+    chk(bst_deletion({{50, 30, 20}}, {{{{ThOpKind::DELETE_KEY, 30, 0}}}}).values == std::vector<int>({{20, 50}}), "bst del 1c");
+    chk(bst_deletion(bst_i, {{{{ThOpKind::DELETE_KEY, 50, 0}}}}).values.size() == 6, "bst del root 2c");
+    chk(!bst_deletion(bst_i, {{{{ThOpKind::DELETE_KEY, 99, 0}}}}).last_op_ok, "bst del miss");
     chk(bst_searching(bst_i, 60).found, "bst search hit");
     chk(!bst_searching(bst_i, 99).found, "bst search miss");
     chk(!bst_validation({{50, 30, 70, 20, 55}}, {{}}).found, "bst val deep");
@@ -225,7 +225,7 @@ int main() {{
     chk(avl_tree_insertion({{10, 20, 30}}, {{}}).values == exp123 && avl_tree_insertion({{10, 20, 30}}, {{}}).last_value == 1, "avl rr");
     chk(avl_tree_insertion({{30, 10, 20}}, {{}}).values == exp123 && avl_tree_insertion({{30, 10, 20}}, {{}}).last_value == 1, "avl lr");
     chk(avl_tree_insertion({{10, 30, 20}}, {{}}).values == exp123 && avl_tree_insertion({{10, 30, 20}}, {{}}).last_value == 1, "avl rl");
-    auto avld = avl_tree_deletion({{50, 25, 75, 10, 30, 60, 80, 5}}, {{{{ThOpKind::DELETE, 80, 0}}, {{ThOpKind::DELETE, 75, 0}}}});
+    auto avld = avl_tree_deletion({{50, 25, 75, 10, 30, 60, 80, 5}}, {{{{ThOpKind::DELETE_KEY, 80, 0}}, {{ThOpKind::DELETE_KEY, 75, 0}}}});
     chk(avld.values.size() == 6 && avld.last_value <= 2, "avl cascade");
     chk(red_black_tree_insertion({{10, 20, 30, 15, 25, 5, 1, 50, 40, 60}}, {{{{ThOpKind::INSERT, 35, 0}}}}).values.size() == 11, "rb ins");
     chk(!red_black_tree_insertion({{10, 20, 30}}, {{{{ThOpKind::INSERT, 20, 0}}}}).last_op_ok, "rb dup");
@@ -257,7 +257,7 @@ int main() {{
     /* 43-50: Hashing */
     std::vector<ThOp> htomb{{
         {{ThOpKind::INSERT, -5, 0}}, {{ThOpKind::INSERT, 2, 0}}, {{ThOpKind::INSERT, 9, 0}}, {{ThOpKind::INSERT, 16, 0}},
-        {{ThOpKind::DELETE, 2, 0}}, {{ThOpKind::SEARCH, 16, 0}}, {{ThOpKind::INSERT, 23, 0}}, {{ThOpKind::SEARCH, 23, 0}}
+        {{ThOpKind::DELETE_KEY, 2, 0}}, {{ThOpKind::SEARCH, 16, 0}}, {{ThOpKind::INSERT, 23, 0}}, {{ThOpKind::SEARCH, 23, 0}}
     }};
     chk(hash_separate_chaining(7, htomb).found && hash_separate_chaining(7, htomb).last_value == 4, "hsc tomb");
     chk(hash_linear_probing(7, htomb).found && hash_linear_probing(7, htomb).last_value == 4, "hlp tomb");

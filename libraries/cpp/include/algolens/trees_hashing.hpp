@@ -11,7 +11,7 @@ namespace trees_hashing {
 
 enum class ThOpKind {
     INSERT = 1,
-    DELETE = 2,
+    DELETE_KEY = 2,
     SEARCH = 3,
     EXTRACT = 4,
     PEEK = 5,
