@@ -7,7 +7,7 @@ import {
   getAlgorithmSourceEntries,
   getAllSourceEntries,
 } from '../algorithms/sourceRegistry.js';
-import { BASELINE_C_LF_HASHES, verifyCanonicalCDirectory } from '../../scripts/canonicalIntegrity.mjs';
+import { ALL_CANONICAL_C_LF_HASHES, BASELINE_C_LF_HASHES, verifyCanonicalCDirectory } from '../../scripts/canonicalIntegrity.mjs';
 import * as jsLibrary from '../../libraries/javascript/src/index.js';
 
 const repoRoot = process.cwd();
@@ -32,13 +32,13 @@ function walkFiles(dir, extFilter = null) {
 }
 
 describe('Phase 02.2.2 Standalone Native Algorithm Libraries Regression Suite', () => {
-  it('registers all 89 algorithm contracts with zero missing or duplicate IDs and complete metadata', () => {
-    expect(contracts.version).toBe('1.5.0');
-    expect(contracts.totalAlgorithms).toBe(89);
-    expect(contracts.algorithms).toHaveLength(89);
+  it('registers all 139 algorithm contracts with zero missing or duplicate IDs and complete metadata', () => {
+    expect(contracts.version).toBe('3.0.0');
+    expect(contracts.totalAlgorithms).toBe(139);
+    expect(contracts.algorithms).toHaveLength(139);
 
     const ids = contracts.algorithms.map((a) => a.id);
-    expect(new Set(ids).size).toBe(89);
+    expect(new Set(ids).size).toBe(139);
     expect(ids).toEqual([...REGISTERED_SOURCE_ALGORITHM_IDS]);
 
     const requiredContractKeys = [
@@ -67,13 +67,13 @@ describe('Phase 02.2.2 Standalone Native Algorithm Libraries Regression Suite', 
   });
 
   it('verifies complete public API inventory without missing or duplicate symbols across all 5 languages', () => {
-    const cHeaders = ['common.h', 'sorting.h', 'searching.h', 'two_pointers.h', 'sliding_window.h', 'strings.h']
+    const cHeaders = ['common.h', 'sorting.h', 'searching.h', 'two_pointers.h', 'sliding_window.h', 'strings.h', 'data_structures.h', 'trees_hashing.h']
       .map((f) => fs.readFileSync(path.join(repoRoot, 'libraries', 'c', 'include', 'algolens', f), 'utf8'))
       .join('\n');
-    const cppHeaders = ['common.hpp', 'sorting.hpp', 'searching.hpp', 'two_pointers.hpp', 'sliding_window.hpp', 'strings.hpp']
+    const cppHeaders = ['common.hpp', 'sorting.hpp', 'searching.hpp', 'two_pointers.hpp', 'sliding_window.hpp', 'strings.hpp', 'data_structures.hpp', 'trees_hashing.hpp']
       .map((f) => fs.readFileSync(path.join(repoRoot, 'libraries', 'cpp', 'include', 'algolens', f), 'utf8'))
       .join('\n');
-    const pyCode = ['sorting/__init__.py', 'searching/__init__.py', 'two_pointers/__init__.py', 'sliding_window/__init__.py', 'strings/__init__.py']
+    const pyCode = ['sorting/__init__.py', 'searching/__init__.py', 'two_pointers/__init__.py', 'sliding_window/__init__.py', 'strings/__init__.py', 'data_structures/__init__.py', 'trees_hashing/__init__.py']
       .map((f) => fs.readFileSync(path.join(repoRoot, 'libraries', 'python', 'algolens', f), 'utf8'))
       .join('\n');
     const javaCode = [
@@ -82,6 +82,8 @@ describe('Phase 02.2.2 Standalone Native Algorithm Libraries Regression Suite', 
       'twopointers/TwoPointerAlgorithms.java',
       'slidingwindow/SlidingWindowAlgorithms.java',
       'strings/StringAlgorithms.java',
+      'datastructures/DataStructures.java',
+      'treeshashing/TreesAndHashing.java',
     ]
       .map((f) => fs.readFileSync(path.join(repoRoot, 'libraries', 'java', 'src', 'org', 'algolens', f), 'utf8'))
       .join('\n');
@@ -111,7 +113,7 @@ describe('Phase 02.2.2 Standalone Native Algorithm Libraries Regression Suite', 
 
       // Python module presence
       const pyFn = algo.publicApi.python.split('.').pop();
-      expect(pyCode).toMatch(new RegExp(`def\\s+${pyFn}\\s*\\(`));
+      expect(pyCode).toMatch(new RegExp(`(?:def\\s+${pyFn}\\s*\\(|"${pyFn}":)`));
 
       // Java facade presence
       const javaMethod = algo.publicApi.java.split('#').pop();
@@ -122,14 +124,15 @@ describe('Phase 02.2.2 Standalone Native Algorithm Libraries Regression Suite', 
     }
 
     for (const lang of SUPPORTED_SOURCE_LANGUAGE_IDS) {
-      expect(perLangSeen[lang].size).toBe(89);
+      expect(perLangSeen[lang].size).toBe(139);
     }
   });
 
-  it('audits 445 native source reuse entries and preserves canonical C99 integrity + 445 native files', () => {
-    expect(getAllSourceEntries()).toHaveLength(445);
-    const cIntegrity = verifyCanonicalCDirectory(path.join(repoRoot, 'implementations', 'c'), BASELINE_C_LF_HASHES);
-    expect(cIntegrity.verifiedCount).toBe(89);
+  it('audits 695 native source reuse entries and preserves canonical C99 integrity + 695 native files', () => {
+    expect(getAllSourceEntries()).toHaveLength(695);
+    const cIntegrity = verifyCanonicalCDirectory(path.join(repoRoot, 'implementations', 'c'), ALL_CANONICAL_C_LF_HASHES);
+    expect(Object.keys(BASELINE_C_LF_HASHES)).toHaveLength(89);
+    expect(cIntegrity.verifiedCount).toBe(139);
 
     const allowedStrategies = new Set([
       'direct-reuse',
@@ -151,7 +154,7 @@ describe('Phase 02.2.2 Standalone Native Algorithm Libraries Regression Suite', 
         audited++;
       }
     }
-    expect(audited).toBe(445);
+    expect(audited).toBe(695);
   });
 
   it('verifies independent native build configurations and browser bundle independence', () => {
@@ -170,7 +173,7 @@ describe('Phase 02.2.2 Standalone Native Algorithm Libraries Regression Suite', 
 
     const jsPkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'libraries', 'javascript', 'package.json'), 'utf8'));
     expect(jsPkg.type).toBe('module');
-    expect(jsPkg.version).toBe('1.5.0');
+    expect(jsPkg.version).toBe('3.0.0');
     expect(jsPkg.dependencies).toBeUndefined();
 
     // Ensure standalone JS library has zero React/DOM/Vite/Monaco imports
@@ -204,8 +207,10 @@ describe('Phase 02.2.2 Standalone Native Algorithm Libraries Regression Suite', 
       Object.keys(fixtures.searching).length +
       Object.keys(fixtures.twoPointers).length +
       Object.keys(fixtures.slidingWindow).length +
-      Object.keys(fixtures.strings).length;
-    expect(totalFixtures).toBe(89);
+      Object.keys(fixtures.strings).length +
+      Object.keys(fixtures.dataStructures || {}).length +
+      (fixtures.treesAndHashing?.length || 0);
+    expect(totalFixtures).toBe(139);
 
     for (const algo of contracts.algorithms) {
       const fn = jsLibrary[algo.publicApi.javascript];

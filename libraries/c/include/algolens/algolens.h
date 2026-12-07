@@ -7,5 +7,7 @@
 #include "sliding_window.h"
 #include "strings.h"
 #include "two_pointers.h"
+#include "data_structures.h"
+#include "trees_hashing.h"
 
 #endif /* ALGOLENS_H */

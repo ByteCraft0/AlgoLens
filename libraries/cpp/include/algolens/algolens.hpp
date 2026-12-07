@@ -7,5 +7,7 @@
 #include "sliding_window.hpp"
 #include "strings.hpp"
 #include "two_pointers.hpp"
+#include "data_structures.hpp"
+#include "trees_hashing.hpp"
 
 #endif // ALGOLENS_CPP_HPP

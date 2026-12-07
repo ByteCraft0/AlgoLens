@@ -90,8 +90,8 @@ function verifyContractsAndFixtures() {
   const contracts = JSON.parse(fs.readFileSync(contractsPath, 'utf8'));
   const fixtures = JSON.parse(fs.readFileSync(fixturesPath, 'utf8'));
 
-  if (contracts.algorithms.length !== 89) {
-    throw new Error(`Expected 89 contract entries, found ${contracts.algorithms.length}`);
+  if (contracts.algorithms.length !== 139) {
+    throw new Error(`Expected 139 contract entries, found ${contracts.algorithms.length}`);
   }
   const contractIds = new Set(contracts.algorithms.map((a) => a.id));
   for (const id of REGISTERED_SOURCE_ALGORITHM_IDS) {
@@ -104,9 +104,11 @@ function verifyContractsAndFixtures() {
     Object.keys(fixtures.searching).length +
     Object.keys(fixtures.twoPointers).length +
     Object.keys(fixtures.slidingWindow).length +
-    Object.keys(fixtures.strings).length;
-  if (fixtureCount !== 89) {
-    throw new Error(`Expected 89 fixture entries, found ${fixtureCount}`);
+    Object.keys(fixtures.strings).length +
+    Object.keys(fixtures.dataStructures || {}).length +
+    (fixtures.treesAndHashing?.length || 0);
+  if (fixtureCount !== 139) {
+    throw new Error(`Expected 139 fixture entries, found ${fixtureCount}`);
   }
   return { contracts: contracts.algorithms.length, fixtures: fixtureCount };
 }
@@ -146,7 +148,7 @@ function verifyCmake(language, cmake, ctest) {
 try {
   console.log('=== 1. CROSS-LANGUAGE CONTRACTS & FIXTURES ===');
   report.contracts = verifyContractsAndFixtures();
-  console.log(`Contracts: ${report.contracts.contracts}/89 | Fixtures: ${report.contracts.fixtures}/89`);
+  console.log(`Contracts: ${report.contracts.contracts}/139 | Fixtures: ${report.contracts.fixtures}/139`);
 
   const cmakePath = commandPath('cmake');
   const ctestPath = commandPath('ctest');
@@ -220,6 +222,32 @@ try {
         ]
       );
       run(stringFixtureCExe, []);
+
+      const dsFixtureC = path.join(cBuildDir, 'test_ds.c');
+      const dsFixtureCExe = path.join(cBuildDir, `test_ds_c${EXE_EXT}`);
+      run(resolveWorkingPython(), [path.join(repoRoot, 'scripts', 'data-structure-fixtures.py'), 'c', dsFixtureC]);
+      run(
+        gccPath,
+        [
+          '-std=c99', '-O2', '-Wall', '-Wextra', '-Werror', '-pedantic',
+          '-I', path.join(repoRoot, 'libraries', 'c', 'include'),
+          dsFixtureC, libA, '-lm', '-o', dsFixtureCExe,
+        ]
+      );
+      run(dsFixtureCExe, []);
+
+      const thFixtureC = path.join(cBuildDir, 'test_th.c');
+      const thFixtureCExe = path.join(cBuildDir, `test_th_c${EXE_EXT}`);
+      run(resolveWorkingPython(), [path.join(repoRoot, 'scripts', 'tree-hashing-fixtures.py'), 'c', thFixtureC]);
+      run(
+        gccPath,
+        [
+          '-std=c99', '-O2', '-Wall', '-Wextra', '-Werror', '-pedantic',
+          '-I', path.join(repoRoot, 'libraries', 'c', 'include'),
+          thFixtureC, libA, '-lm', '-o', thFixtureCExe,
+        ]
+      );
+      run(thFixtureCExe, []);
     }
 
     const cmakeStatus = verifyCmake('c', cmakePath, ctestPath);
@@ -293,6 +321,32 @@ try {
         ]
       );
       run(stringFixtureCppExe, []);
+
+      const dsFixtureCpp = path.join(cppBuildDir, 'test_ds.cpp');
+      const dsFixtureCppExe = path.join(cppBuildDir, `test_ds_cpp${EXE_EXT}`);
+      run(resolveWorkingPython(), [path.join(repoRoot, 'scripts', 'data-structure-fixtures.py'), 'cpp', dsFixtureCpp]);
+      run(
+        gxxPath,
+        [
+          '-std=c++17', '-O2', '-Wall', '-Wextra', '-Werror', '-pedantic',
+          '-I', path.join(repoRoot, 'libraries', 'cpp', 'include'),
+          dsFixtureCpp, libCppA, '-o', dsFixtureCppExe,
+        ]
+      );
+      run(dsFixtureCppExe, []);
+
+      const thFixtureCpp = path.join(cppBuildDir, 'test_th.cpp');
+      const thFixtureCppExe = path.join(cppBuildDir, `test_th_cpp${EXE_EXT}`);
+      run(resolveWorkingPython(), [path.join(repoRoot, 'scripts', 'tree-hashing-fixtures.py'), 'cpp', thFixtureCpp]);
+      run(
+        gxxPath,
+        [
+          '-std=c++17', '-O2', '-Wall', '-Wextra', '-Werror', '-pedantic',
+          '-I', path.join(repoRoot, 'libraries', 'cpp', 'include'),
+          thFixtureCpp, libCppA, '-o', thFixtureCppExe,
+        ]
+      );
+      run(thFixtureCppExe, []);
     }
 
     const cmakeStatus = verifyCmake('cpp', cmakePath, ctestPath);
@@ -319,8 +373,14 @@ try {
       ['-B', path.join(repoRoot, 'libraries', 'python', 'examples', 'basic_usage.py')],
       { env: pyEnv }
     );
+    const dsFixturePy = path.join(tmpDir, 'test_ds.py');
+    run(pythonBin, [path.join(repoRoot, 'scripts', 'data-structure-fixtures.py'), 'python', dsFixturePy]);
+    run(pythonBin, ['-B', dsFixturePy], { env: pyEnv });
+    const thFixturePy = path.join(tmpDir, 'test_th.py');
+    run(pythonBin, [path.join(repoRoot, 'scripts', 'tree-hashing-fixtures.py'), 'python', thFixturePy]);
+    run(pythonBin, ['-B', thFixturePy], { env: pyEnv });
     report.languages.python = { status: 'PASSED', python: pythonBin };
-    console.log('Python 3 Package: PASSED (89/89 algorithms + fixtures)');
+    console.log('Python 3 Package: PASSED (139/139 algorithms + fixtures)');
   }
 
   if (selectedLangs.includes('javascript')) {
@@ -330,8 +390,14 @@ try {
       showOutput: true,
     });
     run(process.execPath, [path.join(repoRoot, 'libraries', 'javascript', 'examples', 'basic_usage.mjs')]);
+    const dsFixtureJs = path.join(tmpDir, 'test_ds.mjs');
+    run(resolveWorkingPython(), [path.join(repoRoot, 'scripts', 'data-structure-fixtures.py'), 'javascript', dsFixtureJs]);
+    run(process.execPath, [dsFixtureJs]);
+    const thFixtureJs = path.join(tmpDir, 'test_th.mjs');
+    run(resolveWorkingPython(), [path.join(repoRoot, 'scripts', 'tree-hashing-fixtures.py'), 'javascript', thFixtureJs]);
+    run(process.execPath, [thFixtureJs]);
     report.languages.javascript = { status: 'PASSED', node: process.version };
-    console.log('JavaScript ESM Library: PASSED (89/89 algorithms + fixtures)');
+    console.log('JavaScript ESM Library: PASSED (139/139 algorithms + fixtures)');
   }
 
   if (selectedLangs.includes('java')) {
@@ -372,7 +438,7 @@ try {
 
       const stagedSources = collectFiles(stageDir, '.java');
       if (stagedSources.length !== report.contracts.contracts) {
-        throw new Error(`Expected 89 staged Java sources, found ${stagedSources.length}`);
+        throw new Error(`Expected ${report.contracts.contracts} staged Java sources, found ${stagedSources.length}`);
       }
       const facadeSources = collectFiles(path.join(repoRoot, 'libraries', 'java', 'src'), '.java');
       const sourceListPath = path.join(tmpDir, 'java_sources.txt');
@@ -382,8 +448,12 @@ try {
       fs.writeFileSync(sourceListPath, argfile, 'utf8');
       const windowTests = path.join(tmpDir, 'SlidingWindowFixtures.java');
       const stringTests = path.join(tmpDir, 'StringFixtures.java');
+      const dsTests = path.join(tmpDir, 'DataStructureFixtures.java');
+      const thTests = path.join(tmpDir, 'TreeHashingFixtures.java');
       run(resolveWorkingPython(), [path.join(repoRoot, 'scripts', 'sliding-window-fixtures.py'), 'java', windowTests]);
       run(resolveWorkingPython(), [path.join(repoRoot, 'scripts', 'string-fixtures.py'), 'java', stringTests]);
+      run(resolveWorkingPython(), [path.join(repoRoot, 'scripts', 'data-structure-fixtures.py'), 'java', dsTests]);
+      run(resolveWorkingPython(), [path.join(repoRoot, 'scripts', 'tree-hashing-fixtures.py'), 'java', thTests]);
       stage = 'Java 17 compilation and JAR creation';
 
       run(javacPath, ['-encoding', 'UTF-8', '--release', '17', '-d', classesDir, `@${sourceListPath}`]);
@@ -393,7 +463,7 @@ try {
       run(
         javacPath,
         [
-          '-encoding', 'UTF-8', '--release', '17', '-cp', jarFile, '-d', testClassesDir, windowTests, stringTests,
+          '-encoding', 'UTF-8', '--release', '17', '-cp', jarFile, '-d', testClassesDir, windowTests, stringTests, dsTests, thTests,
           path.join(repoRoot, 'libraries', 'java', 'tests', 'AlgoLensLibraryTest.java'),
           path.join(repoRoot, 'libraries', 'java', 'examples', 'BasicUsage.java'),
         ]
@@ -408,6 +478,8 @@ try {
       console.log(testOut);
       run(javaPath, ['-cp', jarFile + cpSep + testClassesDir, 'SlidingWindowFixtures']);
       run(javaPath, ['-cp', jarFile + cpSep + testClassesDir, 'StringFixtures']);
+      run(javaPath, ['-cp', jarFile + cpSep + testClassesDir, 'DataStructureFixtures']);
+      run(javaPath, ['-cp', jarFile + cpSep + testClassesDir, 'TreeHashingFixtures']);
       run(
         javaPath,
         ['-cp', `${jarFile}${cpSep}${testClassesDir}`, 'org.algolens.examples.BasicUsage']

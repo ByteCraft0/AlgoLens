@@ -74,14 +74,15 @@ export function AboutPage() {
       <div className="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/20 text-xs text-[#8B949E] space-y-2">
         <div className="font-semibold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] flex items-center space-x-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <span>Milestone Status — v1.5.0 (Phase 02.5 WebAssembly &amp; Phase 02.QA)</span>
+          <span>Milestone Status — v3.0.0 (Phase 04 Trees, Hashing &amp; Unified Studio)</span>
         </div>
         <p className="leading-relaxed">
-          AlgoLens v1.5.0 pairs the interactive browser visualization workspace with standalone
-          reusable algorithm libraries under <code>libraries/</code> covering all 89 implemented algorithms
-          (25 Sorting, 20 Searching, 14 Two-Pointer techniques, 15 Sliding Window algorithms, and 15 String algorithms) across C99, C++17, Python 3,
-          Java 17, and JavaScript ESM—while preserving all 445 native educational source files under
-          <code>implementations/</code> and the deterministic JavaScript visualization tracer. Phases 03–06 remain planned.
+          AlgoLens v3.0.0 pairs the interactive browser visualization workspace with standalone
+          reusable algorithm libraries under <code>libraries/</code> covering all 139 implemented curriculum entries
+          (25 Sorting, 20 Searching, 14 Two-Pointer techniques, 15 Sliding Window algorithms, 15 String algorithms,
+          25 Data Structures, 21 Trees, and 4 Hashing strategies) across C99, C++17, Python 3,
+          Java 17, and JavaScript ESM—while preserving all 695 native educational source files under
+          <code>implementations/</code> and the deterministic JavaScript visualization tracer. Phases 05–06 remain planned.
         </p>
         <p className="leading-relaxed">
           <strong className="text-[#E6EDF3] light:text-[#1F2328]">WebAssembly Execution Pilot:</strong>{' '}

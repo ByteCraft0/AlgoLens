@@ -1,0 +1,1 @@
+#include "../../../../implementations/c/hash_quadratic_probing.c"

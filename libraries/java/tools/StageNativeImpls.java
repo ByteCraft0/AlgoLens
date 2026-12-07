@@ -77,6 +77,34 @@ public class StageNativeImpls {
             "IsomorphicStrings.java"
         };
         for (String f : strings) FILE_TO_SUBPKG.put(f, "strings");
+
+        String[] datastructures = {
+            "SinglyLinkedListTraversal.java", "SinglyLinkedListInsertBeginning.java",
+            "SinglyLinkedListInsertEnd.java", "SinglyLinkedListInsertPosition.java",
+            "SinglyLinkedListDeletion.java", "SinglyLinkedListSearching.java",
+            "DoublyLinkedListInsertion.java", "DoublyLinkedListDeletion.java",
+            "DoublyLinkedListTraversal.java", "DoublyLinkedListReversal.java",
+            "CircularLinkedListInsertion.java", "CircularLinkedListDeletion.java",
+            "CircularLinkedListTraversal.java", "ArrayStack.java", "LinkedStack.java",
+            "BalancedParentheses.java", "PostfixEvaluation.java", "ArrayQueue.java",
+            "LinkedQueue.java", "CircularQueue.java", "QueueUsingStacks.java",
+            "ArrayDequeDS.java", "LinkedDeque.java", "FloydCycleDetection.java",
+            "SinglyLinkedListReversal.java"
+        };
+        for (String f : datastructures) FILE_TO_SUBPKG.put(f, "datastructures");
+
+        String[] treeshashing = {
+            "BinaryTreePreorder.java", "BinaryTreeInorder.java", "BinaryTreePostorder.java",
+            "BinaryTreeLevelOrder.java", "BinaryTreeHeight.java", "BinaryTreeDiameter.java",
+            "BstInsertion.java", "BstDeletion.java", "BstSearching.java", "BstValidation.java",
+            "AvlTreeInsertion.java", "AvlTreeDeletion.java", "RedBlackTreeInsertion.java",
+            "MinHeap.java", "MaxHeap.java", "PriorityQueueDS.java",
+            "TrieInsertion.java", "TrieSearching.java", "TriePrefixMatching.java",
+            "SegmentTree.java", "FenwickTree.java",
+            "HashSeparateChaining.java", "HashLinearProbing.java",
+            "HashQuadraticProbing.java", "HashDoubleHashing.java"
+        };
+        for (String f : treeshashing) FILE_TO_SUBPKG.put(f, "treeshashing");
     }
 
     public static void main(String[] args) throws IOException {

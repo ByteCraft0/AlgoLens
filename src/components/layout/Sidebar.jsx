@@ -131,6 +131,38 @@ export function Sidebar({ isOpen, onClose }) {
                   </span>
                 </span>
               </NavLink>
+              <NavLink to="/workspace/data-structures/explorer" className={getLinkClass} onClick={onClose}>
+                <span className="flex items-center justify-between w-full">
+                  <span>Data Structures</span>
+                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                    25
+                  </span>
+                </span>
+              </NavLink>
+              <NavLink to="/workspace/data-structures/compare" className={getLinkClass} onClick={onClose}>
+                <span className="flex items-center justify-between w-full">
+                  <span>DS Compare</span>
+                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+                    Lab
+                  </span>
+                </span>
+              </NavLink>
+              <NavLink to="/workspace/trees/explorer" className={getLinkClass} onClick={onClose}>
+                <span className="flex items-center justify-between w-full">
+                  <span>Trees &amp; Hashing</span>
+                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                    25
+                  </span>
+                </span>
+              </NavLink>
+              <NavLink to="/workspace/trees/laboratory" className={getLinkClass} onClick={onClose}>
+                <span className="flex items-center justify-between w-full">
+                  <span>Trees &amp; Hash Lab</span>
+                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+                    Lab
+                  </span>
+                </span>
+              </NavLink>
               <NavLink to="/workspace/strings/explorer" className={getLinkClass} onClick={onClose}>
                 <span className="flex items-center justify-between w-full">
                   <span>String Explorer</span>

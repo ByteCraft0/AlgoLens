@@ -152,6 +152,60 @@ const ALGORITHM_SPECS = [
   ['run-length-encoding', 'strings', 'run_length_encoding', 'RunLengthEncoding'],
   ['string-anagram-checking', 'strings', 'string_anagram_checking', 'StringAnagramChecking'],
   ['isomorphic-strings', 'strings', 'isomorphic_strings', 'IsomorphicStrings'],
+
+  // Data Structures (25) — Phase 03
+  ['singly-linked-list-traversal', 'data-structures', 'singly_linked_list_traversal', 'SinglyLinkedListTraversal'],
+  ['singly-linked-list-insert-beginning', 'data-structures', 'singly_linked_list_insert_beginning', 'SinglyLinkedListInsertBeginning'],
+  ['singly-linked-list-insert-end', 'data-structures', 'singly_linked_list_insert_end', 'SinglyLinkedListInsertEnd'],
+  ['singly-linked-list-insert-position', 'data-structures', 'singly_linked_list_insert_position', 'SinglyLinkedListInsertPosition'],
+  ['singly-linked-list-deletion', 'data-structures', 'singly_linked_list_deletion', 'SinglyLinkedListDeletion'],
+  ['singly-linked-list-searching', 'data-structures', 'singly_linked_list_searching', 'SinglyLinkedListSearching'],
+  ['doubly-linked-list-insertion', 'data-structures', 'doubly_linked_list_insertion', 'DoublyLinkedListInsertion'],
+  ['doubly-linked-list-deletion', 'data-structures', 'doubly_linked_list_deletion', 'DoublyLinkedListDeletion'],
+  ['doubly-linked-list-traversal', 'data-structures', 'doubly_linked_list_traversal', 'DoublyLinkedListTraversal'],
+  ['doubly-linked-list-reversal', 'data-structures', 'doubly_linked_list_reversal', 'DoublyLinkedListReversal'],
+  ['circular-linked-list-insertion', 'data-structures', 'circular_linked_list_insertion', 'CircularLinkedListInsertion'],
+  ['circular-linked-list-deletion', 'data-structures', 'circular_linked_list_deletion', 'CircularLinkedListDeletion'],
+  ['circular-linked-list-traversal', 'data-structures', 'circular_linked_list_traversal', 'CircularLinkedListTraversal'],
+  ['array-stack', 'data-structures', 'array_stack', 'ArrayStack'],
+  ['linked-stack', 'data-structures', 'linked_stack', 'LinkedStack'],
+  ['balanced-parentheses', 'data-structures', 'balanced_parentheses', 'BalancedParentheses'],
+  ['postfix-evaluation', 'data-structures', 'postfix_evaluation', 'PostfixEvaluation'],
+  ['array-queue', 'data-structures', 'array_queue', 'ArrayQueue'],
+  ['linked-queue', 'data-structures', 'linked_queue', 'LinkedQueue'],
+  ['circular-queue', 'data-structures', 'circular_queue', 'CircularQueue'],
+  ['queue-using-stacks', 'data-structures', 'queue_using_stacks', 'QueueUsingStacks'],
+  ['array-deque', 'data-structures', 'array_deque', 'ArrayDequeDS'],
+  ['linked-deque', 'data-structures', 'linked_deque', 'LinkedDeque'],
+  ['floyd-cycle-detection', 'data-structures', 'floyd_cycle_detection', 'FloydCycleDetection'],
+  ['singly-linked-list-reversal', 'data-structures', 'singly_linked_list_reversal', 'SinglyLinkedListReversal'],
+
+  // Trees & Hashing (25) — Phase 04
+  ['binary-tree-preorder', 'trees', 'binary_tree_preorder', 'BinaryTreePreorder'],
+  ['binary-tree-inorder', 'trees', 'binary_tree_inorder', 'BinaryTreeInorder'],
+  ['binary-tree-postorder', 'trees', 'binary_tree_postorder', 'BinaryTreePostorder'],
+  ['binary-tree-level-order', 'trees', 'binary_tree_level_order', 'BinaryTreeLevelOrder'],
+  ['binary-tree-height', 'trees', 'binary_tree_height', 'BinaryTreeHeight'],
+  ['binary-tree-diameter', 'trees', 'binary_tree_diameter', 'BinaryTreeDiameter'],
+  ['bst-insertion', 'trees', 'bst_insertion', 'BstInsertion'],
+  ['bst-deletion', 'trees', 'bst_deletion', 'BstDeletion'],
+  ['bst-searching', 'trees', 'bst_searching', 'BstSearching'],
+  ['bst-validation', 'trees', 'bst_validation', 'BstValidation'],
+  ['avl-tree-insertion', 'trees', 'avl_tree_insertion', 'AvlTreeInsertion'],
+  ['avl-tree-deletion', 'trees', 'avl_tree_deletion', 'AvlTreeDeletion'],
+  ['red-black-tree-insertion', 'trees', 'red_black_tree_insertion', 'RedBlackTreeInsertion'],
+  ['min-heap', 'trees', 'min_heap', 'MinHeap'],
+  ['max-heap', 'trees', 'max_heap', 'MaxHeap'],
+  ['priority-queue', 'trees', 'priority_queue', 'PriorityQueueDS'],
+  ['trie-insertion', 'trees', 'trie_insertion', 'TrieInsertion'],
+  ['trie-searching', 'trees', 'trie_searching', 'TrieSearching'],
+  ['trie-prefix-matching', 'trees', 'trie_prefix_matching', 'TriePrefixMatching'],
+  ['segment-tree', 'trees', 'segment_tree', 'SegmentTree'],
+  ['fenwick-tree', 'trees', 'fenwick_tree', 'FenwickTree'],
+  ['hash-separate-chaining', 'hashing', 'hash_separate_chaining', 'HashSeparateChaining'],
+  ['hash-linear-probing', 'hashing', 'hash_linear_probing', 'HashLinearProbing'],
+  ['hash-quadratic-probing', 'hashing', 'hash_quadratic_probing', 'HashQuadraticProbing'],
+  ['hash-double-hashing', 'hashing', 'hash_double_hashing', 'HashDoubleHashing'],
 ];
 
 function buildFilename(language, snakeName, javaClassName) {
@@ -292,7 +346,7 @@ export async function loadNativeSource(algorithmId, language, options = {}) {
  * Returns counts per category and language for auditing.
  */
 export function getSourceRegistrySummary() {
-  const byCategory = { sorting: 0, searching: 0, 'two-pointers': 0, 'sliding-window': 0, strings: 0 };
+  const byCategory = { sorting: 0, searching: 0, 'two-pointers': 0, 'sliding-window': 0, strings: 0, 'data-structures': 0, trees: 0, hashing: 0 };
   const byLanguage = { c: 0, cpp: 0, javascript: 0, python: 0, java: 0 };
 
   for (const [, category] of ALGORITHM_SPECS) {

@@ -51,7 +51,7 @@ describe('Phase 02.5 WASM UI Controls & Phase 02.QA Lifecycle Coverage', () => {
 
     expect(screen.getByTestId('execution-backend-indicator')).toBeInTheDocument();
     expect(screen.getByTestId('execution-backend-status')).toHaveTextContent('Executed using JavaScript');
-    expect(screen.getAllByText(/v1\.5\.0/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/v3\.0\.0/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/WebAssembly Execution Pilot/i)).toBeInTheDocument();
   });
 

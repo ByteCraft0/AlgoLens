@@ -126,3 +126,42 @@ void algolens_rle_result_free(algolens_rle_result_t *res) {
         res->count = 0;
     }
 }
+
+#include "algolens/data_structures.h"
+
+void algolens_ds_result_free(algolens_ds_result_t *res) {
+    if (res != NULL) {
+        free(res->values);
+        res->values = NULL;
+        res->len = 0;
+        res->last_value = 0;
+        res->last_op_ok = 0;
+        res->found = 0;
+        res->position = -1;
+        res->has_cycle = 0;
+        res->cycle_entry = -1;
+        res->cycle_length = 0;
+    }
+}
+
+#include "algolens/trees_hashing.h"
+
+void algolens_th_result_free(algolens_th_result_t *res) {
+    if (res != NULL) {
+        free(res->values);
+        res->values = NULL;
+        res->len = 0;
+        if (res->words != NULL) {
+            for (size_t i = 0; i < res->word_count; ++i) {
+                free(res->words[i]);
+            }
+            free(res->words);
+        }
+        res->words = NULL;
+        res->word_count = 0;
+        res->last_value = 0;
+        res->last_op_ok = 0;
+        res->found = 0;
+        res->sum_value = 0;
+    }
+}

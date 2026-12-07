@@ -36,7 +36,7 @@ class TestAlgoLensPythonLibrary(unittest.TestCase):
             import importlib
             importlib.reload(algolens)
         self.assertEqual(buf.getvalue(), "")
-        self.assertEqual(algolens.__version__, "1.5.0")
+        self.assertEqual(algolens.__version__, "3.0.0")
 
     def test_sliding_window_fixtures(self):
         for entry in self.contracts["algorithms"]:
@@ -64,12 +64,14 @@ class TestAlgoLensPythonLibrary(unittest.TestCase):
                         self.assertEqual(getattr(algolens.strings, name)(*case["args"]), expected)
 
     def test_contract_public_api_inventory(self) -> None:
-        self.assertEqual(len(self.contracts["algorithms"]), 89)
+        self.assertEqual(len(self.contracts["algorithms"]), 139)
         for entry in self.contracts["algorithms"]:
             mod_path, fn_name = entry["publicApi"]["python"].rsplit(".", 1)
             pkg = {
                 "algolens.sliding_window": algolens.sliding_window,
                 "algolens.strings": algolens.strings,
+                "algolens.data_structures": algolens.data_structures,
+                "algolens.trees_hashing": algolens.trees_hashing,
                 "algolens.sorting": sorting,
                 "algolens.searching": searching,
                 "algolens.two_pointers": two_pointers,
