@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(algolens_cpp VERSION 3.0.0 LANGUAGES CXX)
+project(algolens_cpp VERSION 5.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -145,6 +145,8 @@ set(ALGOLENS_CPP_SOURCES
     src/trees_hashing/hash_linear_probing.cpp
     src/trees_hashing/hash_quadratic_probing.cpp
     src/trees_hashing/hash_double_hashing.cpp
+    src/graphs/graphs.cpp
+    src/advanced/advanced.cpp
 )
 
 add_library(algolens_cpp STATIC ${ALGOLENS_CPP_SOURCES})

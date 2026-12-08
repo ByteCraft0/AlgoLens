@@ -105,6 +105,31 @@ public class StageNativeImpls {
             "HashQuadraticProbing.java", "HashDoubleHashing.java"
         };
         for (String f : treeshashing) FILE_TO_SUBPKG.put(f, "treeshashing");
+
+        String[] graphs = {
+            "GraphBfs.java", "GraphDfs.java", "ConnectedComponents.java",
+            "BipartiteGraphChecking.java", "UndirectedCycleDetection.java",
+            "DirectedCycleDetection.java", "TopologicalSortKahn.java",
+            "TopologicalSortDfs.java", "UnweightedShortestPath.java",
+            "Dijkstra.java", "BellmanFord.java", "FloydWarshall.java",
+            "DagShortestPath.java", "Prim.java", "Kruskal.java",
+            "Kosaraju.java", "TarjanScc.java", "GraphBridges.java",
+            "ArticulationPoints.java", "DisjointSetUnion.java"
+        };
+        for (String f : graphs) FILE_TO_SUBPKG.put(f, "graphs");
+
+        String[] advanced = {
+            "FibonacciRecursion.java", "TowerOfHanoi.java", "RecursiveSubsets.java",
+            "NQueens.java", "SudokuSolver.java", "RatInAMaze.java",
+            "Permutations.java", "CombinationSum.java", "WordSearch.java",
+            "ActivitySelection.java", "FractionalKnapsack.java", "JobSequencing.java",
+            "HuffmanCoding.java", "JumpGame.java", "MinimumPlatforms.java",
+            "FibonacciDp.java", "ZeroOneKnapsack.java", "LongestCommonSubsequence.java",
+            "LongestIncreasingSubsequence.java", "EditDistance.java",
+            "CoinChangeMinimum.java", "CoinChangeCount.java",
+            "MatrixChainMultiplication.java", "RodCutting.java", "SubsetSum.java"
+        };
+        for (String f : advanced) FILE_TO_SUBPKG.put(f, "advanced");
     }
 
     public static void main(String[] args) throws IOException {

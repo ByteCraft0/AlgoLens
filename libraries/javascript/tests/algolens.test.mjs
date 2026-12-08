@@ -12,15 +12,17 @@ import * as strings from '../src/strings.js';
 import * as twoPointers from '../src/twoPointers.js';
 import * as dataStructures from '../src/dataStructures.js';
 import * as treesHashing from '../src/treesHashing.js';
+import * as graphs from '../src/graphs.js';
+import * as advanced from '../src/advanced.js';
 import { AlgoLensError, VERSION } from '../src/contracts.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const contracts = JSON.parse(fs.readFileSync(path.resolve(here, '..', '..', 'contracts', 'algorithms.json'), 'utf8'));
 const fixtures = JSON.parse(fs.readFileSync(path.resolve(here, '..', '..', 'contracts', 'fixtures.json'), 'utf8'));
 
-test('ESM library version and all 139 named exports are present', () => {
-  assert.equal(VERSION, '3.0.0');
-  assert.equal(contracts.algorithms.length, 139);
+test('ESM library version and all 184 named exports are present', () => {
+  assert.equal(VERSION, '5.0.0');
+  assert.equal(contracts.algorithms.length, 184);
   for (const entry of contracts.algorithms) {
     const fnName = entry.publicApi.javascript;
     assert.equal(typeof allExports[fnName], 'function', `Missing root export ${fnName}`);
@@ -36,6 +38,10 @@ test('ESM library version and all 139 named exports are present', () => {
       assert.equal(typeof dataStructures[fnName], 'function', `Missing dataStructures export ${fnName}`);
     } else if (entry.category === 'trees' || entry.category === 'hashing') {
       assert.equal(typeof treesHashing[fnName], 'function', `Missing treesHashing export ${fnName}`);
+    } else if (entry.category === 'graphs') {
+      assert.equal(typeof graphs[fnName], 'function', `Missing graphs export ${fnName}`);
+    } else if (['recursion', 'backtracking', 'greedy', 'dp'].includes(entry.category)) {
+      assert.equal(typeof advanced[fnName], 'function', `Missing advanced export ${fnName}`);
     } else {
       assert.equal(typeof twoPointers[fnName], 'function', `Missing twoPointers export ${fnName}`);
     }

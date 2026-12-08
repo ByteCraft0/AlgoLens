@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(algolens_c VERSION 3.0.0 LANGUAGES C)
+project(algolens_c VERSION 5.0.0 LANGUAGES C)
 
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -146,6 +146,8 @@ set(ALGOLENS_C_SOURCES
     src/trees_hashing/hash_linear_probing.c
     src/trees_hashing/hash_quadratic_probing.c
     src/trees_hashing/hash_double_hashing.c
+    src/graphs/graphs.c
+    src/advanced/advanced.c
 )
 
 add_library(algolens STATIC ${ALGOLENS_C_SOURCES})

@@ -70,13 +70,14 @@ import algolens
 from pathlib import Path
 assert Path(algolens.__file__).is_relative_to(Path.cwd())
 entries = contracts.load_algorithm_contracts()["algorithms"]
-assert len(entries) == 139
+assert len(entries) == 184
 for entry in entries:
     category, name = entry["publicApi"]["python"].split(".")[-2:]
     assert callable(getattr(getattr(algolens, category), name)), name
 for source in (Path(algolens.__file__).parent / "_implementations").glob("*.py"):
     load_native_module(source.stem)
-assert len(list((Path(algolens.__file__).parent / "_implementations").glob("*.py"))) == 139
+assert len(list((Path(algolens.__file__).parent / "_implementations").glob("*.py"))) == 184
+assert algolens.graphs.dijkstra(3, [(0, 1, 2), (1, 2, 3)], False, 0)[2] == 5
 assert algolens.data_structures.balanced_parentheses("{[()]}") is True
 assert algolens.trees_hashing.avl_tree_insertion([30, 10, 20], [])["values"] == [10, 20, 30]
 assert algolens.trees_hashing.hash_linear_probing(7, [("insert", -5), ("search", -5)])["found"] is True
@@ -88,7 +89,9 @@ sorting.bubble_sort(values)
 assert values == [1, 2, 3]
 assert searching.binary_search_iterative(values, 2) == 1
 assert two_pointers.sorted_squares([-3, 0, 2]) == [0, 4, 9]
-print("Isolated Python wheel: 139 APIs, 139 implementations and 9 representative calls passed")
+assert algolens.advanced.fibonacci_dp(10) == 55
+assert algolens.advanced.edit_distance("kitten", "sitting") == 3
+print("Isolated Python wheel: 184 APIs, 184 implementations and 12 representative calls passed")
 `], env, 'Verify installed Python APIs');
   return wheel;
 }
@@ -103,7 +106,7 @@ function packageJavaScript() {
   copyImplementations('javascript', '.js', path.join(src, 'implementations'));
   fs.mkdirSync(path.join(source, 'contracts'));
   fs.copyFileSync(contract, path.join(source, 'contracts', 'algorithms.json'));
-  for (const file of ['sorting.js', 'searching.js', 'twoPointers.js', 'slidingWindow.js', 'strings.js', 'dataStructures.js', 'treesHashing.js', 'contracts.js']) {
+  for (const file of ['sorting.js', 'searching.js', 'twoPointers.js', 'slidingWindow.js', 'strings.js', 'dataStructures.js', 'treesHashing.js', 'graphs.js', 'advanced.js', 'contracts.js']) {
     const staged = path.join(src, file);
     const content = fs.readFileSync(staged, 'utf8')
       .replaceAll('../../../implementations/javascript/', './implementations/')
@@ -127,10 +130,11 @@ import { sortedSquares } from '@algolens/native-js/two-pointers';
 import { knuthMorrisPratt, manachersAlgorithm } from '@algolens/native-js/strings';
 import { loadAlgorithmContracts } from '@algolens/native-js/contracts';
 const { algorithms } = loadAlgorithmContracts();
-assert.equal(new Set(algorithms.map(entry => entry.publicApi.javascript)).size, 139);
+assert.equal(new Set(algorithms.map(entry => entry.publicApi.javascript)).size, 184);
 for (const entry of algorithms) {
   assert.equal(typeof api[entry.publicApi.javascript], 'function', entry.id);
 }
+assert.deepEqual(api.dijkstra(3, [[0, 1, 2], [1, 2, 3]], false, 0), [0, 2, 5]);
 assert.equal(api.balancedParentheses('{[()]}'), true);
 assert.deepEqual(api.avlTreeInsertion([30, 10, 20], []).values, [10, 20, 30]);
 assert.equal(api.hashLinearProbing(7, [{ kind: 'insert', key: -5 }, { kind: 'search', key: -5 }]).found, true);
@@ -142,7 +146,9 @@ bubbleSort(values);
 assert.deepEqual(values, [1, 2, 3]);
 assert.equal(binarySearchIterative(values, 2), 1);
 assert.deepEqual(sortedSquares([-3, 0, 2]), [0, 4, 9]);
-console.log('Isolated JavaScript tarball: 139 named APIs and 9 representative calls passed');
+assert.equal(api.fibonacciDp(10), 55);
+assert.equal(api.editDistance('kitten', 'sitting'), 3);
+console.log('Isolated JavaScript tarball: 184 named APIs and 12 representative calls passed');
 `], consumer, 'Verify installed ESM APIs');
   return tarball;
 }

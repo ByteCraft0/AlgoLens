@@ -10,14 +10,9 @@ This document outlines the phased milestone roadmap for AlgoLens from foundation
 
 | Phase | Description | Focus Area | Status |
 |---|---|---|---|
-| **Phase 00** | **Project Foundation, UI Architecture & Visualization Engine** | Core Infrastructure | **COMPLETED** |
-| **Phase 00.1** | **Security Hardening, Dependency Stabilization & Offline Monaco** | Zero Vulnerability Hardening | **COMPLETED** |
-| **Phase 01** | **Sorting Foundations (25 / 25 Algorithms)** | Comparison, distribution, hybrid, tree/heap & network sorting architecture | **COMPLETED** (v1.0.0 — All 25 Sorting Algorithms Implemented) |
-| **Phase 02** | **Sequences & Searching** | **Searching (20 / 20 — v1.1.0)**; **Two Pointers (14 / 14 — v1.2.0)**; **Native Multilingual (02.2.1 — v1.2.1)**; **Standalone Libraries (02.2.2 — v1.2.2)**; **Sliding Window (02.3 — v1.3.0)**; **Strings (02.4 — v1.4.0)**; **WebAssembly Pilot & QA (02.5+QA Implemented — v1.5.0; Hosted CI & Compiled WASM Verification Pending)** | **IN PROGRESS** (Pending Hosted CI & Owner Acceptance) |
-| Phase 03 | Pointer-Based Structures | Linked lists, stacks, queues, deques, Floyd cycle detection, interactive memory inspector (25 / 25 — v2.0.0; Hosted CI & Owner Acceptance Pending) | **IMPLEMENTATION COMPLETE** (Pending Hosted CI & Owner Acceptance) |
-| Phase 04 | Trees & Hashing Studio | Binary trees, BST, AVL, Red-Black, Heaps, Tries, Segment & Fenwick trees, Hashing, Unified Tree Studio (25 / 25 — v3.0.0; Hosted CI & Owner Acceptance Pending) | **IMPLEMENTATION COMPLETE** (Pending Hosted CI & Owner Acceptance) |
-| Phase 05 | Graphs & Network Algorithms | BFS, DFS, Dijkstra, MST | Planned |
-| Phase 06 | Advanced Algorithmic Paradigms | Recursion, backtracking, greedy, DP | Planned |
+| **Phase 00–04** | **Foundation through Trees & Hashing** | Core UI, Sorting (25), Searching (20), Two-Pointers (14), Sliding Window (15), Strings (15), WASM Pilot (10), Data Structures (25), Trees & Hashing (25) — **139 entries (v3.0.0)** | **MERGED** |
+| **Phase 05** | **Graphs & Network Algorithms** | BFS, DFS, Connectivity, Bipartite, Cycles, Topo Sort, Shortest Paths, MST, SCC, Bridges, Articulation Points, DSU, Unified Graph Studio (20 / 20 — v4.0.0) | **IMPLEMENTATION COMPLETE** (Combined Phase 05 + 06 Publication Pending) |
+| **Phase 06** | **Advanced Algorithmic Paradigms** | Recursion (3), Backtracking (6), Greedy (6), Dynamic Programming (10), Unified Advanced Studio & Comparison Lab (25 / 25 — v5.0.0) | **IMPLEMENTATION COMPLETE** (Combined Phase 05 + 06 Publication Pending) |
 
 ---
 

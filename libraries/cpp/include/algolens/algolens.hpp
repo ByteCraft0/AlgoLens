@@ -9,5 +9,7 @@
 #include "two_pointers.hpp"
 #include "data_structures.hpp"
 #include "trees_hashing.hpp"
+#include "graphs.hpp"
+#include "advanced.hpp"
 
 #endif // ALGOLENS_CPP_HPP

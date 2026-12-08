@@ -41,25 +41,25 @@ describe('Phase 02.2.1 Native Multilingual Source Architecture & Line Mapping In
     }
   });
 
-  it('registers exactly 139 algorithms x 5 languages = 695 unique native source entries', () => {
-    expect(REGISTERED_SOURCE_ALGORITHM_IDS).toHaveLength(139);
-    expect(new Set(REGISTERED_SOURCE_ALGORITHM_IDS).size).toBe(139);
-    expect(SOURCE_REGISTRY).toHaveLength(695);
-    expect(getAllSourceEntries()).toHaveLength(695);
+  it('registers exactly 184 algorithms x 5 languages = 920 unique native source entries', () => {
+    expect(REGISTERED_SOURCE_ALGORITHM_IDS).toHaveLength(184);
+    expect(new Set(REGISTERED_SOURCE_ALGORITHM_IDS).size).toBe(184);
+    expect(SOURCE_REGISTRY).toHaveLength(920);
+    expect(getAllSourceEntries()).toHaveLength(920);
 
     const summary = getSourceRegistrySummary();
-    expect(summary.algorithmCount).toBe(139);
-    expect(summary.totalFiles).toBe(695);
-    expect(summary.byCategory).toEqual({ sorting: 25, searching: 20, 'two-pointers': 14, 'sliding-window': 15, strings: 15, 'data-structures': 25, trees: 21, hashing: 4 });
-    expect(summary.byLanguage).toEqual({ c: 139, cpp: 139, javascript: 139, python: 139, java: 139 });
+    expect(summary.algorithmCount).toBe(184);
+    expect(summary.totalFiles).toBe(920);
+    expect(summary.byCategory).toEqual({ sorting: 25, searching: 20, 'two-pointers': 14, 'sliding-window': 15, strings: 15, 'data-structures': 25, trees: 21, hashing: 4, graphs: 20, recursion: 3, backtracking: 6, greedy: 6, dp: 10 });
+    expect(summary.byLanguage).toEqual({ c: 184, cpp: 184, javascript: 184, python: 184, java: 184 });
   });
 
-  it('verifies exact 139-file inventory on disk per language (695 total) and matches adapter.code verbatim', () => {
+  it('verifies exact 184-file inventory on disk per language (920 total) and matches adapter.code verbatim', () => {
     const expectedExt = { c: '.c', cpp: '.cpp', javascript: '.js', python: '.py', java: '.java' };
     for (const lang of SUPPORTED_SOURCE_LANGUAGE_IDS) {
       const dir = path.resolve(process.cwd(), 'implementations', lang);
       const files = fs.readdirSync(dir).filter((f) => !f.endsWith('.md') && f !== '__pycache__');
-      expect(files, `${lang} file count`).toHaveLength(139);
+      expect(files, `${lang} file count`).toHaveLength(184);
       for (const f of files) {
         expect(path.extname(f)).toBe(expectedExt[lang]);
       }
@@ -246,7 +246,7 @@ describe('Phase 02.2.1 Native Multilingual Source Architecture & Line Mapping In
 
     // 1. Live workspace canonical directory passes against trusted 452e396 LF baseline hashes + Phase 03
     const liveCheck = verifyCanonicalCDirectory(cDir, ALL_CANONICAL_C_LF_HASHES);
-    expect(liveCheck.verifiedCount).toBe(139);
+    expect(liveCheck.verifiedCount).toBe(184);
 
     // 2. Identical LF vs CRLF content produces identical normalized SHA-256
     const samplePath = path.join(cDir, 'binary_search_iterative.c');

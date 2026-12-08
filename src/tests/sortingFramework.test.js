@@ -246,8 +246,8 @@ describe('Phase 01.COMPLETE Unified Sorting Framework & 25-Algorithm Architectur
       const labMatches = searchRegistry('comparison lab');
       expect(labMatches.some((r) => r.id === 'sorting-compare')).toBe(true);
 
-      for (const plannedId of ['linked-lists', 'stacks', 'trees', 'graphs', 'hashing', 'dp']) {
-        expect(ADAPTER_REGISTRY[plannedId]).toBeUndefined();
+      for (const topicId of ['recursion', 'backtracking', 'greedy', 'dp']) {
+        expect(searchRegistry(topicId).some((r) => r.id === topicId && r.status === ModuleStatus.AVAILABLE)).toBe(true);
       }
 
       const searchingMatches = searchRegistry('binary search');
@@ -260,10 +260,10 @@ describe('Phase 01.COMPLETE Unified Sorting Framework & 25-Algorithm Architectur
       expect(stringsTopic).toBeDefined();
       expect(stringsTopic.status).toBe(ModuleStatus.AVAILABLE);
 
-      const graphsMatches = searchRegistry('dijkstra');
-      const graphsTopic = graphsMatches.find((r) => r.id === 'graphs');
-      expect(graphsTopic).toBeDefined();
-      expect(graphsTopic.status).toBe(ModuleStatus.PLANNED);
+      const advMatches = searchRegistry('n-queens');
+      const advTopic = advMatches.find((r) => r.id === 'backtracking');
+      expect(advTopic).toBeDefined();
+      expect(advTopic.status).toBe(ModuleStatus.AVAILABLE);
     });
   });
 

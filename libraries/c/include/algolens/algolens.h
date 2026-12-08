@@ -9,5 +9,7 @@
 #include "two_pointers.h"
 #include "data_structures.h"
 #include "trees_hashing.h"
+#include "graphs.h"
+#include "advanced.h"
 
 #endif /* ALGOLENS_H */

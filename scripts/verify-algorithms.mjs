@@ -113,7 +113,7 @@ const summary = {
   cpp: { algos: 0, cases: 0, passed: 0, failed: 0, skipped: 0 },
   javascript: { algos: 0, cases: 0, passed: 0, failed: 0, skipped: 0 },
   python: { algos: 0, cases: 0, passed: 0, failed: 0, skipped: 0 },
-  java: { algos: 0, cases: 0, passed: 0, failed: 0, skipped: 139 },
+  java: { algos: 0, cases: 0, passed: 0, failed: 0, skipped: 184 },
 };
 
 function resolveWorkingPython() {
@@ -170,9 +170,9 @@ try {
   }
   console.log(`C++17 -std=c++17 flag: ACCEPTED | <optional> header: ${cpp17OptionalSupported ? 'SUPPORTED' : 'NOT_IN_LOCAL_LIBSTDCXX_6_3'}`);
 
-  console.log(`\n=== 2. 695 NATIVE SOURCE REGISTRY & 139 CANONICAL C99 LF-NORMALIZED INTEGRITY (vs ${TRUSTED_BASELINE_COMMIT.slice(0, 7)}) ===`);
+  console.log(`\n=== 2. 920 NATIVE SOURCE REGISTRY & 184 CANONICAL C99 LF-NORMALIZED INTEGRITY (vs ${TRUSTED_BASELINE_COMMIT.slice(0, 7)}) ===`);
   const allEntries = getAllSourceEntries();
-  if (allEntries.length !== 695) throw new Error(`Expected 695 source entries, found ${allEntries.length}`);
+  if (allEntries.length !== 920) throw new Error(`Expected 920 source entries, found ${allEntries.length}`);
   for (const entry of allEntries) {
     const abs = path.join(repoRoot, entry.relativePath);
     if (!fs.existsSync(abs)) throw new Error(`Missing native source file: ${entry.relativePath}`);
@@ -779,7 +779,68 @@ for slug, spec in json.loads(Path(sys.argv[2]).read_text(encoding="utf8"))["stri
     summary[lang].passed += thCaseCount;
   }
 
-  console.log('\n=== 6. JAVA 17 VALIDATION, COMPILATION & RUNTIME HARNESS (139 FILES) ===');
+  console.log('\n=== 5E. ALL 20 PHASE 05 GRAPHS (C99, C++17, JS ESM, PYTHON 3) ===');
+  const graphEntries = REGISTERED_SOURCE_ALGORITHM_IDS.map(getAlgorithmSourceEntries)
+    .filter(entry => entry.category === 'graphs');
+  const graphFixtureGenerator = path.join(repoRoot, 'scripts', 'graph-fixtures.py');
+  const graphCaseCount = 20;
+  for (const lang of ['c', 'cpp']) {
+    const harness = path.join(tmpDir, 'graph_cases.' + lang);
+    const executable = path.join(tmpDir, 'graph_' + lang + EXE_EXT);
+    execFileSync(pythonBin, [graphFixtureGenerator, lang, harness, '--educational'], { stdio: 'inherit' });
+    const sourceFiles = graphEntries.map(entry => path.join(repoRoot, entry.languages[lang].relativePath));
+    const flags = ['-Wall', '-Wextra', '-Werror', '-pedantic'];
+    if (sanitizerSupported) flags.push('-fsanitize=address,undefined', '-fno-omit-frame-pointer');
+    execFileSync(lang === 'c' ? 'gcc' : 'g++', [lang === 'c' ? '-std=c99' : '-std=c++17', ...flags,
+      harness, ...sourceFiles, '-o', executable], { stdio: 'inherit' });
+    execFileSync(executable, [], { stdio: 'inherit' });
+  }
+  {
+    const jsHarness = path.join(tmpDir, 'graph_cases.mjs');
+    execFileSync(pythonBin, [graphFixtureGenerator, 'js', jsHarness, '--educational'], { stdio: 'inherit' });
+    execFileSync(process.execPath, [jsHarness], { stdio: 'inherit' });
+    const pyHarness = path.join(tmpDir, 'graph_cases.py');
+    execFileSync(pythonBin, [graphFixtureGenerator, 'python', pyHarness, '--educational'], { stdio: 'inherit' });
+    execFileSync(pythonBin, ['-B', pyHarness], { stdio: 'inherit' });
+  }
+  for (const lang of ['c', 'cpp', 'javascript', 'python']) {
+    summary[lang].algos += graphEntries.length;
+    summary[lang].cases += graphCaseCount;
+    summary[lang].passed += graphCaseCount;
+  }
+
+  console.log('\n=== 5F. ALL 25 PHASE 06 ADVANCED (C99, C++17, JS ESM, PYTHON 3) ===');
+  const advancedCategories = new Set(['recursion', 'backtracking', 'greedy', 'dp']);
+  const advancedEntries = REGISTERED_SOURCE_ALGORITHM_IDS.map(getAlgorithmSourceEntries)
+    .filter(entry => advancedCategories.has(entry.category));
+  const advancedFixtureGenerator = path.join(repoRoot, 'scripts', 'advanced-fixtures.py');
+  const advancedCaseCount = 125;
+  for (const lang of ['c', 'cpp']) {
+    const harness = path.join(tmpDir, 'advanced_cases.' + lang);
+    const executable = path.join(tmpDir, 'advanced_' + lang + EXE_EXT);
+    execFileSync(pythonBin, [advancedFixtureGenerator, lang, harness, '--educational'], { stdio: 'inherit' });
+    const sourceFiles = advancedEntries.map(entry => path.join(repoRoot, entry.languages[lang].relativePath));
+    const flags = ['-Wall', '-Wextra', '-Werror', '-pedantic'];
+    if (sanitizerSupported) flags.push('-fsanitize=address,undefined', '-fno-omit-frame-pointer');
+    execFileSync(lang === 'c' ? 'gcc' : 'g++', [lang === 'c' ? '-std=c99' : '-std=c++17', ...flags,
+      harness, ...sourceFiles, '-o', executable, ...(lang === 'c' ? ['-lm'] : [])], { stdio: 'inherit' });
+    execFileSync(executable, [], { stdio: 'inherit' });
+  }
+  {
+    const jsHarness = path.join(tmpDir, 'advanced_cases.mjs');
+    execFileSync(pythonBin, [advancedFixtureGenerator, 'js', jsHarness, '--educational'], { stdio: 'inherit' });
+    execFileSync(process.execPath, [jsHarness], { stdio: 'inherit' });
+    const pyHarness = path.join(tmpDir, 'advanced_cases.py');
+    execFileSync(pythonBin, [advancedFixtureGenerator, 'python', pyHarness, '--educational'], { stdio: 'inherit' });
+    execFileSync(pythonBin, ['-B', pyHarness], { stdio: 'inherit' });
+  }
+  for (const lang of ['c', 'cpp', 'javascript', 'python']) {
+    summary[lang].algos += advancedEntries.length;
+    summary[lang].cases += advancedCaseCount;
+    summary[lang].passed += advancedCaseCount;
+  }
+
+  console.log('\n=== 6. JAVA 17 VALIDATION, COMPILATION & RUNTIME HARNESS (184 FILES) ===');
   for (const id of REGISTERED_SOURCE_ALGORITHM_IDS) {
     const entry = getAlgorithmSourceEntries(id).languages.java;
     const javaSrc = fs.readFileSync(path.join(repoRoot, entry.relativePath), 'utf8');
@@ -987,11 +1048,15 @@ public class AlgoLensJavaVerifier {
     const stringJava = path.join(tmpDir, 'StringFixtures.java');
     const dsJava = path.join(tmpDir, 'DataStructureFixtures.java');
     const thJava = path.join(tmpDir, 'TreeHashingFixtures.java');
+    const graphJava = path.join(tmpDir, 'GraphFixtures.java');
+    const advJava = path.join(tmpDir, 'AdvancedFixtures.java');
     execFileSync(pythonBin, [fixtureGenerator, 'java', windowJava, '--educational']);
     execFileSync(pythonBin, [stringFixtureGenerator, 'java', stringJava, '--educational']);
     execFileSync(pythonBin, [dsFixtureGenerator, 'java', dsJava, '--educational']);
     execFileSync(pythonBin, [thFixtureGenerator, 'java', thJava, '--educational']);
-    execFileSync(javacPath, ['-encoding', 'UTF-8', '-d', javaOutDir, ...allJavaFiles, javaHarnessPath, windowJava, stringJava, dsJava, thJava], { stdio: 'pipe' });
+    execFileSync(pythonBin, [graphFixtureGenerator, 'java', graphJava, '--educational']);
+    execFileSync(pythonBin, [advancedFixtureGenerator, 'java', advJava, '--educational']);
+    execFileSync(javacPath, ['-encoding', 'UTF-8', '-d', javaOutDir, ...allJavaFiles, javaHarnessPath, windowJava, stringJava, dsJava, thJava, graphJava, advJava], { stdio: 'pipe' });
     const javaOut = execFileSync(javaPath, ['-cp', javaOutDir, 'AlgoLensJavaVerifier'], { encoding: 'utf8', stdio: 'pipe' });
     const caseMatch = javaOut.match(/cases=(\d+)/);
     if (!caseMatch) throw new Error('Missing Java harness case count');
@@ -999,12 +1064,14 @@ public class AlgoLensJavaVerifier {
     execFileSync(javaPath, ['-cp', javaOutDir, 'StringFixtures'], { stdio: 'inherit' });
     execFileSync(javaPath, ['-cp', javaOutDir, 'DataStructureFixtures'], { stdio: 'inherit' });
     execFileSync(javaPath, ['-cp', javaOutDir, 'TreeHashingFixtures'], { stdio: 'inherit' });
-    const executedCases = Number(caseMatch[1]) + windowCaseCount + stringCaseCount + dsCaseCount + thCaseCount;
-    summary.java.algos = 139;
+    execFileSync(javaPath, ['-cp', javaOutDir, 'GraphFixtures'], { stdio: 'inherit' });
+    execFileSync(javaPath, ['-cp', javaOutDir, 'AdvancedFixtures'], { stdio: 'inherit' });
+    const executedCases = Number(caseMatch[1]) + windowCaseCount + stringCaseCount + dsCaseCount + thCaseCount + graphCaseCount + advancedCaseCount;
+    summary.java.algos = 184;
     summary.java.cases = executedCases;
     summary.java.passed = executedCases;
     summary.java.skipped = 0;
-    console.log(`Java 17 compilation + harness PASSED: 139/139 classes, ${executedCases}/${executedCases} cases via ${javacPath}`);
+    console.log(`Java 17 compilation + harness PASSED: 184/184 classes, ${executedCases}/${executedCases} cases via ${javacPath}`);
   } else {
     if (requireAllToolchains) {
       throw new Error(

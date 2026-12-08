@@ -8,7 +8,7 @@
 namespace algolens {
 
 inline const char* version() noexcept {
-    return "3.0.0";
+    return "5.0.0";
 }
 
 } // namespace algolens

@@ -163,6 +163,38 @@ export function Sidebar({ isOpen, onClose }) {
                   </span>
                 </span>
               </NavLink>
+              <NavLink to="/workspace/graphs/explorer" className={getLinkClass} onClick={onClose}>
+                <span className="flex items-center justify-between w-full">
+                  <span>Graphs</span>
+                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                    20
+                  </span>
+                </span>
+              </NavLink>
+              <NavLink to="/workspace/graphs/compare" className={getLinkClass} onClick={onClose}>
+                <span className="flex items-center justify-between w-full">
+                  <span>Graph Lab</span>
+                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+                    Lab
+                  </span>
+                </span>
+              </NavLink>
+              <NavLink to="/workspace/advanced/explorer" className={getLinkClass} onClick={onClose}>
+                <span className="flex items-center justify-between w-full">
+                  <span>Advanced</span>
+                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                    25
+                  </span>
+                </span>
+              </NavLink>
+              <NavLink to="/workspace/advanced/compare" className={getLinkClass} onClick={onClose}>
+                <span className="flex items-center justify-between w-full">
+                  <span>Advanced Lab</span>
+                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+                    Lab
+                  </span>
+                </span>
+              </NavLink>
               <NavLink to="/workspace/strings/explorer" className={getLinkClass} onClick={onClose}>
                 <span className="flex items-center justify-between w-full">
                   <span>String Explorer</span>

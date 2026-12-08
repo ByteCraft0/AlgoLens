@@ -1,0 +1,29 @@
+#include <queue>
+#include <utility>
+#include <vector>
+
+std::vector<int> graphBfs(int n, const std::vector<std::pair<int, int>>& edges, bool directed, int source) {
+    std::vector<int> order;
+    if (n <= 0 || source < 0 || source >= n) return order;
+    std::vector<std::vector<int>> adj(n);
+    for (const auto& e : edges) {
+        adj[e.first].push_back(e.second);
+        if (!directed && e.first != e.second) adj[e.second].push_back(e.first);
+    }
+    std::vector<bool> visited(n, false);
+    std::queue<int> q;
+    visited[source] = true;
+    q.push(source);
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        order.push_back(u);
+        for (int v : adj[u]) {
+            if (!visited[v]) {
+                visited[v] = true;
+                q.push(v);
+            }
+        }
+    }
+    return order;
+}

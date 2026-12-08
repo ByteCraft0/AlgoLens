@@ -206,6 +206,55 @@ const ALGORITHM_SPECS = [
   ['hash-linear-probing', 'hashing', 'hash_linear_probing', 'HashLinearProbing'],
   ['hash-quadratic-probing', 'hashing', 'hash_quadratic_probing', 'HashQuadraticProbing'],
   ['hash-double-hashing', 'hashing', 'hash_double_hashing', 'HashDoubleHashing'],
+
+  // Graphs (20) — Phase 05
+  ['graph-bfs', 'graphs', 'graph_bfs', 'GraphBfs'],
+  ['graph-dfs', 'graphs', 'graph_dfs', 'GraphDfs'],
+  ['connected-components', 'graphs', 'connected_components', 'ConnectedComponents'],
+  ['bipartite-graph-checking', 'graphs', 'bipartite_graph_checking', 'BipartiteGraphChecking'],
+  ['undirected-cycle-detection', 'graphs', 'undirected_cycle_detection', 'UndirectedCycleDetection'],
+  ['directed-cycle-detection', 'graphs', 'directed_cycle_detection', 'DirectedCycleDetection'],
+  ['topological-sort-kahn', 'graphs', 'topological_sort_kahn', 'TopologicalSortKahn'],
+  ['topological-sort-dfs', 'graphs', 'topological_sort_dfs', 'TopologicalSortDfs'],
+  ['unweighted-shortest-path', 'graphs', 'unweighted_shortest_path', 'UnweightedShortestPath'],
+  ['dijkstra', 'graphs', 'dijkstra', 'Dijkstra'],
+  ['bellman-ford', 'graphs', 'bellman_ford', 'BellmanFord'],
+  ['floyd-warshall', 'graphs', 'floyd_warshall', 'FloydWarshall'],
+  ['dag-shortest-path', 'graphs', 'dag_shortest_path', 'DagShortestPath'],
+  ['prim', 'graphs', 'prim', 'Prim'],
+  ['kruskal', 'graphs', 'kruskal', 'Kruskal'],
+  ['kosaraju', 'graphs', 'kosaraju', 'Kosaraju'],
+  ['tarjan-scc', 'graphs', 'tarjan_scc', 'TarjanScc'],
+  ['graph-bridges', 'graphs', 'graph_bridges', 'GraphBridges'],
+  ['articulation-points', 'graphs', 'articulation_points', 'ArticulationPoints'],
+  ['disjoint-set-union', 'graphs', 'disjoint_set_union', 'DisjointSetUnion'],
+
+  // Advanced Paradigms (25) — Phase 06
+  ['fibonacci-recursion', 'recursion', 'fibonacci_recursion', 'FibonacciRecursion'],
+  ['tower-of-hanoi', 'recursion', 'tower_of_hanoi', 'TowerOfHanoi'],
+  ['recursive-subsets', 'recursion', 'recursive_subsets', 'RecursiveSubsets'],
+  ['n-queens', 'backtracking', 'n_queens', 'NQueens'],
+  ['sudoku-solver', 'backtracking', 'sudoku_solver', 'SudokuSolver'],
+  ['rat-in-a-maze', 'backtracking', 'rat_in_a_maze', 'RatInAMaze'],
+  ['permutations', 'backtracking', 'permutations', 'Permutations'],
+  ['combination-sum', 'backtracking', 'combination_sum', 'CombinationSum'],
+  ['word-search', 'backtracking', 'word_search', 'WordSearch'],
+  ['activity-selection', 'greedy', 'activity_selection', 'ActivitySelection'],
+  ['fractional-knapsack', 'greedy', 'fractional_knapsack', 'FractionalKnapsack'],
+  ['job-sequencing', 'greedy', 'job_sequencing', 'JobSequencing'],
+  ['huffman-coding', 'greedy', 'huffman_coding', 'HuffmanCoding'],
+  ['jump-game', 'greedy', 'jump_game', 'JumpGame'],
+  ['minimum-platforms', 'greedy', 'minimum_platforms', 'MinimumPlatforms'],
+  ['fibonacci-dp', 'dp', 'fibonacci_dp', 'FibonacciDp'],
+  ['zero-one-knapsack', 'dp', 'zero_one_knapsack', 'ZeroOneKnapsack'],
+  ['longest-common-subsequence', 'dp', 'longest_common_subsequence', 'LongestCommonSubsequence'],
+  ['longest-increasing-subsequence', 'dp', 'longest_increasing_subsequence', 'LongestIncreasingSubsequence'],
+  ['edit-distance', 'dp', 'edit_distance', 'EditDistance'],
+  ['coin-change-minimum', 'dp', 'coin_change_minimum', 'CoinChangeMinimum'],
+  ['coin-change-count', 'dp', 'coin_change_count', 'CoinChangeCount'],
+  ['matrix-chain-multiplication', 'dp', 'matrix_chain_multiplication', 'MatrixChainMultiplication'],
+  ['rod-cutting', 'dp', 'rod_cutting', 'RodCutting'],
+  ['subset-sum', 'dp', 'subset_sum', 'SubsetSum'],
 ];
 
 function buildFilename(language, snakeName, javaClassName) {
@@ -346,7 +395,7 @@ export async function loadNativeSource(algorithmId, language, options = {}) {
  * Returns counts per category and language for auditing.
  */
 export function getSourceRegistrySummary() {
-  const byCategory = { sorting: 0, searching: 0, 'two-pointers': 0, 'sliding-window': 0, strings: 0, 'data-structures': 0, trees: 0, hashing: 0 };
+  const byCategory = { sorting: 0, searching: 0, 'two-pointers': 0, 'sliding-window': 0, strings: 0, 'data-structures': 0, trees: 0, hashing: 0, graphs: 0, recursion: 0, backtracking: 0, greedy: 0, dp: 0 };
   const byLanguage = { c: 0, cpp: 0, javascript: 0, python: 0, java: 0 };
 
   for (const [, category] of ALGORITHM_SPECS) {
