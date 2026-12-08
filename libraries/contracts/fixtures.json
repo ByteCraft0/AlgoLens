@@ -1,6 +1,6 @@
 {
-  "version": "3.0.0",
-  "totalAlgorithms": 139,
+  "version": "5.0.0",
+  "totalAlgorithms": 184,
   "sorting": {
     "bubble-sort": {
       "valid": [
@@ -13262,5 +13262,639 @@
     "hash-linear-probing",
     "hash-quadratic-probing",
     "hash-double-hashing"
-  ]
+  ],
+  "graphs": {
+    "graph-bfs": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "vertices": 6
+        }
+      ],
+      "invalid": [
+        {
+          "name": "empty_graph",
+          "vertices": 0
+        }
+      ]
+    },
+    "graph-dfs": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "vertices": 6
+        }
+      ],
+      "invalid": [
+        {
+          "name": "empty_graph",
+          "vertices": 0
+        }
+      ]
+    },
+    "connected-components": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "vertices": 6
+        }
+      ],
+      "invalid": [
+        {
+          "name": "empty_graph",
+          "vertices": 0
+        }
+      ]
+    },
+    "bipartite-graph-checking": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "vertices": 6
+        }
+      ],
+      "invalid": [
+        {
+          "name": "empty_graph",
+          "vertices": 0
+        }
+      ]
+    },
+    "undirected-cycle-detection": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "vertices": 6
+        }
+      ],
+      "invalid": [
+        {
+          "name": "empty_graph",
+          "vertices": 0
+        }
+      ]
+    },
+    "directed-cycle-detection": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "vertices": 6
+        }
+      ],
+      "invalid": [
+        {
+          "name": "empty_graph",
+          "vertices": 0
+        }
+      ]
+    },
+    "topological-sort-kahn": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "vertices": 6
+        }
+      ],
+      "invalid": [
+        {
+          "name": "empty_graph",
+          "vertices": 0
+        }
+      ]
+    },
+    "topological-sort-dfs": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "vertices": 6
+        }
+      ],
+      "invalid": [
+        {
+          "name": "empty_graph",
+          "vertices": 0
+        }
+      ]
+    },
+    "unweighted-shortest-path": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "vertices": 6
+        }
+      ],
+      "invalid": [
+        {
+          "name": "empty_graph",
+          "vertices": 0
+        }
+      ]
+    },
+    "dijkstra": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "vertices": 6
+        }
+      ],
+      "invalid": [
+        {
+          "name": "empty_graph",
+          "vertices": 0
+        }
+      ]
+    },
+    "bellman-ford": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "vertices": 6
+        }
+      ],
+      "invalid": [
+        {
+          "name": "empty_graph",
+          "vertices": 0
+        }
+      ]
+    },
+    "floyd-warshall": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "vertices": 6
+        }
+      ],
+      "invalid": [
+        {
+          "name": "empty_graph",
+          "vertices": 0
+        }
+      ]
+    },
+    "dag-shortest-path": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "vertices": 6
+        }
+      ],
+      "invalid": [
+        {
+          "name": "empty_graph",
+          "vertices": 0
+        }
+      ]
+    },
+    "prim": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "vertices": 6
+        }
+      ],
+      "invalid": [
+        {
+          "name": "empty_graph",
+          "vertices": 0
+        }
+      ]
+    },
+    "kruskal": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "vertices": 6
+        }
+      ],
+      "invalid": [
+        {
+          "name": "empty_graph",
+          "vertices": 0
+        }
+      ]
+    },
+    "kosaraju": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "vertices": 6
+        }
+      ],
+      "invalid": [
+        {
+          "name": "empty_graph",
+          "vertices": 0
+        }
+      ]
+    },
+    "tarjan-scc": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "vertices": 6
+        }
+      ],
+      "invalid": [
+        {
+          "name": "empty_graph",
+          "vertices": 0
+        }
+      ]
+    },
+    "graph-bridges": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "vertices": 6
+        }
+      ],
+      "invalid": [
+        {
+          "name": "empty_graph",
+          "vertices": 0
+        }
+      ]
+    },
+    "articulation-points": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "vertices": 6
+        }
+      ],
+      "invalid": [
+        {
+          "name": "empty_graph",
+          "vertices": 0
+        }
+      ]
+    },
+    "disjoint-set-union": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "vertices": 6
+        }
+      ],
+      "invalid": [
+        {
+          "name": "empty_graph",
+          "vertices": 0
+        }
+      ]
+    }
+  },
+  "advanced": {
+    "fibonacci-recursion": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "category": "recursion"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid_domain",
+          "reason": "negative_or_empty_input"
+        }
+      ]
+    },
+    "tower-of-hanoi": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "category": "recursion"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid_domain",
+          "reason": "negative_or_empty_input"
+        }
+      ]
+    },
+    "recursive-subsets": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "category": "recursion"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid_domain",
+          "reason": "negative_or_empty_input"
+        }
+      ]
+    },
+    "n-queens": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "category": "backtracking"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid_domain",
+          "reason": "negative_or_empty_input"
+        }
+      ]
+    },
+    "sudoku-solver": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "category": "backtracking"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid_domain",
+          "reason": "negative_or_empty_input"
+        }
+      ]
+    },
+    "rat-in-a-maze": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "category": "backtracking"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid_domain",
+          "reason": "negative_or_empty_input"
+        }
+      ]
+    },
+    "permutations": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "category": "backtracking"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid_domain",
+          "reason": "negative_or_empty_input"
+        }
+      ]
+    },
+    "combination-sum": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "category": "backtracking"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid_domain",
+          "reason": "negative_or_empty_input"
+        }
+      ]
+    },
+    "word-search": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "category": "backtracking"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid_domain",
+          "reason": "negative_or_empty_input"
+        }
+      ]
+    },
+    "activity-selection": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "category": "greedy"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid_domain",
+          "reason": "negative_or_empty_input"
+        }
+      ]
+    },
+    "fractional-knapsack": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "category": "greedy"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid_domain",
+          "reason": "negative_or_empty_input"
+        }
+      ]
+    },
+    "job-sequencing": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "category": "greedy"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid_domain",
+          "reason": "negative_or_empty_input"
+        }
+      ]
+    },
+    "huffman-coding": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "category": "greedy"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid_domain",
+          "reason": "negative_or_empty_input"
+        }
+      ]
+    },
+    "jump-game": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "category": "greedy"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid_domain",
+          "reason": "negative_or_empty_input"
+        }
+      ]
+    },
+    "minimum-platforms": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "category": "greedy"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid_domain",
+          "reason": "negative_or_empty_input"
+        }
+      ]
+    },
+    "fibonacci-dp": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "category": "dp"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid_domain",
+          "reason": "negative_or_empty_input"
+        }
+      ]
+    },
+    "zero-one-knapsack": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "category": "dp"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid_domain",
+          "reason": "negative_or_empty_input"
+        }
+      ]
+    },
+    "longest-common-subsequence": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "category": "dp"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid_domain",
+          "reason": "negative_or_empty_input"
+        }
+      ]
+    },
+    "longest-increasing-subsequence": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "category": "dp"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid_domain",
+          "reason": "negative_or_empty_input"
+        }
+      ]
+    },
+    "edit-distance": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "category": "dp"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid_domain",
+          "reason": "negative_or_empty_input"
+        }
+      ]
+    },
+    "coin-change-minimum": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "category": "dp"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid_domain",
+          "reason": "negative_or_empty_input"
+        }
+      ]
+    },
+    "coin-change-count": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "category": "dp"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid_domain",
+          "reason": "negative_or_empty_input"
+        }
+      ]
+    },
+    "matrix-chain-multiplication": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "category": "dp"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid_domain",
+          "reason": "negative_or_empty_input"
+        }
+      ]
+    },
+    "rod-cutting": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "category": "dp"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid_domain",
+          "reason": "negative_or_empty_input"
+        }
+      ]
+    },
+    "subset-sum": {
+      "valid": [
+        {
+          "name": "canonical_fixture",
+          "category": "dp"
+        }
+      ],
+      "invalid": [
+        {
+          "name": "invalid_domain",
+          "reason": "negative_or_empty_input"
+        }
+      ]
+    }
+  }
 }

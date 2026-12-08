@@ -1,6 +1,6 @@
 {
-  "version": "3.0.0",
-  "totalAlgorithms": 139,
+  "version": "5.0.0",
+  "totalAlgorithms": 184,
   "algorithms": [
     {
       "id": "bubble-sort",
@@ -8695,6 +8695,2616 @@
         "ownershipAndMemory": "C callers must free algolens_th_result_t via algolens_th_result_free.",
         "browserVsNativeLimits": "Browser limits binary trees to 31, tries to 50, heaps to 31, segment to 16, fenwick to 32, hash capacity to 31; native allows up to 1000000.",
         "stability": "Preserves structural invariants, FIFO priority tie-breaking, and deterministic order."
+      }
+    },
+    {
+      "id": "graph-bfs",
+      "name": "Breadth-First Search (BFS)",
+      "category": "graphs",
+      "publicApi": {
+        "c": "algolens_graph_bfs",
+        "cpp": "algolens::graphs::graph_bfs",
+        "python": "algolens.graphs.graph_bfs",
+        "java": "org.algolens.graphs.GraphAlgorithms#graphBfs",
+        "javascript": "graphBfs"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/graph_bfs.c",
+          "publicEntryPoint": "algolens_graph_bfs",
+          "strategy": "shared-module",
+          "justification": "Exposes Breadth-First Search (BFS) via standalone libalgolens.a graphs module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/graph_bfs.cpp",
+          "publicEntryPoint": "algolens::graphs::graph_bfs",
+          "strategy": "shared-module",
+          "justification": "Exposes Breadth-First Search (BFS) via algolens::graphs namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/graph_bfs.py",
+          "publicEntryPoint": "algolens.graphs.graph_bfs",
+          "strategy": "shared-module",
+          "justification": "Exposes Breadth-First Search (BFS) via algolens.graphs module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/GraphBfs.java",
+          "publicEntryPoint": "org.algolens.graphs.GraphAlgorithms#graphBfs",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages GraphBfs.java into org.algolens.internal.graphs and delegates cleanly from GraphAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/graph_bfs.js",
+          "publicEntryPoint": "graphBfs",
+          "strategy": "shared-module",
+          "justification": "Exposes Breadth-First Search (BFS) via @algolens/native-js/graphs ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "n (vertex count), edges (u, v, [weight]), [directed], [source]",
+        "outputContract": "Deterministic traversal order, distance array/matrix, component partition, MST weight, or boolean flag.",
+        "mutationBehavior": "Does not mutate caller graph inputs; returns newly allocated result structures.",
+        "supportedInputDomain": "n >= 1, vertex indices in [0, n - 1], 32-bit signed integer edge weights.",
+        "preconditions": "All edge endpoints must satisfy 0 <= u, v < n.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(V + E)",
+        "spaceComplexity": "O(V)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit signed integers; INT_MAX / Infinity represents unreachable distances.",
+        "ownershipAndMemory": "C99 callers free results via algolens_graph_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser interactive studio caps vertices at 26 (Floyd-Warshall at 10); native libraries support arbitrary n within RAM."
+      }
+    },
+    {
+      "id": "graph-dfs",
+      "name": "Depth-First Search (DFS)",
+      "category": "graphs",
+      "publicApi": {
+        "c": "algolens_graph_dfs",
+        "cpp": "algolens::graphs::graph_dfs",
+        "python": "algolens.graphs.graph_dfs",
+        "java": "org.algolens.graphs.GraphAlgorithms#graphDfs",
+        "javascript": "graphDfs"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/graph_dfs.c",
+          "publicEntryPoint": "algolens_graph_dfs",
+          "strategy": "shared-module",
+          "justification": "Exposes Depth-First Search (DFS) via standalone libalgolens.a graphs module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/graph_dfs.cpp",
+          "publicEntryPoint": "algolens::graphs::graph_dfs",
+          "strategy": "shared-module",
+          "justification": "Exposes Depth-First Search (DFS) via algolens::graphs namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/graph_dfs.py",
+          "publicEntryPoint": "algolens.graphs.graph_dfs",
+          "strategy": "shared-module",
+          "justification": "Exposes Depth-First Search (DFS) via algolens.graphs module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/GraphDfs.java",
+          "publicEntryPoint": "org.algolens.graphs.GraphAlgorithms#graphDfs",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages GraphDfs.java into org.algolens.internal.graphs and delegates cleanly from GraphAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/graph_dfs.js",
+          "publicEntryPoint": "graphDfs",
+          "strategy": "shared-module",
+          "justification": "Exposes Depth-First Search (DFS) via @algolens/native-js/graphs ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "n (vertex count), edges (u, v, [weight]), [directed], [source]",
+        "outputContract": "Deterministic traversal order, distance array/matrix, component partition, MST weight, or boolean flag.",
+        "mutationBehavior": "Does not mutate caller graph inputs; returns newly allocated result structures.",
+        "supportedInputDomain": "n >= 1, vertex indices in [0, n - 1], 32-bit signed integer edge weights.",
+        "preconditions": "All edge endpoints must satisfy 0 <= u, v < n.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(V + E)",
+        "spaceComplexity": "O(V)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit signed integers; INT_MAX / Infinity represents unreachable distances.",
+        "ownershipAndMemory": "C99 callers free results via algolens_graph_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser interactive studio caps vertices at 26 (Floyd-Warshall at 10); native libraries support arbitrary n within RAM."
+      }
+    },
+    {
+      "id": "connected-components",
+      "name": "Connected Components",
+      "category": "graphs",
+      "publicApi": {
+        "c": "algolens_connected_components",
+        "cpp": "algolens::graphs::connected_components",
+        "python": "algolens.graphs.connected_components",
+        "java": "org.algolens.graphs.GraphAlgorithms#connectedComponents",
+        "javascript": "connectedComponents"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/connected_components.c",
+          "publicEntryPoint": "algolens_connected_components",
+          "strategy": "shared-module",
+          "justification": "Exposes Connected Components via standalone libalgolens.a graphs module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/connected_components.cpp",
+          "publicEntryPoint": "algolens::graphs::connected_components",
+          "strategy": "shared-module",
+          "justification": "Exposes Connected Components via algolens::graphs namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/connected_components.py",
+          "publicEntryPoint": "algolens.graphs.connected_components",
+          "strategy": "shared-module",
+          "justification": "Exposes Connected Components via algolens.graphs module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/ConnectedComponents.java",
+          "publicEntryPoint": "org.algolens.graphs.GraphAlgorithms#connectedComponents",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages ConnectedComponents.java into org.algolens.internal.graphs and delegates cleanly from GraphAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/connected_components.js",
+          "publicEntryPoint": "connectedComponents",
+          "strategy": "shared-module",
+          "justification": "Exposes Connected Components via @algolens/native-js/graphs ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "n (vertex count), edges (u, v, [weight]), [directed], [source]",
+        "outputContract": "Deterministic traversal order, distance array/matrix, component partition, MST weight, or boolean flag.",
+        "mutationBehavior": "Does not mutate caller graph inputs; returns newly allocated result structures.",
+        "supportedInputDomain": "n >= 1, vertex indices in [0, n - 1], 32-bit signed integer edge weights.",
+        "preconditions": "All edge endpoints must satisfy 0 <= u, v < n.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(V + E)",
+        "spaceComplexity": "O(V)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit signed integers; INT_MAX / Infinity represents unreachable distances.",
+        "ownershipAndMemory": "C99 callers free results via algolens_graph_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser interactive studio caps vertices at 26 (Floyd-Warshall at 10); native libraries support arbitrary n within RAM."
+      }
+    },
+    {
+      "id": "bipartite-graph-checking",
+      "name": "Bipartite Graph Checking",
+      "category": "graphs",
+      "publicApi": {
+        "c": "algolens_bipartite_graph_checking",
+        "cpp": "algolens::graphs::bipartite_graph_checking",
+        "python": "algolens.graphs.bipartite_graph_checking",
+        "java": "org.algolens.graphs.GraphAlgorithms#bipartiteGraphChecking",
+        "javascript": "bipartiteGraphChecking"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/bipartite_graph_checking.c",
+          "publicEntryPoint": "algolens_bipartite_graph_checking",
+          "strategy": "shared-module",
+          "justification": "Exposes Bipartite Graph Checking via standalone libalgolens.a graphs module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/bipartite_graph_checking.cpp",
+          "publicEntryPoint": "algolens::graphs::bipartite_graph_checking",
+          "strategy": "shared-module",
+          "justification": "Exposes Bipartite Graph Checking via algolens::graphs namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/bipartite_graph_checking.py",
+          "publicEntryPoint": "algolens.graphs.bipartite_graph_checking",
+          "strategy": "shared-module",
+          "justification": "Exposes Bipartite Graph Checking via algolens.graphs module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/BipartiteGraphChecking.java",
+          "publicEntryPoint": "org.algolens.graphs.GraphAlgorithms#bipartiteGraphChecking",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages BipartiteGraphChecking.java into org.algolens.internal.graphs and delegates cleanly from GraphAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/bipartite_graph_checking.js",
+          "publicEntryPoint": "bipartiteGraphChecking",
+          "strategy": "shared-module",
+          "justification": "Exposes Bipartite Graph Checking via @algolens/native-js/graphs ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "n (vertex count), edges (u, v, [weight]), [directed], [source]",
+        "outputContract": "Deterministic traversal order, distance array/matrix, component partition, MST weight, or boolean flag.",
+        "mutationBehavior": "Does not mutate caller graph inputs; returns newly allocated result structures.",
+        "supportedInputDomain": "n >= 1, vertex indices in [0, n - 1], 32-bit signed integer edge weights.",
+        "preconditions": "All edge endpoints must satisfy 0 <= u, v < n.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(V + E)",
+        "spaceComplexity": "O(V)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit signed integers; INT_MAX / Infinity represents unreachable distances.",
+        "ownershipAndMemory": "C99 callers free results via algolens_graph_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser interactive studio caps vertices at 26 (Floyd-Warshall at 10); native libraries support arbitrary n within RAM."
+      }
+    },
+    {
+      "id": "undirected-cycle-detection",
+      "name": "Undirected Cycle Detection",
+      "category": "graphs",
+      "publicApi": {
+        "c": "algolens_undirected_cycle_detection",
+        "cpp": "algolens::graphs::undirected_cycle_detection",
+        "python": "algolens.graphs.undirected_cycle_detection",
+        "java": "org.algolens.graphs.GraphAlgorithms#undirectedCycleDetection",
+        "javascript": "undirectedCycleDetection"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/undirected_cycle_detection.c",
+          "publicEntryPoint": "algolens_undirected_cycle_detection",
+          "strategy": "shared-module",
+          "justification": "Exposes Undirected Cycle Detection via standalone libalgolens.a graphs module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/undirected_cycle_detection.cpp",
+          "publicEntryPoint": "algolens::graphs::undirected_cycle_detection",
+          "strategy": "shared-module",
+          "justification": "Exposes Undirected Cycle Detection via algolens::graphs namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/undirected_cycle_detection.py",
+          "publicEntryPoint": "algolens.graphs.undirected_cycle_detection",
+          "strategy": "shared-module",
+          "justification": "Exposes Undirected Cycle Detection via algolens.graphs module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/UndirectedCycleDetection.java",
+          "publicEntryPoint": "org.algolens.graphs.GraphAlgorithms#undirectedCycleDetection",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages UndirectedCycleDetection.java into org.algolens.internal.graphs and delegates cleanly from GraphAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/undirected_cycle_detection.js",
+          "publicEntryPoint": "undirectedCycleDetection",
+          "strategy": "shared-module",
+          "justification": "Exposes Undirected Cycle Detection via @algolens/native-js/graphs ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "n (vertex count), edges (u, v, [weight]), [directed], [source]",
+        "outputContract": "Deterministic traversal order, distance array/matrix, component partition, MST weight, or boolean flag.",
+        "mutationBehavior": "Does not mutate caller graph inputs; returns newly allocated result structures.",
+        "supportedInputDomain": "n >= 1, vertex indices in [0, n - 1], 32-bit signed integer edge weights.",
+        "preconditions": "All edge endpoints must satisfy 0 <= u, v < n.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(V + E)",
+        "spaceComplexity": "O(V)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit signed integers; INT_MAX / Infinity represents unreachable distances.",
+        "ownershipAndMemory": "C99 callers free results via algolens_graph_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser interactive studio caps vertices at 26 (Floyd-Warshall at 10); native libraries support arbitrary n within RAM."
+      }
+    },
+    {
+      "id": "directed-cycle-detection",
+      "name": "Directed Cycle Detection",
+      "category": "graphs",
+      "publicApi": {
+        "c": "algolens_directed_cycle_detection",
+        "cpp": "algolens::graphs::directed_cycle_detection",
+        "python": "algolens.graphs.directed_cycle_detection",
+        "java": "org.algolens.graphs.GraphAlgorithms#directedCycleDetection",
+        "javascript": "directedCycleDetection"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/directed_cycle_detection.c",
+          "publicEntryPoint": "algolens_directed_cycle_detection",
+          "strategy": "shared-module",
+          "justification": "Exposes Directed Cycle Detection via standalone libalgolens.a graphs module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/directed_cycle_detection.cpp",
+          "publicEntryPoint": "algolens::graphs::directed_cycle_detection",
+          "strategy": "shared-module",
+          "justification": "Exposes Directed Cycle Detection via algolens::graphs namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/directed_cycle_detection.py",
+          "publicEntryPoint": "algolens.graphs.directed_cycle_detection",
+          "strategy": "shared-module",
+          "justification": "Exposes Directed Cycle Detection via algolens.graphs module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/DirectedCycleDetection.java",
+          "publicEntryPoint": "org.algolens.graphs.GraphAlgorithms#directedCycleDetection",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages DirectedCycleDetection.java into org.algolens.internal.graphs and delegates cleanly from GraphAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/directed_cycle_detection.js",
+          "publicEntryPoint": "directedCycleDetection",
+          "strategy": "shared-module",
+          "justification": "Exposes Directed Cycle Detection via @algolens/native-js/graphs ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "n (vertex count), edges (u, v, [weight]), [directed], [source]",
+        "outputContract": "Deterministic traversal order, distance array/matrix, component partition, MST weight, or boolean flag.",
+        "mutationBehavior": "Does not mutate caller graph inputs; returns newly allocated result structures.",
+        "supportedInputDomain": "n >= 1, vertex indices in [0, n - 1], 32-bit signed integer edge weights.",
+        "preconditions": "All edge endpoints must satisfy 0 <= u, v < n.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(V + E)",
+        "spaceComplexity": "O(V)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit signed integers; INT_MAX / Infinity represents unreachable distances.",
+        "ownershipAndMemory": "C99 callers free results via algolens_graph_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser interactive studio caps vertices at 26 (Floyd-Warshall at 10); native libraries support arbitrary n within RAM."
+      }
+    },
+    {
+      "id": "topological-sort-kahn",
+      "name": "Topological Sort (Kahn's)",
+      "category": "graphs",
+      "publicApi": {
+        "c": "algolens_topological_sort_kahn",
+        "cpp": "algolens::graphs::topological_sort_kahn",
+        "python": "algolens.graphs.topological_sort_kahn",
+        "java": "org.algolens.graphs.GraphAlgorithms#topologicalSortKahn",
+        "javascript": "topologicalSortKahn"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/topological_sort_kahn.c",
+          "publicEntryPoint": "algolens_topological_sort_kahn",
+          "strategy": "shared-module",
+          "justification": "Exposes Topological Sort (Kahn's) via standalone libalgolens.a graphs module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/topological_sort_kahn.cpp",
+          "publicEntryPoint": "algolens::graphs::topological_sort_kahn",
+          "strategy": "shared-module",
+          "justification": "Exposes Topological Sort (Kahn's) via algolens::graphs namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/topological_sort_kahn.py",
+          "publicEntryPoint": "algolens.graphs.topological_sort_kahn",
+          "strategy": "shared-module",
+          "justification": "Exposes Topological Sort (Kahn's) via algolens.graphs module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/TopologicalSortKahn.java",
+          "publicEntryPoint": "org.algolens.graphs.GraphAlgorithms#topologicalSortKahn",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages TopologicalSortKahn.java into org.algolens.internal.graphs and delegates cleanly from GraphAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/topological_sort_kahn.js",
+          "publicEntryPoint": "topologicalSortKahn",
+          "strategy": "shared-module",
+          "justification": "Exposes Topological Sort (Kahn's) via @algolens/native-js/graphs ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "n (vertex count), edges (u, v, [weight]), [directed], [source]",
+        "outputContract": "Deterministic traversal order, distance array/matrix, component partition, MST weight, or boolean flag.",
+        "mutationBehavior": "Does not mutate caller graph inputs; returns newly allocated result structures.",
+        "supportedInputDomain": "n >= 1, vertex indices in [0, n - 1], 32-bit signed integer edge weights.",
+        "preconditions": "All edge endpoints must satisfy 0 <= u, v < n.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(V + E)",
+        "spaceComplexity": "O(V)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit signed integers; INT_MAX / Infinity represents unreachable distances.",
+        "ownershipAndMemory": "C99 callers free results via algolens_graph_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser interactive studio caps vertices at 26 (Floyd-Warshall at 10); native libraries support arbitrary n within RAM."
+      }
+    },
+    {
+      "id": "topological-sort-dfs",
+      "name": "Topological Sort (DFS)",
+      "category": "graphs",
+      "publicApi": {
+        "c": "algolens_topological_sort_dfs",
+        "cpp": "algolens::graphs::topological_sort_dfs",
+        "python": "algolens.graphs.topological_sort_dfs",
+        "java": "org.algolens.graphs.GraphAlgorithms#topologicalSortDfs",
+        "javascript": "topologicalSortDfs"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/topological_sort_dfs.c",
+          "publicEntryPoint": "algolens_topological_sort_dfs",
+          "strategy": "shared-module",
+          "justification": "Exposes Topological Sort (DFS) via standalone libalgolens.a graphs module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/topological_sort_dfs.cpp",
+          "publicEntryPoint": "algolens::graphs::topological_sort_dfs",
+          "strategy": "shared-module",
+          "justification": "Exposes Topological Sort (DFS) via algolens::graphs namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/topological_sort_dfs.py",
+          "publicEntryPoint": "algolens.graphs.topological_sort_dfs",
+          "strategy": "shared-module",
+          "justification": "Exposes Topological Sort (DFS) via algolens.graphs module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/TopologicalSortDfs.java",
+          "publicEntryPoint": "org.algolens.graphs.GraphAlgorithms#topologicalSortDfs",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages TopologicalSortDfs.java into org.algolens.internal.graphs and delegates cleanly from GraphAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/topological_sort_dfs.js",
+          "publicEntryPoint": "topologicalSortDfs",
+          "strategy": "shared-module",
+          "justification": "Exposes Topological Sort (DFS) via @algolens/native-js/graphs ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "n (vertex count), edges (u, v, [weight]), [directed], [source]",
+        "outputContract": "Deterministic traversal order, distance array/matrix, component partition, MST weight, or boolean flag.",
+        "mutationBehavior": "Does not mutate caller graph inputs; returns newly allocated result structures.",
+        "supportedInputDomain": "n >= 1, vertex indices in [0, n - 1], 32-bit signed integer edge weights.",
+        "preconditions": "All edge endpoints must satisfy 0 <= u, v < n.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(V + E)",
+        "spaceComplexity": "O(V)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit signed integers; INT_MAX / Infinity represents unreachable distances.",
+        "ownershipAndMemory": "C99 callers free results via algolens_graph_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser interactive studio caps vertices at 26 (Floyd-Warshall at 10); native libraries support arbitrary n within RAM."
+      }
+    },
+    {
+      "id": "unweighted-shortest-path",
+      "name": "Unweighted Shortest Path",
+      "category": "graphs",
+      "publicApi": {
+        "c": "algolens_unweighted_shortest_path",
+        "cpp": "algolens::graphs::unweighted_shortest_path",
+        "python": "algolens.graphs.unweighted_shortest_path",
+        "java": "org.algolens.graphs.GraphAlgorithms#unweightedShortestPath",
+        "javascript": "unweightedShortestPath"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/unweighted_shortest_path.c",
+          "publicEntryPoint": "algolens_unweighted_shortest_path",
+          "strategy": "shared-module",
+          "justification": "Exposes Unweighted Shortest Path via standalone libalgolens.a graphs module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/unweighted_shortest_path.cpp",
+          "publicEntryPoint": "algolens::graphs::unweighted_shortest_path",
+          "strategy": "shared-module",
+          "justification": "Exposes Unweighted Shortest Path via algolens::graphs namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/unweighted_shortest_path.py",
+          "publicEntryPoint": "algolens.graphs.unweighted_shortest_path",
+          "strategy": "shared-module",
+          "justification": "Exposes Unweighted Shortest Path via algolens.graphs module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/UnweightedShortestPath.java",
+          "publicEntryPoint": "org.algolens.graphs.GraphAlgorithms#unweightedShortestPath",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages UnweightedShortestPath.java into org.algolens.internal.graphs and delegates cleanly from GraphAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/unweighted_shortest_path.js",
+          "publicEntryPoint": "unweightedShortestPath",
+          "strategy": "shared-module",
+          "justification": "Exposes Unweighted Shortest Path via @algolens/native-js/graphs ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "n (vertex count), edges (u, v, [weight]), [directed], [source]",
+        "outputContract": "Deterministic traversal order, distance array/matrix, component partition, MST weight, or boolean flag.",
+        "mutationBehavior": "Does not mutate caller graph inputs; returns newly allocated result structures.",
+        "supportedInputDomain": "n >= 1, vertex indices in [0, n - 1], 32-bit signed integer edge weights.",
+        "preconditions": "All edge endpoints must satisfy 0 <= u, v < n.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(V + E)",
+        "spaceComplexity": "O(V)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit signed integers; INT_MAX / Infinity represents unreachable distances.",
+        "ownershipAndMemory": "C99 callers free results via algolens_graph_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser interactive studio caps vertices at 26 (Floyd-Warshall at 10); native libraries support arbitrary n within RAM."
+      }
+    },
+    {
+      "id": "dijkstra",
+      "name": "Dijkstra's Shortest Path",
+      "category": "graphs",
+      "publicApi": {
+        "c": "algolens_dijkstra",
+        "cpp": "algolens::graphs::dijkstra",
+        "python": "algolens.graphs.dijkstra",
+        "java": "org.algolens.graphs.GraphAlgorithms#dijkstra",
+        "javascript": "dijkstra"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/dijkstra.c",
+          "publicEntryPoint": "algolens_dijkstra",
+          "strategy": "shared-module",
+          "justification": "Exposes Dijkstra's Shortest Path via standalone libalgolens.a graphs module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/dijkstra.cpp",
+          "publicEntryPoint": "algolens::graphs::dijkstra",
+          "strategy": "shared-module",
+          "justification": "Exposes Dijkstra's Shortest Path via algolens::graphs namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/dijkstra.py",
+          "publicEntryPoint": "algolens.graphs.dijkstra",
+          "strategy": "shared-module",
+          "justification": "Exposes Dijkstra's Shortest Path via algolens.graphs module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/Dijkstra.java",
+          "publicEntryPoint": "org.algolens.graphs.GraphAlgorithms#dijkstra",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages Dijkstra.java into org.algolens.internal.graphs and delegates cleanly from GraphAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/dijkstra.js",
+          "publicEntryPoint": "dijkstra",
+          "strategy": "shared-module",
+          "justification": "Exposes Dijkstra's Shortest Path via @algolens/native-js/graphs ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "n (vertex count), edges (u, v, [weight]), [directed], [source]",
+        "outputContract": "Deterministic traversal order, distance array/matrix, component partition, MST weight, or boolean flag.",
+        "mutationBehavior": "Does not mutate caller graph inputs; returns newly allocated result structures.",
+        "supportedInputDomain": "n >= 1, vertex indices in [0, n - 1], 32-bit signed integer edge weights.",
+        "preconditions": "All edge endpoints must satisfy 0 <= u, v < n.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O((V + E) log V)",
+        "spaceComplexity": "O(V)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit signed integers; INT_MAX / Infinity represents unreachable distances.",
+        "ownershipAndMemory": "C99 callers free results via algolens_graph_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser interactive studio caps vertices at 26 (Floyd-Warshall at 10); native libraries support arbitrary n within RAM."
+      }
+    },
+    {
+      "id": "bellman-ford",
+      "name": "Bellman-Ford Algorithm",
+      "category": "graphs",
+      "publicApi": {
+        "c": "algolens_bellman_ford",
+        "cpp": "algolens::graphs::bellman_ford",
+        "python": "algolens.graphs.bellman_ford",
+        "java": "org.algolens.graphs.GraphAlgorithms#bellmanFord",
+        "javascript": "bellmanFord"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/bellman_ford.c",
+          "publicEntryPoint": "algolens_bellman_ford",
+          "strategy": "shared-module",
+          "justification": "Exposes Bellman-Ford Algorithm via standalone libalgolens.a graphs module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/bellman_ford.cpp",
+          "publicEntryPoint": "algolens::graphs::bellman_ford",
+          "strategy": "shared-module",
+          "justification": "Exposes Bellman-Ford Algorithm via algolens::graphs namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/bellman_ford.py",
+          "publicEntryPoint": "algolens.graphs.bellman_ford",
+          "strategy": "shared-module",
+          "justification": "Exposes Bellman-Ford Algorithm via algolens.graphs module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/BellmanFord.java",
+          "publicEntryPoint": "org.algolens.graphs.GraphAlgorithms#bellmanFord",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages BellmanFord.java into org.algolens.internal.graphs and delegates cleanly from GraphAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/bellman_ford.js",
+          "publicEntryPoint": "bellmanFord",
+          "strategy": "shared-module",
+          "justification": "Exposes Bellman-Ford Algorithm via @algolens/native-js/graphs ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "n (vertex count), edges (u, v, [weight]), [directed], [source]",
+        "outputContract": "Deterministic traversal order, distance array/matrix, component partition, MST weight, or boolean flag.",
+        "mutationBehavior": "Does not mutate caller graph inputs; returns newly allocated result structures.",
+        "supportedInputDomain": "n >= 1, vertex indices in [0, n - 1], 32-bit signed integer edge weights.",
+        "preconditions": "All edge endpoints must satisfy 0 <= u, v < n.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(V * E)",
+        "spaceComplexity": "O(V)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit signed integers; INT_MAX / Infinity represents unreachable distances.",
+        "ownershipAndMemory": "C99 callers free results via algolens_graph_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser interactive studio caps vertices at 26 (Floyd-Warshall at 10); native libraries support arbitrary n within RAM."
+      }
+    },
+    {
+      "id": "floyd-warshall",
+      "name": "Floyd-Warshall All-Pairs Shortest Path",
+      "category": "graphs",
+      "publicApi": {
+        "c": "algolens_floyd_warshall",
+        "cpp": "algolens::graphs::floyd_warshall",
+        "python": "algolens.graphs.floyd_warshall",
+        "java": "org.algolens.graphs.GraphAlgorithms#floydWarshall",
+        "javascript": "floydWarshall"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/floyd_warshall.c",
+          "publicEntryPoint": "algolens_floyd_warshall",
+          "strategy": "shared-module",
+          "justification": "Exposes Floyd-Warshall All-Pairs Shortest Path via standalone libalgolens.a graphs module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/floyd_warshall.cpp",
+          "publicEntryPoint": "algolens::graphs::floyd_warshall",
+          "strategy": "shared-module",
+          "justification": "Exposes Floyd-Warshall All-Pairs Shortest Path via algolens::graphs namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/floyd_warshall.py",
+          "publicEntryPoint": "algolens.graphs.floyd_warshall",
+          "strategy": "shared-module",
+          "justification": "Exposes Floyd-Warshall All-Pairs Shortest Path via algolens.graphs module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/FloydWarshall.java",
+          "publicEntryPoint": "org.algolens.graphs.GraphAlgorithms#floydWarshall",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages FloydWarshall.java into org.algolens.internal.graphs and delegates cleanly from GraphAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/floyd_warshall.js",
+          "publicEntryPoint": "floydWarshall",
+          "strategy": "shared-module",
+          "justification": "Exposes Floyd-Warshall All-Pairs Shortest Path via @algolens/native-js/graphs ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "n (vertex count), edges (u, v, [weight]), [directed], [source]",
+        "outputContract": "Deterministic traversal order, distance array/matrix, component partition, MST weight, or boolean flag.",
+        "mutationBehavior": "Does not mutate caller graph inputs; returns newly allocated result structures.",
+        "supportedInputDomain": "n >= 1, vertex indices in [0, n - 1], 32-bit signed integer edge weights.",
+        "preconditions": "All edge endpoints must satisfy 0 <= u, v < n.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(V^3)",
+        "spaceComplexity": "O(V^2)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit signed integers; INT_MAX / Infinity represents unreachable distances.",
+        "ownershipAndMemory": "C99 callers free results via algolens_graph_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser interactive studio caps vertices at 26 (Floyd-Warshall at 10); native libraries support arbitrary n within RAM."
+      }
+    },
+    {
+      "id": "dag-shortest-path",
+      "name": "DAG Shortest Path",
+      "category": "graphs",
+      "publicApi": {
+        "c": "algolens_dag_shortest_path",
+        "cpp": "algolens::graphs::dag_shortest_path",
+        "python": "algolens.graphs.dag_shortest_path",
+        "java": "org.algolens.graphs.GraphAlgorithms#dagShortestPath",
+        "javascript": "dagShortestPath"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/dag_shortest_path.c",
+          "publicEntryPoint": "algolens_dag_shortest_path",
+          "strategy": "shared-module",
+          "justification": "Exposes DAG Shortest Path via standalone libalgolens.a graphs module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/dag_shortest_path.cpp",
+          "publicEntryPoint": "algolens::graphs::dag_shortest_path",
+          "strategy": "shared-module",
+          "justification": "Exposes DAG Shortest Path via algolens::graphs namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/dag_shortest_path.py",
+          "publicEntryPoint": "algolens.graphs.dag_shortest_path",
+          "strategy": "shared-module",
+          "justification": "Exposes DAG Shortest Path via algolens.graphs module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/DagShortestPath.java",
+          "publicEntryPoint": "org.algolens.graphs.GraphAlgorithms#dagShortestPath",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages DagShortestPath.java into org.algolens.internal.graphs and delegates cleanly from GraphAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/dag_shortest_path.js",
+          "publicEntryPoint": "dagShortestPath",
+          "strategy": "shared-module",
+          "justification": "Exposes DAG Shortest Path via @algolens/native-js/graphs ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "n (vertex count), edges (u, v, [weight]), [directed], [source]",
+        "outputContract": "Deterministic traversal order, distance array/matrix, component partition, MST weight, or boolean flag.",
+        "mutationBehavior": "Does not mutate caller graph inputs; returns newly allocated result structures.",
+        "supportedInputDomain": "n >= 1, vertex indices in [0, n - 1], 32-bit signed integer edge weights.",
+        "preconditions": "All edge endpoints must satisfy 0 <= u, v < n.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(V + E)",
+        "spaceComplexity": "O(V)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit signed integers; INT_MAX / Infinity represents unreachable distances.",
+        "ownershipAndMemory": "C99 callers free results via algolens_graph_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser interactive studio caps vertices at 26 (Floyd-Warshall at 10); native libraries support arbitrary n within RAM."
+      }
+    },
+    {
+      "id": "prim",
+      "name": "Prim's Minimum Spanning Tree",
+      "category": "graphs",
+      "publicApi": {
+        "c": "algolens_prim",
+        "cpp": "algolens::graphs::prim",
+        "python": "algolens.graphs.prim",
+        "java": "org.algolens.graphs.GraphAlgorithms#prim",
+        "javascript": "prim"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/prim.c",
+          "publicEntryPoint": "algolens_prim",
+          "strategy": "shared-module",
+          "justification": "Exposes Prim's Minimum Spanning Tree via standalone libalgolens.a graphs module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/prim.cpp",
+          "publicEntryPoint": "algolens::graphs::prim",
+          "strategy": "shared-module",
+          "justification": "Exposes Prim's Minimum Spanning Tree via algolens::graphs namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/prim.py",
+          "publicEntryPoint": "algolens.graphs.prim",
+          "strategy": "shared-module",
+          "justification": "Exposes Prim's Minimum Spanning Tree via algolens.graphs module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/Prim.java",
+          "publicEntryPoint": "org.algolens.graphs.GraphAlgorithms#prim",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages Prim.java into org.algolens.internal.graphs and delegates cleanly from GraphAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/prim.js",
+          "publicEntryPoint": "prim",
+          "strategy": "shared-module",
+          "justification": "Exposes Prim's Minimum Spanning Tree via @algolens/native-js/graphs ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "n (vertex count), edges (u, v, [weight]), [directed], [source]",
+        "outputContract": "Deterministic traversal order, distance array/matrix, component partition, MST weight, or boolean flag.",
+        "mutationBehavior": "Does not mutate caller graph inputs; returns newly allocated result structures.",
+        "supportedInputDomain": "n >= 1, vertex indices in [0, n - 1], 32-bit signed integer edge weights.",
+        "preconditions": "All edge endpoints must satisfy 0 <= u, v < n.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O((V + E) log V)",
+        "spaceComplexity": "O(V)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit signed integers; INT_MAX / Infinity represents unreachable distances.",
+        "ownershipAndMemory": "C99 callers free results via algolens_graph_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser interactive studio caps vertices at 26 (Floyd-Warshall at 10); native libraries support arbitrary n within RAM."
+      }
+    },
+    {
+      "id": "kruskal",
+      "name": "Kruskal's Minimum Spanning Tree",
+      "category": "graphs",
+      "publicApi": {
+        "c": "algolens_kruskal",
+        "cpp": "algolens::graphs::kruskal",
+        "python": "algolens.graphs.kruskal",
+        "java": "org.algolens.graphs.GraphAlgorithms#kruskal",
+        "javascript": "kruskal"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/kruskal.c",
+          "publicEntryPoint": "algolens_kruskal",
+          "strategy": "shared-module",
+          "justification": "Exposes Kruskal's Minimum Spanning Tree via standalone libalgolens.a graphs module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/kruskal.cpp",
+          "publicEntryPoint": "algolens::graphs::kruskal",
+          "strategy": "shared-module",
+          "justification": "Exposes Kruskal's Minimum Spanning Tree via algolens::graphs namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/kruskal.py",
+          "publicEntryPoint": "algolens.graphs.kruskal",
+          "strategy": "shared-module",
+          "justification": "Exposes Kruskal's Minimum Spanning Tree via algolens.graphs module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/Kruskal.java",
+          "publicEntryPoint": "org.algolens.graphs.GraphAlgorithms#kruskal",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages Kruskal.java into org.algolens.internal.graphs and delegates cleanly from GraphAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/kruskal.js",
+          "publicEntryPoint": "kruskal",
+          "strategy": "shared-module",
+          "justification": "Exposes Kruskal's Minimum Spanning Tree via @algolens/native-js/graphs ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "n (vertex count), edges (u, v, [weight]), [directed], [source]",
+        "outputContract": "Deterministic traversal order, distance array/matrix, component partition, MST weight, or boolean flag.",
+        "mutationBehavior": "Does not mutate caller graph inputs; returns newly allocated result structures.",
+        "supportedInputDomain": "n >= 1, vertex indices in [0, n - 1], 32-bit signed integer edge weights.",
+        "preconditions": "All edge endpoints must satisfy 0 <= u, v < n.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(E log E)",
+        "spaceComplexity": "O(V)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit signed integers; INT_MAX / Infinity represents unreachable distances.",
+        "ownershipAndMemory": "C99 callers free results via algolens_graph_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser interactive studio caps vertices at 26 (Floyd-Warshall at 10); native libraries support arbitrary n within RAM."
+      }
+    },
+    {
+      "id": "kosaraju",
+      "name": "Kosaraju's Strongly Connected Components",
+      "category": "graphs",
+      "publicApi": {
+        "c": "algolens_kosaraju",
+        "cpp": "algolens::graphs::kosaraju",
+        "python": "algolens.graphs.kosaraju",
+        "java": "org.algolens.graphs.GraphAlgorithms#kosaraju",
+        "javascript": "kosaraju"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/kosaraju.c",
+          "publicEntryPoint": "algolens_kosaraju",
+          "strategy": "shared-module",
+          "justification": "Exposes Kosaraju's Strongly Connected Components via standalone libalgolens.a graphs module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/kosaraju.cpp",
+          "publicEntryPoint": "algolens::graphs::kosaraju",
+          "strategy": "shared-module",
+          "justification": "Exposes Kosaraju's Strongly Connected Components via algolens::graphs namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/kosaraju.py",
+          "publicEntryPoint": "algolens.graphs.kosaraju",
+          "strategy": "shared-module",
+          "justification": "Exposes Kosaraju's Strongly Connected Components via algolens.graphs module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/Kosaraju.java",
+          "publicEntryPoint": "org.algolens.graphs.GraphAlgorithms#kosaraju",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages Kosaraju.java into org.algolens.internal.graphs and delegates cleanly from GraphAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/kosaraju.js",
+          "publicEntryPoint": "kosaraju",
+          "strategy": "shared-module",
+          "justification": "Exposes Kosaraju's Strongly Connected Components via @algolens/native-js/graphs ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "n (vertex count), edges (u, v, [weight]), [directed], [source]",
+        "outputContract": "Deterministic traversal order, distance array/matrix, component partition, MST weight, or boolean flag.",
+        "mutationBehavior": "Does not mutate caller graph inputs; returns newly allocated result structures.",
+        "supportedInputDomain": "n >= 1, vertex indices in [0, n - 1], 32-bit signed integer edge weights.",
+        "preconditions": "All edge endpoints must satisfy 0 <= u, v < n.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(V + E)",
+        "spaceComplexity": "O(V + E)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit signed integers; INT_MAX / Infinity represents unreachable distances.",
+        "ownershipAndMemory": "C99 callers free results via algolens_graph_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser interactive studio caps vertices at 26 (Floyd-Warshall at 10); native libraries support arbitrary n within RAM."
+      }
+    },
+    {
+      "id": "tarjan-scc",
+      "name": "Tarjan's Strongly Connected Components",
+      "category": "graphs",
+      "publicApi": {
+        "c": "algolens_tarjan_scc",
+        "cpp": "algolens::graphs::tarjan_scc",
+        "python": "algolens.graphs.tarjan_scc",
+        "java": "org.algolens.graphs.GraphAlgorithms#tarjanScc",
+        "javascript": "tarjanScc"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/tarjan_scc.c",
+          "publicEntryPoint": "algolens_tarjan_scc",
+          "strategy": "shared-module",
+          "justification": "Exposes Tarjan's Strongly Connected Components via standalone libalgolens.a graphs module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/tarjan_scc.cpp",
+          "publicEntryPoint": "algolens::graphs::tarjan_scc",
+          "strategy": "shared-module",
+          "justification": "Exposes Tarjan's Strongly Connected Components via algolens::graphs namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/tarjan_scc.py",
+          "publicEntryPoint": "algolens.graphs.tarjan_scc",
+          "strategy": "shared-module",
+          "justification": "Exposes Tarjan's Strongly Connected Components via algolens.graphs module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/TarjanScc.java",
+          "publicEntryPoint": "org.algolens.graphs.GraphAlgorithms#tarjanScc",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages TarjanScc.java into org.algolens.internal.graphs and delegates cleanly from GraphAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/tarjan_scc.js",
+          "publicEntryPoint": "tarjanScc",
+          "strategy": "shared-module",
+          "justification": "Exposes Tarjan's Strongly Connected Components via @algolens/native-js/graphs ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "n (vertex count), edges (u, v, [weight]), [directed], [source]",
+        "outputContract": "Deterministic traversal order, distance array/matrix, component partition, MST weight, or boolean flag.",
+        "mutationBehavior": "Does not mutate caller graph inputs; returns newly allocated result structures.",
+        "supportedInputDomain": "n >= 1, vertex indices in [0, n - 1], 32-bit signed integer edge weights.",
+        "preconditions": "All edge endpoints must satisfy 0 <= u, v < n.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(V + E)",
+        "spaceComplexity": "O(V)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit signed integers; INT_MAX / Infinity represents unreachable distances.",
+        "ownershipAndMemory": "C99 callers free results via algolens_graph_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser interactive studio caps vertices at 26 (Floyd-Warshall at 10); native libraries support arbitrary n within RAM."
+      }
+    },
+    {
+      "id": "graph-bridges",
+      "name": "Bridges in Graph",
+      "category": "graphs",
+      "publicApi": {
+        "c": "algolens_graph_bridges",
+        "cpp": "algolens::graphs::graph_bridges",
+        "python": "algolens.graphs.graph_bridges",
+        "java": "org.algolens.graphs.GraphAlgorithms#graphBridges",
+        "javascript": "graphBridges"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/graph_bridges.c",
+          "publicEntryPoint": "algolens_graph_bridges",
+          "strategy": "shared-module",
+          "justification": "Exposes Bridges in Graph via standalone libalgolens.a graphs module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/graph_bridges.cpp",
+          "publicEntryPoint": "algolens::graphs::graph_bridges",
+          "strategy": "shared-module",
+          "justification": "Exposes Bridges in Graph via algolens::graphs namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/graph_bridges.py",
+          "publicEntryPoint": "algolens.graphs.graph_bridges",
+          "strategy": "shared-module",
+          "justification": "Exposes Bridges in Graph via algolens.graphs module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/GraphBridges.java",
+          "publicEntryPoint": "org.algolens.graphs.GraphAlgorithms#graphBridges",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages GraphBridges.java into org.algolens.internal.graphs and delegates cleanly from GraphAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/graph_bridges.js",
+          "publicEntryPoint": "graphBridges",
+          "strategy": "shared-module",
+          "justification": "Exposes Bridges in Graph via @algolens/native-js/graphs ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "n (vertex count), edges (u, v, [weight]), [directed], [source]",
+        "outputContract": "Deterministic traversal order, distance array/matrix, component partition, MST weight, or boolean flag.",
+        "mutationBehavior": "Does not mutate caller graph inputs; returns newly allocated result structures.",
+        "supportedInputDomain": "n >= 1, vertex indices in [0, n - 1], 32-bit signed integer edge weights.",
+        "preconditions": "All edge endpoints must satisfy 0 <= u, v < n.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(V + E)",
+        "spaceComplexity": "O(V)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit signed integers; INT_MAX / Infinity represents unreachable distances.",
+        "ownershipAndMemory": "C99 callers free results via algolens_graph_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser interactive studio caps vertices at 26 (Floyd-Warshall at 10); native libraries support arbitrary n within RAM."
+      }
+    },
+    {
+      "id": "articulation-points",
+      "name": "Articulation Points",
+      "category": "graphs",
+      "publicApi": {
+        "c": "algolens_articulation_points",
+        "cpp": "algolens::graphs::articulation_points",
+        "python": "algolens.graphs.articulation_points",
+        "java": "org.algolens.graphs.GraphAlgorithms#articulationPoints",
+        "javascript": "articulationPoints"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/articulation_points.c",
+          "publicEntryPoint": "algolens_articulation_points",
+          "strategy": "shared-module",
+          "justification": "Exposes Articulation Points via standalone libalgolens.a graphs module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/articulation_points.cpp",
+          "publicEntryPoint": "algolens::graphs::articulation_points",
+          "strategy": "shared-module",
+          "justification": "Exposes Articulation Points via algolens::graphs namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/articulation_points.py",
+          "publicEntryPoint": "algolens.graphs.articulation_points",
+          "strategy": "shared-module",
+          "justification": "Exposes Articulation Points via algolens.graphs module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/ArticulationPoints.java",
+          "publicEntryPoint": "org.algolens.graphs.GraphAlgorithms#articulationPoints",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages ArticulationPoints.java into org.algolens.internal.graphs and delegates cleanly from GraphAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/articulation_points.js",
+          "publicEntryPoint": "articulationPoints",
+          "strategy": "shared-module",
+          "justification": "Exposes Articulation Points via @algolens/native-js/graphs ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "n (vertex count), edges (u, v, [weight]), [directed], [source]",
+        "outputContract": "Deterministic traversal order, distance array/matrix, component partition, MST weight, or boolean flag.",
+        "mutationBehavior": "Does not mutate caller graph inputs; returns newly allocated result structures.",
+        "supportedInputDomain": "n >= 1, vertex indices in [0, n - 1], 32-bit signed integer edge weights.",
+        "preconditions": "All edge endpoints must satisfy 0 <= u, v < n.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(V + E)",
+        "spaceComplexity": "O(V)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit signed integers; INT_MAX / Infinity represents unreachable distances.",
+        "ownershipAndMemory": "C99 callers free results via algolens_graph_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser interactive studio caps vertices at 26 (Floyd-Warshall at 10); native libraries support arbitrary n within RAM."
+      }
+    },
+    {
+      "id": "disjoint-set-union",
+      "name": "Disjoint Set Union (Union-Find)",
+      "category": "graphs",
+      "publicApi": {
+        "c": "algolens_disjoint_set_union",
+        "cpp": "algolens::graphs::disjoint_set_union",
+        "python": "algolens.graphs.disjoint_set_union",
+        "java": "org.algolens.graphs.GraphAlgorithms#disjointSetUnion",
+        "javascript": "disjointSetUnion"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/disjoint_set_union.c",
+          "publicEntryPoint": "algolens_disjoint_set_union",
+          "strategy": "shared-module",
+          "justification": "Exposes Disjoint Set Union (Union-Find) via standalone libalgolens.a graphs module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/disjoint_set_union.cpp",
+          "publicEntryPoint": "algolens::graphs::disjoint_set_union",
+          "strategy": "shared-module",
+          "justification": "Exposes Disjoint Set Union (Union-Find) via algolens::graphs namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/disjoint_set_union.py",
+          "publicEntryPoint": "algolens.graphs.disjoint_set_union",
+          "strategy": "shared-module",
+          "justification": "Exposes Disjoint Set Union (Union-Find) via algolens.graphs module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/DisjointSetUnion.java",
+          "publicEntryPoint": "org.algolens.graphs.GraphAlgorithms#disjointSetUnion",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages DisjointSetUnion.java into org.algolens.internal.graphs and delegates cleanly from GraphAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/disjoint_set_union.js",
+          "publicEntryPoint": "disjointSetUnion",
+          "strategy": "shared-module",
+          "justification": "Exposes Disjoint Set Union (Union-Find) via @algolens/native-js/graphs ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "n (vertex count), edges (u, v, [weight]), [directed], [source]",
+        "outputContract": "Deterministic traversal order, distance array/matrix, component partition, MST weight, or boolean flag.",
+        "mutationBehavior": "Does not mutate caller graph inputs; returns newly allocated result structures.",
+        "supportedInputDomain": "n >= 1, vertex indices in [0, n - 1], 32-bit signed integer edge weights.",
+        "preconditions": "All edge endpoints must satisfy 0 <= u, v < n.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(alpha(V))",
+        "spaceComplexity": "O(V)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit signed integers; INT_MAX / Infinity represents unreachable distances.",
+        "ownershipAndMemory": "C99 callers free results via algolens_graph_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser interactive studio caps vertices at 26 (Floyd-Warshall at 10); native libraries support arbitrary n within RAM."
+      }
+    },
+    {
+      "id": "fibonacci-recursion",
+      "name": "Fibonacci Recursion",
+      "category": "recursion",
+      "publicApi": {
+        "c": "algolens_fibonacci_recursion",
+        "cpp": "algolens::advanced::fibonacci_recursion",
+        "python": "algolens.advanced.fibonacci_recursion",
+        "java": "org.algolens.advanced.AdvancedAlgorithms#fibonacciRecursion",
+        "javascript": "fibonacciRecursion"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/fibonacci_recursion.c",
+          "publicEntryPoint": "algolens_fibonacci_recursion",
+          "strategy": "shared-module",
+          "justification": "Exposes Fibonacci Recursion via standalone libalgolens.a advanced module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/fibonacci_recursion.cpp",
+          "publicEntryPoint": "algolens::advanced::fibonacci_recursion",
+          "strategy": "shared-module",
+          "justification": "Exposes Fibonacci Recursion via algolens::advanced namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/fibonacci_recursion.py",
+          "publicEntryPoint": "algolens.advanced.fibonacci_recursion",
+          "strategy": "shared-module",
+          "justification": "Exposes Fibonacci Recursion via algolens.advanced module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/FibonacciRecursion.java",
+          "publicEntryPoint": "org.algolens.advanced.AdvancedAlgorithms#fibonacciRecursion",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages FibonacciRecursion.java into org.algolens.internal.recursion and delegates cleanly from AdvancedAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/fibonacci_recursion.js",
+          "publicEntryPoint": "fibonacciRecursion",
+          "strategy": "shared-module",
+          "justification": "Exposes Fibonacci Recursion via @algolens/native-js/advanced ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "Positive or non-negative integer / array input per recursive specification",
+        "outputContract": "Deterministic scalar result, move sequence, or power-set / subset list.",
+        "mutationBehavior": "Does not mutate caller input arrays; returns newly allocated results.",
+        "supportedInputDomain": "Valid bounded non-negative integers or finite integer arrays.",
+        "preconditions": "Input sizes and bounds must be non-negative and within safe recursion limits.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(2^n)",
+        "spaceComplexity": "O(n)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit/64-bit integer or IEEE-754 double (fractional knapsack); bounded recursion/table size.",
+        "ownershipAndMemory": "C99 callers free allocated buffers/results via algolens_advanced_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser studio caps recursion depth/N for responsive visualization (e.g. Fibonacci <= 8, Hanoi <= 5); native libraries support larger bounded inputs."
+      }
+    },
+    {
+      "id": "tower-of-hanoi",
+      "name": "Tower of Hanoi",
+      "category": "recursion",
+      "publicApi": {
+        "c": "algolens_tower_of_hanoi",
+        "cpp": "algolens::advanced::tower_of_hanoi",
+        "python": "algolens.advanced.tower_of_hanoi",
+        "java": "org.algolens.advanced.AdvancedAlgorithms#towerOfHanoi",
+        "javascript": "towerOfHanoi"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/tower_of_hanoi.c",
+          "publicEntryPoint": "algolens_tower_of_hanoi",
+          "strategy": "shared-module",
+          "justification": "Exposes Tower of Hanoi via standalone libalgolens.a advanced module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/tower_of_hanoi.cpp",
+          "publicEntryPoint": "algolens::advanced::tower_of_hanoi",
+          "strategy": "shared-module",
+          "justification": "Exposes Tower of Hanoi via algolens::advanced namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/tower_of_hanoi.py",
+          "publicEntryPoint": "algolens.advanced.tower_of_hanoi",
+          "strategy": "shared-module",
+          "justification": "Exposes Tower of Hanoi via algolens.advanced module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/TowerOfHanoi.java",
+          "publicEntryPoint": "org.algolens.advanced.AdvancedAlgorithms#towerOfHanoi",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages TowerOfHanoi.java into org.algolens.internal.recursion and delegates cleanly from AdvancedAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/tower_of_hanoi.js",
+          "publicEntryPoint": "towerOfHanoi",
+          "strategy": "shared-module",
+          "justification": "Exposes Tower of Hanoi via @algolens/native-js/advanced ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "Positive or non-negative integer / array input per recursive specification",
+        "outputContract": "Deterministic scalar result, move sequence, or power-set / subset list.",
+        "mutationBehavior": "Does not mutate caller input arrays; returns newly allocated results.",
+        "supportedInputDomain": "Valid bounded non-negative integers or finite integer arrays.",
+        "preconditions": "Input sizes and bounds must be non-negative and within safe recursion limits.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(2^n)",
+        "spaceComplexity": "O(n)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit/64-bit integer or IEEE-754 double (fractional knapsack); bounded recursion/table size.",
+        "ownershipAndMemory": "C99 callers free allocated buffers/results via algolens_advanced_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser studio caps recursion depth/N for responsive visualization (e.g. Fibonacci <= 8, Hanoi <= 5); native libraries support larger bounded inputs."
+      }
+    },
+    {
+      "id": "recursive-subsets",
+      "name": "Recursive Subset Generation",
+      "category": "recursion",
+      "publicApi": {
+        "c": "algolens_recursive_subsets",
+        "cpp": "algolens::advanced::recursive_subsets",
+        "python": "algolens.advanced.recursive_subsets",
+        "java": "org.algolens.advanced.AdvancedAlgorithms#recursiveSubsets",
+        "javascript": "recursiveSubsets"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/recursive_subsets.c",
+          "publicEntryPoint": "algolens_recursive_subsets",
+          "strategy": "shared-module",
+          "justification": "Exposes Recursive Subset Generation via standalone libalgolens.a advanced module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/recursive_subsets.cpp",
+          "publicEntryPoint": "algolens::advanced::recursive_subsets",
+          "strategy": "shared-module",
+          "justification": "Exposes Recursive Subset Generation via algolens::advanced namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/recursive_subsets.py",
+          "publicEntryPoint": "algolens.advanced.recursive_subsets",
+          "strategy": "shared-module",
+          "justification": "Exposes Recursive Subset Generation via algolens.advanced module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/RecursiveSubsets.java",
+          "publicEntryPoint": "org.algolens.advanced.AdvancedAlgorithms#recursiveSubsets",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages RecursiveSubsets.java into org.algolens.internal.recursion and delegates cleanly from AdvancedAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/recursive_subsets.js",
+          "publicEntryPoint": "recursiveSubsets",
+          "strategy": "shared-module",
+          "justification": "Exposes Recursive Subset Generation via @algolens/native-js/advanced ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "Positive or non-negative integer / array input per recursive specification",
+        "outputContract": "Deterministic scalar result, move sequence, or power-set / subset list.",
+        "mutationBehavior": "Does not mutate caller input arrays; returns newly allocated results.",
+        "supportedInputDomain": "Valid bounded non-negative integers or finite integer arrays.",
+        "preconditions": "Input sizes and bounds must be non-negative and within safe recursion limits.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(n * 2^n)",
+        "spaceComplexity": "O(n)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit/64-bit integer or IEEE-754 double (fractional knapsack); bounded recursion/table size.",
+        "ownershipAndMemory": "C99 callers free allocated buffers/results via algolens_advanced_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser studio caps recursion depth/N for responsive visualization (e.g. Fibonacci <= 8, Hanoi <= 5); native libraries support larger bounded inputs."
+      }
+    },
+    {
+      "id": "n-queens",
+      "name": "N-Queens",
+      "category": "backtracking",
+      "publicApi": {
+        "c": "algolens_n_queens",
+        "cpp": "algolens::advanced::n_queens",
+        "python": "algolens.advanced.n_queens",
+        "java": "org.algolens.advanced.AdvancedAlgorithms#nQueens",
+        "javascript": "nQueens"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/n_queens.c",
+          "publicEntryPoint": "algolens_n_queens",
+          "strategy": "shared-module",
+          "justification": "Exposes N-Queens via standalone libalgolens.a advanced module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/n_queens.cpp",
+          "publicEntryPoint": "algolens::advanced::n_queens",
+          "strategy": "shared-module",
+          "justification": "Exposes N-Queens via algolens::advanced namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/n_queens.py",
+          "publicEntryPoint": "algolens.advanced.n_queens",
+          "strategy": "shared-module",
+          "justification": "Exposes N-Queens via algolens.advanced module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/NQueens.java",
+          "publicEntryPoint": "org.algolens.advanced.AdvancedAlgorithms#nQueens",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages NQueens.java into org.algolens.internal.backtracking and delegates cleanly from AdvancedAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/n_queens.js",
+          "publicEntryPoint": "nQueens",
+          "strategy": "shared-module",
+          "justification": "Exposes N-Queens via @algolens/native-js/advanced ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "Problem dimension N, board/maze/grid, candidate array, or target sum",
+        "outputContract": "Deterministic first valid solution, solution count, or lexicographic list of valid solutions.",
+        "mutationBehavior": "Does not mutate caller input structures; internal search state is restored on backtrack.",
+        "supportedInputDomain": "Valid problem bounds (N >= 1, valid 9x9 Sudoku grid, non-empty candidate/grid dimensions).",
+        "preconditions": "Grid dimensions and problem parameters must satisfy domain invariants.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(n!)",
+        "spaceComplexity": "O(n)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit/64-bit integer or IEEE-754 double (fractional knapsack); bounded recursion/table size.",
+        "ownershipAndMemory": "C99 callers free allocated buffers/results via algolens_advanced_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser studio bounds N (e.g. N-Queens <= 8) for interactive tree/board inspection; native libraries support larger bounded backtracking."
+      }
+    },
+    {
+      "id": "sudoku-solver",
+      "name": "Sudoku Solver",
+      "category": "backtracking",
+      "publicApi": {
+        "c": "algolens_sudoku_solver",
+        "cpp": "algolens::advanced::sudoku_solver",
+        "python": "algolens.advanced.sudoku_solver",
+        "java": "org.algolens.advanced.AdvancedAlgorithms#sudokuSolver",
+        "javascript": "sudokuSolver"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/sudoku_solver.c",
+          "publicEntryPoint": "algolens_sudoku_solver",
+          "strategy": "shared-module",
+          "justification": "Exposes Sudoku Solver via standalone libalgolens.a advanced module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/sudoku_solver.cpp",
+          "publicEntryPoint": "algolens::advanced::sudoku_solver",
+          "strategy": "shared-module",
+          "justification": "Exposes Sudoku Solver via algolens::advanced namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/sudoku_solver.py",
+          "publicEntryPoint": "algolens.advanced.sudoku_solver",
+          "strategy": "shared-module",
+          "justification": "Exposes Sudoku Solver via algolens.advanced module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/SudokuSolver.java",
+          "publicEntryPoint": "org.algolens.advanced.AdvancedAlgorithms#sudokuSolver",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages SudokuSolver.java into org.algolens.internal.backtracking and delegates cleanly from AdvancedAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/sudoku_solver.js",
+          "publicEntryPoint": "sudokuSolver",
+          "strategy": "shared-module",
+          "justification": "Exposes Sudoku Solver via @algolens/native-js/advanced ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "Problem dimension N, board/maze/grid, candidate array, or target sum",
+        "outputContract": "Deterministic first valid solution, solution count, or lexicographic list of valid solutions.",
+        "mutationBehavior": "Does not mutate caller input structures; internal search state is restored on backtrack.",
+        "supportedInputDomain": "Valid problem bounds (N >= 1, valid 9x9 Sudoku grid, non-empty candidate/grid dimensions).",
+        "preconditions": "Grid dimensions and problem parameters must satisfy domain invariants.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(9^m)",
+        "spaceComplexity": "O(m)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit/64-bit integer or IEEE-754 double (fractional knapsack); bounded recursion/table size.",
+        "ownershipAndMemory": "C99 callers free allocated buffers/results via algolens_advanced_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser studio bounds N (e.g. N-Queens <= 8) for interactive tree/board inspection; native libraries support larger bounded backtracking."
+      }
+    },
+    {
+      "id": "rat-in-a-maze",
+      "name": "Rat in a Maze",
+      "category": "backtracking",
+      "publicApi": {
+        "c": "algolens_rat_in_a_maze",
+        "cpp": "algolens::advanced::rat_in_a_maze",
+        "python": "algolens.advanced.rat_in_a_maze",
+        "java": "org.algolens.advanced.AdvancedAlgorithms#ratInAMaze",
+        "javascript": "ratInAMaze"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/rat_in_a_maze.c",
+          "publicEntryPoint": "algolens_rat_in_a_maze",
+          "strategy": "shared-module",
+          "justification": "Exposes Rat in a Maze via standalone libalgolens.a advanced module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/rat_in_a_maze.cpp",
+          "publicEntryPoint": "algolens::advanced::rat_in_a_maze",
+          "strategy": "shared-module",
+          "justification": "Exposes Rat in a Maze via algolens::advanced namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/rat_in_a_maze.py",
+          "publicEntryPoint": "algolens.advanced.rat_in_a_maze",
+          "strategy": "shared-module",
+          "justification": "Exposes Rat in a Maze via algolens.advanced module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/RatInAMaze.java",
+          "publicEntryPoint": "org.algolens.advanced.AdvancedAlgorithms#ratInAMaze",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages RatInAMaze.java into org.algolens.internal.backtracking and delegates cleanly from AdvancedAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/rat_in_a_maze.js",
+          "publicEntryPoint": "ratInAMaze",
+          "strategy": "shared-module",
+          "justification": "Exposes Rat in a Maze via @algolens/native-js/advanced ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "Problem dimension N, board/maze/grid, candidate array, or target sum",
+        "outputContract": "Deterministic first valid solution, solution count, or lexicographic list of valid solutions.",
+        "mutationBehavior": "Does not mutate caller input structures; internal search state is restored on backtrack.",
+        "supportedInputDomain": "Valid problem bounds (N >= 1, valid 9x9 Sudoku grid, non-empty candidate/grid dimensions).",
+        "preconditions": "Grid dimensions and problem parameters must satisfy domain invariants.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(4^(r*c))",
+        "spaceComplexity": "O(r*c)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit/64-bit integer or IEEE-754 double (fractional knapsack); bounded recursion/table size.",
+        "ownershipAndMemory": "C99 callers free allocated buffers/results via algolens_advanced_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser studio bounds N (e.g. N-Queens <= 8) for interactive tree/board inspection; native libraries support larger bounded backtracking."
+      }
+    },
+    {
+      "id": "permutations",
+      "name": "Permutations",
+      "category": "backtracking",
+      "publicApi": {
+        "c": "algolens_permutations",
+        "cpp": "algolens::advanced::permutations",
+        "python": "algolens.advanced.permutations",
+        "java": "org.algolens.advanced.AdvancedAlgorithms#permutations",
+        "javascript": "permutations"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/permutations.c",
+          "publicEntryPoint": "algolens_permutations",
+          "strategy": "shared-module",
+          "justification": "Exposes Permutations via standalone libalgolens.a advanced module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/permutations.cpp",
+          "publicEntryPoint": "algolens::advanced::permutations",
+          "strategy": "shared-module",
+          "justification": "Exposes Permutations via algolens::advanced namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/permutations.py",
+          "publicEntryPoint": "algolens.advanced.permutations",
+          "strategy": "shared-module",
+          "justification": "Exposes Permutations via algolens.advanced module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/Permutations.java",
+          "publicEntryPoint": "org.algolens.advanced.AdvancedAlgorithms#permutations",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages Permutations.java into org.algolens.internal.backtracking and delegates cleanly from AdvancedAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/permutations.js",
+          "publicEntryPoint": "permutations",
+          "strategy": "shared-module",
+          "justification": "Exposes Permutations via @algolens/native-js/advanced ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "Problem dimension N, board/maze/grid, candidate array, or target sum",
+        "outputContract": "Deterministic first valid solution, solution count, or lexicographic list of valid solutions.",
+        "mutationBehavior": "Does not mutate caller input structures; internal search state is restored on backtrack.",
+        "supportedInputDomain": "Valid problem bounds (N >= 1, valid 9x9 Sudoku grid, non-empty candidate/grid dimensions).",
+        "preconditions": "Grid dimensions and problem parameters must satisfy domain invariants.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(n * n!)",
+        "spaceComplexity": "O(n)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit/64-bit integer or IEEE-754 double (fractional knapsack); bounded recursion/table size.",
+        "ownershipAndMemory": "C99 callers free allocated buffers/results via algolens_advanced_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser studio bounds N (e.g. N-Queens <= 8) for interactive tree/board inspection; native libraries support larger bounded backtracking."
+      }
+    },
+    {
+      "id": "combination-sum",
+      "name": "Combination Sum",
+      "category": "backtracking",
+      "publicApi": {
+        "c": "algolens_combination_sum",
+        "cpp": "algolens::advanced::combination_sum",
+        "python": "algolens.advanced.combination_sum",
+        "java": "org.algolens.advanced.AdvancedAlgorithms#combinationSum",
+        "javascript": "combinationSum"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/combination_sum.c",
+          "publicEntryPoint": "algolens_combination_sum",
+          "strategy": "shared-module",
+          "justification": "Exposes Combination Sum via standalone libalgolens.a advanced module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/combination_sum.cpp",
+          "publicEntryPoint": "algolens::advanced::combination_sum",
+          "strategy": "shared-module",
+          "justification": "Exposes Combination Sum via algolens::advanced namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/combination_sum.py",
+          "publicEntryPoint": "algolens.advanced.combination_sum",
+          "strategy": "shared-module",
+          "justification": "Exposes Combination Sum via algolens.advanced module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/CombinationSum.java",
+          "publicEntryPoint": "org.algolens.advanced.AdvancedAlgorithms#combinationSum",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages CombinationSum.java into org.algolens.internal.backtracking and delegates cleanly from AdvancedAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/combination_sum.js",
+          "publicEntryPoint": "combinationSum",
+          "strategy": "shared-module",
+          "justification": "Exposes Combination Sum via @algolens/native-js/advanced ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "Problem dimension N, board/maze/grid, candidate array, or target sum",
+        "outputContract": "Deterministic first valid solution, solution count, or lexicographic list of valid solutions.",
+        "mutationBehavior": "Does not mutate caller input structures; internal search state is restored on backtrack.",
+        "supportedInputDomain": "Valid problem bounds (N >= 1, valid 9x9 Sudoku grid, non-empty candidate/grid dimensions).",
+        "preconditions": "Grid dimensions and problem parameters must satisfy domain invariants.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(2^t)",
+        "spaceComplexity": "O(t)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit/64-bit integer or IEEE-754 double (fractional knapsack); bounded recursion/table size.",
+        "ownershipAndMemory": "C99 callers free allocated buffers/results via algolens_advanced_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser studio bounds N (e.g. N-Queens <= 8) for interactive tree/board inspection; native libraries support larger bounded backtracking."
+      }
+    },
+    {
+      "id": "word-search",
+      "name": "Word Search",
+      "category": "backtracking",
+      "publicApi": {
+        "c": "algolens_word_search",
+        "cpp": "algolens::advanced::word_search",
+        "python": "algolens.advanced.word_search",
+        "java": "org.algolens.advanced.AdvancedAlgorithms#wordSearch",
+        "javascript": "wordSearch"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/word_search.c",
+          "publicEntryPoint": "algolens_word_search",
+          "strategy": "shared-module",
+          "justification": "Exposes Word Search via standalone libalgolens.a advanced module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/word_search.cpp",
+          "publicEntryPoint": "algolens::advanced::word_search",
+          "strategy": "shared-module",
+          "justification": "Exposes Word Search via algolens::advanced namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/word_search.py",
+          "publicEntryPoint": "algolens.advanced.word_search",
+          "strategy": "shared-module",
+          "justification": "Exposes Word Search via algolens.advanced module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/WordSearch.java",
+          "publicEntryPoint": "org.algolens.advanced.AdvancedAlgorithms#wordSearch",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages WordSearch.java into org.algolens.internal.backtracking and delegates cleanly from AdvancedAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/word_search.js",
+          "publicEntryPoint": "wordSearch",
+          "strategy": "shared-module",
+          "justification": "Exposes Word Search via @algolens/native-js/advanced ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "Problem dimension N, board/maze/grid, candidate array, or target sum",
+        "outputContract": "Deterministic first valid solution, solution count, or lexicographic list of valid solutions.",
+        "mutationBehavior": "Does not mutate caller input structures; internal search state is restored on backtrack.",
+        "supportedInputDomain": "Valid problem bounds (N >= 1, valid 9x9 Sudoku grid, non-empty candidate/grid dimensions).",
+        "preconditions": "Grid dimensions and problem parameters must satisfy domain invariants.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(R * C * 4^L)",
+        "spaceComplexity": "O(L)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit/64-bit integer or IEEE-754 double (fractional knapsack); bounded recursion/table size.",
+        "ownershipAndMemory": "C99 callers free allocated buffers/results via algolens_advanced_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser studio bounds N (e.g. N-Queens <= 8) for interactive tree/board inspection; native libraries support larger bounded backtracking."
+      }
+    },
+    {
+      "id": "activity-selection",
+      "name": "Activity Selection",
+      "category": "greedy",
+      "publicApi": {
+        "c": "algolens_activity_selection",
+        "cpp": "algolens::advanced::activity_selection",
+        "python": "algolens.advanced.activity_selection",
+        "java": "org.algolens.advanced.AdvancedAlgorithms#activitySelection",
+        "javascript": "activitySelection"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/activity_selection.c",
+          "publicEntryPoint": "algolens_activity_selection",
+          "strategy": "shared-module",
+          "justification": "Exposes Activity Selection via standalone libalgolens.a advanced module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/activity_selection.cpp",
+          "publicEntryPoint": "algolens::advanced::activity_selection",
+          "strategy": "shared-module",
+          "justification": "Exposes Activity Selection via algolens::advanced namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/activity_selection.py",
+          "publicEntryPoint": "algolens.advanced.activity_selection",
+          "strategy": "shared-module",
+          "justification": "Exposes Activity Selection via algolens.advanced module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/ActivitySelection.java",
+          "publicEntryPoint": "org.algolens.advanced.AdvancedAlgorithms#activitySelection",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages ActivitySelection.java into org.algolens.internal.greedy and delegates cleanly from AdvancedAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/activity_selection.js",
+          "publicEntryPoint": "activitySelection",
+          "strategy": "shared-module",
+          "justification": "Exposes Activity Selection via @algolens/native-js/advanced ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "Intervals, item weights/values & capacity, jobs/deadlines, frequencies, jump array, or arrival/departure times",
+        "outputContract": "Deterministic optimal scalar value, selected indices/count, boolean reachability, or Huffman code lengths.",
+        "mutationBehavior": "Does not mutate caller input arrays; sorts internal copies when required.",
+        "supportedInputDomain": "Non-empty valid arrays with non-negative weights/capacities/frequencies where required.",
+        "preconditions": "Parallel arrays must match in length; capacities and weights must be valid.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(n)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit/64-bit integer or IEEE-754 double (fractional knapsack); bounded recursion/table size.",
+        "ownershipAndMemory": "C99 callers free allocated buffers/results via algolens_advanced_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser studio renders step-by-step greedy choices for compact inputs; native libraries scale to large arrays."
+      }
+    },
+    {
+      "id": "fractional-knapsack",
+      "name": "Fractional Knapsack",
+      "category": "greedy",
+      "publicApi": {
+        "c": "algolens_fractional_knapsack",
+        "cpp": "algolens::advanced::fractional_knapsack",
+        "python": "algolens.advanced.fractional_knapsack",
+        "java": "org.algolens.advanced.AdvancedAlgorithms#fractionalKnapsack",
+        "javascript": "fractionalKnapsack"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/fractional_knapsack.c",
+          "publicEntryPoint": "algolens_fractional_knapsack",
+          "strategy": "shared-module",
+          "justification": "Exposes Fractional Knapsack via standalone libalgolens.a advanced module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/fractional_knapsack.cpp",
+          "publicEntryPoint": "algolens::advanced::fractional_knapsack",
+          "strategy": "shared-module",
+          "justification": "Exposes Fractional Knapsack via algolens::advanced namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/fractional_knapsack.py",
+          "publicEntryPoint": "algolens.advanced.fractional_knapsack",
+          "strategy": "shared-module",
+          "justification": "Exposes Fractional Knapsack via algolens.advanced module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/FractionalKnapsack.java",
+          "publicEntryPoint": "org.algolens.advanced.AdvancedAlgorithms#fractionalKnapsack",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages FractionalKnapsack.java into org.algolens.internal.greedy and delegates cleanly from AdvancedAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/fractional_knapsack.js",
+          "publicEntryPoint": "fractionalKnapsack",
+          "strategy": "shared-module",
+          "justification": "Exposes Fractional Knapsack via @algolens/native-js/advanced ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "Intervals, item weights/values & capacity, jobs/deadlines, frequencies, jump array, or arrival/departure times",
+        "outputContract": "Deterministic optimal scalar value, selected indices/count, boolean reachability, or Huffman code lengths.",
+        "mutationBehavior": "Does not mutate caller input arrays; sorts internal copies when required.",
+        "supportedInputDomain": "Non-empty valid arrays with non-negative weights/capacities/frequencies where required.",
+        "preconditions": "Parallel arrays must match in length; capacities and weights must be valid.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(n)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit/64-bit integer or IEEE-754 double (fractional knapsack); bounded recursion/table size.",
+        "ownershipAndMemory": "C99 callers free allocated buffers/results via algolens_advanced_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser studio renders step-by-step greedy choices for compact inputs; native libraries scale to large arrays."
+      }
+    },
+    {
+      "id": "job-sequencing",
+      "name": "Job Sequencing",
+      "category": "greedy",
+      "publicApi": {
+        "c": "algolens_job_sequencing",
+        "cpp": "algolens::advanced::job_sequencing",
+        "python": "algolens.advanced.job_sequencing",
+        "java": "org.algolens.advanced.AdvancedAlgorithms#jobSequencing",
+        "javascript": "jobSequencing"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/job_sequencing.c",
+          "publicEntryPoint": "algolens_job_sequencing",
+          "strategy": "shared-module",
+          "justification": "Exposes Job Sequencing via standalone libalgolens.a advanced module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/job_sequencing.cpp",
+          "publicEntryPoint": "algolens::advanced::job_sequencing",
+          "strategy": "shared-module",
+          "justification": "Exposes Job Sequencing via algolens::advanced namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/job_sequencing.py",
+          "publicEntryPoint": "algolens.advanced.job_sequencing",
+          "strategy": "shared-module",
+          "justification": "Exposes Job Sequencing via algolens.advanced module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/JobSequencing.java",
+          "publicEntryPoint": "org.algolens.advanced.AdvancedAlgorithms#jobSequencing",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages JobSequencing.java into org.algolens.internal.greedy and delegates cleanly from AdvancedAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/job_sequencing.js",
+          "publicEntryPoint": "jobSequencing",
+          "strategy": "shared-module",
+          "justification": "Exposes Job Sequencing via @algolens/native-js/advanced ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "Intervals, item weights/values & capacity, jobs/deadlines, frequencies, jump array, or arrival/departure times",
+        "outputContract": "Deterministic optimal scalar value, selected indices/count, boolean reachability, or Huffman code lengths.",
+        "mutationBehavior": "Does not mutate caller input arrays; sorts internal copies when required.",
+        "supportedInputDomain": "Non-empty valid arrays with non-negative weights/capacities/frequencies where required.",
+        "preconditions": "Parallel arrays must match in length; capacities and weights must be valid.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(n log n + n * d)",
+        "spaceComplexity": "O(d)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit/64-bit integer or IEEE-754 double (fractional knapsack); bounded recursion/table size.",
+        "ownershipAndMemory": "C99 callers free allocated buffers/results via algolens_advanced_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser studio renders step-by-step greedy choices for compact inputs; native libraries scale to large arrays."
+      }
+    },
+    {
+      "id": "huffman-coding",
+      "name": "Huffman Coding",
+      "category": "greedy",
+      "publicApi": {
+        "c": "algolens_huffman_coding",
+        "cpp": "algolens::advanced::huffman_coding",
+        "python": "algolens.advanced.huffman_coding",
+        "java": "org.algolens.advanced.AdvancedAlgorithms#huffmanCoding",
+        "javascript": "huffmanCoding"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/huffman_coding.c",
+          "publicEntryPoint": "algolens_huffman_coding",
+          "strategy": "shared-module",
+          "justification": "Exposes Huffman Coding via standalone libalgolens.a advanced module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/huffman_coding.cpp",
+          "publicEntryPoint": "algolens::advanced::huffman_coding",
+          "strategy": "shared-module",
+          "justification": "Exposes Huffman Coding via algolens::advanced namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/huffman_coding.py",
+          "publicEntryPoint": "algolens.advanced.huffman_coding",
+          "strategy": "shared-module",
+          "justification": "Exposes Huffman Coding via algolens.advanced module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/HuffmanCoding.java",
+          "publicEntryPoint": "org.algolens.advanced.AdvancedAlgorithms#huffmanCoding",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages HuffmanCoding.java into org.algolens.internal.greedy and delegates cleanly from AdvancedAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/huffman_coding.js",
+          "publicEntryPoint": "huffmanCoding",
+          "strategy": "shared-module",
+          "justification": "Exposes Huffman Coding via @algolens/native-js/advanced ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "Intervals, item weights/values & capacity, jobs/deadlines, frequencies, jump array, or arrival/departure times",
+        "outputContract": "Deterministic optimal scalar value, selected indices/count, boolean reachability, or Huffman code lengths.",
+        "mutationBehavior": "Does not mutate caller input arrays; sorts internal copies when required.",
+        "supportedInputDomain": "Non-empty valid arrays with non-negative weights/capacities/frequencies where required.",
+        "preconditions": "Parallel arrays must match in length; capacities and weights must be valid.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(n)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit/64-bit integer or IEEE-754 double (fractional knapsack); bounded recursion/table size.",
+        "ownershipAndMemory": "C99 callers free allocated buffers/results via algolens_advanced_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser studio renders step-by-step greedy choices for compact inputs; native libraries scale to large arrays."
+      }
+    },
+    {
+      "id": "jump-game",
+      "name": "Jump Game",
+      "category": "greedy",
+      "publicApi": {
+        "c": "algolens_jump_game",
+        "cpp": "algolens::advanced::jump_game",
+        "python": "algolens.advanced.jump_game",
+        "java": "org.algolens.advanced.AdvancedAlgorithms#jumpGame",
+        "javascript": "jumpGame"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/jump_game.c",
+          "publicEntryPoint": "algolens_jump_game",
+          "strategy": "shared-module",
+          "justification": "Exposes Jump Game via standalone libalgolens.a advanced module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/jump_game.cpp",
+          "publicEntryPoint": "algolens::advanced::jump_game",
+          "strategy": "shared-module",
+          "justification": "Exposes Jump Game via algolens::advanced namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/jump_game.py",
+          "publicEntryPoint": "algolens.advanced.jump_game",
+          "strategy": "shared-module",
+          "justification": "Exposes Jump Game via algolens.advanced module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/JumpGame.java",
+          "publicEntryPoint": "org.algolens.advanced.AdvancedAlgorithms#jumpGame",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages JumpGame.java into org.algolens.internal.greedy and delegates cleanly from AdvancedAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/jump_game.js",
+          "publicEntryPoint": "jumpGame",
+          "strategy": "shared-module",
+          "justification": "Exposes Jump Game via @algolens/native-js/advanced ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "Intervals, item weights/values & capacity, jobs/deadlines, frequencies, jump array, or arrival/departure times",
+        "outputContract": "Deterministic optimal scalar value, selected indices/count, boolean reachability, or Huffman code lengths.",
+        "mutationBehavior": "Does not mutate caller input arrays; sorts internal copies when required.",
+        "supportedInputDomain": "Non-empty valid arrays with non-negative weights/capacities/frequencies where required.",
+        "preconditions": "Parallel arrays must match in length; capacities and weights must be valid.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(1)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit/64-bit integer or IEEE-754 double (fractional knapsack); bounded recursion/table size.",
+        "ownershipAndMemory": "C99 callers free allocated buffers/results via algolens_advanced_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser studio renders step-by-step greedy choices for compact inputs; native libraries scale to large arrays."
+      }
+    },
+    {
+      "id": "minimum-platforms",
+      "name": "Minimum Platforms",
+      "category": "greedy",
+      "publicApi": {
+        "c": "algolens_minimum_platforms",
+        "cpp": "algolens::advanced::minimum_platforms",
+        "python": "algolens.advanced.minimum_platforms",
+        "java": "org.algolens.advanced.AdvancedAlgorithms#minimumPlatforms",
+        "javascript": "minimumPlatforms"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/minimum_platforms.c",
+          "publicEntryPoint": "algolens_minimum_platforms",
+          "strategy": "shared-module",
+          "justification": "Exposes Minimum Platforms via standalone libalgolens.a advanced module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/minimum_platforms.cpp",
+          "publicEntryPoint": "algolens::advanced::minimum_platforms",
+          "strategy": "shared-module",
+          "justification": "Exposes Minimum Platforms via algolens::advanced namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/minimum_platforms.py",
+          "publicEntryPoint": "algolens.advanced.minimum_platforms",
+          "strategy": "shared-module",
+          "justification": "Exposes Minimum Platforms via algolens.advanced module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/MinimumPlatforms.java",
+          "publicEntryPoint": "org.algolens.advanced.AdvancedAlgorithms#minimumPlatforms",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages MinimumPlatforms.java into org.algolens.internal.greedy and delegates cleanly from AdvancedAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/minimum_platforms.js",
+          "publicEntryPoint": "minimumPlatforms",
+          "strategy": "shared-module",
+          "justification": "Exposes Minimum Platforms via @algolens/native-js/advanced ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "Intervals, item weights/values & capacity, jobs/deadlines, frequencies, jump array, or arrival/departure times",
+        "outputContract": "Deterministic optimal scalar value, selected indices/count, boolean reachability, or Huffman code lengths.",
+        "mutationBehavior": "Does not mutate caller input arrays; sorts internal copies when required.",
+        "supportedInputDomain": "Non-empty valid arrays with non-negative weights/capacities/frequencies where required.",
+        "preconditions": "Parallel arrays must match in length; capacities and weights must be valid.",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(n log n)",
+        "spaceComplexity": "O(1)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit/64-bit integer or IEEE-754 double (fractional knapsack); bounded recursion/table size.",
+        "ownershipAndMemory": "C99 callers free allocated buffers/results via algolens_advanced_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser studio renders step-by-step greedy choices for compact inputs; native libraries scale to large arrays."
+      }
+    },
+    {
+      "id": "fibonacci-dp",
+      "name": "Fibonacci (Memoization & Tabulation)",
+      "category": "dp",
+      "publicApi": {
+        "c": "algolens_fibonacci_dp",
+        "cpp": "algolens::advanced::fibonacci_dp",
+        "python": "algolens.advanced.fibonacci_dp",
+        "java": "org.algolens.advanced.AdvancedAlgorithms#fibonacciDp",
+        "javascript": "fibonacciDp"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/fibonacci_dp.c",
+          "publicEntryPoint": "algolens_fibonacci_dp",
+          "strategy": "shared-module",
+          "justification": "Exposes Fibonacci (Memoization & Tabulation) via standalone libalgolens.a advanced module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/fibonacci_dp.cpp",
+          "publicEntryPoint": "algolens::advanced::fibonacci_dp",
+          "strategy": "shared-module",
+          "justification": "Exposes Fibonacci (Memoization & Tabulation) via algolens::advanced namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/fibonacci_dp.py",
+          "publicEntryPoint": "algolens.advanced.fibonacci_dp",
+          "strategy": "shared-module",
+          "justification": "Exposes Fibonacci (Memoization & Tabulation) via algolens.advanced module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/FibonacciDp.java",
+          "publicEntryPoint": "org.algolens.advanced.AdvancedAlgorithms#fibonacciDp",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages FibonacciDp.java into org.algolens.internal.dp and delegates cleanly from AdvancedAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/fibonacci_dp.js",
+          "publicEntryPoint": "fibonacciDp",
+          "strategy": "shared-module",
+          "justification": "Exposes Fibonacci (Memoization & Tabulation) via @algolens/native-js/advanced ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "Index N, capacity/target, two strings, coin/weight/value/price arrays, or matrix dimensions",
+        "outputContract": "Deterministic optimal integer cost/value, count, boolean reachability, or reconstructed subsequence.",
+        "mutationBehavior": "Does not mutate caller input arrays; computes over newly allocated DP tables.",
+        "supportedInputDomain": "Non-negative capacities/targets and valid non-empty strings/arrays.",
+        "preconditions": "Capacities, targets, and dimensions must satisfy domain bounds (no negative weights/dimensions).",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(n)",
+        "spaceComplexity": "O(n)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit/64-bit integer or IEEE-754 double (fractional knapsack); bounded recursion/table size.",
+        "ownershipAndMemory": "C99 callers free allocated buffers/results via algolens_advanced_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser studio caps DP table dimensions for readable cell animation; native libraries support larger tables within RAM."
+      }
+    },
+    {
+      "id": "zero-one-knapsack",
+      "name": "0/1 Knapsack",
+      "category": "dp",
+      "publicApi": {
+        "c": "algolens_zero_one_knapsack",
+        "cpp": "algolens::advanced::zero_one_knapsack",
+        "python": "algolens.advanced.zero_one_knapsack",
+        "java": "org.algolens.advanced.AdvancedAlgorithms#zeroOneKnapsack",
+        "javascript": "zeroOneKnapsack"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/zero_one_knapsack.c",
+          "publicEntryPoint": "algolens_zero_one_knapsack",
+          "strategy": "shared-module",
+          "justification": "Exposes 0/1 Knapsack via standalone libalgolens.a advanced module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/zero_one_knapsack.cpp",
+          "publicEntryPoint": "algolens::advanced::zero_one_knapsack",
+          "strategy": "shared-module",
+          "justification": "Exposes 0/1 Knapsack via algolens::advanced namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/zero_one_knapsack.py",
+          "publicEntryPoint": "algolens.advanced.zero_one_knapsack",
+          "strategy": "shared-module",
+          "justification": "Exposes 0/1 Knapsack via algolens.advanced module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/ZeroOneKnapsack.java",
+          "publicEntryPoint": "org.algolens.advanced.AdvancedAlgorithms#zeroOneKnapsack",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages ZeroOneKnapsack.java into org.algolens.internal.dp and delegates cleanly from AdvancedAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/zero_one_knapsack.js",
+          "publicEntryPoint": "zeroOneKnapsack",
+          "strategy": "shared-module",
+          "justification": "Exposes 0/1 Knapsack via @algolens/native-js/advanced ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "Index N, capacity/target, two strings, coin/weight/value/price arrays, or matrix dimensions",
+        "outputContract": "Deterministic optimal integer cost/value, count, boolean reachability, or reconstructed subsequence.",
+        "mutationBehavior": "Does not mutate caller input arrays; computes over newly allocated DP tables.",
+        "supportedInputDomain": "Non-negative capacities/targets and valid non-empty strings/arrays.",
+        "preconditions": "Capacities, targets, and dimensions must satisfy domain bounds (no negative weights/dimensions).",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(n * W)",
+        "spaceComplexity": "O(n * W)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit/64-bit integer or IEEE-754 double (fractional knapsack); bounded recursion/table size.",
+        "ownershipAndMemory": "C99 callers free allocated buffers/results via algolens_advanced_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser studio caps DP table dimensions for readable cell animation; native libraries support larger tables within RAM."
+      }
+    },
+    {
+      "id": "longest-common-subsequence",
+      "name": "Longest Common Subsequence",
+      "category": "dp",
+      "publicApi": {
+        "c": "algolens_longest_common_subsequence",
+        "cpp": "algolens::advanced::longest_common_subsequence",
+        "python": "algolens.advanced.longest_common_subsequence",
+        "java": "org.algolens.advanced.AdvancedAlgorithms#longestCommonSubsequence",
+        "javascript": "longestCommonSubsequence"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/longest_common_subsequence.c",
+          "publicEntryPoint": "algolens_longest_common_subsequence",
+          "strategy": "shared-module",
+          "justification": "Exposes Longest Common Subsequence via standalone libalgolens.a advanced module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/longest_common_subsequence.cpp",
+          "publicEntryPoint": "algolens::advanced::longest_common_subsequence",
+          "strategy": "shared-module",
+          "justification": "Exposes Longest Common Subsequence via algolens::advanced namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/longest_common_subsequence.py",
+          "publicEntryPoint": "algolens.advanced.longest_common_subsequence",
+          "strategy": "shared-module",
+          "justification": "Exposes Longest Common Subsequence via algolens.advanced module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/LongestCommonSubsequence.java",
+          "publicEntryPoint": "org.algolens.advanced.AdvancedAlgorithms#longestCommonSubsequence",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages LongestCommonSubsequence.java into org.algolens.internal.dp and delegates cleanly from AdvancedAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/longest_common_subsequence.js",
+          "publicEntryPoint": "longestCommonSubsequence",
+          "strategy": "shared-module",
+          "justification": "Exposes Longest Common Subsequence via @algolens/native-js/advanced ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "Index N, capacity/target, two strings, coin/weight/value/price arrays, or matrix dimensions",
+        "outputContract": "Deterministic optimal integer cost/value, count, boolean reachability, or reconstructed subsequence.",
+        "mutationBehavior": "Does not mutate caller input arrays; computes over newly allocated DP tables.",
+        "supportedInputDomain": "Non-negative capacities/targets and valid non-empty strings/arrays.",
+        "preconditions": "Capacities, targets, and dimensions must satisfy domain bounds (no negative weights/dimensions).",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(m * n)",
+        "spaceComplexity": "O(m * n)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit/64-bit integer or IEEE-754 double (fractional knapsack); bounded recursion/table size.",
+        "ownershipAndMemory": "C99 callers free allocated buffers/results via algolens_advanced_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser studio caps DP table dimensions for readable cell animation; native libraries support larger tables within RAM."
+      }
+    },
+    {
+      "id": "longest-increasing-subsequence",
+      "name": "Longest Increasing Subsequence",
+      "category": "dp",
+      "publicApi": {
+        "c": "algolens_longest_increasing_subsequence",
+        "cpp": "algolens::advanced::longest_increasing_subsequence",
+        "python": "algolens.advanced.longest_increasing_subsequence",
+        "java": "org.algolens.advanced.AdvancedAlgorithms#longestIncreasingSubsequence",
+        "javascript": "longestIncreasingSubsequence"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/longest_increasing_subsequence.c",
+          "publicEntryPoint": "algolens_longest_increasing_subsequence",
+          "strategy": "shared-module",
+          "justification": "Exposes Longest Increasing Subsequence via standalone libalgolens.a advanced module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/longest_increasing_subsequence.cpp",
+          "publicEntryPoint": "algolens::advanced::longest_increasing_subsequence",
+          "strategy": "shared-module",
+          "justification": "Exposes Longest Increasing Subsequence via algolens::advanced namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/longest_increasing_subsequence.py",
+          "publicEntryPoint": "algolens.advanced.longest_increasing_subsequence",
+          "strategy": "shared-module",
+          "justification": "Exposes Longest Increasing Subsequence via algolens.advanced module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/LongestIncreasingSubsequence.java",
+          "publicEntryPoint": "org.algolens.advanced.AdvancedAlgorithms#longestIncreasingSubsequence",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages LongestIncreasingSubsequence.java into org.algolens.internal.dp and delegates cleanly from AdvancedAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/longest_increasing_subsequence.js",
+          "publicEntryPoint": "longestIncreasingSubsequence",
+          "strategy": "shared-module",
+          "justification": "Exposes Longest Increasing Subsequence via @algolens/native-js/advanced ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "Index N, capacity/target, two strings, coin/weight/value/price arrays, or matrix dimensions",
+        "outputContract": "Deterministic optimal integer cost/value, count, boolean reachability, or reconstructed subsequence.",
+        "mutationBehavior": "Does not mutate caller input arrays; computes over newly allocated DP tables.",
+        "supportedInputDomain": "Non-negative capacities/targets and valid non-empty strings/arrays.",
+        "preconditions": "Capacities, targets, and dimensions must satisfy domain bounds (no negative weights/dimensions).",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(n)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit/64-bit integer or IEEE-754 double (fractional knapsack); bounded recursion/table size.",
+        "ownershipAndMemory": "C99 callers free allocated buffers/results via algolens_advanced_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser studio caps DP table dimensions for readable cell animation; native libraries support larger tables within RAM."
+      }
+    },
+    {
+      "id": "edit-distance",
+      "name": "Edit Distance (Levenshtein)",
+      "category": "dp",
+      "publicApi": {
+        "c": "algolens_edit_distance",
+        "cpp": "algolens::advanced::edit_distance",
+        "python": "algolens.advanced.edit_distance",
+        "java": "org.algolens.advanced.AdvancedAlgorithms#editDistance",
+        "javascript": "editDistance"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/edit_distance.c",
+          "publicEntryPoint": "algolens_edit_distance",
+          "strategy": "shared-module",
+          "justification": "Exposes Edit Distance (Levenshtein) via standalone libalgolens.a advanced module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/edit_distance.cpp",
+          "publicEntryPoint": "algolens::advanced::edit_distance",
+          "strategy": "shared-module",
+          "justification": "Exposes Edit Distance (Levenshtein) via algolens::advanced namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/edit_distance.py",
+          "publicEntryPoint": "algolens.advanced.edit_distance",
+          "strategy": "shared-module",
+          "justification": "Exposes Edit Distance (Levenshtein) via algolens.advanced module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/EditDistance.java",
+          "publicEntryPoint": "org.algolens.advanced.AdvancedAlgorithms#editDistance",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages EditDistance.java into org.algolens.internal.dp and delegates cleanly from AdvancedAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/edit_distance.js",
+          "publicEntryPoint": "editDistance",
+          "strategy": "shared-module",
+          "justification": "Exposes Edit Distance (Levenshtein) via @algolens/native-js/advanced ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "Index N, capacity/target, two strings, coin/weight/value/price arrays, or matrix dimensions",
+        "outputContract": "Deterministic optimal integer cost/value, count, boolean reachability, or reconstructed subsequence.",
+        "mutationBehavior": "Does not mutate caller input arrays; computes over newly allocated DP tables.",
+        "supportedInputDomain": "Non-negative capacities/targets and valid non-empty strings/arrays.",
+        "preconditions": "Capacities, targets, and dimensions must satisfy domain bounds (no negative weights/dimensions).",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(m * n)",
+        "spaceComplexity": "O(m * n)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit/64-bit integer or IEEE-754 double (fractional knapsack); bounded recursion/table size.",
+        "ownershipAndMemory": "C99 callers free allocated buffers/results via algolens_advanced_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser studio caps DP table dimensions for readable cell animation; native libraries support larger tables within RAM."
+      }
+    },
+    {
+      "id": "coin-change-minimum",
+      "name": "Coin Change — Minimum Coins",
+      "category": "dp",
+      "publicApi": {
+        "c": "algolens_coin_change_minimum",
+        "cpp": "algolens::advanced::coin_change_minimum",
+        "python": "algolens.advanced.coin_change_minimum",
+        "java": "org.algolens.advanced.AdvancedAlgorithms#coinChangeMinimum",
+        "javascript": "coinChangeMinimum"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/coin_change_minimum.c",
+          "publicEntryPoint": "algolens_coin_change_minimum",
+          "strategy": "shared-module",
+          "justification": "Exposes Coin Change — Minimum Coins via standalone libalgolens.a advanced module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/coin_change_minimum.cpp",
+          "publicEntryPoint": "algolens::advanced::coin_change_minimum",
+          "strategy": "shared-module",
+          "justification": "Exposes Coin Change — Minimum Coins via algolens::advanced namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/coin_change_minimum.py",
+          "publicEntryPoint": "algolens.advanced.coin_change_minimum",
+          "strategy": "shared-module",
+          "justification": "Exposes Coin Change — Minimum Coins via algolens.advanced module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/CoinChangeMinimum.java",
+          "publicEntryPoint": "org.algolens.advanced.AdvancedAlgorithms#coinChangeMinimum",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages CoinChangeMinimum.java into org.algolens.internal.dp and delegates cleanly from AdvancedAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/coin_change_minimum.js",
+          "publicEntryPoint": "coinChangeMinimum",
+          "strategy": "shared-module",
+          "justification": "Exposes Coin Change — Minimum Coins via @algolens/native-js/advanced ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "Index N, capacity/target, two strings, coin/weight/value/price arrays, or matrix dimensions",
+        "outputContract": "Deterministic optimal integer cost/value, count, boolean reachability, or reconstructed subsequence.",
+        "mutationBehavior": "Does not mutate caller input arrays; computes over newly allocated DP tables.",
+        "supportedInputDomain": "Non-negative capacities/targets and valid non-empty strings/arrays.",
+        "preconditions": "Capacities, targets, and dimensions must satisfy domain bounds (no negative weights/dimensions).",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(amount * k)",
+        "spaceComplexity": "O(amount)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit/64-bit integer or IEEE-754 double (fractional knapsack); bounded recursion/table size.",
+        "ownershipAndMemory": "C99 callers free allocated buffers/results via algolens_advanced_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser studio caps DP table dimensions for readable cell animation; native libraries support larger tables within RAM."
+      }
+    },
+    {
+      "id": "coin-change-count",
+      "name": "Coin Change — Count Ways",
+      "category": "dp",
+      "publicApi": {
+        "c": "algolens_coin_change_count",
+        "cpp": "algolens::advanced::coin_change_count",
+        "python": "algolens.advanced.coin_change_count",
+        "java": "org.algolens.advanced.AdvancedAlgorithms#coinChangeCount",
+        "javascript": "coinChangeCount"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/coin_change_count.c",
+          "publicEntryPoint": "algolens_coin_change_count",
+          "strategy": "shared-module",
+          "justification": "Exposes Coin Change — Count Ways via standalone libalgolens.a advanced module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/coin_change_count.cpp",
+          "publicEntryPoint": "algolens::advanced::coin_change_count",
+          "strategy": "shared-module",
+          "justification": "Exposes Coin Change — Count Ways via algolens::advanced namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/coin_change_count.py",
+          "publicEntryPoint": "algolens.advanced.coin_change_count",
+          "strategy": "shared-module",
+          "justification": "Exposes Coin Change — Count Ways via algolens.advanced module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/CoinChangeCount.java",
+          "publicEntryPoint": "org.algolens.advanced.AdvancedAlgorithms#coinChangeCount",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages CoinChangeCount.java into org.algolens.internal.dp and delegates cleanly from AdvancedAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/coin_change_count.js",
+          "publicEntryPoint": "coinChangeCount",
+          "strategy": "shared-module",
+          "justification": "Exposes Coin Change — Count Ways via @algolens/native-js/advanced ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "Index N, capacity/target, two strings, coin/weight/value/price arrays, or matrix dimensions",
+        "outputContract": "Deterministic optimal integer cost/value, count, boolean reachability, or reconstructed subsequence.",
+        "mutationBehavior": "Does not mutate caller input arrays; computes over newly allocated DP tables.",
+        "supportedInputDomain": "Non-negative capacities/targets and valid non-empty strings/arrays.",
+        "preconditions": "Capacities, targets, and dimensions must satisfy domain bounds (no negative weights/dimensions).",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(amount * k)",
+        "spaceComplexity": "O(amount)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit/64-bit integer or IEEE-754 double (fractional knapsack); bounded recursion/table size.",
+        "ownershipAndMemory": "C99 callers free allocated buffers/results via algolens_advanced_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser studio caps DP table dimensions for readable cell animation; native libraries support larger tables within RAM."
+      }
+    },
+    {
+      "id": "matrix-chain-multiplication",
+      "name": "Matrix Chain Multiplication",
+      "category": "dp",
+      "publicApi": {
+        "c": "algolens_matrix_chain_multiplication",
+        "cpp": "algolens::advanced::matrix_chain_multiplication",
+        "python": "algolens.advanced.matrix_chain_multiplication",
+        "java": "org.algolens.advanced.AdvancedAlgorithms#matrixChainMultiplication",
+        "javascript": "matrixChainMultiplication"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/matrix_chain_multiplication.c",
+          "publicEntryPoint": "algolens_matrix_chain_multiplication",
+          "strategy": "shared-module",
+          "justification": "Exposes Matrix Chain Multiplication via standalone libalgolens.a advanced module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/matrix_chain_multiplication.cpp",
+          "publicEntryPoint": "algolens::advanced::matrix_chain_multiplication",
+          "strategy": "shared-module",
+          "justification": "Exposes Matrix Chain Multiplication via algolens::advanced namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/matrix_chain_multiplication.py",
+          "publicEntryPoint": "algolens.advanced.matrix_chain_multiplication",
+          "strategy": "shared-module",
+          "justification": "Exposes Matrix Chain Multiplication via algolens.advanced module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/MatrixChainMultiplication.java",
+          "publicEntryPoint": "org.algolens.advanced.AdvancedAlgorithms#matrixChainMultiplication",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages MatrixChainMultiplication.java into org.algolens.internal.dp and delegates cleanly from AdvancedAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/matrix_chain_multiplication.js",
+          "publicEntryPoint": "matrixChainMultiplication",
+          "strategy": "shared-module",
+          "justification": "Exposes Matrix Chain Multiplication via @algolens/native-js/advanced ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "Index N, capacity/target, two strings, coin/weight/value/price arrays, or matrix dimensions",
+        "outputContract": "Deterministic optimal integer cost/value, count, boolean reachability, or reconstructed subsequence.",
+        "mutationBehavior": "Does not mutate caller input arrays; computes over newly allocated DP tables.",
+        "supportedInputDomain": "Non-negative capacities/targets and valid non-empty strings/arrays.",
+        "preconditions": "Capacities, targets, and dimensions must satisfy domain bounds (no negative weights/dimensions).",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(n^3)",
+        "spaceComplexity": "O(n^2)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit/64-bit integer or IEEE-754 double (fractional knapsack); bounded recursion/table size.",
+        "ownershipAndMemory": "C99 callers free allocated buffers/results via algolens_advanced_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser studio caps DP table dimensions for readable cell animation; native libraries support larger tables within RAM."
+      }
+    },
+    {
+      "id": "rod-cutting",
+      "name": "Rod Cutting",
+      "category": "dp",
+      "publicApi": {
+        "c": "algolens_rod_cutting",
+        "cpp": "algolens::advanced::rod_cutting",
+        "python": "algolens.advanced.rod_cutting",
+        "java": "org.algolens.advanced.AdvancedAlgorithms#rodCutting",
+        "javascript": "rodCutting"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/rod_cutting.c",
+          "publicEntryPoint": "algolens_rod_cutting",
+          "strategy": "shared-module",
+          "justification": "Exposes Rod Cutting via standalone libalgolens.a advanced module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/rod_cutting.cpp",
+          "publicEntryPoint": "algolens::advanced::rod_cutting",
+          "strategy": "shared-module",
+          "justification": "Exposes Rod Cutting via algolens::advanced namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/rod_cutting.py",
+          "publicEntryPoint": "algolens.advanced.rod_cutting",
+          "strategy": "shared-module",
+          "justification": "Exposes Rod Cutting via algolens.advanced module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/RodCutting.java",
+          "publicEntryPoint": "org.algolens.advanced.AdvancedAlgorithms#rodCutting",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages RodCutting.java into org.algolens.internal.dp and delegates cleanly from AdvancedAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/rod_cutting.js",
+          "publicEntryPoint": "rodCutting",
+          "strategy": "shared-module",
+          "justification": "Exposes Rod Cutting via @algolens/native-js/advanced ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "Index N, capacity/target, two strings, coin/weight/value/price arrays, or matrix dimensions",
+        "outputContract": "Deterministic optimal integer cost/value, count, boolean reachability, or reconstructed subsequence.",
+        "mutationBehavior": "Does not mutate caller input arrays; computes over newly allocated DP tables.",
+        "supportedInputDomain": "Non-negative capacities/targets and valid non-empty strings/arrays.",
+        "preconditions": "Capacities, targets, and dimensions must satisfy domain bounds (no negative weights/dimensions).",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(n^2)",
+        "spaceComplexity": "O(n)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit/64-bit integer or IEEE-754 double (fractional knapsack); bounded recursion/table size.",
+        "ownershipAndMemory": "C99 callers free allocated buffers/results via algolens_advanced_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser studio caps DP table dimensions for readable cell animation; native libraries support larger tables within RAM."
+      }
+    },
+    {
+      "id": "subset-sum",
+      "name": "Subset Sum",
+      "category": "dp",
+      "publicApi": {
+        "c": "algolens_subset_sum",
+        "cpp": "algolens::advanced::subset_sum",
+        "python": "algolens.advanced.subset_sum",
+        "java": "org.algolens.advanced.AdvancedAlgorithms#subsetSum",
+        "javascript": "subsetSum"
+      },
+      "reuseAudit": {
+        "c": {
+          "nativePath": "implementations/c/subset_sum.c",
+          "publicEntryPoint": "algolens_subset_sum",
+          "strategy": "shared-module",
+          "justification": "Exposes Subset Sum via standalone libalgolens.a advanced module while preserving canonical educational C99 source."
+        },
+        "cpp": {
+          "nativePath": "implementations/cpp/subset_sum.cpp",
+          "publicEntryPoint": "algolens::advanced::subset_sum",
+          "strategy": "shared-module",
+          "justification": "Exposes Subset Sum via algolens::advanced namespace with strict boundary validation and RAII result types."
+        },
+        "python": {
+          "nativePath": "implementations/python/subset_sum.py",
+          "publicEntryPoint": "algolens.advanced.subset_sum",
+          "strategy": "shared-module",
+          "justification": "Exposes Subset Sum via algolens.advanced module with validated Python 3 pure-stdlib implementation."
+        },
+        "java": {
+          "nativePath": "implementations/java/SubsetSum.java",
+          "publicEntryPoint": "org.algolens.advanced.AdvancedAlgorithms#subsetSum",
+          "strategy": "build-time-adaptation",
+          "justification": "Stages SubsetSum.java into org.algolens.internal.dp and delegates cleanly from AdvancedAlgorithms facade."
+        },
+        "javascript": {
+          "nativePath": "implementations/javascript/subset_sum.js",
+          "publicEntryPoint": "subsetSum",
+          "strategy": "shared-module",
+          "justification": "Exposes Subset Sum via @algolens/native-js/advanced ESM module with input domain validation."
+        }
+      },
+      "contract": {
+        "parameters": "Index N, capacity/target, two strings, coin/weight/value/price arrays, or matrix dimensions",
+        "outputContract": "Deterministic optimal integer cost/value, count, boolean reachability, or reconstructed subsequence.",
+        "mutationBehavior": "Does not mutate caller input arrays; computes over newly allocated DP tables.",
+        "supportedInputDomain": "Non-negative capacities/targets and valid non-empty strings/arrays.",
+        "preconditions": "Capacities, targets, and dimensions must satisfy domain bounds (no negative weights/dimensions).",
+        "errorBehavior": "Returns ALGOLENS_ERR_INVALID_ARG / throws ValueError / RangeError / IllegalArgumentException on invalid domain.",
+        "timeComplexity": "O(n * target)",
+        "spaceComplexity": "O(n * target)",
+        "stability": "deterministic",
+        "numericLimits": "32-bit/64-bit integer or IEEE-754 double (fractional knapsack); bounded recursion/table size.",
+        "ownershipAndMemory": "C99 callers free allocated buffers/results via algolens_advanced_result_free; C++/Python/JS/Java manage memory automatically.",
+        "browserVsNativeLimits": "Browser studio caps DP table dimensions for readable cell animation; native libraries support larger tables within RAM."
       }
     }
   ]

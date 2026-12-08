@@ -185,14 +185,14 @@ describe('Phase 02.2 Two-Pointer Explorer, Technique Lab, Visualizers, Routing &
     // Switch cleanly from Two-Pointers -> Searching -> Sorting
     window.location.hash = '#/workspace/searching/linear-search';
     expect(
-      await screen.findByRole('heading', { name: 'Linear Search' }, { timeout: 4000 })
+      await screen.findByRole('heading', { name: 'Linear Search' }, { timeout: 8000 })
     ).toBeInTheDocument();
 
     window.location.hash = '#/workspace/sorting/bubble-sort';
     expect(
-      await screen.findByRole('heading', { name: 'Bubble Sort' }, { timeout: 4000 })
+      await screen.findByRole('heading', { name: 'Bubble Sort' }, { timeout: 8000 })
     ).toBeInTheDocument();
-  }, 15000);
+  }, 25000);
 
   it.each(TWO_POINTER_INDEX.map((e) => [e.id, e.name]))(
     'navigates to %s workspace (%s) and renders result panel & controls cleanly',

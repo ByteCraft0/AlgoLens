@@ -23,10 +23,10 @@ function renderWithProviders(ui, initialEntries = ['/']) {
 }
 
 describe('Phase 03 Inventory & Source Registry', () => {
-  it('registers 139 algorithms and 695 native source files', () => {
+  it('registers 184 algorithms and 920 native source files', () => {
     const summary = getSourceRegistrySummary();
-    expect(summary.algorithmCount).toBe(139);
-    expect(summary.totalFiles).toBe(695);
+    expect(summary.algorithmCount).toBe(184);
+    expect(summary.totalFiles).toBe(920);
     expect(summary.byCategory['data-structures']).toBe(25);
   });
 

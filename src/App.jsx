@@ -3,6 +3,8 @@ import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { SettingsProvider } from './context/SettingsContext.jsx';
 import { TreeStudioProvider } from './context/TreeStudioContext.jsx';
+import { GraphStudioProvider } from './context/GraphStudioContext.jsx';
+import { AdvancedStudioProvider } from './context/AdvancedStudioContext.jsx';
 import { AppShell } from './components/layout/AppShell.jsx';
 
 import { OverviewPage } from './pages/OverviewPage.jsx';
@@ -10,7 +12,6 @@ import { RoadmapPage } from './pages/RoadmapPage.jsx';
 import { ComplexityPage } from './pages/ComplexityPage.jsx';
 import { ProgressPage } from './pages/ProgressPage.jsx';
 import { AboutPage } from './pages/AboutPage.jsx';
-import { PlannedModulePage } from './pages/PlannedModulePage.jsx';
 
 import { AlgorithmWorkspace } from './components/workspace/AlgorithmWorkspace.jsx';
 import { LazySortingWorkspace } from './components/workspace/LazySortingWorkspace.jsx';
@@ -83,12 +84,21 @@ const TreeHashLaboratoryPage = lazy(() =>
   import('./pages/TreeHashLaboratoryPage.jsx').then((m) => ({ default: m.TreeHashLaboratoryPage }))
 );
 
+const GraphWorkspacePage = lazy(() => import('./pages/GraphWorkspacePage.jsx'));
+const GraphExplorerPage = lazy(() => import('./pages/GraphExplorerPage.jsx'));
+const GraphLaboratoryPage = lazy(() => import('./pages/GraphLaboratoryPage.jsx'));
+const AdvancedWorkspacePage = lazy(() => import('./pages/AdvancedWorkspacePage.jsx'));
+const AdvancedExplorerPage = lazy(() => import('./pages/AdvancedExplorerPage.jsx'));
+const AdvancedLaboratoryPage = lazy(() => import('./pages/AdvancedLaboratoryPage.jsx'));
+
 export function App() {
   return (
     <ThemeProvider>
       <SettingsProvider>
         <TreeStudioProvider>
-          <HashRouter>
+          <GraphStudioProvider>
+            <AdvancedStudioProvider>
+              <HashRouter>
           <Routes>
             <Route element={<AppShell />}>
               {/* Workspace Root & Overview */}
@@ -392,13 +402,41 @@ export function App() {
               <Route
                 path="/workspace/graphs"
                 element={
-                  <PlannedModulePage
-                    category="Non-Linear Data Structures"
-                    title="Graphs & Network Topologies"
-                    description="Adjacency representations, Breadth-First Search (BFS), Depth-First Search (DFS), and shortest path algorithms."
-                    plannedAlgorithms={['BFS Traversal', 'DFS Traversal', "Dijkstra's Algorithm", "Kruskal's MST"]}
-                    targetPhase="Phase 05: Graphs & Networks"
-                  />
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Graph Studio...</div>}>
+                    <GraphWorkspacePage algorithmId="graph-bfs" />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/graphs/explorer"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Graph Explorer...</div>}>
+                    <GraphExplorerPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/graphs/compare"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Graph Comparison Lab...</div>}>
+                    <GraphLaboratoryPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/graphs/laboratory"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Graph Comparison Lab...</div>}>
+                    <GraphLaboratoryPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/graphs/:algorithmId"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Graph Studio...</div>}>
+                    <GraphWorkspacePage />
+                  </Suspense>
                 }
               />
               <Route
@@ -436,51 +474,75 @@ export function App() {
 
               {/* Advanced Algorithms */}
               <Route
+                path="/workspace/advanced"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Advanced Studio...</div>}>
+                    <AdvancedWorkspacePage algorithmId="fibonacci-recursion" />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/advanced/explorer"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Advanced Explorer...</div>}>
+                    <AdvancedExplorerPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/advanced/compare"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Advanced Comparison Lab...</div>}>
+                    <AdvancedLaboratoryPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/advanced/laboratory"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Advanced Comparison Lab...</div>}>
+                    <AdvancedLaboratoryPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/workspace/advanced/:algorithmId"
+                element={
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Advanced Studio...</div>}>
+                    <AdvancedWorkspacePage />
+                  </Suspense>
+                }
+              />
+              <Route
                 path="/workspace/recursion"
                 element={
-                  <PlannedModulePage
-                    category="Advanced Algorithms"
-                    title="Recursion & Call Stack Dynamics"
-                    description="Call stack execution, stack frame activation records, base case termination, and recursion trees."
-                    plannedAlgorithms={['Call Stack Visualizer', 'Tower of Hanoi', 'Recursive Tree']}
-                    targetPhase="Phase 06: Advanced Paradigms"
-                  />
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Recursion Studio...</div>}>
+                    <AdvancedWorkspacePage algorithmId="fibonacci-recursion" />
+                  </Suspense>
                 }
               />
               <Route
                 path="/workspace/backtracking"
                 element={
-                  <PlannedModulePage
-                    category="Advanced Algorithms"
-                    title="Backtracking & Constraint Satisfaction"
-                    description="Systematic exploration of state space trees with intelligent pruning and rollbacks."
-                    plannedAlgorithms={['N-Queens Problem', 'Sudoku Solver', 'Maze Pathfinding']}
-                    targetPhase="Phase 06: Advanced Paradigms"
-                  />
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Backtracking Studio...</div>}>
+                    <AdvancedWorkspacePage algorithmId="n-queens" />
+                  </Suspense>
                 }
               />
               <Route
                 path="/workspace/greedy"
                 element={
-                  <PlannedModulePage
-                    category="Advanced Algorithms"
-                    title="Greedy Algorithms"
-                    description="Making locally optimal choices at each stage to discover global optimum solutions."
-                    plannedAlgorithms={['Fractional Knapsack', 'Huffman Coding', 'Activity Selection']}
-                    targetPhase="Phase 06: Advanced Paradigms"
-                  />
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Greedy Studio...</div>}>
+                    <AdvancedWorkspacePage algorithmId="activity-selection" />
+                  </Suspense>
                 }
               />
               <Route
                 path="/workspace/dp"
                 element={
-                  <PlannedModulePage
-                    category="Advanced Algorithms"
-                    title="Dynamic Programming"
-                    description="Overlapping subproblems, optimal substructure, memoization caches, and bottom-up tabulation matrices."
-                    plannedAlgorithms={['0/1 Knapsack', 'Longest Common Subsequence', 'Coin Change Table']}
-                    targetPhase="Phase 06: Advanced Paradigms"
-                  />
+                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading DP Studio...</div>}>
+                    <AdvancedWorkspacePage algorithmId="fibonacci-dp" />
+                  </Suspense>
                 }
               />
 
@@ -494,6 +556,8 @@ export function App() {
             </Route>
           </Routes>
         </HashRouter>
+        </AdvancedStudioProvider>
+        </GraphStudioProvider>
         </TreeStudioProvider>
       </SettingsProvider>
     </ThemeProvider>

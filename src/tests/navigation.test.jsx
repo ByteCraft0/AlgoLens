@@ -121,12 +121,12 @@ describe('Application Shell & Route Navigation', () => {
     });
   });
 
-  it('navigates to Planned Modules (e.g. Graphs) and displays coming soon notice without dead links', async () => {
-    window.location.hash = '#/workspace/graphs';
+  it('navigates to Recursion Studio at /workspace/recursion without dead links', async () => {
+    window.location.hash = '#/workspace/recursion';
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: /Graphs & Network Topologies/i })).toBeInTheDocument();
-    expect(screen.getByText(/Educational Module In Planned Curriculum/i)).toBeInTheDocument();
+    expect((await screen.findAllByText(/Fibonacci Recursion/i)).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Educational Module In Planned Curriculum/i)).not.toBeInTheDocument();
   });
 
   it('navigates to String Algorithms Explorer at /workspace/strings', async () => {

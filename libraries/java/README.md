@@ -15,15 +15,15 @@ mkdir -p /tmp/algolens-java/stage /tmp/algolens-java/classes
 java libraries/java/tools/StageNativeImpls.java implementations/java /tmp/algolens-java/stage
 find /tmp/algolens-java/stage libraries/java/src -name "*.java" > /tmp/algolens-java/sources.txt
 javac --release 17 -d /tmp/algolens-java/classes @/tmp/algolens-java/sources.txt
-jar --create --file /tmp/algolens-java/algolens-1.4.0.jar -C /tmp/algolens-java/classes .
+jar --create --file /tmp/algolens-java/algolens-5.0.0.jar -C /tmp/algolens-java/classes .
 
 # Run standalone Java tests & example
-javac --release 17 -cp /tmp/algolens-java/algolens-1.4.0.jar -d /tmp/algolens-java/test-classes \
+javac --release 17 -cp /tmp/algolens-java/algolens-5.0.0.jar -d /tmp/algolens-java/test-classes \
   libraries/java/tests/AlgoLensLibraryTest.java \
   libraries/java/examples/BasicUsage.java \
   libraries/java/benchmarks/JavaBenchmark.java
-java -cp /tmp/algolens-java/algolens-1.4.0.jar:/tmp/algolens-java/test-classes org.algolens.tests.AlgoLensLibraryTest
-java -cp /tmp/algolens-java/algolens-1.4.0.jar:/tmp/algolens-java/test-classes org.algolens.examples.BasicUsage
+java -cp /tmp/algolens-java/algolens-5.0.0.jar:/tmp/algolens-java/test-classes org.algolens.tests.AlgoLensLibraryTest
+java -cp /tmp/algolens-java/algolens-5.0.0.jar:/tmp/algolens-java/test-classes org.algolens.examples.BasicUsage
 ```
 
 ## Phase 02.3 sliding windows

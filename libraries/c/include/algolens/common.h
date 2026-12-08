@@ -8,10 +8,10 @@
 extern "C" {
 #endif
 
-#define ALGOLENS_VERSION_MAJOR 3
+#define ALGOLENS_VERSION_MAJOR 5
 #define ALGOLENS_VERSION_MINOR 0
 #define ALGOLENS_VERSION_PATCH 0
-#define ALGOLENS_VERSION_STRING "3.0.0"
+#define ALGOLENS_VERSION_STRING "5.0.0"
 
 typedef enum algolens_status {
     ALGOLENS_OK = 0,

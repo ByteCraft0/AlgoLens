@@ -87,8 +87,8 @@ public class AlgoLensLibraryTest {
     }
 
     public static void main(String[] args) {
-        check("3.0.0".equals(AlgoLens.VERSION), "version");
-        check(AlgoLens.ALGORITHM_COUNT == 139, "algorithm count");
+        check("5.0.0".equals(AlgoLens.VERSION), "version");
+        check(AlgoLens.ALGORITHM_COUNT == 184, "algorithm count");
 
         // Sorting (25)
         runSortSuite("bubbleSort", SortingAlgorithms::bubbleSort, false, false);

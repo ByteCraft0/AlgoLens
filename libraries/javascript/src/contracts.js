@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const VERSION = '3.0.0';
+export const VERSION = '5.0.0';
 export const MAX_COUNTING_RANGE = 10000;
 export const MAX_PIGEONHOLE_RANGE = 10000;
 

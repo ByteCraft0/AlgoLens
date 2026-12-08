@@ -6,3 +6,5 @@ export * from './slidingWindow.js';
 export * from './strings.js';
 export * from './dataStructures.js';
 export * from './treesHashing.js';
+export * from './graphs.js';
+export * from './advanced.js';

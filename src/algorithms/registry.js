@@ -2,6 +2,8 @@ import { slidingWindows } from './slidingWindow/catalogue.js';
 import { STRING_INDEX } from './strings/stringIndex.js';
 import { DS_INDEX } from './dataStructures/dsIndex.js';
 import { TREE_HASH_INDEX } from './trees/treeIndex.js';
+import { GRAPH_INDEX } from './graphs/graphIndex.js';
+import { ADVANCED_INDEX } from './advanced/advancedIndex.js';
 /**
  * @file registry.js
  * Central Algorithm & Data Structure Registry for AlgoLens.
@@ -165,11 +167,11 @@ export const CATEGORIES = [
       {
         id: 'graphs',
         name: 'Graphs',
-        path: '/workspace/graphs',
-        status: ModuleStatus.PLANNED,
-        description: 'Vertices and edges: Adjacency representations, BFS, DFS, and shortest paths.',
-        availableAlgorithms: [],
-        plannedAlgorithms: ['Breadth-First Search (BFS)', 'Depth-First Search (DFS)', "Dijkstra's Algorithm", "Prim's MST"],
+        path: '/workspace/graphs/explorer',
+        status: ModuleStatus.AVAILABLE,
+        description: 'Traversals, connectivity, cycles, topological ordering, shortest paths, MSTs, SCCs, bridges, and Union-Find.',
+        availableAlgorithms: GRAPH_INDEX.map((e) => e.id),
+        plannedAlgorithms: [],
       },
       {
         id: 'hashing',
@@ -190,38 +192,38 @@ export const CATEGORIES = [
       {
         id: 'recursion',
         name: 'Recursion',
-        path: '/workspace/recursion',
-        status: ModuleStatus.PLANNED,
+        path: '/workspace/advanced/fibonacci-recursion',
+        status: ModuleStatus.AVAILABLE,
         description: 'Base cases, recursive transitions, call stack frames, and tree branches.',
-        availableAlgorithms: [],
-        plannedAlgorithms: ['Call Stack Visualizer', 'Factorial', 'Fibonacci Tree'],
+        availableAlgorithms: ADVANCED_INDEX.filter((e) => e.group === 'recursion').map((e) => e.id),
+        plannedAlgorithms: [],
       },
       {
         id: 'backtracking',
         name: 'Backtracking',
-        path: '/workspace/backtracking',
-        status: ModuleStatus.PLANNED,
+        path: '/workspace/advanced/n-queens',
+        status: ModuleStatus.AVAILABLE,
         description: 'Systematic state-space tree traversal, constraint checking, and pruning.',
-        availableAlgorithms: [],
-        plannedAlgorithms: ['N-Queens Problem', 'Maze Solver', 'Sudoku Solver'],
+        availableAlgorithms: ADVANCED_INDEX.filter((e) => e.group === 'backtracking').map((e) => e.id),
+        plannedAlgorithms: [],
       },
       {
         id: 'greedy',
         name: 'Greedy Algorithms',
-        path: '/workspace/greedy',
-        status: ModuleStatus.PLANNED,
+        path: '/workspace/advanced/activity-selection',
+        status: ModuleStatus.AVAILABLE,
         description: 'Locally optimal choices aiming for global optimums.',
-        availableAlgorithms: [],
-        plannedAlgorithms: ['Activity Selection', 'Huffman Coding', 'Fractional Knapsack'],
+        availableAlgorithms: ADVANCED_INDEX.filter((e) => e.group === 'greedy').map((e) => e.id),
+        plannedAlgorithms: [],
       },
       {
         id: 'dp',
         name: 'Dynamic Programming',
-        path: '/workspace/dp',
-        status: ModuleStatus.PLANNED,
+        path: '/workspace/advanced/fibonacci-dp',
+        status: ModuleStatus.AVAILABLE,
         description: 'Overlapping subproblems, optimal substructure, memoization, and tabulation tables.',
-        availableAlgorithms: [],
-        plannedAlgorithms: ['0/1 Knapsack', 'Longest Common Subsequence', 'Coin Change'],
+        availableAlgorithms: ADVANCED_INDEX.filter((e) => e.group === 'dp').map((e) => e.id),
+        plannedAlgorithms: [],
       },
     ],
   },
@@ -272,6 +274,14 @@ export async function loadAdapterById(id) {
   if (TREE_HASH_INDEX.some((entry) => entry.id === id)) {
     const { loadTreeOrHashAdapter } = await import('./trees/adapter.js');
     return loadTreeOrHashAdapter(id);
+  }
+  if (GRAPH_INDEX.some((entry) => entry.id === id)) {
+    const { loadGraphAdapter } = await import('./graphs/adapter.js');
+    return loadGraphAdapter(id);
+  }
+  if (ADVANCED_INDEX.some((entry) => entry.id === id)) {
+    const { loadAdvancedAdapter } = await import('./advanced/advancedSourceAdapter.js');
+    return loadAdvancedAdapter(id);
   }
   const sorting = await loadSortingAdapterById(id);
   if (sorting) return sorting;
@@ -537,6 +547,44 @@ export function searchRegistry(query) {
         name: entry.name,
         path: `${base}/${entry.slug}`,
         categoryName: `${entry.group === 'hashing' ? 'Hashing' : 'Trees'} • ${entry.category}`,
+        status: ModuleStatus.AVAILABLE,
+        description: entry.description,
+      });
+    }
+  }
+
+  // Match all 20 implemented Graph algorithms from lightweight index
+  for (const entry of GRAPH_INDEX) {
+    if (results.some((r) => r.id === entry.id)) continue;
+    if (
+      entry.name.toLowerCase().includes(q) ||
+      entry.description.toLowerCase().includes(q) ||
+      entry.category.toLowerCase().includes(q)
+    ) {
+      results.push({
+        id: entry.id,
+        name: entry.name,
+        path: `/workspace/graphs/${entry.slug}`,
+        categoryName: `Graphs • ${entry.category}`,
+        status: ModuleStatus.AVAILABLE,
+        description: entry.description,
+      });
+    }
+  }
+
+  // Match all 25 implemented Advanced algorithms from lightweight index
+  for (const entry of ADVANCED_INDEX) {
+    if (results.some((r) => r.id === entry.id)) continue;
+    if (
+      entry.name.toLowerCase().includes(q) ||
+      entry.description.toLowerCase().includes(q) ||
+      entry.category.toLowerCase().includes(q)
+    ) {
+      results.push({
+        id: entry.id,
+        name: entry.name,
+        path: `/workspace/advanced/${entry.slug}`,
+        categoryName: `Advanced • ${entry.category}`,
         status: ModuleStatus.AVAILABLE,
         description: entry.description,
       });

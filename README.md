@@ -9,7 +9,8 @@ An interactive educational platform designed to help computer science students u
 
 [![CI](https://github.com/ByteCraft0/AlgoLens/actions/workflows/ci.yml/badge.svg)](https://github.com/ByteCraft0/AlgoLens/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-indigo.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-513%20passed-emerald.svg)](docs/PHASE_02_2_1_NATIVE_MULTILINGUAL_ARCHITECTURE_REPORT.md)
+[![Version](https://img.shields.io/badge/Version-5.0.0-indigo.svg)](ROADMAP.md)
+[![Tests](https://img.shields.io/badge/Tests-826%20passed-emerald.svg)](PHASE_06_ADVANCED_ALGORITHMS_REPORT.md)
 [![Vite](https://img.shields.io/badge/Vite-6.4-purple.svg)](https://vitejs.dev)
 [![React](https://img.shields.io/badge/React-18.3-blue.svg)](https://react.dev)
 
@@ -29,7 +30,9 @@ AlgoLens is built from first principles to be more than a simple sorting visuali
 - **Developer Dark Design System:** IDE-inspired aesthetic with accessible high-contrast color tokens, dual-encoding geometric symbols (for color-blind accessibility), and reduced-motion support.
 - **25 Complete Data Structures Visualizers (Phase 03 — v2.0.0):** Singly Linked Lists (6), Doubly Linked Lists (4), Circular Linked Lists (3), Stacks & Expressions (4), Queues (4), Deques (2), Floyd's Cycle Detection, and Singly Linked List Reversal — backed by a shared node-and-pointer visualization engine, interactive operation workbench, and simulated memory inspector (`/workspace/data-structures/explorer` & `/workspace/data-structures/compare`).
 - **25 Complete Trees & Hashing Visualizers (Phase 04 — v3.0.0):** Binary Trees (6), Binary Search Trees (4), AVL Trees (2), Red-Black Tree Insertion, Heaps & Priority Queue (3), Tries (3), Segment Tree, Fenwick Tree, and Hashing (Separate Chaining, Linear Probing, Quadratic Probing, Double Hashing) — featuring the Unified Interactive Tree Studio with same-tree traversal switching (`/workspace/trees/explorer`, `/workspace/hashing`, `/workspace/trees/laboratory`).
-- **Multi-Language Source Code:** Inspect implementations across **C, C++, JavaScript, Python, and Java** (695 implementations across 139 curriculum entries) with locally bundled Monaco Editor presentation.
+- **20 Complete Graph Algorithm Visualizers (Phase 05 — v4.0.0):** BFS, DFS, Connected Components, Bipartite Checking, Undirected & Directed Cycle Detection, Topological Sort (Kahn & DFS), Unweighted Shortest Path, Dijkstra, Bellman-Ford, Floyd-Warshall, DAG Shortest Path, Prim's MST, Kruskal's MST, Kosaraju & Tarjan SCC, Bridges, Articulation Points, and Disjoint Set Union — featuring the Unified Interactive Graph Studio, Explorer, and Comparison Lab (`/workspace/graphs/explorer`, `/workspace/graphs/compare`).
+- **25 Complete Advanced Algorithm Visualizers (Phase 06 — v5.0.0):** Recursion (3: Fibonacci, Tower of Hanoi, Subsets), Backtracking (6: N-Queens, Sudoku Solver, Rat in a Maze, Permutations, Combination Sum, Word Search), Greedy (6: Activity Selection, Fractional Knapsack, Job Sequencing, Huffman Coding, Jump Game, Minimum Platforms), and Dynamic Programming (10: Fibonacci DP, 0/1 Knapsack, LCS, LIS, Edit Distance, Coin Change Min, Coin Change Ways, Matrix Chain Multiplication, Rod Cutting, Subset Sum) — featuring the Unified Interactive Advanced Algorithms Studio, Explorer, and Comparison Lab (`/workspace/advanced/explorer`, `/workspace/advanced/compare`).
+- **Multi-Language Source Code:** Inspect implementations across **C, C++, JavaScript, Python, and Java** (920 implementations across 184 curriculum entries, 920 public curriculum APIs across 5 standalone libraries) with locally bundled Monaco Editor presentation.
 - **WebAssembly Execution Pilot (v1.5.0):** 10 pilot algorithms compile from C99 (`libraries/wasm/`) to WebAssembly via Emscripten (`npm run build:wasm`, `npm run test:wasm`, `npm run benchmark:wasm`) with automatic JavaScript fallback when compiled artifacts are absent, while JavaScript continues generating deterministic visualization frames. See [WASM_EXECUTION_ARCHITECTURE.md](docs/WASM_EXECUTION_ARCHITECTURE.md).
 - **Theoretical vs. Measured Complexity:** Clearly distinguishes measured machine operations (comparisons, memory swaps, reads, writes) from theoretical Big O asymptotic bounds.
 - **Zero Backend & Offline-Ready:** 100% client-side web application. Runs entirely within the browser without external databases, user accounts, paid APIs, or telemetry.
@@ -38,12 +41,13 @@ AlgoLens is built from first principles to be more than a simple sorting visuali
 
 ## Current Development Milestone
 
-**Phase 03 — Pointer-Based Data Structures, Interactive Memory Visualization & Native Libraries** (Version 2.0.0)
+**Phase 06 — Advanced Algorithmic Paradigms & Unified Visualization Studio** (Version 5.0.0)
 
-AlgoLens pairs the interactive browser visualization platform with standalone reusable algorithm libraries under `libraries/` covering all **114 implemented curriculum entries** across **C99**, **C++17**, **Python 3**, **Java 17**, and **JavaScript ESM**, while preserving all **570 standalone native files** under `implementations/`:
+AlgoLens pairs the interactive browser visualization platform with standalone reusable algorithm libraries under `libraries/` covering all **184 implemented curriculum entries** across **C99**, **C++17**, **Python 3**, **Java 17**, and **JavaScript ESM**, while preserving all **920 standalone native files** under `implementations/`:
 - **Independent Native Consumption:** Build `libalgolens.a` (C99) or `libalgolens_cpp.a` (C++17) via CMake, import `algolens` in Python 3, build `org.algolens` JAR with JDK 17, or import `@algolens/native-js` in Node.js—with zero dependency on React, Vite, Monaco, or the visualization engine.
-- **Cross-Language Contracts & Verification:** `libraries/contracts/algorithms.json` and `fixtures.json` define uniform semantics across all 114 entries, verified via `npm run test:libraries` and `npm run verify:native`.
-- **Preserved Browser Visualization:** All 25 Sorting, 20 Searching, 14 Two-Pointer, 15 Sliding Window, 15 String, and 25 Data Structure visualizers, Explorers, and Comparison Labs continue running on the pure JavaScript frame engine without eager native library bundling.
+- **Cross-Language Contracts & Verification:** `libraries/contracts/algorithms.json` and `fixtures.json` define uniform semantics across all 184 entries, verified via `npm run test:libraries` and `npm run verify:native`.
+- **Preserved Browser Visualization:** All 184 curriculum visualizers across Sorting, Searching, Two-Pointers, Sliding Window, Strings, Data Structures, Trees & Hashing, Graphs, Recursion, Backtracking, Greedy, and Dynamic Programming—alongside Explorers and Comparison Labs—run on the deterministic JavaScript visualization frame engine without eager native library bundling.
+- **Hybrid Human + AI Authorship:** Foundational C references and architectural direction are human-authored, with AI-assisted curriculum expansion, multi-language native implementations, studio visualizers, and automated verification suites reviewed and verified locally.
 
 ---
 
