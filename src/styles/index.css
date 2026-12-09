@@ -3,51 +3,105 @@
 @tailwind utilities;
 
 :root {
-  /* Developer Dark theme variables */
+  /* Developer Dark theme variables — The Instrument Bench */
   --color-bg: #0D1117;
+  --color-canvas-card: #141920;
   --color-sidebar: #161B22;
   --color-surface: #1C2128;
+  --color-border-subtle: #2B313A;
   --color-border: #30363D;
   --color-primary-accent: #818CF8;
   --color-primary-accent-hover: #6366F1;
   --color-secondary-accent: #22D3EE;
   --color-text: #E6EDF3;
   --color-text-muted: #8B949E;
-  
+
   --color-status-success: #34D399;
   --color-status-comparison: #FBBF24;
   --color-status-swap: #F472B6;
   --color-status-error: #F87171;
 
+  /* Motion tokens */
+  --ease-instrument: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* Restrained spring-inspired overshoot curve (not a physical spring simulation) */
+  --ease-tactile: cubic-bezier(0.34, 1.45, 0.64, 1);
+
+  --duration-press: 100ms;
+  --duration-tooltip: 150ms;
+  --duration-hover: 175ms;
+  --duration-toggle: 220ms;
+  --duration-tab: 200ms;
+  --duration-dialog: 240ms;
+  --duration-inspector: 280ms;
+  --duration-morph: 420ms;
+  --duration-chart: 750ms;
+
   color-scheme: dark;
 }
 
 html.light {
-  /* Light theme variables */
-  --color-bg: #F6F8FA;
+  /* Clean Light theme variables — crisp surfaces & AA ink */
+  --color-bg: #F3F5F8;
+  --color-canvas-card: #FFFFFF;
   --color-sidebar: #FFFFFF;
-  --color-surface: #F0F2F5;
+  --color-surface: #FFFFFF;
+  --color-border-subtle: #CBD5E1;
   --color-border: #D0D7DE;
-  --color-primary-accent: #6366F1;
-  --color-primary-accent-hover: #4F46E5;
-  --color-secondary-accent: #0891B2;
-  --color-text: #1F2328;
-  --color-text-muted: #656D76;
+  --color-primary-accent: #0284C7;
+  --color-primary-accent-hover: #0369A1;
+  --color-secondary-accent: #0D9488;
+  --color-text: #0F172A;
+  --color-text-muted: #475569;
 
-  --color-status-success: #16A34A;
-  --color-status-comparison: #D97706;
-  --color-status-swap: #DB2777;
-  --color-status-error: #DC2626;
+  --color-status-success: #15803D;
+  --color-status-comparison: #B45309;
+  --color-status-swap: #BE185D;
+  --color-status-error: #B91C1C;
 
   color-scheme: light;
 }
 
+html,
 body {
   background-color: var(--color-bg);
   color: var(--color-text);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   overflow-x: hidden;
   min-height: 100vh;
+  caret-color: var(--color-secondary-accent);
+}
+
+::selection {
+  background-color: rgba(34, 211, 238, 0.25);
+  color: var(--color-text);
+}
+
+html.light ::selection {
+  background-color: rgba(2, 132, 199, 0.2);
+  color: #0F172A;
+}
+
+/* Crisp accessible keyboard focus ring */
+:focus-visible {
+  outline: 2px solid var(--color-secondary-accent);
+  outline-offset: 2px;
+}
+
+/* Tabular numerals for counters, timelines, charts & telemetry */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Technical dot-grid canvas backdrop */
+.algolens-dot-grid {
+  background-image: radial-gradient(rgba(139, 148, 158, 0.14) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+html.light .algolens-dot-grid {
+  background-image: radial-gradient(rgba(71, 85, 105, 0.14) 1px, transparent 1px);
 }
 
 /* Custom Scrollbars */
@@ -57,19 +111,20 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--color-bg);
 }
 
 ::-webkit-scrollbar-thumb {
   background-color: var(--color-border);
   border-radius: 4px;
+  border: 2px solid var(--color-bg);
 }
 
 ::-webkit-scrollbar-thumb:hover {
   background-color: var(--color-text-muted);
 }
 
-/* Reduced motion preference */
+/* Motion intensity & reduced-motion support */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -88,6 +143,94 @@ body {
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
+}
+
+/* Tactile press & hover utilities (pointer-safe) */
+.algolens-press {
+  transition: transform var(--duration-press) var(--ease-out),
+    background-color var(--duration-hover) var(--ease-out),
+    border-color var(--duration-hover) var(--ease-out),
+    color var(--duration-hover) var(--ease-out);
+}
+
+.algolens-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .algolens-card-interactive {
+    transition: transform var(--duration-hover) var(--ease-instrument),
+      border-color var(--duration-hover) var(--ease-out),
+      box-shadow var(--duration-hover) var(--ease-out);
+  }
+  .algolens-card-interactive:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Coordinated dialog & palette entrance */
+@keyframes algolensOverlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes algolensPanelIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.algolens-overlay-in {
+  animation: algolensOverlayIn var(--duration-dialog) var(--ease-out) both;
+}
+
+.algolens-panel-in {
+  animation: algolensPanelIn var(--duration-dialog) var(--ease-instrument) both;
+}
+
+/* Staggered group reveal (non-blocking, capped) */
+@keyframes algolensStaggerItem {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.algolens-stagger-item {
+  animation: algolensStaggerItem 240ms var(--ease-instrument) var(--stagger-delay, 0ms) both;
+}
+
+/* SVG path self-drawing utility (requires pathLength="1") */
+@keyframes algolensPathDraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.algolens-path-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.algolens-path-draw-active {
+  stroke-dasharray: 1;
+  animation: algolensPathDraw var(--duration-chart) var(--ease-instrument) both;
 }
 
 /* Insertion Sort smooth shift and key insertion animations */
@@ -112,28 +255,234 @@ body {
 }
 
 .algolens-shift-right {
-  animation: algolensShiftRight 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: algolensShiftRight 260ms var(--ease-instrument);
 }
 
 .algolens-key-insert {
-  animation: algolensKeyInsert 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: algolensKeyInsert 280ms var(--ease-instrument);
 }
 
-@keyframes algolensNodePulse {
-  0%,
-  100% {
-    opacity: 1;
+/* Domain-specific non-looping node emphasis on step change */
+@keyframes algolensNodeSettle {
+  0% {
+    transform: scale(0.94);
   }
-  50% {
-    opacity: 0.82;
+  65% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
   }
 }
 
 .algolens-node-pulse {
-  animation: algolensNodePulse 1.6s ease-in-out infinite;
+  animation: algolensNodeSettle 260ms var(--ease-instrument) 1;
+}
+
+/* 10 Distinct Curriculum Preview Sequences (triggered via .is-previewing on hover/focus/initial reveal) */
+@keyframes previewSortSwapLeft {
+  0% { transform: translateX(0); }
+  45% { transform: translate(14px, -4px); }
+  100% { transform: translateX(14px); }
+}
+
+@keyframes previewSortSwapRight {
+  0% { transform: translateX(0); }
+  45% { transform: translate(-14px, 3px); }
+  100% { transform: translateX(-14px); }
+}
+
+@keyframes previewSearchSweep {
+  0% { transform: translateX(-24px); opacity: 0.55; }
+  65% { transform: translateX(4px); opacity: 1; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes previewTwoPtrLeft {
+  0% { transform: translateX(-10px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes previewTwoPtrRight {
+  0% { transform: translateX(10px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes previewWindowSlide {
+  0% { transform: translateX(-14px) scaleX(0.88); }
+  55% { transform: translateX(4px) scaleX(1.04); }
+  100% { transform: translateX(0) scaleX(1); }
+}
+
+@keyframes previewStringShift {
+  0% { transform: translateX(-14px); opacity: 0.7; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes previewLinkedNodeIn {
+  0% { opacity: 0; transform: translateY(-6px) scale(0.9); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes previewTreeBranchReveal {
+  0% { stroke-dashoffset: 1; opacity: 0.4; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes previewHashKeyProbe {
+  0% { transform: translateX(-12px); opacity: 0.5; }
+  50% { transform: translateX(4px); opacity: 1; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes previewGraphPathDraw {
+  0% { stroke-dashoffset: 1; }
+  100% { stroke-dashoffset: 0; }
+}
+
+@keyframes previewDpCellFill {
+  0% { opacity: 0.25; transform: scale(0.86); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.is-previewing .preview-sort-a {
+  animation: previewSortSwapLeft 680ms var(--ease-instrument) 1 forwards;
+}
+.is-previewing .preview-sort-b {
+  animation: previewSortSwapRight 680ms var(--ease-instrument) 1 forwards;
+}
+.is-previewing .preview-search-lens {
+  animation: previewSearchSweep 620ms var(--ease-instrument) 1 forwards;
+}
+.is-previewing .preview-tp-left {
+  animation: previewTwoPtrLeft 520ms var(--ease-instrument) 1 forwards;
+}
+.is-previewing .preview-tp-right {
+  animation: previewTwoPtrRight 520ms var(--ease-instrument) 1 forwards;
+}
+.is-previewing .preview-window-frame {
+  transform-origin: left center;
+  animation: previewWindowSlide 650ms var(--ease-instrument) 1 forwards;
+}
+.is-previewing .preview-string-pattern {
+  animation: previewStringShift 560ms var(--ease-instrument) 1 forwards;
+}
+.is-previewing .preview-linked-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: previewLinkedNodeIn 520ms var(--ease-instrument) 1 forwards;
+}
+.is-previewing .preview-tree-edge {
+  stroke-dasharray: 1;
+  animation: previewTreeBranchReveal 640ms var(--ease-instrument) 1 forwards;
+}
+.is-previewing .preview-hash-probe {
+  animation: previewHashKeyProbe 640ms var(--ease-instrument) 1 forwards;
+}
+.is-previewing .preview-graph-edge {
+  stroke-dasharray: 1;
+  animation: previewGraphPathDraw 720ms var(--ease-instrument) 1 forwards;
+}
+.is-previewing .preview-dp-cell-1 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: previewDpCellFill 320ms var(--ease-instrument) 0ms 1 forwards;
+}
+.is-previewing .preview-dp-cell-2 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: previewDpCellFill 320ms var(--ease-instrument) 110ms 1 forwards;
+}
+.is-previewing .preview-dp-cell-3 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: previewDpCellFill 320ms var(--ease-instrument) 220ms 1 forwards;
+}
+
+@keyframes previewTreeNodeInsert {
+  0% { opacity: 0.2; transform: scale(0.82); }
+  65% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes previewHashCollisionFlash {
+  0% { stroke-opacity: 0.25; transform: scale(0.95); }
+  45% { stroke-opacity: 1; transform: scale(1.06); }
+  100% { stroke-opacity: 0.7; transform: scale(1); }
+}
+
+.is-previewing .preview-tree-insert {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: previewTreeNodeInsert 640ms var(--ease-instrument) 120ms 1 forwards;
+}
+
+.is-previewing .preview-hash-collision {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: previewHashCollisionFlash 620ms var(--ease-instrument) 1 forwards;
+}
+
+@keyframes algolensModeMorph {
+  from {
+    opacity: 0;
+    transform: scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.algolens-mode-morph {
+  animation: algolensModeMorph 170ms var(--ease-instrument) both;
+}
+
+.algolens-tab-indicator {
+  transition: transform 170ms var(--ease-instrument), width 170ms var(--ease-instrument);
+}
+
+/* Reduced motion & reduced intensity overrides for preview & stagger */
+.reduced-motion .algolens-stagger-item,
+.reduced-motion .algolens-overlay-in,
+.reduced-motion .algolens-panel-in,
+.reduced-motion .algolens-mode-morph,
+.reduced-motion .is-previewing * {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+.reduced-motion .algolens-tab-indicator {
+  transition: none !important;
 }
 
 .monaco-active-line-highlight {
   background-color: rgba(129, 140, 248, 0.16);
   border-left: 2px solid #818cf8;
+}
+
+@keyframes algolensFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.algolens-fade-up {
+  animation: algolensFadeUp 240ms var(--ease-instrument) both;
+}
+
+.algolens-surface-card {
+  background-color: #141920;
+  border-color: #2B313A;
+}
+
+html.light .algolens-surface-card {
+  background-color: #FFFFFF;
+  border-color: #D0D7DE;
 }

@@ -32,6 +32,7 @@ export class VisualizationEngine {
     this.currentStepIndex = 0;
     this.isPlaying = false;
     this.isCompleted = false;
+    this.status = 'uninitialized'; // 'uninitialized' | 'ready' | 'playing' | 'paused' | 'completed' | 'invalid' | 'error'
 
     this._timerId = null;
     this._listeners = new Set();
@@ -71,11 +72,24 @@ export class VisualizationEngine {
   }
 
   /**
+   * Compute honest execution lifecycle status.
+   */
+  _deriveStatus() {
+    if (this.status === 'invalid' || this.status === 'error') return this.status;
+    if (!this.adapter || this.frames.length === 0) return 'uninitialized';
+    if (this.isPlaying) return 'playing';
+    if (this.isCompleted) return 'completed';
+    if (this.currentStepIndex > 0) return 'paused';
+    return 'ready';
+  }
+
+  /**
    * Get immutable snapshot of current engine state.
    */
   getState() {
     const totalSteps = this.frames.length;
     const currentFrame = this.frames[this.currentStepIndex] || null;
+    const status = this._deriveStatus();
 
     return {
       stepIndex: this.currentStepIndex,
@@ -83,6 +97,7 @@ export class VisualizationEngine {
       currentFrame,
       isPlaying: this.isPlaying,
       isCompleted: this.isCompleted,
+      status,
       speed: this.speed,
       hasPrevious: this.currentStepIndex > 0,
       hasNext: this.currentStepIndex < totalSteps - 1,
@@ -108,6 +123,7 @@ export class VisualizationEngine {
     const validation = validateAdapter(adapter);
     if (!validation.valid) {
       console.error('[AlgoLens Engine] Invalid adapter:', validation.errors);
+      this.status = 'error';
       return { success: false, error: validation.errors.join('; ') };
     }
 
@@ -116,6 +132,7 @@ export class VisualizationEngine {
     const inputValidation = adapter.validateInput(targetInput);
 
     if (!inputValidation.isValid) {
+      this.status = 'invalid';
       return { success: false, error: inputValidation.error || 'Invalid input.' };
     }
 
@@ -126,14 +143,16 @@ export class VisualizationEngine {
       const rawFrames = adapter.generateFrames(sanitizedInput);
       this.frames = validateFrames(rawFrames);
       this.currentStepIndex = 0;
-      this.isCompleted = this.frames.length <= 1;
+      this.isCompleted = false;
+      this.status = 'ready';
       this._emit();
       return { success: true };
     } catch (err) {
       console.error('[AlgoLens Engine] Error generating frames:', err);
       this.frames = validateFrames([]);
       this.currentStepIndex = 0;
-      this.isCompleted = true;
+      this.isCompleted = false;
+      this.status = 'error';
       this._emit();
       return { success: false, error: err.message || 'Frame generation failed.' };
     }
@@ -251,7 +270,7 @@ export class VisualizationEngine {
     this._clearTimer();
     if (this.currentStepIndex < this.frames.length - 1) {
       this.currentStepIndex += 1;
-      this.isCompleted = this.currentStepIndex === this.frames.length - 1;
+      this.isCompleted = this.frames.length > 1 && this.currentStepIndex === this.frames.length - 1;
       if (this.isCompleted) {
         this.isPlaying = false;
       }
@@ -259,7 +278,7 @@ export class VisualizationEngine {
       return true;
     } else {
       this.isPlaying = false;
-      this.isCompleted = true;
+      this.isCompleted = this.frames.length > 1;
       this._emit();
       return false;
     }
@@ -292,7 +311,7 @@ export class VisualizationEngine {
     const clamped = Math.max(0, Math.min(Math.round(targetIndex), this.frames.length - 1));
     if (clamped !== this.currentStepIndex) {
       this.currentStepIndex = clamped;
-      this.isCompleted = clamped === this.frames.length - 1;
+      this.isCompleted = this.frames.length > 1 && clamped === this.frames.length - 1;
       this._emit();
     }
   }
@@ -304,7 +323,7 @@ export class VisualizationEngine {
     if (this._isDestroyed) return;
     this.pause();
     this.currentStepIndex = 0;
-    this.isCompleted = this.frames.length <= 1;
+    this.isCompleted = false;
     this._emit();
   }
 

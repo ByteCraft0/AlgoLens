@@ -10,29 +10,24 @@ import { ADVANCED_INDEX } from './advanced/advancedIndex.js';
  * Clearly separates available implemented adapters from planned educational modules.
  */
 
-import { engineDemoAdapter } from './arrays/engineDemoAdapter.js';
-import { bubbleSortAdapter } from './sorting/bubbleSortAdapter.js';
-import { selectionSortAdapter } from './sorting/selectionSortAdapter.js';
-import { insertionSortAdapter } from './sorting/insertionSortAdapter.js';
-import { mergeSortAdapter } from './sorting/mergeSortAdapter.js';
-import { quickSortLomutoAdapter } from './sorting/quickSortLomutoAdapter.js';
-import { quickSortHoareAdapter } from './sorting/quickSortHoareAdapter.js';
-import { heapSortAdapter } from './sorting/heapSortAdapter.js';
+import {
+  ADAPTER_REGISTRY,
+  getAdapterById,
+  getAvailableAdapters,
+  loadAdapterById,
+} from './adapterLoader.js';
 import {
   SORTING_CATALOGUE,
   SortingImplementationStatus,
 } from './sorting/sortingCatalogue.js';
-import { loadSortingAdapterById } from './sorting/lazySortingLoader.js';
 import {
   SEARCHING_INDEX,
   SearchingImplementationStatus,
 } from './searching/searchingIndex.js';
-import { loadSearchingAdapterById } from './searching/lazySearchingLoader.js';
 import {
   TWO_POINTER_INDEX,
   TwoPointerImplementationStatus,
 } from './twoPointers/twoPointerIndex.js';
-import { loadTwoPointerAdapterById } from './twoPointers/lazyTwoPointerLoader.js';
 
 /**
  * Module Status
@@ -229,76 +224,36 @@ export const CATEGORIES = [
   },
 ];
 
-/**
- * Map of all registered adapter implementations.
- */
-export const ADAPTER_REGISTRY = {
-  [engineDemoAdapter.id]: engineDemoAdapter,
-  [bubbleSortAdapter.id]: bubbleSortAdapter,
-  [selectionSortAdapter.id]: selectionSortAdapter,
-  [insertionSortAdapter.id]: insertionSortAdapter,
-  [mergeSortAdapter.id]: mergeSortAdapter,
-  [quickSortLomutoAdapter.id]: quickSortLomutoAdapter,
-  [quickSortHoareAdapter.id]: quickSortHoareAdapter,
-  [heapSortAdapter.id]: heapSortAdapter,
+export {
+  ADAPTER_REGISTRY,
+  getAdapterById,
+  getAvailableAdapters,
+  loadAdapterById,
+};
+
+const SEARCH_ALIASES = {
+  'knuth-morris-pratt': ['kmp', 'prefix function', 'lps'],
+  'longest-common-subsequence': ['lcs'],
+  'longest-increasing-subsequence': ['lis'],
+  'disjoint-set-union': ['dsu', 'union find', 'union-find'],
+  'graph-bfs': ['bfs', 'breadth first search'],
+  'graph-dfs': ['dfs', 'depth first search'],
+  'quick-sort-hoare': ['hoare', 'quicksort'],
+  'quick-sort-lomuto': ['lomuto', 'quicksort'],
+  'edit-distance': ['levenshtein'],
+  'zero-one-knapsack': ['0/1 knapsack', 'knapsack'],
+  'floyd-cycle-detection': ['tortoise and hare', 'cycle'],
+  'dutch-national-flag': ['sort colors', '3-way partition'],
+  'run-length-encoding': ['rle', 'compression'],
+  'red-black-tree-insertion': ['rb tree', 'rbt'],
+  'avl-tree-insertion': ['avl', 'rotation'],
+  'hash-linear-probing': ['open addressing', 'linear probing'],
+  'topological-sort-kahn': ['kahn', 'dag', 'indegree'],
+  'manachers-algorithm': ['manacher', 'palindrome'],
 };
 
 /**
- * Retrieve an adapter synchronously if pre-registered in ADAPTER_REGISTRY.
- * @param {string} id
- * @returns {import('../engine/types.js').AlgorithmAdapter|null}
- */
-export function getAdapterById(id) {
-  return ADAPTER_REGISTRY[id] || null;
-}
-
-/**
- * Dynamically load any sorting adapter (all 25 supported via code-splitting).
- * @param {string} id
- * @returns {Promise<import('../engine/types.js').AlgorithmAdapter|null>}
- */
-export async function loadAdapterById(id) {
-  if (ADAPTER_REGISTRY[id]) return ADAPTER_REGISTRY[id];
-  if (slidingWindows.some(entry => entry.id === id)) {
-    const { loadWindowAdapter } = await import('./slidingWindow/adapter.js');
-    return loadWindowAdapter(id);
-  }
-  if (STRING_INDEX.some((entry) => entry.id === id)) {
-    const { loadStringAdapter } = await import('./strings/adapter.js');
-    return loadStringAdapter(id);
-  }
-  if (DS_INDEX.some((entry) => entry.id === id)) {
-    const { loadDataStructureAdapter } = await import('./dataStructures/adapter.js');
-    return loadDataStructureAdapter(id);
-  }
-  if (TREE_HASH_INDEX.some((entry) => entry.id === id)) {
-    const { loadTreeOrHashAdapter } = await import('./trees/adapter.js');
-    return loadTreeOrHashAdapter(id);
-  }
-  if (GRAPH_INDEX.some((entry) => entry.id === id)) {
-    const { loadGraphAdapter } = await import('./graphs/adapter.js');
-    return loadGraphAdapter(id);
-  }
-  if (ADVANCED_INDEX.some((entry) => entry.id === id)) {
-    const { loadAdvancedAdapter } = await import('./advanced/advancedSourceAdapter.js');
-    return loadAdvancedAdapter(id);
-  }
-  const sorting = await loadSortingAdapterById(id);
-  if (sorting) return sorting;
-  const searching = await loadSearchingAdapterById(id);
-  if (searching) return searching;
-  return loadTwoPointerAdapterById(id);
-}
-
-/**
- * Get all available (implemented) adapters.
- */
-export function getAvailableAdapters() {
-  return Object.values(ADAPTER_REGISTRY);
-}
-
-/**
- * Global search across all categories, modules, and planned topics.
+ * Global search across all 184 algorithms, aliases, explorers, laboratories, and resources.
  * @param {string} query
  */
 export function searchRegistry(query) {
@@ -313,8 +268,10 @@ export function searchRegistry(query) {
     const matchName = adapter.name.toLowerCase().includes(q);
     const matchDesc = adapter.description.toLowerCase().includes(q);
     const matchCategory = adapter.category.toLowerCase().includes(q);
+    const aliases = SEARCH_ALIASES[adapter.id] || [];
+    const matchAlias = aliases.some((a) => a.includes(q));
 
-    if (matchName || matchDesc || matchCategory) {
+    if (matchName || matchDesc || matchCategory || matchAlias) {
       results.push({
         id: adapter.id,
         name: adapter.name,
@@ -333,8 +290,10 @@ export function searchRegistry(query) {
     const matchDesc = entry.description.toLowerCase().includes(q);
     const matchTags = entry.categoryTags.some((tag) => tag.toLowerCase().includes(q));
     const matchCategory = entry.primaryCategory.toLowerCase().includes(q);
+    const aliases = SEARCH_ALIASES[entry.id] || [];
+    const matchAlias = aliases.some((a) => a.includes(q));
 
-    if (matchName || matchDesc || matchTags || matchCategory) {
+    if (matchName || matchDesc || matchTags || matchCategory || matchAlias) {
       results.push({
         id: entry.id,
         name: entry.name,
@@ -381,8 +340,10 @@ export function searchRegistry(query) {
     const matchDesc = entry.description.toLowerCase().includes(q);
     const matchTags = entry.categoryTags.some((tag) => tag.toLowerCase().includes(q));
     const matchCategory = entry.primaryCategory.toLowerCase().includes(q);
+    const aliases = SEARCH_ALIASES[entry.id] || [];
+    const matchAlias = aliases.some((a) => a.includes(q));
 
-    if (matchName || matchDesc || matchTags || matchCategory) {
+    if (matchName || matchDesc || matchTags || matchCategory || matchAlias) {
       results.push({
         id: entry.id,
         name: entry.name,
@@ -398,8 +359,32 @@ export function searchRegistry(query) {
     }
   }
 
-  // Also match interactive Explorer & Comparison Lab views
+  // Also match all interactive Explorer & Comparison Lab views
   for (const tool of [
+    {
+      id: 'library-hub',
+      name: 'Algorithm Library (All 184)',
+      path: '/library',
+      categoryName: 'Navigation',
+      status: ModuleStatus.AVAILABLE,
+      description: 'Browse all 10 curriculum categories and search every implemented algorithm.',
+    },
+    {
+      id: 'labs-hub',
+      name: 'Comparison Laboratories Hub (All 9)',
+      path: '/labs',
+      categoryName: 'Laboratories',
+      status: ModuleStatus.AVAILABLE,
+      description: 'Launch side-by-side comparison laboratories across all curriculum families.',
+    },
+    {
+      id: 'arrays-demo',
+      name: 'Array Engine Demonstration',
+      path: '/workspace/arrays',
+      categoryName: 'Fundamentals',
+      status: ModuleStatus.AVAILABLE,
+      description: 'Interactive deterministic array execution harness demonstrating frames, comparisons, and swaps.',
+    },
     {
       id: 'sorting-explorer',
       name: 'Sorting Algorithm Explorer (All 25)',
@@ -449,6 +434,22 @@ export function searchRegistry(query) {
       description: 'Explore Two-Pointer invariants or execute compatible cohorts side-by-side.',
     },
     {
+      id: 'sliding-window-explorer',
+      name: 'Sliding Window Explorer (All 15)',
+      path: '/workspace/sliding-window/explorer',
+      categoryName: 'Sliding Window Tools',
+      status: ModuleStatus.AVAILABLE,
+      description: 'Browse and launch all 15 fixed and variable sliding-window algorithms.',
+    },
+    {
+      id: 'sliding-window-compare',
+      name: 'Sliding Window Technique Laboratory',
+      path: '/workspace/sliding-window/compare',
+      categoryName: 'Sliding Window Tools',
+      status: ModuleStatus.AVAILABLE,
+      description: 'Compare sliding-window strategies and candidate deque invariants side-by-side.',
+    },
+    {
       id: 'string-explorer',
       name: 'String Algorithms Explorer (All 15)',
       path: '/workspace/strings/explorer',
@@ -464,10 +465,75 @@ export function searchRegistry(query) {
       status: ModuleStatus.AVAILABLE,
       description: 'Compare pattern-matching or palindrome algorithms side-by-side on shared inputs.',
     },
+    {
+      id: 'ds-explorer',
+      name: 'Linked Structures Explorer (All 25)',
+      path: '/workspace/data-structures/explorer',
+      categoryName: 'Data Structures Tools',
+      status: ModuleStatus.AVAILABLE,
+      description: 'Browse linked lists, stacks, queues, deques, and Floyd cycle detection.',
+    },
+    {
+      id: 'ds-compare',
+      name: 'Data Structures Comparison Laboratory',
+      path: '/workspace/data-structures/compare',
+      categoryName: 'Data Structures Tools',
+      status: ModuleStatus.AVAILABLE,
+      description: 'Compare array-backed vs linked linear data structures on equivalent operations.',
+    },
+    {
+      id: 'trees-explorer',
+      name: 'Trees & Hashing Explorer (All 25)',
+      path: '/workspace/trees/explorer',
+      categoryName: 'Trees & Hashing Tools',
+      status: ModuleStatus.AVAILABLE,
+      description: 'Browse binary trees, BST, AVL, Red-Black, Heaps, Tries, Segment/Fenwick trees, and Hashing.',
+    },
+    {
+      id: 'trees-lab',
+      name: 'Trees & Hashing Comparison Laboratory',
+      path: '/workspace/trees/laboratory',
+      categoryName: 'Trees & Hashing Tools',
+      status: ModuleStatus.AVAILABLE,
+      description: 'Compare tree traversals, BST vs AVL vs Red-Black height, and hash probing strategies.',
+    },
+    {
+      id: 'graphs-explorer',
+      name: 'Graph Algorithms Explorer (All 20)',
+      path: '/workspace/graphs/explorer',
+      categoryName: 'Graph Tools',
+      status: ModuleStatus.AVAILABLE,
+      description: 'Browse traversals, shortest paths, MSTs, topological sorting, SCCs, and DSU.',
+    },
+    {
+      id: 'graphs-compare',
+      name: 'Graph Comparison Laboratory',
+      path: '/workspace/graphs/compare',
+      categoryName: 'Graph Tools',
+      status: ModuleStatus.AVAILABLE,
+      description: 'Compare two graph algorithms side-by-side on shared graph topologies.',
+    },
+    {
+      id: 'advanced-explorer',
+      name: 'Advanced Algorithms Explorer (All 25)',
+      path: '/workspace/advanced/explorer',
+      categoryName: 'Advanced Tools',
+      status: ModuleStatus.AVAILABLE,
+      description: 'Browse Recursion, Backtracking, Greedy, and Dynamic Programming studios.',
+    },
+    {
+      id: 'advanced-compare',
+      name: 'Advanced Paradigms Laboratory',
+      path: '/workspace/advanced/compare',
+      categoryName: 'Advanced Tools',
+      status: ModuleStatus.AVAILABLE,
+      description: 'Compare Recursion vs Memoization vs Tabulation, LCS vs Edit Distance, and Knapsack.',
+    },
   ]) {
     if (
       tool.name.toLowerCase().includes(q) ||
-      tool.description.toLowerCase().includes(q)
+      tool.description.toLowerCase().includes(q) ||
+      tool.categoryName.toLowerCase().includes(q)
     ) {
       results.push(tool);
     }
@@ -485,7 +551,6 @@ export function searchRegistry(query) {
       const matchPlanned = (item.plannedAlgorithms || []).some((alg) => alg.toLowerCase().includes(q));
 
       if (matchName || matchDesc || matchAvailable || matchPlanned) {
-        // Only add topic module if not already covered by exact algorithm match
         if (!results.some((r) => r.path === item.path)) {
           results.push({
             ...item,
@@ -497,15 +562,25 @@ export function searchRegistry(query) {
   }
 
   for (const entry of slidingWindows) {
-    if ((entry.name + ' ' + entry.technique).toLowerCase().includes(q)) results.push({ ...entry, path: '/workspace/sliding-window/' + entry.id, categoryName: 'Sliding Window', status: ModuleStatus.AVAILABLE });
+    if ((entry.name + ' ' + entry.technique).toLowerCase().includes(q)) {
+      results.push({
+        ...entry,
+        path: '/workspace/sliding-window/' + entry.id,
+        categoryName: 'Sliding Window',
+        status: ModuleStatus.AVAILABLE,
+      });
+    }
   }
 
   for (const entry of STRING_INDEX) {
+    const aliases = SEARCH_ALIASES[entry.id] || [];
+    const matchAlias = aliases.some((a) => a.includes(q));
     if (
       entry.name.toLowerCase().includes(q) ||
       entry.description.toLowerCase().includes(q) ||
       entry.category.toLowerCase().includes(q) ||
-      entry.technique.toLowerCase().includes(q)
+      entry.technique.toLowerCase().includes(q) ||
+      matchAlias
     ) {
       results.push({
         id: entry.id,
@@ -519,10 +594,13 @@ export function searchRegistry(query) {
   }
 
   for (const entry of DS_INDEX) {
+    const aliases = SEARCH_ALIASES[entry.id] || [];
+    const matchAlias = aliases.some((a) => a.includes(q));
     if (
       entry.name.toLowerCase().includes(q) ||
       entry.description.toLowerCase().includes(q) ||
-      entry.category.toLowerCase().includes(q)
+      entry.category.toLowerCase().includes(q) ||
+      matchAlias
     ) {
       results.push({
         id: entry.id,
@@ -536,10 +614,13 @@ export function searchRegistry(query) {
   }
 
   for (const entry of TREE_HASH_INDEX) {
+    const aliases = SEARCH_ALIASES[entry.id] || [];
+    const matchAlias = aliases.some((a) => a.includes(q));
     if (
       entry.name.toLowerCase().includes(q) ||
       entry.description.toLowerCase().includes(q) ||
-      entry.category.toLowerCase().includes(q)
+      entry.category.toLowerCase().includes(q) ||
+      matchAlias
     ) {
       const base = entry.group === 'hashing' ? '/workspace/hashing' : '/workspace/trees';
       results.push({
@@ -556,10 +637,13 @@ export function searchRegistry(query) {
   // Match all 20 implemented Graph algorithms from lightweight index
   for (const entry of GRAPH_INDEX) {
     if (results.some((r) => r.id === entry.id)) continue;
+    const aliases = SEARCH_ALIASES[entry.id] || [];
+    const matchAlias = aliases.some((a) => a.includes(q));
     if (
       entry.name.toLowerCase().includes(q) ||
       entry.description.toLowerCase().includes(q) ||
-      entry.category.toLowerCase().includes(q)
+      entry.category.toLowerCase().includes(q) ||
+      matchAlias
     ) {
       results.push({
         id: entry.id,
@@ -575,10 +659,13 @@ export function searchRegistry(query) {
   // Match all 25 implemented Advanced algorithms from lightweight index
   for (const entry of ADVANCED_INDEX) {
     if (results.some((r) => r.id === entry.id)) continue;
+    const aliases = SEARCH_ALIASES[entry.id] || [];
+    const matchAlias = aliases.some((a) => a.includes(q));
     if (
       entry.name.toLowerCase().includes(q) ||
       entry.description.toLowerCase().includes(q) ||
-      entry.category.toLowerCase().includes(q)
+      entry.category.toLowerCase().includes(q) ||
+      matchAlias
     ) {
       results.push({
         id: entry.id,
@@ -602,12 +689,20 @@ export function searchRegistry(query) {
       description: 'Structured computer science curriculum roadmap and progress tracker.',
     },
     {
+      id: 'progress',
+      name: 'My Progress & Activity',
+      path: '/progress',
+      categoryName: 'Resources',
+      status: ModuleStatus.AVAILABLE,
+      description: 'Personal completed milestones, daily activity heatmap, and local session log.',
+    },
+    {
       id: 'complexity',
       name: 'Complexity Reference',
       path: '/complexity',
       categoryName: 'Resources',
       status: ModuleStatus.AVAILABLE,
-      description: 'Comprehensive guide to Big O, Big Omega, Big Theta, and growth rates.',
+      description: 'Interactive Big O, Big Omega, Big Theta asymptotic growth reference.',
     },
     {
       id: 'about',
@@ -615,7 +710,7 @@ export function searchRegistry(query) {
       path: '/about',
       categoryName: 'Resources',
       status: ModuleStatus.AVAILABLE,
-      description: 'Project mission, architectural principles, and educational philosophy.',
+      description: 'Project mission, curriculum inventory, standalone libraries, and architecture.',
     },
   ];
 

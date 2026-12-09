@@ -16,7 +16,11 @@ function CharCell({ ch, index, highlight = 'default', badge = null }) {
     <div className="flex flex-col items-center gap-1 min-w-9">
       <span className={`text-[10px] font-mono ${muted}`}>{index}</span>
       <div
-        className={`w-9 h-9 rounded-lg border flex items-center justify-center font-mono text-sm font-bold ${styles[highlight] || styles.default}`}
+        className={`w-9 h-9 rounded-lg border flex items-center justify-center font-mono text-sm font-bold transition-all duration-200 ${
+          highlight === 'active' || highlight === 'matched' || highlight === 'mismatch'
+            ? 'algolens-node-pulse'
+            : ''
+        } ${styles[highlight] || styles.default}`}
       >
         {ch === ' ' ? '␣' : ch}
       </div>

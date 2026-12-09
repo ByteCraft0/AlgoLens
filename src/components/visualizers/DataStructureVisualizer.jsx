@@ -23,7 +23,11 @@ function LinkedNodeCard({ node, isDoubly, showAddress }) {
   return (
     <div
       data-testid={`ds-node-${node.id}`}
-      className={`relative min-w-[132px] rounded-xl border p-2.5 transition-all shrink-0 ${style}`}
+      className={`relative min-w-[132px] rounded-xl border p-2.5 transition-all duration-200 shrink-0 ${
+        node.state === 'new' || node.state === 'active' || node.state === 'matched'
+          ? 'algolens-node-pulse'
+          : ''
+      } ${style}`}
     >
       {node.pointers && node.pointers.length > 0 && (
         <div className="flex flex-wrap gap-1 mb-1.5">
@@ -106,7 +110,13 @@ export function DataStructureVisualizer({ frame, showAddresses = true }) {
                 <div key={node.id} className="flex items-center gap-2">
                   <LinkedNodeCard node={node} isDoubly={isDoubly} showAddress={showAddresses} />
                   {idx < nodes.length - 1 && !node.detached && !node.deleted && (
-                    <div className="flex flex-col items-center text-xs font-mono text-indigo-400">
+                    <div
+                      className={`flex flex-col items-center text-xs font-mono transition-all duration-200 ${
+                        node.state === 'active' || node.state === 'new'
+                          ? 'text-cyan-400 scale-105 font-semibold'
+                          : 'text-indigo-400'
+                      }`}
+                    >
                       <span>next →</span>
                       {isDoubly && <span className="text-cyan-400">← prev</span>}
                     </div>

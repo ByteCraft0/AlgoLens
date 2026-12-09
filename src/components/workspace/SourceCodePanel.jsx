@@ -1,36 +1,46 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
-import { Copy, Check, Download, Maximize2, Minimize2, AlertCircle } from 'lucide-react';
-import { loader } from '@monaco-editor/react';
-import * as monaco from 'monaco-editor/esm/vs/editor/editor.api';
-import { useSettings } from '../../context/SettingsContext.jsx';
-import { useTheme } from '../../context/ThemeContext.jsx';
+import { Download, AlertCircle, Minus, Plus } from 'lucide-react';
+import { useOptionalSettings } from '../../context/SettingsContext.jsx';
+import { useOptionalTheme } from '../../context/ThemeContext.jsx';
 import {
   SOURCE_LANGUAGES,
   getSourceEntry,
   loadNativeSource,
 } from '../../algorithms/sourceRegistry.js';
+import { AnimatedIcon, WorkspaceSkeleton } from '../ui/MotionPrimitives.jsx';
 
-// Configure Monaco to use locally bundled instance rather than fetching from remote CDN
-loader.config({ monaco });
-
-// Lazy-load Monaco Editor component
-const MonacoEditor = lazy(() => import('@monaco-editor/react'));
+// Truly lazy-load Monaco Editor and configure it with the locally bundled instance (zero remote CDN)
+const MonacoEditor = lazy(async () => {
+  const [{ default: Editor, loader }, monaco] = await Promise.all([
+    import('@monaco-editor/react'),
+    import('monaco-editor/esm/vs/editor/editor.api'),
+  ]);
+  loader.config({ monaco });
+  return { default: Editor };
+});
 
 const LANGUAGE_CONFIG = SOURCE_LANGUAGES;
+const EMPTY_CODE_MAP = Object.freeze({});
 
 export function SourceCodePanel({
   algorithmId = null,
-  codeMap = {},
+  codeMap = EMPTY_CODE_MAP,
   activeLine = null,
   isDemonstration = false,
   isDescendingVariant = false,
   sourceLoader = null,
 }) {
-  const { settings, updateSettings } = useSettings();
-  const { isDark } = useTheme();
+  const settingsCtx = useOptionalSettings();
+  const themeCtx = useOptionalTheme();
+  const settings = settingsCtx?.settings || { preferredLanguage: 'javascript', codeFontSize: 14 };
+  const updateSettings = settingsCtx?.updateSettings;
+  const isDark = themeCtx ? themeCtx.isDark : true;
 
-  const selectedLanguage = settings.preferredLanguage || 'javascript';
-  const fontSize = settings.codeFontSize || 14;
+  const [localLang, setLocalLang] = useState(settings.preferredLanguage || 'javascript');
+  const [localFontSize, setLocalFontSize] = useState(settings.codeFontSize || 14);
+
+  const selectedLanguage = settingsCtx ? settings.preferredLanguage || 'javascript' : localLang;
+  const fontSize = settingsCtx ? settings.codeFontSize || 14 : localFontSize;
   const sourceEntry = algorithmId ? getSourceEntry(algorithmId, selectedLanguage) : null;
   const requestKey = `${algorithmId || 'inline'}:${selectedLanguage}`;
 
@@ -44,6 +54,23 @@ export function SourceCodePanel({
   const monacoRef = useRef(null);
   const decorationsRef = useRef([]);
   const requestSeqRef = useRef(0);
+  const copyTimerRef = useRef(null);
+
+  // Cleanup copy timer & editor decorations on unmount
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      if (editorRef.current && typeof editorRef.current.deltaDecorations === 'function') {
+        try {
+          editorRef.current.deltaDecorations(decorationsRef.current, []);
+        } catch {
+          // Ignore disposed editor
+        }
+      }
+      editorRef.current = null;
+      monacoRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     if (!sourceEntry) {
@@ -53,8 +80,6 @@ export function SourceCodePanel({
       return;
     }
 
-    // If no custom async loader is injected and codeMap already holds the native source,
-    // resolve immediately without flicker while still validating non-emptiness.
     const inlineNative = codeMap?.[selectedLanguage];
     if (!sourceLoader && typeof inlineNative === 'string' && inlineNative.trim().length > 0) {
       setAsyncSource({ key: requestKey, code: inlineNative, entry: sourceEntry });
@@ -103,8 +128,6 @@ export function SourceCodePanel({
   const lines = currentCode.split('\n');
   const displayEntry = hasMatchingAsync ? asyncSource.entry : sourceEntry;
 
-  // Resolve active line dynamically for the selected language if an object map is provided.
-  // Respect explicit null (e.g., garbage-collected languages on C free() step).
   const resolvedActiveLine =
     typeof activeLine === 'object' && activeLine !== null
       ? Object.prototype.hasOwnProperty.call(activeLine, selectedLanguage)
@@ -145,7 +168,8 @@ export function SourceCodePanel({
     try {
       await navigator.clipboard.writeText(currentCode);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
     } catch (err) {
       console.warn('Clipboard copy failed:', err);
     }
@@ -173,17 +197,30 @@ export function SourceCodePanel({
   };
 
   const handleLanguageChange = (lang) => {
-    updateSettings({ preferredLanguage: lang });
+    if (updateSettings) {
+      updateSettings({ preferredLanguage: lang });
+    } else {
+      setLocalLang(lang);
+    }
+  };
+
+  const adjustFontSize = (delta) => {
+    const next = Math.max(11, Math.min(20, fontSize + delta));
+    if (updateSettings) {
+      updateSettings({ codeFontSize: next });
+    } else {
+      setLocalFontSize(next);
+    }
   };
 
   return (
     <div
-      className={`bg-[#161B22] dark:bg-[#161B22] light:bg-[#FFFFFF] border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] rounded-xl overflow-hidden shadow-xs flex flex-col transition-all duration-200 ${
+      className={`bg-[#141920] dark:bg-[#141920] light:bg-[#FFFFFF] border border-[#2B313A] dark:border-[#2B313A] light:border-slate-200 rounded-xl overflow-hidden shadow-xs flex flex-col transition-all duration-200 ${
         isExpanded ? 'fixed inset-4 z-50 shadow-2xl' : 'h-[440px]'
       }`}
     >
       {/* Panel Header */}
-      <div className="flex flex-wrap items-center justify-between px-3 py-2 border-b border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F6F8FA] gap-2">
+      <div className="flex flex-wrap items-center justify-between px-3 py-2 border-b border-[#2B313A] light:border-slate-200 bg-[#0D1117] light:bg-slate-50 gap-2">
         {/* Language Tabs */}
         <div className="flex items-center space-x-1 overflow-x-auto">
           {Object.entries(LANGUAGE_CONFIG).map(([langKey, info]) => {
@@ -195,8 +232,8 @@ export function SourceCodePanel({
                 onClick={() => handleLanguageChange(langKey)}
                 className={`px-2.5 py-1 rounded-md text-xs font-mono font-medium transition-colors ${
                   isSelected
-                    ? 'bg-indigo-600 text-white font-semibold'
-                    : 'text-[#8B949E] hover:text-[#E6EDF3] dark:hover:text-[#E6EDF3] light:hover:text-[#1F2328] hover:bg-[#1C2128] light:hover:bg-[#EAEEF2]'
+                    ? 'bg-cyan-500/20 text-cyan-300 light:bg-cyan-600 light:text-white border border-cyan-500/35 light:border-cyan-600 font-semibold'
+                    : 'text-[#8B949E] light:text-slate-600 hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#1C2128] light:hover:bg-slate-200 border border-transparent'
                 }`}
               >
                 {info.name}
@@ -222,6 +259,31 @@ export function SourceCodePanel({
             </span>
           )}
 
+          {/* Font size adjustment */}
+          <div className="hidden sm:flex items-center border border-[#2B313A] light:border-slate-200 rounded-md mr-1">
+            <button
+              type="button"
+              onClick={() => adjustFontSize(-1)}
+              aria-label="Decrease font size"
+              title="Decrease font size"
+              className="p-1 text-[#8B949E] hover:text-[#E6EDF3] light:hover:text-slate-900"
+            >
+              <Minus className="w-3 h-3" />
+            </button>
+            <span className="px-1 text-[10px] font-mono tabular-nums text-[#8B949E] light:text-slate-600">
+              {fontSize}
+            </span>
+            <button
+              type="button"
+              onClick={() => adjustFontSize(1)}
+              aria-label="Increase font size"
+              title="Increase font size"
+              className="p-1 text-[#8B949E] hover:text-[#E6EDF3] light:hover:text-slate-900"
+            >
+              <Plus className="w-3 h-3" />
+            </button>
+          </div>
+
           {/* Copy Button */}
           <button
             type="button"
@@ -229,9 +291,9 @@ export function SourceCodePanel({
             disabled={isLoading || Boolean(loadError) || !currentCode}
             title="Copy code to clipboard"
             aria-label="Copy code"
-            className="p-1.5 rounded-md text-[#8B949E] hover:text-[#E6EDF3] light:hover:text-[#1F2328] hover:bg-[#1C2128] light:hover:bg-[#EAEEF2] disabled:opacity-40 transition-colors"
+            className="p-1.5 rounded-md text-[#8B949E] light:text-slate-600 hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#1C2128] light:hover:bg-slate-200 disabled:opacity-40 algolens-press"
           >
-            {copied ? <Check className="w-4 h-4 text-emerald-400 light:text-emerald-600" /> : <Copy className="w-4 h-4" />}
+            <AnimatedIcon variant="copy" active={copied} className="w-4 h-4" />
           </button>
 
           {/* Download Native Source Button */}
@@ -246,7 +308,7 @@ export function SourceCodePanel({
                 : 'Download source file'
             }
             aria-label="Download source file"
-            className="p-1.5 rounded-md text-[#8B949E] hover:text-[#E6EDF3] light:hover:text-[#1F2328] hover:bg-[#1C2128] light:hover:bg-[#EAEEF2] disabled:opacity-40 transition-colors"
+            className="p-1.5 rounded-md text-[#8B949E] light:text-slate-600 hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#1C2128] light:hover:bg-slate-200 disabled:opacity-40 algolens-press"
           >
             <Download className="w-4 h-4" />
           </button>
@@ -257,9 +319,9 @@ export function SourceCodePanel({
             onClick={() => setIsExpanded((prev) => !prev)}
             title={isExpanded ? 'Collapse panel' : 'Expand panel'}
             aria-label={isExpanded ? 'Collapse panel' : 'Expand panel'}
-            className="p-1.5 rounded-md text-[#8B949E] hover:text-[#E6EDF3] light:hover:text-[#1F2328] hover:bg-[#1C2128] light:hover:bg-[#EAEEF2] transition-colors"
+            className="p-1.5 rounded-md text-[#8B949E] light:text-slate-600 hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#1C2128] light:hover:bg-slate-200 algolens-press"
           >
-            {isExpanded ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            <AnimatedIcon variant="expand" active={isExpanded} className="w-4 h-4" />
           </button>
         </div>
       </div>
@@ -268,21 +330,21 @@ export function SourceCodePanel({
       {displayEntry && (
         <div
           data-testid="source-metadata-bar"
-          className="px-3 py-1 border-b border-[#30363D]/70 dark:border-[#30363D]/70 light:border-[#D0D7DE] bg-[#161B22]/80 dark:bg-[#161B22]/80 light:bg-[#F6F8FA] text-[10px] font-mono text-[#8B949E] flex items-center justify-between gap-2"
+          className="px-3 py-1 border-b border-[#2B313A]/70 light:border-slate-200 bg-[#141920] light:bg-[#F6F8FA] text-[10px] font-mono text-[#8B949E] light:text-slate-600 flex items-center justify-between gap-2"
         >
           <div className="flex items-center space-x-2 min-w-0">
-            <span data-testid="source-language-label" className="text-indigo-400 light:text-indigo-600 font-semibold shrink-0">
+            <span data-testid="source-language-label" className="text-cyan-400 light:text-cyan-700 font-semibold shrink-0">
               {displayEntry.languageMeta.name}
             </span>
-            <span className="text-[#30363D] light:text-[#D0D7DE]">•</span>
-            <span data-testid="source-filename" className="text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] truncate">
+            <span className="text-[#30363D] light:text-slate-300">•</span>
+            <span data-testid="source-filename" className="text-[#E6EDF3] light:text-slate-900 truncate">
               {displayEntry.filename}
             </span>
           </div>
           <span
             data-testid="source-relative-path"
             title={displayEntry.relativePath}
-            className="hidden sm:inline-block text-[#8B949E]/80 truncate max-w-[55%]"
+            className="hidden sm:inline-block text-[#8B949E]/80 light:text-slate-500 truncate max-w-[55%]"
           >
             {displayEntry.relativePath}
           </span>
@@ -290,7 +352,7 @@ export function SourceCodePanel({
       )}
 
       {/* Code Viewer Body */}
-      <div className="flex-1 min-h-0 relative bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F6F8FA] overflow-auto">
+      <div className="flex-1 min-h-0 relative bg-[#0D1117] light:bg-slate-50 overflow-auto">
         {loadError ? (
           <div
             data-testid="source-load-error"
@@ -304,21 +366,11 @@ export function SourceCodePanel({
             </div>
           </div>
         ) : isLoading ? (
-          <div
-            data-testid="source-loading-indicator"
-            className="p-4 text-xs font-mono text-[#8B949E] animate-pulse"
-          >
-            Loading native {LANGUAGE_CONFIG[selectedLanguage]?.name || selectedLanguage} source...
+          <div data-testid="source-loading-indicator" className="p-3">
+            <WorkspaceSkeleton variant="editor" />
           </div>
         ) : (
-          <Suspense
-            fallback={
-              <div className="p-4 text-xs font-mono text-[#8B949E] animate-pulse">
-                Loading code presentation engine...
-              </div>
-            }
-          >
-            {/* Monaco Editor lazy-loaded in read-only mode */}
+          <Suspense fallback={<WorkspaceSkeleton variant="editor" />}>
             <div className="h-full w-full">
               <MonacoEditor
                 height="100%"
@@ -341,7 +393,6 @@ export function SourceCodePanel({
                   renderLineHighlight: 'none',
                 }}
                 loading={
-                  /* Fallback accessible standard pre/code block */
                   <div className="p-4 font-mono text-xs overflow-auto h-full space-y-1">
                     {lines.map((line, idx) => {
                       const lineNum = idx + 1;
@@ -350,13 +401,17 @@ export function SourceCodePanel({
                         <div
                           key={lineNum}
                           className={`flex items-start px-2 py-0.5 rounded ${
-                            isHighlight ? 'bg-indigo-500/20 text-indigo-300 light:text-indigo-700 font-bold' : 'text-[#8B949E]'
+                            isHighlight
+                              ? 'bg-indigo-500/20 text-indigo-300 light:text-indigo-700 font-bold'
+                              : 'text-[#8B949E] light:text-slate-600'
                           }`}
                         >
-                          <span className="w-8 select-none text-[10px] text-[#8B949E]/50">
+                          <span className="w-8 select-none text-[10px] text-[#8B949E]/50 tabular-nums">
                             {lineNum}
                           </span>
-                          <span className="text-[#E6EDF3] light:text-[#1F2328] whitespace-pre">{line}</span>
+                          <span className="text-[#E6EDF3] light:text-slate-900 whitespace-pre">
+                            {line}
+                          </span>
                         </div>
                       );
                     })}
@@ -369,13 +424,15 @@ export function SourceCodePanel({
       </div>
 
       {/* Footer Info */}
-      <div className="px-3 py-1.5 border-t border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] bg-[#161B22] dark:bg-[#161B22] light:bg-[#FFFFFF] text-[11px] text-[#8B949E] flex items-center justify-between">
-        <span className="flex items-center space-x-1">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-          <span>Local Bundled Monaco</span>
+      <div className="px-3 py-1.5 border-t border-[#2B313A] light:border-slate-200 bg-[#141920] light:bg-white text-[11px] text-[#8B949E] light:text-slate-600 flex items-center justify-between">
+        <span className="flex items-center space-x-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 light:bg-emerald-600" />
+          <span>Local Bundled Monaco • Reference Code</span>
         </span>
-        <span className="font-mono text-[10px]">
-          {resolvedActiveLine ? `Active Line: ${resolvedActiveLine}` : 'Execution idle'}
+        <span className="font-mono tabular-nums text-[10px]">
+          {resolvedActiveLine && resolvedActiveLine > 0
+            ? `Active Line: ${resolvedActiveLine}`
+            : 'Reference Implementation'}
         </span>
       </div>
     </div>

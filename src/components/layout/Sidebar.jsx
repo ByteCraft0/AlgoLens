@@ -1,35 +1,80 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
-  ChevronDown,
-  ChevronRight,
   LayoutDashboard,
+  Library,
   Map,
-  Info,
   CheckCircle2,
+  Bookmark,
+  GitCompare,
   BarChart2,
+  Info,
+  Settings,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
-import { CATEGORIES } from '../../algorithms/registry.js';
+import { getSidebarCollapsed, saveSidebarCollapsed } from '../../services/storageService.js';
 
-export function Sidebar({ isOpen, onClose }) {
-  // State to track collapsed categories (all open by default)
-  const [collapsedGroups, setCollapsedGroups] = useState({});
+export function Sidebar({ isOpen, onClose, onOpenSettings }) {
+  const [collapsed, setCollapsed] = useState(getSidebarCollapsed);
+  const closeRef = useRef(null);
 
-  const toggleGroup = (groupId) => {
-    setCollapsedGroups((prev) => ({
-      ...prev,
-      [groupId]: !prev[groupId],
-    }));
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKey = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose?.();
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, onClose]);
+
+  const toggleCollapsed = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      saveSidebarCollapsed(next);
+      return next;
+    });
   };
 
   const getLinkClass = ({ isActive }) => {
-    const base =
-      'flex items-center justify-between px-3 py-1.5 rounded-md text-xs font-medium transition-colors my-0.5';
+    const base = `flex items-center ${
+      collapsed ? 'md:justify-center md:px-2' : 'justify-between px-3'
+    } gap-2.5 py-2 rounded-lg text-xs font-medium transition-colors my-0.5`;
+
     if (isActive) {
-      return `${base} bg-indigo-500/15 text-indigo-400 font-semibold border border-indigo-500/30`;
+      return `${base} bg-cyan-500/12 text-cyan-300 border border-cyan-500/30 font-semibold light:bg-cyan-50 light:text-cyan-800 light:border-cyan-200`;
     }
-    return `${base} text-[#8B949E] dark:text-[#8B949E] light:text-[#656D76] hover:text-[#E6EDF3] dark:hover:text-[#E6EDF3] light:hover:text-[#1F2328] hover:bg-[#1C2128] dark:hover:bg-[#1C2128] light:hover:bg-[#F0F2F5]`;
+    return `${base} text-[#8B949E] light:text-slate-600 border border-transparent hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#1B222C] light:hover:bg-slate-100`;
   };
+
+  const sections = [
+    {
+      heading: 'LEARN',
+      items: [
+        { label: 'Overview', to: '/', end: true, icon: LayoutDashboard, iconColor: 'text-cyan-400 light:text-cyan-700' },
+        { label: 'Algorithm Library', to: '/library', icon: Library, iconColor: 'text-sky-400 light:text-sky-700' },
+        { label: 'Learning Roadmap', to: '/roadmap', icon: Map, iconColor: 'text-teal-400 light:text-teal-700' },
+        { label: 'My Progress', to: '/progress', icon: CheckCircle2, iconColor: 'text-emerald-400 light:text-emerald-700' },
+        { label: 'Saved Algorithms', to: '/saved', icon: Bookmark, iconColor: 'text-amber-400 light:text-amber-700' },
+      ],
+    },
+    {
+      heading: 'LABORATORIES',
+      items: [
+        { label: 'Comparison Laboratory', to: '/labs', icon: GitCompare, iconColor: 'text-amber-400 light:text-amber-700' },
+      ],
+    },
+    {
+      heading: 'RESOURCES',
+      items: [
+        { label: 'Complexity Reference', to: '/complexity', icon: BarChart2, iconColor: 'text-orange-400 light:text-orange-700' },
+        { label: 'About', to: '/about', icon: Info, iconColor: 'text-slate-400 light:text-slate-600' },
+      ],
+    },
+  ];
 
   return (
     <>
@@ -38,270 +83,97 @@ export function Sidebar({ isOpen, onClose }) {
         <div
           role="presentation"
           onClick={onClose}
-          className="fixed inset-0 z-30 bg-black/60 backdrop-blur-xs md:hidden"
+          className="fixed inset-x-0 top-14 bottom-0 z-30 bg-black/60 backdrop-blur-xs md:hidden algolens-overlay-in"
         />
       )}
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed md:sticky top-14 left-0 z-40 h-[calc(100vh-3.5rem)] w-64 border-r border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] bg-[#161B22] dark:bg-[#161B22] light:bg-[#FFFFFF] flex flex-col transition-transform duration-200 ease-in-out ${
-          isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+        ref={closeRef}
+        aria-label="Primary Navigation"
+        className={`fixed md:sticky top-14 left-0 z-40 h-[calc(100vh-3.5rem)] ${
+          collapsed ? 'w-60 md:w-[68px]' : 'w-60'
+        } border-r border-[#2B313A] dark:border-[#2B313A] light:border-slate-200 bg-[#10151B] dark:bg-[#10151B] light:bg-white flex flex-col shrink-0 transition-[width,transform] duration-200 ease-[var(--ease-instrument)] ${
+          isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0 pointer-events-none md:pointer-events-auto'
         }`}
       >
-        <div className="flex-1 overflow-y-auto px-3 py-3 space-y-4">
-          {/* Workspace Category */}
-          <div>
-            <div className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#8B949E] dark:text-[#8B949E] light:text-[#656D76]">
-              Workspace
-            </div>
-            <div className="space-y-0.5">
-              <NavLink to="/" end className={getLinkClass} onClick={onClose}>
-                <span className="flex items-center space-x-2">
-                  <LayoutDashboard className="w-4 h-4 text-indigo-400" />
-                  <span>Overview</span>
-                </span>
-              </NavLink>
-              <NavLink to="/roadmap" className={getLinkClass} onClick={onClose}>
-                <span className="flex items-center space-x-2">
-                  <Map className="w-4 h-4 text-cyan-400" />
-                  <span>Learning Roadmap</span>
-                </span>
-              </NavLink>
-              <NavLink to="/workspace/sorting/explorer" className={getLinkClass} onClick={onClose}>
-                <span className="flex items-center justify-between w-full">
-                  <span>Sorting Explorer</span>
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                    25
-                  </span>
-                </span>
-              </NavLink>
-              <NavLink to="/workspace/sorting/compare" className={getLinkClass} onClick={onClose}>
-                <span className="flex items-center justify-between w-full">
-                  <span>Sorting Compare</span>
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
-                    Lab
-                  </span>
-                </span>
-              </NavLink>
-              <NavLink to="/workspace/searching/explorer" className={getLinkClass} onClick={onClose}>
-                <span className="flex items-center justify-between w-full">
-                  <span>Searching Explorer</span>
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                    20
-                  </span>
-                </span>
-              </NavLink>
-              <NavLink to="/workspace/searching/compare" className={getLinkClass} onClick={onClose}>
-                <span className="flex items-center justify-between w-full">
-                  <span>Searching Compare</span>
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
-                    Lab
-                  </span>
-                </span>
-              </NavLink>
-              <NavLink to="/workspace/two-pointers/explorer" className={getLinkClass} onClick={onClose}>
-                <span className="flex items-center justify-between w-full">
-                  <span>Two-Pointer Explorer</span>
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                    14
-                  </span>
-                </span>
-              </NavLink>
-              <NavLink to="/workspace/two-pointers/compare" className={getLinkClass} onClick={onClose}>
-                <span className="flex items-center justify-between w-full">
-                  <span>Two-Pointer Lab</span>
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
-                    Lab
-                  </span>
-                </span>
-              </NavLink>
-              <NavLink to="/workspace/sliding-window/explorer" className={getLinkClass} onClick={onClose}>
-                <span className="flex items-center justify-between w-full">
-                  <span>Sliding Window Explorer</span>
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                    15
-                  </span>
-                </span>
-              </NavLink>
-              <NavLink to="/workspace/sliding-window/compare" className={getLinkClass} onClick={onClose}>
-                <span className="flex items-center justify-between w-full">
-                  <span>Sliding Window Lab</span>
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
-                    Lab
-                  </span>
-                </span>
-              </NavLink>
-              <NavLink to="/workspace/data-structures/explorer" className={getLinkClass} onClick={onClose}>
-                <span className="flex items-center justify-between w-full">
-                  <span>Data Structures</span>
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                    25
-                  </span>
-                </span>
-              </NavLink>
-              <NavLink to="/workspace/data-structures/compare" className={getLinkClass} onClick={onClose}>
-                <span className="flex items-center justify-between w-full">
-                  <span>DS Compare</span>
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
-                    Lab
-                  </span>
-                </span>
-              </NavLink>
-              <NavLink to="/workspace/trees/explorer" className={getLinkClass} onClick={onClose}>
-                <span className="flex items-center justify-between w-full">
-                  <span>Trees &amp; Hashing</span>
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                    25
-                  </span>
-                </span>
-              </NavLink>
-              <NavLink to="/workspace/trees/laboratory" className={getLinkClass} onClick={onClose}>
-                <span className="flex items-center justify-between w-full">
-                  <span>Trees &amp; Hash Lab</span>
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
-                    Lab
-                  </span>
-                </span>
-              </NavLink>
-              <NavLink to="/workspace/graphs/explorer" className={getLinkClass} onClick={onClose}>
-                <span className="flex items-center justify-between w-full">
-                  <span>Graphs</span>
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                    20
-                  </span>
-                </span>
-              </NavLink>
-              <NavLink to="/workspace/graphs/compare" className={getLinkClass} onClick={onClose}>
-                <span className="flex items-center justify-between w-full">
-                  <span>Graph Lab</span>
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
-                    Lab
-                  </span>
-                </span>
-              </NavLink>
-              <NavLink to="/workspace/advanced/explorer" className={getLinkClass} onClick={onClose}>
-                <span className="flex items-center justify-between w-full">
-                  <span>Advanced</span>
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                    25
-                  </span>
-                </span>
-              </NavLink>
-              <NavLink to="/workspace/advanced/compare" className={getLinkClass} onClick={onClose}>
-                <span className="flex items-center justify-between w-full">
-                  <span>Advanced Lab</span>
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
-                    Lab
-                  </span>
-                </span>
-              </NavLink>
-              <NavLink to="/workspace/strings/explorer" className={getLinkClass} onClick={onClose}>
-                <span className="flex items-center justify-between w-full">
-                  <span>String Explorer</span>
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                    15
-                  </span>
-                </span>
-              </NavLink>
-              <NavLink to="/workspace/strings/compare" className={getLinkClass} onClick={onClose}>
-                <span className="flex items-center justify-between w-full">
-                  <span>String Lab</span>
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
-                    Lab
-                  </span>
-                </span>
-              </NavLink>
-            </div>
-          </div>
+        <div className="flex-1 overflow-y-auto px-2.5 py-3 space-y-5">
+          {sections.map((section) => (
+            <div key={section.heading}>
+              {!collapsed ? (
+                <div className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-[#8B949E] light:text-slate-500">
+                  {section.heading}
+                </div>
+              ) : (
+                <div className="hidden md:block border-t border-[#2B313A]/60 light:border-slate-200 mx-2 mb-2" />
+              )}
 
-          {/* Dynamic Curriculum Categories */}
-          {CATEGORIES.map((cat) => {
-            const isCollapsed = !!collapsedGroups[cat.id];
-            return (
-              <div key={cat.id} className="border-t border-[#30363D]/40 pt-3">
-                <button
-                  type="button"
-                  onClick={() => toggleGroup(cat.id)}
-                  className="w-full flex items-center justify-between px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#8B949E] hover:text-[#E6EDF3] dark:hover:text-[#E6EDF3] light:hover:text-[#1F2328] transition-colors"
-                >
-                  <span>{cat.name}</span>
-                  {isCollapsed ? (
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  ) : (
-                    <ChevronDown className="w-3.5 h-3.5" />
-                  )}
-                </button>
+              <nav className="space-y-0.5" aria-label={section.heading}>
+                {section.items.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      end={item.end}
+                      className={getLinkClass}
+                      onClick={onClose}
+                      title={collapsed ? item.label : undefined}
+                      aria-label={item.label}
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <Icon className={`w-4 h-4 shrink-0 ${item.iconColor}`} />
+                        <span className={`${collapsed ? 'md:hidden' : ''} truncate`}>
+                          {item.label}
+                        </span>
+                      </span>
+                    </NavLink>
+                  );
+                })}
 
-                {!isCollapsed && (
-                  <div className="space-y-0.5 mt-0.5">
-                    {cat.items.map((item) => {
-                      const isDemo = item.id === 'arrays';
-                      const isAvailable = item.status === 'available' || (item.availableAlgorithms && item.availableAlgorithms.length > 0);
-                      return (
-                        <NavLink
-                          key={item.id}
-                          to={item.path}
-                          className={getLinkClass}
-                          onClick={onClose}
-                        >
-                          <span className="truncate">{item.name}</span>
-                          {isDemo ? (
-                            <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-mono bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
-                              Demo
-                            </span>
-                          ) : isAvailable ? (
-                            <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                              Available
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-mono bg-[#1C2128] dark:bg-[#1C2128] light:bg-[#E1E4E8] text-[#8B949E] border border-[#30363D]">
-                              Planned
-                            </span>
-                          )}
-                        </NavLink>
-                      );
-                    })}
-                  </div>
+                {/* Settings Action inside RESOURCES */}
+                {section.heading === 'RESOURCES' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose?.();
+                      onOpenSettings?.();
+                    }}
+                    title={collapsed ? 'Settings' : undefined}
+                    aria-label="Settings"
+                    className={`w-full flex items-center ${
+                      collapsed ? 'md:justify-center md:px-2' : 'justify-between px-3'
+                    } gap-2.5 py-2 rounded-lg text-xs font-medium text-[#8B949E] light:text-slate-600 border border-transparent hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#1B222C] light:hover:bg-slate-100 transition-colors my-0.5`}
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <Settings className="w-4 h-4 shrink-0 text-slate-400 light:text-slate-600" />
+                      <span className={`${collapsed ? 'md:hidden' : ''} truncate`}>
+                        Settings
+                      </span>
+                    </span>
+                  </button>
                 )}
-              </div>
-            );
-          })}
-
-          {/* Resources Category */}
-          <div className="border-t border-[#30363D]/40 pt-3">
-            <div className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#8B949E] dark:text-[#8B949E] light:text-[#656D76]">
-              Resources
+              </nav>
             </div>
-            <div className="space-y-0.5">
-              <NavLink to="/complexity" className={getLinkClass} onClick={onClose}>
-                <span className="flex items-center space-x-2">
-                  <BarChart2 className="w-4 h-4 text-amber-400" />
-                  <span>Complexity Reference</span>
-                </span>
-              </NavLink>
-              <NavLink to="/progress" className={getLinkClass} onClick={onClose}>
-                <span className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  <span>Learning Progress</span>
-                </span>
-              </NavLink>
-              <NavLink to="/about" className={getLinkClass} onClick={onClose}>
-                <span className="flex items-center space-x-2">
-                  <Info className="w-4 h-4 text-indigo-400" />
-                  <span>About AlgoLens</span>
-                </span>
-              </NavLink>
-            </div>
-          </div>
+          ))}
         </div>
 
-        {/* Footer info in sidebar */}
-        <div className="p-3 border-t border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] text-[11px] text-[#8B949E] flex items-center justify-between">
-          <span>Phase 02.4 v1.4.0</span>
-          <span className="inline-flex items-center text-emerald-400 font-mono text-[10px]">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse" />
-            Engine Ready
-          </span>
+        {/* Pinned Footer & Desktop Collapse Toggle */}
+        <div className="p-2.5 border-t border-[#2B313A] light:border-slate-200 flex items-center justify-between gap-2 bg-[#10151B] light:bg-white">
+          <div className={`${collapsed ? 'md:hidden' : 'flex'} items-center gap-1.5 text-[11px] font-mono text-emerald-400 light:text-emerald-700 pl-1`}>
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 light:bg-emerald-600" />
+            <span>Engine Ready</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="hidden md:inline-flex items-center justify-center p-1.5 rounded-md text-[#8B949E] light:text-slate-600 hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#1B222C] light:hover:bg-slate-100 transition-colors ml-auto algolens-press"
+          >
+            {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+          </button>
         </div>
       </aside>
     </>

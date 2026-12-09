@@ -7,13 +7,62 @@ const STORAGE_KEYS = {
   SETTINGS: 'algolens_settings_v1',
   PROGRESS: 'algolens_progress_v1',
   ACTIVITY: 'algolens_activity_v1',
+  RECENT_WORKSPACES: 'algolens_recent_workspaces_v1',
+  DAILY_ACTIVITY: 'algolens_daily_activity_v1',
+  SAVED_ALGORITHMS: 'algolens_saved_algorithms_v1',
+  SIDEBAR_COLLAPSED: 'algolens_sidebar_collapsed_v1',
+  INSPECTOR_PREFS: 'algolens_inspector_prefs_v1',
 };
+
+let activeAccountScopeId = null;
+
+function scopedKey(baseKey, accountId = activeAccountScopeId) {
+  if (!accountId) return baseKey;
+  return `${baseKey}::acct:${accountId}`;
+}
+
+function emitStorageUpdated(area) {
+  if (typeof window === 'undefined' || typeof window.dispatchEvent !== 'function') return;
+  try {
+    window.dispatchEvent(new CustomEvent('algolens:storage-updated', { detail: { area } }));
+  } catch {
+    // Ignore in restricted environments
+  }
+}
+
+export function setActiveAccountScope(userId) {
+  activeAccountScopeId = userId ? String(userId) : null;
+  emitStorageUpdated('scope');
+  return activeAccountScopeId;
+}
+
+export function getActiveAccountScope() {
+  return activeAccountScopeId;
+}
+
+export function clearAccountScopedStorage(userId) {
+  if (!userId || typeof window === 'undefined' || !window.localStorage) return;
+  const suffix = `::acct:${userId}`;
+  try {
+    const keysToRemove = [];
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const k = window.localStorage.key(i);
+      if (k && (k.includes(suffix) || k.startsWith(`algolens_account_${userId}_`))) {
+        keysToRemove.push(k);
+      }
+    }
+    keysToRemove.forEach((k) => window.localStorage.removeItem(k));
+  } catch {
+    // Ignore storage enumeration errors
+  }
+}
 
 const DEFAULT_SETTINGS = {
   version: 1,
   theme: 'dark', // 'dark' | 'light' | 'system'
   playbackSpeed: 1, // 0.25, 0.5, 1, 1.5, 2, 4
   reducedMotion: false,
+  motionIntensity: 'standard', // 'reduced' | 'standard' | 'expressive'
   codeFontSize: 14,
   preferredLanguage: 'javascript', // 'javascript' | 'python' | 'cpp' | 'c' | 'java'
   executionMode: 'auto', // 'auto' | 'javascript' | 'wasm'
@@ -27,6 +76,14 @@ const DEFAULT_PROGRESS = {
   // Initial learning progress must be strictly 0 with no fabricated completion
   topics: {},
 };
+
+const DEFAULT_INSPECTOR_PREFS = {
+  width: 380,
+  collapsed: false,
+};
+
+// In-memory StrictMode double-effect guard (event-based mount/tick deduplication)
+const recentActivityEventKeys = new Map();
 
 /**
  * Safely parse JSON from localStorage with fallback on corruption
@@ -80,10 +137,17 @@ export function safeSetItem(key, value) {
  */
 export function getStoredSettings() {
   const data = safeGetItem(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS);
-  return {
+  const merged = {
     ...DEFAULT_SETTINGS,
     ...(typeof data === 'object' && data !== null ? data : {}),
   };
+  // Backward-compatible synchronization between reducedMotion and motionIntensity
+  if (merged.reducedMotion) {
+    merged.motionIntensity = 'reduced';
+  } else if (!['reduced', 'standard', 'expressive'].includes(merged.motionIntensity)) {
+    merged.motionIntensity = 'standard';
+  }
+  return merged;
 }
 
 /**
@@ -93,9 +157,20 @@ export function getStoredSettings() {
  */
 export function saveStoredSettings(settings) {
   const current = getStoredSettings();
-  const updated = { ...current, ...settings, version: 1 };
-  safeSetItem(STORAGE_KEYS.SETTINGS, updated);
-  return updated;
+  const next = { ...current, ...settings, version: 1 };
+
+  if (Object.prototype.hasOwnProperty.call(settings, 'motionIntensity') && !Object.prototype.hasOwnProperty.call(settings, 'reducedMotion')) {
+    next.reducedMotion = settings.motionIntensity === 'reduced';
+  } else if (Object.prototype.hasOwnProperty.call(settings, 'reducedMotion') && !Object.prototype.hasOwnProperty.call(settings, 'motionIntensity')) {
+    next.motionIntensity = settings.reducedMotion
+      ? 'reduced'
+      : current.motionIntensity === 'reduced'
+        ? 'standard'
+        : current.motionIntensity || 'standard';
+  }
+
+  safeSetItem(STORAGE_KEYS.SETTINGS, next);
+  return next;
 }
 
 /**
@@ -111,8 +186,8 @@ export function resetStoredSettings() {
  * Retrieve learning progress with version validation
  * @returns {typeof DEFAULT_PROGRESS}
  */
-export function getStoredProgress() {
-  const data = safeGetItem(STORAGE_KEYS.PROGRESS, DEFAULT_PROGRESS);
+export function getStoredProgress(accountId = activeAccountScopeId) {
+  const data = safeGetItem(scopedKey(STORAGE_KEYS.PROGRESS, accountId), DEFAULT_PROGRESS);
   if (!data || data.version !== 1 || typeof data.topics !== 'object') {
     return DEFAULT_PROGRESS;
   }
@@ -123,13 +198,15 @@ export function getStoredProgress() {
  * Save learning progress
  * @param {typeof DEFAULT_PROGRESS} progress
  */
-export function saveStoredProgress(progress) {
+export function saveStoredProgress(progress, accountId = activeAccountScopeId) {
   const sanitized = {
     version: 1,
     lastUpdated: new Date().toISOString(),
+    resetAt: progress?.resetAt || null,
     topics: progress?.topics || {},
   };
-  safeSetItem(STORAGE_KEYS.PROGRESS, sanitized);
+  safeSetItem(scopedKey(STORAGE_KEYS.PROGRESS, accountId), sanitized);
+  emitStorageUpdated('progress');
   return sanitized;
 }
 
@@ -140,14 +217,18 @@ export function saveStoredProgress(progress) {
  */
 export function updateTopicProgress(topicId, status) {
   const current = getStoredProgress();
+  const now = new Date().toISOString();
+  const existing = current.topics?.[topicId];
   const updated = {
     ...current,
-    lastUpdated: new Date().toISOString(),
+    lastUpdated: now,
     topics: {
       ...current.topics,
       [topicId]: {
         status,
-        updatedAt: new Date().toISOString(),
+        firstStudiedAt: existing?.firstStudiedAt || now,
+        updatedAt: now,
+        completedAt: status === 'completed' ? existing?.completedAt || now : null,
       },
     },
   };
@@ -158,42 +239,291 @@ export function updateTopicProgress(topicId, status) {
 /**
  * Reset learning progress completely
  */
-export function resetStoredProgress() {
-  safeSetItem(STORAGE_KEYS.PROGRESS, DEFAULT_PROGRESS);
-  return DEFAULT_PROGRESS;
+export function resetStoredProgress(accountId = activeAccountScopeId) {
+  const resetPayload = {
+    ...DEFAULT_PROGRESS,
+    resetAt: new Date().toISOString(),
+    lastUpdated: new Date().toISOString(),
+  };
+  safeSetItem(scopedKey(STORAGE_KEYS.PROGRESS, accountId), resetPayload);
+  emitStorageUpdated('progress');
+  return resetPayload;
 }
 
 /**
- * Retrieve recent activity log (real local activities only)
- * @returns {Array<{ id: string, title: string, category: string, timestamp: string }>}
+ * Retrieve recent activity log (real local activities only; deduplicated by algorithm id, max 10)
+ * @returns {Array<{ id: string, title: string, category: string, timestamp: string, visitCount?: number, eventId?: string }>}
  */
-export function getStoredActivity() {
-  const data = safeGetItem(STORAGE_KEYS.ACTIVITY, []);
+export function getStoredActivity(accountId = activeAccountScopeId) {
+  const data = safeGetItem(scopedKey(STORAGE_KEYS.ACTIVITY, accountId), []);
   return Array.isArray(data) ? data : [];
 }
 
 /**
- * Record a genuine user learning activity
- * @param {{ id: string, title: string, category: string }} item
+ * Record a genuine user learning activity.
+ * Deduplicates StrictMode double-invocations via synchronous tick/event key while
+ * allowing genuine repeated visits across sessions and incrementing daily session counts.
+ * @param {{ id: string, title: string, category: string, eventToken?: string }} item
  */
 export function recordStoredActivity(item) {
+  if (!item?.id) return getStoredActivity();
+
+  const now = Date.now();
+  const scopePrefix = activeAccountScopeId || 'guest';
+  const dedupeKey = item.eventToken
+    ? `${scopePrefix}:${item.id}:${item.eventToken}`
+    : `${scopePrefix}:${item.id}`;
+  const lastRecordedAt = recentActivityEventKeys.get(dedupeKey) || 0;
+  // Guard StrictMode double-effect within the same micro-cycle (<250ms) without suppressing genuine revisits
+  const isStrictModeBurst = now - lastRecordedAt < 250;
+  recentActivityEventKeys.set(dedupeKey, now);
+
   const current = getStoredActivity();
+  const existing = current.find((act) => act.id === item.id);
   const filtered = current.filter((act) => act.id !== item.id);
+  const nextCount = isStrictModeBurst
+    ? existing?.visitCount || 1
+    : (existing?.visitCount || 0) + 1;
+  const isoNow = new Date(now).toISOString();
+  const eventId =
+    existing && isStrictModeBurst && existing.eventId
+      ? existing.eventId
+      : `${item.id}:${isoNow}:${nextCount}`;
+
   const updated = [
     {
-      ...item,
-      timestamp: new Date().toISOString(),
+      id: item.id,
+      title: item.title,
+      category: item.category,
+      visitCount: nextCount,
+      timestamp: isoNow,
+      eventId,
     },
     ...filtered,
-  ].slice(0, 10); // Keep max 10 recent items
-  safeSetItem(STORAGE_KEYS.ACTIVITY, updated);
+  ].slice(0, 10);
+
+  safeSetItem(scopedKey(STORAGE_KEYS.ACTIVITY), updated);
+  if (!isStrictModeBurst) {
+    recordDailyActivity();
+  }
+  emitStorageUpdated('activity');
   return updated;
 }
 
 /**
  * Clear activity history
  */
-export function clearStoredActivity() {
-  safeSetItem(STORAGE_KEYS.ACTIVITY, []);
+export function clearStoredActivity(accountId = activeAccountScopeId) {
+  recentActivityEventKeys.clear();
+  safeSetItem(scopedKey(STORAGE_KEYS.ACTIVITY, accountId), []);
+  safeSetItem(scopedKey(STORAGE_KEYS.DAILY_ACTIVITY, accountId), {});
+  emitStorageUpdated('activity');
   return [];
+}
+
+/**
+ * Get today's local YYYY-MM-DD key.
+ */
+export function getLocalDateKey(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Retrieve persisted daily session counts keyed by YYYY-MM-DD.
+ * @returns {Record<string, number>}
+ */
+export function getDailyActivityMap(accountId = activeAccountScopeId) {
+  const data = safeGetItem(scopedKey(STORAGE_KEYS.DAILY_ACTIVITY, accountId), {});
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
+  return data;
+}
+
+/**
+ * Increment genuine learning interaction count for a given date (defaults to today).
+ * @param {string} [dateKey]
+ */
+export function recordDailyActivity(dateKey = getLocalDateKey(), accountId = activeAccountScopeId) {
+  const map = getDailyActivityMap(accountId);
+  const next = {
+    ...map,
+    [dateKey]: (Number(map[dateKey]) || 0) + 1,
+  };
+  safeSetItem(scopedKey(STORAGE_KEYS.DAILY_ACTIVITY, accountId), next);
+  emitStorageUpdated('activity');
+  return next;
+}
+
+export function saveDailyActivityMap(map, accountId = activeAccountScopeId) {
+  const sanitized = map && typeof map === 'object' && !Array.isArray(map) ? map : {};
+  safeSetItem(scopedKey(STORAGE_KEYS.DAILY_ACTIVITY, accountId), sanitized);
+  emitStorageUpdated('activity');
+  return sanitized;
+}
+
+export function saveStoredActivityList(list, accountId = activeAccountScopeId) {
+  const sanitized = Array.isArray(list) ? list.slice(0, 10) : [];
+  safeSetItem(scopedKey(STORAGE_KEYS.ACTIVITY, accountId), sanitized);
+  emitStorageUpdated('activity');
+  return sanitized;
+}
+
+/**
+ * Retrieve recently visited workspace routes.
+ * @returns {Array<{ path: string, title: string, category: string, kind?: 'algorithm' | 'tool', visitedAt: string }>}
+ */
+export function getRecentWorkspaces(accountId = activeAccountScopeId) {
+  const data = safeGetItem(scopedKey(STORAGE_KEYS.RECENT_WORKSPACES, accountId), []);
+  return Array.isArray(data) ? data : [];
+}
+
+/**
+ * Record a visited workspace route in localStorage (deduplicated, max 8).
+ * Distinguishes individual algorithm workspaces from explorers/laboratories/tools.
+ * @param {{ path: string, title: string, category: string, kind?: 'algorithm' | 'tool' }} entry
+ */
+export function recordRecentWorkspace(entry) {
+  if (!entry?.path) return getRecentWorkspaces();
+  const current = getRecentWorkspaces();
+  const filtered = current.filter((item) => item.path !== entry.path);
+  const updated = [
+    {
+      path: entry.path,
+      title: entry.title || entry.path,
+      category: entry.category || 'Workspace',
+      kind: entry.kind || 'algorithm',
+      visitedAt: new Date().toISOString(),
+    },
+    ...filtered,
+  ].slice(0, 8);
+  safeSetItem(scopedKey(STORAGE_KEYS.RECENT_WORKSPACES), updated);
+  return updated;
+}
+
+/**
+ * Saved algorithms (bookmarks) with tombstone timestamps for deterministic cloud sync.
+ * Shape: { version: 1, items: Record<string, { algorithmId: string, createdAt: string, deletedAt: string | null }> }
+ */
+export function getStoredBookmarkMap(accountId = activeAccountScopeId) {
+  const data = safeGetItem(scopedKey(STORAGE_KEYS.SAVED_ALGORITHMS, accountId), {
+    version: 1,
+    items: {},
+  });
+  if (!data || typeof data !== 'object' || typeof data.items !== 'object' || Array.isArray(data.items)) {
+    return { version: 1, items: {} };
+  }
+  return { version: 1, items: data.items };
+}
+
+export function saveStoredBookmarkMap(bookmarkStore, accountId = activeAccountScopeId) {
+  const sanitized = {
+    version: 1,
+    items: bookmarkStore?.items && typeof bookmarkStore.items === 'object' ? bookmarkStore.items : {},
+  };
+  safeSetItem(scopedKey(STORAGE_KEYS.SAVED_ALGORITHMS, accountId), sanitized);
+  emitStorageUpdated('bookmarks');
+  return sanitized;
+}
+
+export function getSavedAlgorithmIds(accountId = activeAccountScopeId) {
+  const store = getStoredBookmarkMap(accountId);
+  return Object.values(store.items)
+    .filter((entry) => entry && !entry.deletedAt)
+    .sort((a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0))
+    .map((entry) => entry.algorithmId);
+}
+
+export function toggleSavedAlgorithmLocal(algorithmId, accountId = activeAccountScopeId) {
+  if (!algorithmId) return { saved: false, ids: getSavedAlgorithmIds(accountId) };
+  const store = getStoredBookmarkMap(accountId);
+  const existing = store.items[algorithmId];
+  const now = new Date().toISOString();
+  const isCurrentlySaved = Boolean(existing && !existing.deletedAt);
+
+  const nextItems = {
+    ...store.items,
+    [algorithmId]: isCurrentlySaved
+      ? {
+          algorithmId,
+          createdAt: existing?.createdAt || now,
+          deletedAt: now,
+        }
+      : {
+          algorithmId,
+          createdAt: now,
+          deletedAt: null,
+        },
+  };
+
+  saveStoredBookmarkMap({ version: 1, items: nextItems }, accountId);
+  return {
+    saved: !isCurrentlySaved,
+    ids: getSavedAlgorithmIds(accountId),
+  };
+}
+
+/**
+ * Inspect whether guest storage contains genuine learning data worth migrating on sign-in.
+ */
+export function hasGuestLearningData() {
+  const guestProgress = getStoredProgress(null);
+  const guestActivity = getStoredActivity(null);
+  const guestDaily = getDailyActivityMap(null);
+  const guestBookmarks = getSavedAlgorithmIds(null);
+  const guestRecent = getRecentWorkspaces(null);
+
+  const hasTopics = Object.keys(guestProgress.topics || {}).length > 0;
+  const hasActivity = guestActivity.length > 0 || Object.keys(guestDaily).length > 0;
+  const hasBookmarks = guestBookmarks.length > 0;
+  const hasRecent = guestRecent.some((r) => r.kind !== 'tool');
+
+  return hasTopics || hasActivity || hasBookmarks || hasRecent;
+}
+
+/**
+ * Persist desktop sidebar collapsed state.
+ */
+export function getSidebarCollapsed() {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return false;
+    return window.localStorage.getItem(STORAGE_KEYS.SIDEBAR_COLLAPSED) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function saveSidebarCollapsed(collapsed) {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    window.localStorage.setItem(STORAGE_KEYS.SIDEBAR_COLLAPSED, collapsed ? 'true' : 'false');
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+/**
+ * Persist contextual workspace inspector width & collapse preferences.
+ */
+export function getInspectorPrefs() {
+  const data = safeGetItem(STORAGE_KEYS.INSPECTOR_PREFS, DEFAULT_INSPECTOR_PREFS);
+  const width = Number(data?.width);
+  return {
+    width: Number.isFinite(width) && width >= 280 && width <= 640 ? width : DEFAULT_INSPECTOR_PREFS.width,
+    collapsed: Boolean(data?.collapsed),
+  };
+}
+
+export function saveInspectorPrefs(prefs) {
+  const current = getInspectorPrefs();
+  const next = {
+    width:
+      Number.isFinite(Number(prefs?.width)) && Number(prefs.width) >= 280 && Number(prefs.width) <= 640
+        ? Math.round(Number(prefs.width))
+        : current.width,
+    collapsed: typeof prefs?.collapsed === 'boolean' ? prefs.collapsed : current.collapsed,
+  };
+  safeSetItem(STORAGE_KEYS.INSPECTOR_PREFS, next);
+  return next;
 }

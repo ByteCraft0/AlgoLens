@@ -1,9 +1,63 @@
-import { Play, Pause, RotateCcw, ChevronLeft, ChevronRight, CheckCircle2 } from 'lucide-react';
+import { useState } from 'react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  SkipForward,
+  CheckCircle2,
+  AlertTriangle,
+  CircleDot,
+} from 'lucide-react';
 import { ALLOWED_SPEEDS } from '../../engine/VisualizationEngine.js';
+import { AnimatedIcon } from '../ui/MotionPrimitives.jsx';
+
+function resolveStatusBadge({ status, isPlaying, isCompleted, currentStep, totalSteps }) {
+  if (status === 'invalid') {
+    return {
+      label: 'Invalid Input',
+      className: 'text-rose-400 light:text-rose-700 bg-rose-500/10 border-rose-500/25',
+      icon: AlertTriangle,
+    };
+  }
+  if (status === 'error' || status === 'uninitialized') {
+    return {
+      label: status === 'error' ? 'Unavailable' : 'Uninitialized',
+      className: 'text-[#8B949E] light:text-slate-600 bg-[#1C2128] light:bg-slate-100 border-[#2B313A] light:border-slate-200',
+      icon: CircleDot,
+    };
+  }
+  if (isPlaying) {
+    return {
+      label: 'Playing',
+      className: 'text-cyan-300 light:text-cyan-700 bg-cyan-500/10 border-cyan-500/25',
+      icon: CircleDot,
+    };
+  }
+  // Never falsely mark a single-frame initialized state as Completed
+  if ((isCompleted || status === 'completed') && totalSteps > 1) {
+    return {
+      label: 'Completed',
+      className: 'text-emerald-400 light:text-emerald-700 bg-emerald-500/10 border-emerald-500/25',
+      icon: CheckCircle2,
+    };
+  }
+  if (currentStep > 0 && totalSteps > 1) {
+    return {
+      label: 'Paused',
+      className: 'text-amber-300 light:text-amber-700 bg-amber-500/10 border-amber-500/25',
+      icon: CircleDot,
+    };
+  }
+  return {
+    label: 'Ready',
+    className: 'text-[#8B949E] light:text-slate-600 bg-[#1C2128] light:bg-slate-100 border-[#2B313A] light:border-slate-200',
+    icon: CircleDot,
+  };
+}
 
 export function PlaybackControls({
   isPlaying,
   isCompleted,
+  status = null,
   currentStep,
   totalSteps,
   speed,
@@ -15,27 +69,43 @@ export function PlaybackControls({
   onSpeedChange,
   disabled = false,
 }) {
+  const [restartTick, setRestartTick] = useState(0);
   const safeTotal = Math.max(1, totalSteps);
   const safeCurrent = Math.min(Math.max(0, currentStep), safeTotal - 1);
   const progressPercent = totalSteps > 1 ? (safeCurrent / (totalSteps - 1)) * 100 : 0;
 
+  const badge = resolveStatusBadge({
+    status,
+    isPlaying,
+    isCompleted,
+    currentStep: safeCurrent,
+    totalSteps: safeTotal,
+  });
+  const BadgeIcon = badge.icon;
+
+  const handleRestartClick = () => {
+    setRestartTick((c) => c + 1);
+    onRestart?.();
+  };
+
   return (
-    <div className="bg-[#161B22] dark:bg-[#161B22] light:bg-[#FFFFFF] border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] rounded-xl p-3 sm:p-4 shadow-sm space-y-3">
+    <div className="bg-[#141920] dark:bg-[#141920] light:bg-white border border-[#2B313A] dark:border-[#2B313A] light:border-slate-200 rounded-xl p-3 sm:p-4 shadow-sm space-y-3">
       {/* Timeline Scrubber */}
       <div className="space-y-1.5">
-        <div className="flex items-center justify-between text-xs text-[#8B949E]">
-          <span className="font-mono">
-            Step <strong className="text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">{safeCurrent + 1}</strong> of{' '}
-            <strong className="text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">{safeTotal}</strong>
+        <div className="flex items-center justify-between text-xs text-[#8B949E] light:text-slate-600">
+          <span className="font-mono tabular-nums text-[#E6EDF3] light:text-slate-900">
+            {`Step ${safeCurrent + 1} / ${safeTotal}`}
           </span>
           <div className="flex items-center space-x-2">
-            {isCompleted && (
-              <span className="inline-flex items-center space-x-1 text-emerald-400 font-mono text-[11px] bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Completed</span>
-              </span>
-            )}
-            <span className="font-mono text-[11px]">{Math.round(progressPercent)}%</span>
+            <span
+              className={`inline-flex items-center space-x-1 font-mono text-[11px] px-2 py-0.5 rounded border ${badge.className}`}
+            >
+              <BadgeIcon className="w-3 h-3" />
+              <span>{badge.label}</span>
+            </span>
+            <span className="font-mono tabular-nums text-[11px] w-9 text-right">
+              {Math.round(progressPercent)}%
+            </span>
           </div>
         </div>
 
@@ -45,28 +115,28 @@ export function PlaybackControls({
             min="0"
             max={Math.max(0, safeTotal - 1)}
             value={safeCurrent}
-            onChange={(e) => onGoToStep(Number(e.target.value))}
+            onChange={(e) => onGoToStep?.(Number(e.target.value))}
             disabled={disabled || safeTotal <= 1}
             aria-label="Visualization Step Timeline"
-            className="w-full h-1.5 bg-[#30363D] dark:bg-[#30363D] light:bg-[#D0D7DE] rounded-lg appearance-none cursor-pointer accent-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full h-1.5 bg-[#2B313A] light:bg-slate-200 rounded-lg appearance-none cursor-pointer accent-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed"
           />
         </div>
       </div>
 
       {/* Control Buttons & Speed */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#30363D]/40">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#2B313A]/60 light:border-slate-200">
         {/* Left: Step navigation & Play/Pause */}
-        <div className="flex items-center space-x-1 sm:space-x-2">
-          {/* Restart */}
+        <div className="flex items-center space-x-1 sm:space-x-1.5">
+          {/* Restart / Jump to Beginning */}
           <button
             type="button"
-            onClick={onRestart}
+            onClick={handleRestartClick}
             disabled={disabled || safeCurrent === 0}
             title="Restart from beginning (R)"
             aria-label="Restart"
-            className="p-2 rounded-lg text-[#8B949E] hover:text-[#E6EDF3] dark:hover:text-[#E6EDF3] light:hover:text-[#1F2328] hover:bg-[#1C2128] dark:hover:bg-[#1C2128] light:hover:bg-[#F0F2F5] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="p-2 rounded-lg text-[#8B949E] light:text-slate-600 hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#1C2128] light:hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed algolens-press"
           >
-            <RotateCcw className="w-4 h-4" />
+            <AnimatedIcon variant="restart" triggerKey={restartTick} className="w-4 h-4" />
           </button>
 
           {/* Previous Step */}
@@ -74,9 +144,9 @@ export function PlaybackControls({
             type="button"
             onClick={onPrevStep}
             disabled={disabled || safeCurrent <= 0}
-            title="Previous step (Arrow Left)"
+            title="Previous step"
             aria-label="Previous step"
-            className="p-2 rounded-lg text-[#8B949E] hover:text-[#E6EDF3] dark:hover:text-[#E6EDF3] light:hover:text-[#1F2328] hover:bg-[#1C2128] dark:hover:bg-[#1C2128] light:hover:bg-[#F0F2F5] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="p-2 rounded-lg text-[#8B949E] light:text-slate-600 hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#1C2128] light:hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed algolens-press"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -88,19 +158,12 @@ export function PlaybackControls({
             disabled={disabled || safeTotal <= 1}
             title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
             aria-label={isPlaying ? 'Pause playback' : 'Start playback'}
-            className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs flex items-center space-x-2 shadow-xs transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            className="px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-[#0D1117] font-semibold text-xs flex items-center space-x-2 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed algolens-press"
           >
-            {isPlaying ? (
-              <>
-                <Pause className="w-4 h-4 fill-white" />
-                <span className="hidden sm:inline">Pause</span>
-              </>
-            ) : (
-              <>
-                <Play className="w-4 h-4 fill-white" />
-                <span className="hidden sm:inline">{isCompleted ? 'Replay' : 'Play'}</span>
-              </>
-            )}
+            <AnimatedIcon variant="play-pause" active={isPlaying} className="w-4 h-4" />
+            <span className="hidden sm:inline">
+              {isPlaying ? 'Pause' : badge.label === 'Completed' ? 'Replay' : 'Play'}
+            </span>
           </button>
 
           {/* Next Step */}
@@ -108,28 +171,42 @@ export function PlaybackControls({
             type="button"
             onClick={onNextStep}
             disabled={disabled || safeCurrent >= safeTotal - 1}
-            title="Next step (Arrow Right)"
+            title="Next step"
             aria-label="Next step"
-            className="p-2 rounded-lg text-[#8B949E] hover:text-[#E6EDF3] dark:hover:text-[#E6EDF3] light:hover:text-[#1F2328] hover:bg-[#1C2128] dark:hover:bg-[#1C2128] light:hover:bg-[#F0F2F5] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="p-2 rounded-lg text-[#8B949E] light:text-slate-600 hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#1C2128] light:hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed algolens-press"
           >
             <ChevronRight className="w-5 h-5" />
+          </button>
+
+          {/* Jump to End */}
+          <button
+            type="button"
+            onClick={() => onGoToStep?.(safeTotal - 1)}
+            disabled={disabled || safeTotal <= 1 || safeCurrent >= safeTotal - 1}
+            title="Jump to end"
+            aria-label="Jump to end"
+            className="p-2 rounded-lg text-[#8B949E] light:text-slate-600 hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#1C2128] light:hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed algolens-press"
+          >
+            <SkipForward className="w-4 h-4" />
           </button>
         </div>
 
         {/* Right: Playback Speed Selector */}
         <div className="flex items-center space-x-1 text-xs">
-          <span className="text-[#8B949E] text-[11px] mr-1 hidden sm:inline">Speed:</span>
-          <div className="flex items-center rounded-lg border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F6F8FA] p-0.5">
+          <span className="text-[#8B949E] light:text-slate-600 text-[11px] mr-1 hidden sm:inline">
+            Speed:
+          </span>
+          <div className="flex items-center rounded-lg border border-[#2B313A] light:border-slate-200 bg-[#0D1117] light:bg-slate-100 p-0.5">
             {ALLOWED_SPEEDS.map((s) => (
               <button
                 key={s}
                 type="button"
-                onClick={() => onSpeedChange(s)}
+                onClick={() => onSpeedChange?.(s)}
                 disabled={disabled}
-                className={`px-2 py-0.5 rounded text-[11px] font-mono transition-colors ${
+                className={`px-2 py-0.5 rounded text-[11px] font-mono tabular-nums transition-colors ${
                   speed === s
-                    ? 'bg-indigo-600 text-white font-bold'
-                    : 'text-[#8B949E] hover:text-[#E6EDF3] dark:hover:text-[#E6EDF3] light:hover:text-[#1F2328]'
+                    ? 'bg-cyan-500/20 text-cyan-300 light:text-cyan-800 border border-cyan-500/35 font-semibold'
+                    : 'text-[#8B949E] light:text-slate-600 hover:text-[#E6EDF3] light:hover:text-slate-900'
                 }`}
               >
                 {s}x

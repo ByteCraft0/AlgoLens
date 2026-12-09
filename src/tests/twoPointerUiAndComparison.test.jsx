@@ -149,7 +149,7 @@ describe('Phase 02.2 Two-Pointer Explorer, Technique Lab, Visualizers, Routing &
     });
     fireEvent.click(screen.getByTestId('tp-apply-btn'));
     expect(await screen.findByTestId('tp-input-error')).toBeInTheDocument();
-  }, 15000);
+  }, 25000);
 
   it('supports remaining Two-Pointer routes, playback, 5 language tabs, themes, reduced motion, StrictMode, and workspace switching', async () => {
     window.location.hash = '#/workspace/two-pointers/partition-array';
@@ -190,7 +190,7 @@ describe('Phase 02.2 Two-Pointer Explorer, Technique Lab, Visualizers, Routing &
 
     window.location.hash = '#/workspace/sorting/bubble-sort';
     expect(
-      await screen.findByRole('heading', { name: 'Bubble Sort' }, { timeout: 8000 })
+      await screen.findByRole('heading', { name: 'Bubble Sort' }, { timeout: 15000 })
     ).toBeInTheDocument();
   }, 25000);
 

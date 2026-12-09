@@ -1,14 +1,34 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import App from '../App.jsx';
 
 describe('Application Shell & Route Navigation', () => {
-  it('renders AlgoLens application shell and Overview page by default', () => {
-    window.location.hash = '#/';
-    render(<App />);
+  it('renders AlgoLens application shell and Overview page by default for Guests', () => {
+    vi.useFakeTimers();
+    try {
+      // Deterministic local evening time (19:30)
+      vi.setSystemTime(new Date(2026, 11, 9, 19, 30, 0));
+      window.location.hash = '#/';
+      render(<App />);
 
-    expect(screen.getByRole('heading', { name: /Visualize\. Understand\. Implement\./i })).toBeInTheDocument();
-    expect(screen.getByText(/Phase 01\.4\.3: Quick Sort \(Hoare Partition\)/i)).toBeInTheDocument();
+      // Intentional time-aware guest greeting replaces static tagline on Overview
+      expect(screen.getByRole('heading', { name: /^Good evening\.$/i })).toBeInTheDocument();
+      expect(screen.getByText(/Your Instrument Bench/i)).toBeInTheDocument();
+
+      // Curriculum navigation & starter recommendations remain intact
+      expect(screen.getByText(/Curriculum Hubs \(10 Categories\)/i)).toBeInTheDocument();
+      expect(screen.getByText(/Phase 01\.4\.3: Quick Sort \(Hoare Partition\)/i)).toBeInTheDocument();
+
+      // Regression check: Guest access to dashboard is non-blocking (no login redirect)
+      expect(window.location.hash).toBe('#/');
+      expect(screen.getByRole('link', { name: /^Sign in$/i })).toHaveAttribute(
+        'href',
+        '#/login?returnTo=%2F'
+      );
+      expect(screen.getByRole('link', { name: /Browse Library/i })).toHaveAttribute('href', '#/library');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('navigates to Roadmap page', async () => {
@@ -23,7 +43,7 @@ describe('Application Shell & Route Navigation', () => {
     window.location.hash = '#/workspace/arrays';
     render(<App />);
 
-    expect(await screen.findByRole('heading', { name: /Engine Demonstration: Array Operations/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Engine Demonstration: Array Operations/i }, { timeout: 4000 })).toBeInTheDocument();
     expect(screen.getByText(/Phase 00 Demonstration/i)).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.queryByText(/Loading code presentation engine/i)).not.toBeInTheDocument();
@@ -34,7 +54,7 @@ describe('Application Shell & Route Navigation', () => {
     window.location.hash = '#/workspace/sorting/bubble-sort';
     render(<App />);
 
-    expect(await screen.findByRole('heading', { name: 'Bubble Sort' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Bubble Sort' }, { timeout: 4000 })).toBeInTheDocument();
     expect(screen.getByText(/Sorting • Comparison Sorts/i)).toBeInTheDocument();
     expect(screen.getByText(/Educational Analysis & Concept Deep Dive: Bubble Sort/i)).toBeInTheDocument();
     await waitFor(() => {

@@ -10,7 +10,12 @@ export default [
       '**/dist/**',
       '**/node_modules/**',
       '**/coverage/**',
-      '.eslintrc.cjs'
+      '.eslintrc.cjs',
+      '.agent/skills/**',
+      '.agents/skills/**',
+      '.github/agents/**',
+      '.github/skills/**',
+      '.impeccable/live/**'
     ]
   },
   {

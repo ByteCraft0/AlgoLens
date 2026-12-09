@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Play, RotateCcw, AlertCircle, CheckCircle2, GitCompare } from 'lucide-react';
+import { Play, RotateCcw, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { useParams } from 'react-router-dom';
 import { getDataStructureById } from '../algorithms/dataStructures/catalogue.js';
 import { loadDataStructureAdapter, getCachedDataStructureAdapter } from '../algorithms/dataStructures/adapter.js';
 import { DS_LIMITS, DSOperationType, parseIntegerList, isValidInt32 } from '../algorithms/dataStructures/contracts.js';
@@ -13,7 +13,9 @@ import { PlaybackControls } from '../components/controls/PlaybackControls.jsx';
 import { DataStructureVisualizer } from '../components/visualizers/DataStructureVisualizer.jsx';
 import { MemoryInspectorPanel } from '../components/visualizers/MemoryInspectorPanel.jsx';
 import { SourceCodePanel } from '../components/workspace/SourceCodePanel.jsx';
+import { WorkspaceShell } from '../components/workspace/WorkspaceShell.jsx';
 import { PlannedModulePage } from './PlannedModulePage.jsx';
+import { recordStoredActivity } from '../services/storageService.js';
 
 const NEEDS_VALUE = new Set([
   DSOperationType.INSERT_BEGINNING,
@@ -66,6 +68,12 @@ export function DataStructureWorkspacePage({ algorithmId: explicitId = null }) {
 
     if (!meta) return undefined;
 
+    recordStoredActivity({
+      id: meta.id,
+      title: meta.name,
+      category: meta.category,
+    });
+
     const defaultOp = meta.supportedOperations[0] || DSOperationType.TRAVERSE;
     setSelectedOp(defaultOp);
 
@@ -93,6 +101,7 @@ export function DataStructureWorkspacePage({ algorithmId: explicitId = null }) {
     if (cached) {
       setAdapter(cached);
     } else {
+      setAdapter(null);
       loadDataStructureAdapter(id).then((loaded) => {
         if (active && loaded) setAdapter(loaded);
       });
@@ -137,7 +146,14 @@ export function DataStructureWorkspacePage({ algorithmId: explicitId = null }) {
   }
 
   const currentFrame = frames[stepIndex] || frames[0] || null;
-  const isCompleted = frames.length > 0 && stepIndex >= frames.length - 1;
+  const isCompleted = frames.length > 1 && stepIndex >= frames.length - 1;
+  const playbackStatus = isPlaying
+    ? 'playing'
+    : isCompleted
+      ? 'completed'
+      : stepIndex > 0
+        ? 'paused'
+        : 'ready';
 
   const handleInitialize = (customValues = null, customCycle = null, customCap = null) => {
     if (isPlaying) return;
@@ -146,7 +162,10 @@ export function DataStructureWorkspacePage({ algorithmId: explicitId = null }) {
 
     let vals = customValues;
     if (!vals) {
-      const parsed = parseIntegerList(initInput, meta.isArrayBacked ? DS_LIMITS.MAX_ARRAY_CAPACITY : DS_LIMITS.MAX_LINKED_NODES);
+      const parsed = parseIntegerList(
+        initInput,
+        meta.isArrayBacked ? DS_LIMITS.MAX_ARRAY_CAPACITY : DS_LIMITS.MAX_LINKED_NODES
+      );
       if (!parsed.ok) {
         setError(parsed.error);
         return;
@@ -212,52 +231,37 @@ export function DataStructureWorkspacePage({ algorithmId: explicitId = null }) {
     }
   };
 
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#30363D] light:border-[#D0D7DE] pb-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs font-mono text-[#8B949E]">
-            <Link to="/workspace/data-structures/explorer" className="inline-flex items-center gap-1 hover:text-indigo-400">
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Explorer</span>
-            </Link>
-            <span>/</span>
-            <span className="text-cyan-400">{meta.category}</span>
+  const sourceElement = (
+    <SourceCodePanel
+      algorithmId={meta.id}
+      codeMap={adapter?.code || {}}
+      activeLine={currentFrame?.activeLine || null}
+    />
+  );
+
+  const controlsPanel = (
+    <div className="space-y-4">
+      {!meta.isExpressionMode && (
+        <div className="space-y-2.5 pb-3 border-b border-[#2B313A] light:border-slate-200">
+          <div>
+            <label className="block text-[11px] font-mono text-[#8B949E] light:text-slate-600 mb-1">
+              Initial Elements (comma-separated)
+            </label>
+            <input
+              type="text"
+              value={initInput}
+              onChange={(e) => setInitInput(e.target.value)}
+              disabled={isPlaying}
+              className="w-full rounded-lg border border-[#2B313A] light:border-slate-300 bg-[#0D1117] light:bg-slate-50 px-3 py-1.5 text-xs font-mono text-[#E6EDF3] light:text-slate-900"
+            />
           </div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-[#E6EDF3] light:text-[#1F2328]">
-            {meta.name}
-          </h1>
-          <p className="text-xs text-[#8B949E] light:text-[#656D76]">{meta.description}</p>
-        </div>
 
-        <Link
-          to="/workspace/data-structures/compare"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#30363D] light:border-[#D0D7DE] bg-[#161B22] light:bg-white text-xs font-mono hover:border-indigo-500"
-        >
-          <GitCompare className="w-3.5 h-3.5 text-cyan-400" />
-          <span>Compare Lab</span>
-        </Link>
-      </div>
-
-      {/* Operation Workbench Controls */}
-      <div className="rounded-xl border border-[#30363D] light:border-[#D0D7DE] bg-[#161B22] light:bg-white p-4 space-y-4">
-        {!meta.isExpressionMode && (
-          <div className="flex flex-wrap items-end gap-3 pb-3 border-b border-[#30363D]/40">
-            <div className="flex-1 min-w-[200px]">
-              <label className="block text-[11px] font-mono text-[#8B949E] mb-1">
-                Initial Elements (comma-separated)
-              </label>
-              <input
-                type="text"
-                value={initInput}
-                onChange={(e) => setInitInput(e.target.value)}
-                disabled={isPlaying}
-                className="w-full rounded-lg border border-[#30363D] light:border-[#D0D7DE] bg-[#0D1117] light:bg-[#F6F8FA] px-3 py-1.5 text-xs font-mono"
-              />
-            </div>
+          <div className="flex flex-wrap items-end gap-2">
             {meta.isArrayBacked && (
-              <div className="w-28">
-                <label className="block text-[11px] font-mono text-[#8B949E] mb-1">Capacity</label>
+              <div className="w-24">
+                <label className="block text-[11px] font-mono text-[#8B949E] light:text-slate-600 mb-1">
+                  Capacity
+                </label>
                 <input
                   type="number"
                   min={1}
@@ -265,13 +269,16 @@ export function DataStructureWorkspacePage({ algorithmId: explicitId = null }) {
                   value={capacity}
                   onChange={(e) => setCapacity(Number(e.target.value))}
                   disabled={isPlaying}
-                  className="w-full rounded-lg border border-[#30363D] light:border-[#D0D7DE] bg-[#0D1117] light:bg-[#F6F8FA] px-3 py-1.5 text-xs font-mono"
+                  className="w-full rounded-lg border border-[#2B313A] light:border-slate-300 bg-[#0D1117] light:bg-slate-50 px-2.5 py-1.5 text-xs font-mono text-[#E6EDF3] light:text-slate-900"
                 />
               </div>
             )}
+
             {id === 'floyd-cycle-detection' && (
-              <div className="w-36">
-                <label className="block text-[11px] font-mono text-[#8B949E] mb-1">Cycle Entry (-1 none)</label>
+              <div className="w-32">
+                <label className="block text-[11px] font-mono text-[#8B949E] light:text-slate-600 mb-1">
+                  Cycle Entry (-1 none)
+                </label>
                 <input
                   type="number"
                   min={-1}
@@ -279,207 +286,229 @@ export function DataStructureWorkspacePage({ algorithmId: explicitId = null }) {
                   value={cycleEntryIndex}
                   onChange={(e) => setCycleEntryIndex(Number(e.target.value))}
                   disabled={isPlaying}
-                  className="w-full rounded-lg border border-[#30363D] light:border-[#D0D7DE] bg-[#0D1117] light:bg-[#F6F8FA] px-3 py-1.5 text-xs font-mono"
+                  className="w-full rounded-lg border border-[#2B313A] light:border-slate-300 bg-[#0D1117] light:bg-slate-50 px-2.5 py-1.5 text-xs font-mono text-[#E6EDF3] light:text-slate-900"
                 />
               </div>
             )}
+
             <button
               type="button"
               onClick={() => handleInitialize()}
               disabled={isPlaying}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#30363D] light:border-[#D0D7DE] hover:border-indigo-500 text-xs font-mono disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#2B313A] light:border-slate-300 hover:border-cyan-500 text-xs font-mono text-[#E6EDF3] light:text-slate-800 disabled:opacity-50"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset / Init</span>
             </button>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* Operation Execution Row */}
-        <div className="flex flex-wrap items-end gap-3">
-          {meta.isExpressionMode ? (
-            <div className="flex-1 min-w-[240px]">
-              <label className="block text-[11px] font-mono text-[#8B949E] mb-1">
-                {id === 'balanced-parentheses' ? 'Bracket Expression' : 'Postfix Expression (space-separated)'}
+      {/* Operation Execution */}
+      <div className="space-y-3">
+        {meta.isExpressionMode ? (
+          <div>
+            <label className="block text-[11px] font-mono text-[#8B949E] light:text-slate-600 mb-1">
+              {id === 'balanced-parentheses' ? 'Bracket Expression' : 'Postfix Expression (space-separated)'}
+            </label>
+            <input
+              type="text"
+              value={exprInput}
+              onChange={(e) => setExprInput(e.target.value)}
+              disabled={isPlaying}
+              className="w-full rounded-lg border border-[#2B313A] light:border-slate-300 bg-[#0D1117] light:bg-slate-50 px-3 py-1.5 text-xs font-mono text-[#E6EDF3] light:text-slate-900"
+            />
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <div>
+              <label className="block text-[11px] font-mono text-[#8B949E] light:text-slate-600 mb-1">
+                Operation
               </label>
-              <input
-                type="text"
-                value={exprInput}
-                onChange={(e) => setExprInput(e.target.value)}
+              <select
+                value={selectedOp}
+                onChange={(e) => setSelectedOp(e.target.value)}
                 disabled={isPlaying}
-                className="w-full rounded-lg border border-[#30363D] light:border-[#D0D7DE] bg-[#0D1117] light:bg-[#F6F8FA] px-3 py-1.5 text-xs font-mono"
-              />
+                aria-label="Select Operation"
+                className="w-full rounded-lg border border-[#2B313A] light:border-slate-300 bg-[#0D1117] light:bg-slate-50 px-3 py-1.5 text-xs font-mono text-[#E6EDF3] light:text-slate-900"
+              >
+                {meta.supportedOperations.map((op) => (
+                  <option key={op} value={op}>{op}</option>
+                ))}
+              </select>
             </div>
-          ) : (
-            <>
-              <div className="min-w-[180px]">
-                <label className="block text-[11px] font-mono text-[#8B949E] mb-1">Operation</label>
-                <select
-                  value={selectedOp}
-                  onChange={(e) => setSelectedOp(e.target.value)}
-                  disabled={isPlaying}
-                  aria-label="Select Operation"
-                  className="w-full rounded-lg border border-[#30363D] light:border-[#D0D7DE] bg-[#0D1117] light:bg-[#F6F8FA] px-3 py-1.5 text-xs font-mono"
-                >
-                  {meta.supportedOperations.map((op) => (
-                    <option key={op} value={op}>{op}</option>
-                  ))}
-                </select>
-              </div>
 
+            <div className="grid grid-cols-2 gap-2">
               {NEEDS_VALUE.has(selectedOp) && (
-                <div className="w-28">
-                  <label className="block text-[11px] font-mono text-[#8B949E] mb-1">Value</label>
+                <div>
+                  <label className="block text-[11px] font-mono text-[#8B949E] light:text-slate-600 mb-1">
+                    Value
+                  </label>
                   <input
                     type="text"
                     value={opValue}
                     onChange={(e) => setOpValue(e.target.value)}
                     disabled={isPlaying}
                     aria-label="Operation Value"
-                    className="w-full rounded-lg border border-[#30363D] light:border-[#D0D7DE] bg-[#0D1117] light:bg-[#F6F8FA] px-3 py-1.5 text-xs font-mono"
+                    className="w-full rounded-lg border border-[#2B313A] light:border-slate-300 bg-[#0D1117] light:bg-slate-50 px-3 py-1.5 text-xs font-mono text-[#E6EDF3] light:text-slate-900"
                   />
                 </div>
               )}
 
               {NEEDS_POSITION.has(selectedOp) && (
-                <div className="w-28">
-                  <label className="block text-[11px] font-mono text-[#8B949E] mb-1">Position (0-based)</label>
+                <div>
+                  <label className="block text-[11px] font-mono text-[#8B949E] light:text-slate-600 mb-1">
+                    Position (0-based)
+                  </label>
                   <input
                     type="text"
                     value={opPosition}
                     onChange={(e) => setOpPosition(e.target.value)}
                     disabled={isPlaying}
                     aria-label="Operation Position"
-                    className="w-full rounded-lg border border-[#30363D] light:border-[#D0D7DE] bg-[#0D1117] light:bg-[#F6F8FA] px-3 py-1.5 text-xs font-mono"
+                    className="w-full rounded-lg border border-[#2B313A] light:border-slate-300 bg-[#0D1117] light:bg-slate-50 px-3 py-1.5 text-xs font-mono text-[#E6EDF3] light:text-slate-900"
                   />
                 </div>
               )}
-            </>
-          )}
-
-          <button
-            type="button"
-            onClick={handleExecuteOperation}
-            disabled={isPlaying}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-mono font-medium disabled:opacity-50"
-          >
-            <Play className="w-3.5 h-3.5" />
-            <span>Execute</span>
-          </button>
-
-          {/* Presets */}
-          <div className="flex flex-wrap gap-1.5 ml-auto">
-            {meta.presets.map((p) => (
-              <button
-                key={p.label}
-                type="button"
-                disabled={isPlaying}
-                onClick={() => {
-                  if (meta.isExpressionMode) {
-                    setExprInput(p.expression);
-                  } else {
-                    setInitInput(p.values.join(', '));
-                    if (p.cycleEntryIndex !== undefined) setCycleEntryIndex(p.cycleEntryIndex);
-                    handleInitialize(p.values, p.cycleEntryIndex ?? -1);
-                  }
-                }}
-                className="px-2.5 py-1 rounded border border-[#30363D] light:border-[#D0D7DE] text-[11px] font-mono text-[#8B949E] hover:border-indigo-500 disabled:opacity-50"
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {error && (
-          <div className="flex items-center gap-2 text-xs font-mono text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3 py-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{error}</span>
+            </div>
           </div>
         )}
 
-        {lastResult && lastResult.ok && (
-          <div className="flex items-center gap-2 text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-3 py-2">
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span>
-              Result: {JSON.stringify(lastResult)}
-            </span>
-          </div>
-        )}
-      </div>
+        <button
+          type="button"
+          onClick={handleExecuteOperation}
+          disabled={isPlaying}
+          className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-[#0D1117] text-xs font-semibold disabled:opacity-50 algolens-press"
+        >
+          <Play className="w-3.5 h-3.5 fill-current" />
+          <span>Execute</span>
+        </button>
 
-      {/* Main Visualization & Playback */}
-      <DataStructureVisualizer frame={currentFrame} />
-
-      <PlaybackControls
-        isPlaying={isPlaying}
-        isCompleted={isCompleted}
-        currentStep={stepIndex}
-        totalSteps={frames.length}
-        speed={speed}
-        onTogglePlay={() => {
-          if (frames.length <= 1) return;
-          if (isCompleted) setStepIndex(0);
-          setIsPlaying((p) => !p);
-        }}
-        onRestart={() => {
-          setIsPlaying(false);
-          setStepIndex(0);
-        }}
-        onPrevStep={() => {
-          setIsPlaying(false);
-          setStepIndex((i) => Math.max(0, i - 1));
-        }}
-        onNextStep={() => {
-          setIsPlaying(false);
-          setStepIndex((i) => Math.min(frames.length - 1, i + 1));
-        }}
-        onGoToStep={(idx) => {
-          setIsPlaying(false);
-          setStepIndex(idx);
-        }}
-        onSpeedChange={setSpeed}
-      />
-
-      {/* Memory Inspector + Complexity & Stats */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <MemoryInspectorPanel frame={currentFrame} />
-
-        <div className="rounded-xl border border-[#30363D] light:border-[#D0D7DE] bg-[#161B22] light:bg-white p-4 space-y-3">
-          <div className="text-xs font-mono font-semibold text-[#E6EDF3] light:text-[#1F2328]">
-            Complexity & Operation Statistics
-          </div>
-          <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-            <div className="p-2 rounded bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D]/50">
-              <div className="text-[#8B949E] text-[10px]">Time</div>
-              <div className="text-indigo-400 font-bold">{meta.complexity.time}</div>
-            </div>
-            <div className="p-2 rounded bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D]/50">
-              <div className="text-[#8B949E] text-[10px]">Auxiliary Space</div>
-              <div className="text-cyan-400 font-bold">{meta.complexity.space}</div>
-            </div>
-          </div>
-          <p className="text-xs text-[#8B949E]">{meta.complexity.detail}</p>
-          {currentFrame?.stats && (
-            <div className="flex flex-wrap gap-2 pt-2 border-t border-[#30363D]/40 text-[11px] font-mono">
-              {Object.entries(currentFrame.stats)
-                .filter(([, v]) => v > 0)
-                .map(([k, v]) => (
-                  <span key={k} className="px-2 py-0.5 rounded bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D]">
-                    {k}: <strong>{v}</strong>
-                  </span>
-                ))}
-            </div>
-          )}
+        {/* Presets */}
+        <div className="flex flex-wrap gap-1.5 pt-1">
+          {meta.presets.map((p) => (
+            <button
+              key={p.label}
+              type="button"
+              disabled={isPlaying}
+              onClick={() => {
+                if (meta.isExpressionMode) {
+                  setExprInput(p.expression);
+                } else {
+                  setInitInput(p.values.join(', '));
+                  if (p.cycleEntryIndex !== undefined) setCycleEntryIndex(p.cycleEntryIndex);
+                  handleInitialize(p.values, p.cycleEntryIndex ?? -1);
+                }
+              }}
+              className="px-2 py-1 rounded border border-[#2B313A] light:border-slate-300 text-[11px] font-mono text-[#8B949E] light:text-slate-700 hover:border-cyan-400 disabled:opacity-50"
+            >
+              {p.label}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* 5-Language Source Code Panel */}
-      <SourceCodePanel
-        algorithmId={meta.id}
-        codeMap={adapter?.code || {}}
-        activeLine={currentFrame?.activeLine || null}
-      />
+      {/* Operation Statistics */}
+      <div className="pt-3 border-t border-[#2B313A] light:border-slate-200 space-y-2">
+        <div className="text-[11px] font-mono uppercase text-[#8B949E] light:text-slate-600">
+          Operation Telemetry
+        </div>
+        {currentFrame?.stats && (
+          <div className="flex flex-wrap gap-1.5 text-[11px] font-mono tabular-nums">
+            {Object.entries(currentFrame.stats)
+              .filter(([, v]) => v > 0)
+              .map(([k, v]) => (
+                <span key={k} className="px-2 py-0.5 rounded bg-[#0D1117] light:bg-slate-100 border border-[#2B313A] light:border-slate-200 text-[#E6EDF3] light:text-slate-800">
+                  {k}: <strong>{v}</strong>
+                </span>
+              ))}
+          </div>
+        )}
+      </div>
     </div>
+  );
+
+  return (
+    <WorkspaceShell
+      categoryKey="dataStructures"
+      categoryLabel="Linked Structures"
+      explorerPath="/workspace/data-structures/explorer"
+      labPath="/workspace/data-structures/compare"
+      title={meta.name}
+      description={meta.description}
+      badges={[meta.category]}
+      timeComplexity={meta.complexity.time}
+      spaceComplexity={meta.complexity.space}
+      notice={
+        (error || (lastResult && lastResult.ok)) && (
+          <div className="space-y-2">
+            {error && (
+              <div className="flex items-center gap-2 text-xs font-mono text-rose-400 light:text-rose-700 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3 py-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+            {lastResult && lastResult.ok && (
+              <div className="flex items-center gap-2 text-xs font-mono text-emerald-400 light:text-emerald-700 bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-3 py-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>Result: {JSON.stringify(lastResult)}</span>
+              </div>
+            )}
+          </div>
+        )
+      }
+      narration={currentFrame?.explanation || `Ready: ${meta.name}`}
+      canvasContent={<DataStructureVisualizer frame={currentFrame} />}
+      playbackControls={
+        <PlaybackControls
+          isPlaying={isPlaying}
+          isCompleted={isCompleted}
+          status={playbackStatus}
+          currentStep={stepIndex}
+          totalSteps={frames.length}
+          speed={speed}
+          onTogglePlay={() => {
+            if (frames.length <= 1) return;
+            if (isCompleted) setStepIndex(0);
+            setIsPlaying((p) => !p);
+          }}
+          onRestart={() => {
+            setIsPlaying(false);
+            setStepIndex(0);
+          }}
+          onPrevStep={() => {
+            setIsPlaying(false);
+            setStepIndex((i) => Math.max(0, i - 1));
+          }}
+          onNextStep={() => {
+            setIsPlaying(false);
+            setStepIndex((i) => Math.min(frames.length - 1, i + 1));
+          }}
+          onGoToStep={(idx) => {
+            setIsPlaying(false);
+            setStepIndex(idx);
+          }}
+          onSpeedChange={setSpeed}
+        />
+      }
+      secondaryCanvasContent={<MemoryInspectorPanel frame={currentFrame} />}
+      memoryContent={<MemoryInspectorPanel frame={currentFrame} />}
+      inspectorPanels={[
+        { id: 'controls', label: 'Controls', content: controlsPanel },
+        { id: 'source', label: 'Source', content: sourceElement },
+      ]}
+      sourceContent={sourceElement}
+      learnContent={
+        <div className="rounded-xl border border-[#2B313A] light:border-slate-200 bg-[#141920] light:bg-white p-5 space-y-2.5 text-sm text-[#8B949E] light:text-slate-600">
+          <h2 className="text-base font-bold text-[#E6EDF3] light:text-slate-900">
+            {meta.name} — Complexity &amp; Mechanics
+          </h2>
+          <p>{meta.complexity.detail}</p>
+          <p className="text-xs font-mono">
+            Time: {meta.complexity.time} • Auxiliary Space: {meta.complexity.space}
+          </p>
+        </div>
+      }
+    />
   );
 }

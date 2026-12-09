@@ -42,7 +42,7 @@ export function SearchRangePanel({ searchMeta = null, arrayLength = 0 }) {
         )}
       </div>
 
-      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-xs font-mono">
+      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-xs font-mono tabular-nums">
         <div className="p-2 rounded-lg bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE]">
           <div className="text-[10px] text-[#8B949E]">Low</div>
           <div className="font-bold text-blue-400">{typeof low === 'number' ? low : '—'}</div>
@@ -78,6 +78,34 @@ export function SearchRangePanel({ searchMeta = null, arrayLength = 0 }) {
           <div className="font-bold text-[#8B949E]">{eliminatedCount}</div>
         </div>
       </div>
+
+      {/* Animated Search Boundary Contraction Bar */}
+      {arrayLength > 0 && typeof low === 'number' && typeof high === 'number' && (
+        <div className="space-y-1">
+          <div className="relative h-2.5 rounded-full bg-[#0D1117] light:bg-slate-200 border border-[#30363D] light:border-slate-300 overflow-hidden">
+            {remainingCount > 0 && (
+              <div
+                className="absolute top-0 bottom-0 rounded-full bg-sky-500/45 border border-sky-400 transition-all duration-200 ease-[var(--ease-instrument)]"
+                style={{
+                  left: `${(Math.max(0, low) / arrayLength) * 100}%`,
+                  width: `${(remainingCount / arrayLength) * 100}%`,
+                }}
+              />
+            )}
+            {typeof mid === 'number' && mid >= 0 && mid < arrayLength && (
+              <div
+                className="absolute top-0 bottom-0 w-1 bg-amber-400 transition-all duration-200"
+                style={{ left: `${((mid + 0.5) / arrayLength) * 100}%` }}
+              />
+            )}
+          </div>
+          <div className="flex justify-between text-[10px] font-mono tabular-nums text-[#8B949E]">
+            <span>0</span>
+            <span>Active Search Span ({remainingCount}/{arrayLength})</span>
+            <span>{arrayLength - 1}</span>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

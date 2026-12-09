@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, useMemo } from 'react';
-import { getStoredSettings, saveStoredSettings } from '../services/storageService';
+import { getActiveAccountScope, getStoredSettings, saveStoredSettings } from '../services/storageService';
 
 const ThemeContext = createContext(null);
 
@@ -44,7 +44,13 @@ export function ThemeProvider({ children }) {
 
   const setTheme = (newTheme) => {
     setThemeState(newTheme);
-    saveStoredSettings({ theme: newTheme });
+    const updated = saveStoredSettings({ theme: newTheme });
+    const uid = getActiveAccountScope();
+    if (uid) {
+      import('../services/cloudSyncService.js')
+        .then((m) => m.pushPreferencesToCloud(uid, updated))
+        .catch(() => {});
+    }
   };
 
   const toggleTheme = () => {
@@ -65,4 +71,8 @@ export function useTheme() {
     throw new Error('useTheme must be used within a ThemeProvider');
   }
   return context;
+}
+
+export function useOptionalTheme() {
+  return useContext(ThemeContext);
 }

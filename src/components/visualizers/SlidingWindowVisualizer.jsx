@@ -184,10 +184,23 @@ export function SlidingWindowVisualizer({ frame }) {
           )}
         </div>
 
-        <div className={`flex flex-wrap gap-3 font-mono text-xs ${muted}`}>
-          <span>Bounds: [{start}, {end})</span>
-          <span>Length: {end - start}</span>
+        <div className="flex flex-wrap items-center gap-3 font-mono tabular-nums text-xs">
+          <span className={muted}>Bounds: [{start}, {end})</span>
+          <span className={muted}>Length: {end - start}</span>
         </div>
+
+        {/* Visual Sliding Window Span Indicator */}
+        {sequence.length > 0 && (
+          <div className="relative h-2 rounded-full bg-[#0D1117] light:bg-slate-200 overflow-hidden border border-[#2B313A] light:border-slate-300">
+            <div
+              className="absolute top-0 bottom-0 rounded-full bg-cyan-400/75 light:bg-cyan-600/80 transition-all duration-200 ease-[var(--ease-instrument)]"
+              style={{
+                left: `${(Math.max(0, start) / sequence.length) * 100}%`,
+                width: `${(Math.max(0, Math.min(sequence.length, end) - Math.max(0, start)) / sequence.length) * 100}%`,
+              }}
+            />
+          </div>
+        )}
 
         <div className="flex gap-1.5 overflow-x-auto pb-2">
           {sequence.map((value, index) => {
@@ -199,14 +212,14 @@ export function SlidingWindowVisualizer({ frame }) {
 
             return (
               <div key={index} className="min-w-12 shrink-0 text-center">
-                <div className="h-5 text-[10px] font-mono text-cyan-400 light:text-cyan-700">
+                <div className="h-5 text-[10px] font-mono text-cyan-400 light:text-cyan-700 font-semibold">
                   {left && right ? 'L / R' : left ? 'L' : right ? 'R' : ''}
                 </div>
 
-                <div className={`relative flex min-h-14 items-center justify-center rounded-lg border px-2 py-3 font-mono text-sm font-bold ${
+                <div className={`relative flex min-h-14 items-center justify-center rounded-lg border px-2 py-3 font-mono tabular-nums text-sm font-bold transition-all duration-200 ${
                   active
-                    ? 'border-cyan-500 bg-cyan-500/15'
-                    : 'border-[#30363D] light:border-[#D0D7DE] bg-[#0D1117] light:bg-[#F6F8FA]'
+                    ? 'border-cyan-500 bg-cyan-500/15 text-[#E6EDF3] light:text-slate-900 scale-[1.03]'
+                    : 'border-[#30363D] light:border-[#D0D7DE] bg-[#0D1117] light:bg-[#F6F8FA] text-[#8B949E] light:text-slate-600'
                 } ${best ? 'ring-1 ring-emerald-500' : ''}`}>
                   {value === ' ' ? '\u2423' : value}
                 </div>

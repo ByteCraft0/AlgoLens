@@ -17,6 +17,11 @@ coverage/
 *.local
 .env
 .env.*
+!.env.example
+
+# Supabase local CLI caches & ephemeral files (migrations/functions/templates remain tracked)
+supabase/.branches/
+supabase/.temp/
 
 # Editor and OS
 .vscode/*
@@ -50,3 +55,17 @@ libraries/cpp/build/
 libraries/python/dist/
 libraries/python/build/
 benchmark-results*.json
+
+# Local AI agent and design engineering tooling
+/.agent/
+/.agents/
+/.github/agents/
+/.github/skills/
+/.impeccable/
+/skills-lock.json
+
+# Private keys and certificate containers
+*.pem
+*.key
+*.pfx
+*.p12

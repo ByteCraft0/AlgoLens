@@ -58,6 +58,7 @@ export default defineConfig({
     setupFiles: ['./src/tests/setup.js'],
     include: ['src/tests/**/*.{test,spec}.{js,jsx,mjs,cjs}'],
     css: false,
+    maxWorkers: 2,
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
@@ -74,11 +75,28 @@ export default defineConfig({
     chunkSizeWarningLimit: 3000,
     rollupOptions: {
       output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom', 'react-router-dom'],
-          motion: ['framer-motion'],
-          icons: ['lucide-react'],
-          monaco: ['monaco-editor', '@monaco-editor/react'],
+        manualChunks(id) {
+          if (id.includes('vite/preload-helper') || id.includes('commonjsHelpers')) {
+            return 'vendor';
+          }
+          if (
+            id.includes('node_modules/react/') ||
+            id.includes('node_modules/react-dom/') ||
+            id.includes('node_modules/react-router') ||
+            id.includes('node_modules/scheduler/')
+          ) {
+            return 'vendor';
+          }
+          if (id.includes('node_modules/lucide-react/')) {
+            return 'icons';
+          }
+          if (id.includes('node_modules/@supabase/')) {
+            return 'supabase';
+          }
+          if (id.includes('node_modules/monaco-editor/') || id.includes('node_modules/@monaco-editor/')) {
+            return 'monaco';
+          }
+          return undefined;
         },
       },
     },

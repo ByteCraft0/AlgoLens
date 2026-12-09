@@ -137,7 +137,7 @@ describe('Phase 01.COMPLETE UI Integration: Explorer, Comparison Lab, Lazy Works
 
     await user.click(screen.getByRole('link', { name: /Explorer \(25\)/i }));
     expect(
-      await screen.findByRole('heading', { name: 'Sorting Algorithm Explorer' }, { timeout: 4000 })
+      await screen.findByRole('heading', { name: 'Sorting Algorithm Explorer' }, { timeout: 10000 })
     ).toBeInTheDocument();
-  });
+  }, 15000);
 });

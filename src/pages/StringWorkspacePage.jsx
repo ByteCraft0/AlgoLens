@@ -7,13 +7,13 @@ import { PlaybackControls } from '../components/controls/PlaybackControls.jsx';
 import { ExecutionBackendControl } from '../components/workspace/ExecutionBackendControl.jsx';
 import { StringVisualizer } from '../components/visualizers/StringVisualizer.jsx';
 import { SourceCodePanel } from '../components/workspace/SourceCodePanel.jsx';
+import { WorkspaceShell } from '../components/workspace/WorkspaceShell.jsx';
+import { WorkspaceSkeleton } from '../components/ui/MotionPrimitives.jsx';
 import { PlannedModulePage } from './PlannedModulePage.jsx';
+import { recordStoredActivity } from '../services/storageService.js';
 
 const inputClass =
-  'rounded-lg border border-[#30363D] light:border-[#D0D7DE] bg-[#161B22] light:bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 transition-colors';
-const surface =
-  'rounded-xl border border-[#30363D] light:border-[#D0D7DE] bg-[#161B22] light:bg-white';
-const muted = 'text-[#8B949E] light:text-[#656D76]';
+  'w-full rounded-lg border border-[#2B313A] light:border-slate-300 bg-[#0D1117] light:bg-slate-50 px-3 py-2 text-xs font-mono text-[#E6EDF3] light:text-slate-900 outline-none focus:border-cyan-500 transition-colors';
 
 function formatCollectionInput(arr) {
   return Array.isArray(arr) ? arr.join(', ') : '';
@@ -86,6 +86,11 @@ export function StringWorkspacePage({ algorithmId: explicitId = null }) {
           setError(loaded.error || 'Failed to load algorithm.');
           return;
         }
+        recordStoredActivity({
+          id: adapter.id,
+          title: adapter.name,
+          category: 'Strings',
+        });
         setSession({ adapter, engine });
         if (adapter.inputSchema === 'collection') {
           setFirstInput(formatCollectionInput(adapter.defaultInput[0]));
@@ -119,12 +124,14 @@ export function StringWorkspacePage({ algorithmId: explicitId = null }) {
   }
 
   if (!session || !engineState) {
-    return (
+    return error ? (
       <main className="mx-auto max-w-7xl p-6">
-        <p role="status" className="text-sm font-mono text-[#8B949E]">
-          {error || 'Loading string algorithm workspace...'}
+        <p role="alert" className="text-sm font-mono text-rose-400">
+          {error}
         </p>
       </main>
+    ) : (
+      <WorkspaceSkeleton />
     );
   }
 
@@ -165,34 +172,21 @@ export function StringWorkspacePage({ algorithmId: explicitId = null }) {
   }
 
   const customOps = frame?.stats?.custom || {};
+  const sourceElement = (
+    <SourceCodePanel
+      algorithmId={id}
+      codeMap={adapter.code}
+      activeLine={frame?.metadata?.codeLines}
+    />
+  );
 
-  return (
-    <main className="mx-auto max-w-7xl space-y-5 p-4 sm:p-8">
-      <nav className="flex flex-wrap gap-3 text-sm">
-        <Link className="text-indigo-400 light:text-indigo-700 hover:underline" to="/workspace/strings/explorer">
-          &larr; String Explorer
-        </Link>
-        <Link className="text-indigo-400 light:text-indigo-700 hover:underline" to="/workspace/strings/compare">
-          String Comparison Laboratory
-        </Link>
-      </nav>
-
-      <header className="space-y-2">
-        <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
-          <span className="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-400 light:text-indigo-700">
-            {adapter.category}
+  const controlsPanel = (
+    <div className="space-y-4">
+      <form onSubmit={handleRun} className="space-y-3">
+        <label className="grid gap-1 text-xs">
+          <span className="font-mono text-[11px] text-[#8B949E] light:text-slate-600">
+            {adapter.inputLabels[0]}
           </span>
-          <span className="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-400 light:text-cyan-700">
-            {adapter.technique}
-          </span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-bold">{adapter.name}</h1>
-        <p className={`text-sm ${muted}`}>{adapter.description}</p>
-      </header>
-
-      <form onSubmit={handleRun} className={`${surface} p-4 flex flex-wrap items-end gap-3`}>
-        <label className="grid gap-1 text-xs flex-1 min-w-52">
-          <span className={muted}>{adapter.inputLabels[0]}</span>
           <input
             aria-label={adapter.inputLabels[0]}
             className={inputClass}
@@ -202,8 +196,10 @@ export function StringWorkspacePage({ algorithmId: explicitId = null }) {
         </label>
 
         {adapter.inputSchema === 'pair' && (
-          <label className="grid gap-1 text-xs flex-1 min-w-44">
-            <span className={muted}>{adapter.inputLabels[1]}</span>
+          <label className="grid gap-1 text-xs">
+            <span className="font-mono text-[11px] text-[#8B949E] light:text-slate-600">
+              {adapter.inputLabels[1]}
+            </span>
             <input
               aria-label={adapter.inputLabels[1]}
               className={inputClass}
@@ -213,31 +209,46 @@ export function StringWorkspacePage({ algorithmId: explicitId = null }) {
           </label>
         )}
 
-        <button
-          type="submit"
-          className="rounded-lg bg-indigo-600 hover:bg-indigo-500 px-5 py-2 text-sm font-semibold text-white transition-colors"
-        >
-          Run
-        </button>
+        <div className="flex gap-2">
+          <button
+            type="submit"
+            className="flex-1 rounded-lg bg-cyan-500 hover:bg-cyan-400 px-4 py-2 text-xs font-semibold text-[#0D1117] algolens-press"
+          >
+            Run
+          </button>
 
-        <select
-          aria-label="Input preset"
-          className={inputClass}
-          defaultValue=""
-          onChange={handlePresetChange}
-        >
-          <option value="" disabled>Choose preset</option>
-          {adapter.presets.map((preset, idx) => (
-            <option key={preset.label} value={idx}>{preset.label}</option>
-          ))}
-        </select>
+          <select
+            aria-label="Input preset"
+            className="rounded-lg border border-[#2B313A] light:border-slate-300 bg-[#0D1117] light:bg-slate-50 px-2.5 py-2 text-xs font-mono text-[#E6EDF3] light:text-slate-900"
+            defaultValue=""
+            onChange={handlePresetChange}
+          >
+            <option value="" disabled>Presets</option>
+            {adapter.presets.map((preset, idx) => (
+              <option key={preset.label} value={idx}>{preset.label}</option>
+            ))}
+          </select>
+        </div>
       </form>
 
-      {error && (
-        <p role="alert" className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-300">
-          {error}
-        </p>
-      )}
+      <div className="pt-3 border-t border-[#2B313A] light:border-slate-200 space-y-2 text-xs">
+        <div className="text-[11px] font-mono uppercase text-[#8B949E] light:text-slate-600">
+          Operation Statistics
+        </div>
+        <div className="flex flex-wrap gap-1.5 font-mono tabular-nums text-[11px]">
+          <span className="px-2 py-1 rounded bg-[#0D1117] light:bg-slate-100 border border-[#2B313A] light:border-slate-200">
+            Comparisons: {frame?.stats?.comparisons ?? 0}
+          </span>
+          <span className="px-2 py-1 rounded bg-[#0D1117] light:bg-slate-100 border border-[#2B313A] light:border-slate-200">
+            Writes: {frame?.stats?.writes ?? 0}
+          </span>
+          {Object.entries(customOps).map(([k, v]) => (
+            <span key={k} className="px-2 py-1 rounded bg-[#0D1117] light:bg-slate-100 border border-[#2B313A] light:border-slate-200">
+              {k}: {v}
+            </span>
+          ))}
+        </div>
+      </div>
 
       <ExecutionBackendControl
         algorithmId={id}
@@ -246,79 +257,87 @@ export function StringWorkspacePage({ algorithmId: explicitId = null }) {
           pattern: engineState?.input?.[1] ?? adapter.defaultInput[1],
         }}
       />
+    </div>
+  );
 
-      <PlaybackControls
-        isPlaying={engineState.isPlaying}
-        isCompleted={engineState.isCompleted}
-        currentStep={engineState.stepIndex}
-        totalSteps={engineState.totalSteps}
-        speed={engineState.speed}
-        onTogglePlay={() => (engineState.isPlaying ? engine.pause() : engine.play())}
-        onRestart={() => engine.restart()}
-        onPrevStep={() => engine.prevStep()}
-        onNextStep={() => engine.nextStep()}
-        onGoToStep={(step) => engine.goToStep(step)}
-        onSpeedChange={(spd) => engine.setSpeed(spd)}
-      />
-
-      <StringVisualizer frame={frame} />
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <section className={`${surface} p-4 space-y-2 text-xs`}>
-          <h2 className="text-sm font-semibold">Operation Statistics</h2>
-          <div className="flex flex-wrap gap-2 font-mono">
-            <span className="px-2 py-1 rounded bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] light:border-[#D0D7DE]">
-              Comparisons: {frame?.stats?.comparisons ?? 0}
-            </span>
-            <span className="px-2 py-1 rounded bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] light:border-[#D0D7DE]">
-              Table/Output Writes: {frame?.stats?.writes ?? 0}
-            </span>
-            {Object.entries(customOps).map(([k, v]) => (
-              <span key={k} className="px-2 py-1 rounded bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] light:border-[#D0D7DE]">
-                {k}: {v}
-              </span>
-            ))}
-          </div>
-        </section>
-
-        <section className={`${surface} p-4 space-y-1.5 text-xs`}>
-          <h2 className="text-sm font-semibold">Complexity Breakdown</h2>
-          <p><span className={muted}>Preprocessing:</span> <span className="font-mono">{adapter.complexity.preprocessing}</span></p>
-          <p><span className={muted}>Searching / Execution:</span> <span className="font-mono">{adapter.complexity.searching}</span></p>
-          <p><span className={muted}>Best / Average / Worst:</span> <span className="font-mono">{adapter.complexity.best} | {adapter.complexity.average} | {adapter.complexity.worst}</span></p>
-          <p><span className={muted}>Auxiliary / Output Space:</span> <span className="font-mono">{adapter.complexity.auxiliary} | {adapter.complexity.output}</span></p>
-        </section>
+  const learnElement = (
+    <section className="rounded-xl border border-[#2B313A] light:border-slate-200 bg-[#141920] light:bg-white p-5 space-y-3 text-sm leading-relaxed text-[#E6EDF3] light:text-slate-800">
+      <h2 className="text-base font-semibold">Educational Notes &amp; Common Mistakes</h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono bg-[#0D1117] light:bg-slate-50 p-3 rounded-lg border border-[#2B313A] light:border-slate-200">
+        <div>Preprocessing: {adapter.complexity.preprocessing}</div>
+        <div>Searching: {adapter.complexity.searching}</div>
+        <div>Best / Avg / Worst: {adapter.complexity.best} | {adapter.complexity.average} | {adapter.complexity.worst}</div>
+        <div>Aux / Output: {adapter.complexity.auxiliary} | {adapter.complexity.output}</div>
       </div>
+      <p className="text-xs sm:text-sm"><strong>Core Idea:</strong> {adapter.coreIdea}</p>
+      <p className="text-xs sm:text-sm"><strong>Invariant:</strong> {adapter.invariant}</p>
+      <p className="text-xs sm:text-sm"><strong>Why It Works:</strong> {adapter.whyItWorks}</p>
+      <p className="text-xs sm:text-sm"><strong>Use Cases:</strong> {adapter.useCases}</p>
+      <p className="text-xs sm:text-sm"><strong>Limitations:</strong> {adapter.limitations}</p>
+      <div className="text-xs sm:text-sm">
+        <strong>Common Mistakes:</strong>
+        <ul className="list-disc pl-5 mt-1 space-y-0.5 text-[#8B949E] light:text-slate-600">
+          {adapter.commonMistakes.map((mistake) => (
+            <li key={mistake}>{mistake}</li>
+          ))}
+        </ul>
+      </div>
+      <div className="pt-2 border-t border-[#2B313A] light:border-slate-200 flex flex-wrap gap-3 text-xs">
+        <span className="text-[#8B949E]">Related:</span>
+        {STRING_CATALOGUE.filter((other) => other.id !== id && other.category === adapter.category)
+          .slice(0, 3)
+          .map((other) => (
+            <Link key={other.id} className="text-cyan-400 light:text-cyan-700 hover:underline" to={`/workspace/strings/${other.slug}`}>
+              {other.name}
+            </Link>
+          ))}
+      </div>
+    </section>
+  );
 
-      <section className={`${surface} p-4 space-y-2 text-xs leading-relaxed`}>
-        <h2 className="text-sm font-semibold">Educational Notes &amp; Common Mistakes</h2>
-        <p><strong>Core Idea:</strong> {adapter.coreIdea}</p>
-        <p><strong>Invariant:</strong> {adapter.invariant}</p>
-        <p><strong>Why It Works:</strong> {adapter.whyItWorks}</p>
-        <p><strong>Use Cases:</strong> {adapter.useCases}</p>
-        <p><strong>Limitations:</strong> {adapter.limitations}</p>
-        <div>
-          <strong>Common Mistakes:</strong>
-          <ul className="list-disc pl-5 mt-1 space-y-0.5">
-            {adapter.commonMistakes.map((mistake) => (
-              <li key={mistake}>{mistake}</li>
-            ))}
-          </ul>
-        </div>
-        <div className="pt-2 border-t border-[#30363D] light:border-[#D0D7DE] flex flex-wrap gap-3">
-          <span className={muted}>Related:</span>
-          {STRING_CATALOGUE.filter((other) => other.id !== id && other.category === adapter.category)
-            .slice(0, 3)
-            .map((other) => (
-              <Link key={other.id} className="text-indigo-400 light:text-indigo-700 hover:underline" to={`/workspace/strings/${other.slug}`}>
-                {other.name}
-              </Link>
-            ))}
-        </div>
-      </section>
-
-      <SourceCodePanel algorithmId={id} codeMap={adapter.code} activeLine={frame?.metadata?.codeLines} />
-    </main>
+  return (
+    <WorkspaceShell
+      categoryKey="strings"
+      categoryLabel="Strings"
+      explorerPath="/workspace/strings/explorer"
+      labPath="/workspace/strings/compare"
+      title={adapter.name}
+      description={adapter.description}
+      badges={[adapter.category, adapter.technique]}
+      timeComplexity={adapter.complexity.average}
+      spaceComplexity={adapter.complexity.auxiliary}
+      notice={
+        error && (
+          <p role="alert" className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-300 light:text-rose-700">
+            {error}
+          </p>
+        )
+      }
+      narration={frame?.explanation || 'Ready'}
+      canvasContent={<StringVisualizer frame={frame} />}
+      playbackControls={
+        <PlaybackControls
+          isPlaying={engineState.isPlaying}
+          isCompleted={engineState.isCompleted}
+          status={engineState.status}
+          currentStep={engineState.stepIndex}
+          totalSteps={engineState.totalSteps}
+          speed={engineState.speed}
+          onTogglePlay={() => (engineState.isPlaying ? engine.pause() : engine.play())}
+          onRestart={() => engine.restart()}
+          onPrevStep={() => engine.prevStep()}
+          onNextStep={() => engine.nextStep()}
+          onGoToStep={(step) => engine.goToStep(step)}
+          onSpeedChange={(spd) => engine.setSpeed(spd)}
+        />
+      }
+      inspectorPanels={[
+        { id: 'controls', label: 'Controls', content: controlsPanel },
+        { id: 'source', label: 'Source', content: sourceElement },
+      ]}
+      sourceContent={sourceElement}
+      learnContent={learnElement}
+    />
   );
 }
 

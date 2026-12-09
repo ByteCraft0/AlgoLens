@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AlgorithmWorkspace } from './AlgorithmWorkspace.jsx';
-import { getAdapterById } from '../../algorithms/registry.js';
+import { getAdapterById } from '../../algorithms/adapterLoader.js';
 import {
   getCachedSortingAdapterById,
   loadSortingAdapterById,
