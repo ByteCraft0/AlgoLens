@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { ArrayVisualizer } from '../visualizers/ArrayVisualizer.jsx';
+import { ArrayVisualizer, buildUniqueIdentityKeys } from '../visualizers/ArrayVisualizer.jsx';
 import { SettingsProvider } from '../context/SettingsContext.jsx';
 
 function renderWithSettings(ui) {
@@ -154,5 +154,85 @@ describe('ArrayVisualizer (SVG Canvas)', () => {
     expect(screen.getByTestId('extracted-key-value')).toHaveTextContent('-5');
     localStorage.removeItem('algolens_settings_v1');
     document.documentElement.classList.remove('reduced-motion');
+  });
+
+  it('produces unique React identity keys during duplicate Insertion Sort shifts, logical holes, and mode morphing', () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      // Case 1: Synthetic duplicate tag snapshot (two non-hole items with value 4 and tag B)
+      const keys = buildUniqueIdentityKeys([1, 2, 4, 4, 4], ['', 'A', 'B', 'A', 'B'], 3);
+      expect(new Set(keys).size).toBe(5);
+      expect(keys[3]).toBe('hole-3');
+      expect(keys[2]).toBe('tag-4-B');
+      expect(keys[4]).toBe('tag-4-B-occ-1');
+
+      // Case 2: Real Insertion Sort shift where hole retains old tag copy without colliding
+      const shiftKeysBefore = buildUniqueIdentityKeys([1, 2, 4, 4, 2], ['', 'A', 'A', 'B', 'B'], 4);
+      const shiftKeysAfter = buildUniqueIdentityKeys([1, 2, 4, 4, 4], ['', 'A', 'A', 'B', 'B'], 3);
+      expect(new Set(shiftKeysBefore).size).toBe(5);
+      expect(new Set(shiftKeysAfter).size).toBe(5);
+      expect(shiftKeysBefore[3]).toBe('tag-4-B');
+      expect(shiftKeysAfter[4]).toBe('tag-4-B');
+      expect(shiftKeysAfter[3]).toBe('hole-3');
+
+      const { rerender } = renderWithSettings(
+        <ArrayVisualizer
+          state={[1, 2, 4, 4, 4]}
+          modifiedIds={[4]}
+          finalizedIds={[0, 1, 2, 3]}
+          operationType="shift"
+          displayMode="bars"
+          metadata={{
+            elementTags: ['', 'A', 'B', 'A', 'B'],
+            insertion: {
+              keyValue: 2,
+              keyTag: 'B',
+              keyOriginIndex: 4,
+              compareIndex: 2,
+              insertionIndex: 3,
+              holeIndex: 3,
+              sortedPrefixEnd: 3,
+              shiftedFromIndex: 3,
+              shiftedToIndex: 4,
+              phase: 'shift',
+            },
+          }}
+        />
+      );
+
+      rerender(
+        <SettingsProvider>
+          <ArrayVisualizer
+            state={[1, 2, 4, 4, 4]}
+            modifiedIds={[4]}
+            finalizedIds={[0, 1, 2, 3]}
+            operationType="shift"
+            displayMode="cells"
+            metadata={{
+              elementTags: ['', 'A', 'B', 'A', 'B'],
+              insertion: {
+                keyValue: 2,
+                keyTag: 'B',
+                keyOriginIndex: 4,
+                compareIndex: 2,
+                insertionIndex: 3,
+                holeIndex: 3,
+                sortedPrefixEnd: 3,
+                shiftedFromIndex: 3,
+                shiftedToIndex: 4,
+                phase: 'shift',
+              },
+            }}
+          />
+        </SettingsProvider>
+      );
+
+      const duplicateKeyCalls = errorSpy.mock.calls.filter((call) =>
+        call.some((arg) => typeof arg === 'string' && arg.includes('Encountered two children with the same key'))
+      );
+      expect(duplicateKeyCalls).toEqual([]);
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 });

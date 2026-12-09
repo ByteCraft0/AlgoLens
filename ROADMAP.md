@@ -13,6 +13,7 @@ This document outlines the phased milestone roadmap for AlgoLens from foundation
 | **Phase 00–04** | **Foundation through Trees & Hashing** | Core UI, Sorting (25), Searching (20), Two-Pointers (14), Sliding Window (15), Strings (15), WASM Pilot (10), Data Structures (25), Trees & Hashing (25) — **139 entries (v3.0.0)** | **MERGED** |
 | **Phase 05** | **Graphs & Network Algorithms** | BFS, DFS, Connectivity, Bipartite, Cycles, Topo Sort, Shortest Paths, MST, SCC, Bridges, Articulation Points, DSU, Unified Graph Studio (20 / 20 — v4.0.0) | **IMPLEMENTATION COMPLETE** (Combined Phase 05 + 06 Publication Pending) |
 | **Phase 06** | **Advanced Algorithmic Paradigms** | Recursion (3), Backtracking (6), Greedy (6), Dynamic Programming (10), Unified Advanced Studio & Comparison Lab (25 / 25 — v5.0.0) | **IMPLEMENTATION COMPLETE** (Combined Phase 05 + 06 Publication Pending) |
+| **P01 / P01.1** | **Instrument Bench UI & Optional Authentication** | Bento Dashboard, Universal WorkspaceShell, Motion System, Optional Supabase Auth, Personalized Time-Aware Greeting, Saved Algorithms, Cloud Sync & Privacy Controls (`v5.0.0`) | **IMPLEMENTATION COMPLETE** (External Supabase setup pending owner configuration) |
 
 ---
 

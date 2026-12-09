@@ -1,99 +1,135 @@
-import { Info, Code2, CheckCircle2 } from 'lucide-react';
+import { useMemo } from 'react';
+import { Info, Code2, CheckCircle2, Github, Scale, Cpu, Layers } from 'lucide-react';
+import { getCurriculumSummary } from '../data/curriculumMeta.js';
+import { AnimatedLogo } from '../components/ui/MotionPrimitives.jsx';
 
 export function AboutPage() {
+  const summary = useMemo(() => getCurriculumSummary(), []);
+
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-      {/* Header */}
-      <div className="border-b border-[#30363D] pb-5 space-y-2">
-        <div className="flex items-center space-x-2 text-indigo-400 text-xs font-mono">
-          <Info className="w-4 h-4" />
-          <span>About AlgoLens</span>
+      {/* Header with Animated Brand Showcase */}
+      <div className="border-b border-[#2B313A] light:border-slate-200 pb-6 flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
+        <div className="space-y-2">
+          <div className="flex items-center space-x-2 text-cyan-400 light:text-cyan-700 text-xs font-mono">
+            <Info className="w-4 h-4" />
+            <span>About AlgoLens • v5.0.0</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#E6EDF3] light:text-slate-900">
+            Visualize. Understand. Implement.
+          </h1>
+          <p className="text-xs sm:text-sm text-[#8B949E] light:text-slate-600 leading-relaxed max-w-2xl">
+            An open-source interactive computer science laboratory built as The Instrument Bench—combining deterministic algorithm tracing, multi-language reference code, and comparative analysis.
+          </p>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
-          Visualize. Understand. Implement.
-        </h1>
-        <p className="text-xs sm:text-sm text-[#8B949E] leading-relaxed max-w-2xl">
-          An open-source interactive computer science learning environment crafted for deep conceptual
-          comprehension of data structures and algorithms.
-        </p>
+
+        <AnimatedLogo size="lg" animate />
       </div>
 
-      {/* Core Mission */}
-      <div className="p-6 rounded-2xl bg-[#161B22] dark:bg-[#161B22] light:bg-white border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] shadow-xs space-y-4">
-        <h2 className="text-base font-bold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] flex items-center space-x-2">
-          <Code2 className="w-4 h-4 text-indigo-400" />
-          <span>Educational Philosophy</span>
+      {/* Platform Inventory Snapshot (moved from learner dashboard) */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-center font-mono tabular-nums">
+        {[
+          ['Curriculum Entries', summary.totalCurriculumEntries],
+          ['Workspace Routes', `${summary.totalActiveWorkspaces} (+1 Demo)`],
+          ['Native Sources', summary.totalNativeSources],
+          ['Languages', 5],
+          ['Standalone Libs', summary.standaloneLibraries],
+          ['WASM Pilots', summary.wasmPilots],
+        ].map(([label, val]) => (
+          <div
+            key={label}
+            className="rounded-xl bg-[#141920] light:bg-white border border-[#2B313A] light:border-slate-200 p-3 space-y-1"
+          >
+            <div className="text-lg font-bold text-cyan-400 light:text-cyan-700">{val}</div>
+            <div className="text-[10px] text-[#8B949E] light:text-slate-600">{label}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Core Mission & Authorship */}
+      <div className="p-6 rounded-2xl bg-[#141920] light:bg-white border border-[#2B313A] light:border-slate-200 shadow-xs space-y-4">
+        <h2 className="text-base font-bold text-[#E6EDF3] light:text-slate-900 flex items-center space-x-2">
+          <Code2 className="w-4 h-4 text-cyan-400 light:text-cyan-700" />
+          <span>Educational Philosophy &amp; Authorship</span>
         </h2>
-        <p className="text-xs sm:text-sm text-[#8B949E] dark:text-[#8B949E] light:text-[#656D76] leading-relaxed">
-          AlgoLens is designed from first principles to be more than a simple sorting visualizer.
-          Our objective is to accompany students throughout their academic and professional computer
-          science journey—from memory fundamentals and pointer arithmetic to dynamic programming
-          and graph theory.
+        <p className="text-xs sm:text-sm text-[#8B949E] light:text-slate-600 leading-relaxed">
+          AlgoLens is engineered to help students understand why algorithms work, how state and invariants evolve, and how asymptotic bounds translate into measurable operations—from array manipulations and pointer structures to graphs and dynamic programming.
         </p>
-        <p className="text-xs sm:text-sm text-[#8B949E] dark:text-[#8B949E] light:text-[#656D76] leading-relaxed">
-          Development follows a disciplined hybrid model: AI-assisted infrastructure for robust UI
-          architecture, automated testing, and visualization engines, paired with human-led
-          implementation and deep understanding of algorithmic kernels.
+        <p className="text-xs sm:text-sm text-[#8B949E] light:text-slate-600 leading-relaxed">
+          Development follows a transparent hybrid model: foundational C references and architectural direction are human-authored, paired with human-directed, AI-assisted curriculum expansion, visualization engines, UI architecture, and automated verification suites.
         </p>
       </div>
 
       {/* Architectural Pillars */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-[#161B22] dark:bg-[#161B22] light:bg-white border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] rounded-xl p-5 shadow-xs space-y-2">
-          <div className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
-            Zero Backend
+        <div className="bg-[#141920] light:bg-white border border-[#2B313A] light:border-slate-200 rounded-xl p-5 shadow-xs space-y-2">
+          <div className="text-xs font-semibold uppercase tracking-wider text-cyan-400 light:text-cyan-700">
+            Local-First &amp; Optional Sync
           </div>
-          <p className="text-xs text-[#8B949E] leading-relaxed">
-            100% client-side web application. No databases, telemetry, paid APIs, user accounts,
-            or server dependencies. Deployable as a static bundle to GitHub Pages.
+          <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
+            Runs 100% client-side for guests with zero mandatory login, external font CDNs, or behavioral tracking. Optional Supabase accounts add verified identity, personalized greetings, and consent-based cloud sync while remaining deployable to static GitHub Pages.
           </p>
         </div>
 
-        <div className="bg-[#161B22] dark:bg-[#161B22] light:bg-white border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] rounded-xl p-5 shadow-xs space-y-2">
-          <div className="text-xs font-semibold uppercase tracking-wider text-cyan-400">
+        <div className="bg-[#141920] light:bg-white border border-[#2B313A] light:border-slate-200 rounded-xl p-5 shadow-xs space-y-2">
+          <div className="text-xs font-semibold uppercase tracking-wider text-emerald-400 light:text-emerald-700">
             Deterministic Engine
           </div>
-          <p className="text-xs text-[#8B949E] leading-relaxed">
-            Pure JavaScript execution engine completely separated from React rendering.
-            Immutable historical frames guarantee bug-free forward and backward scrubbing.
+          <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
+            Algorithm execution runs decoupled from React rendering and animation timing, producing deterministic step frames for safe forward and backward timeline scrubbing.
           </p>
         </div>
 
-        <div className="bg-[#161B22] dark:bg-[#161B22] light:bg-white border border-[#30363D] dark:border-[#30363D] light:border-[#D0D7DE] rounded-xl p-5 shadow-xs space-y-2">
-          <div className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-            Developer Dark
+        <div className="bg-[#141920] light:bg-white border border-[#2B313A] light:border-slate-200 rounded-xl p-5 shadow-xs space-y-2">
+          <div className="text-xs font-semibold uppercase tracking-wider text-amber-400 light:text-amber-700">
+            Truthful Execution Labels
           </div>
-          <p className="text-xs text-[#8B949E] leading-relaxed">
-            IDE-inspired professional developer aesthetic with accessible contrast, reduced-motion
-            support, and full light theme persistence.
+          <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
+            Multi-language code viewers display reference implementations across C99, C++17, Python 3, Java 17, and JavaScript ESM without falsely claiming live in-browser compilation of every language.
           </p>
         </div>
       </div>
 
-      {/* Milestone & Curriculum Status */}
-      <div className="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/20 text-xs text-[#8B949E] space-y-2">
-        <div className="font-semibold text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328] flex items-center space-x-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <span>Milestone Status — v5.0.0 (Phase 06 Advanced Paradigms &amp; Unified Studio)</span>
+      {/* Standalone Libraries & WASM Pilot */}
+      <div className="p-5 rounded-xl bg-[#141920] light:bg-white border border-[#2B313A] light:border-slate-200 text-xs text-[#8B949E] light:text-slate-600 space-y-3">
+        <div className="font-semibold text-[#E6EDF3] light:text-slate-900 flex items-center space-x-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 light:text-emerald-700" />
+          <span>Curriculum, Standalone Libraries &amp; WebAssembly Pilot (v5.0.0)</span>
         </div>
         <p className="leading-relaxed">
-          AlgoLens v5.0.0 pairs the interactive browser visualization workspace with standalone
-          reusable algorithm libraries under <code>libraries/</code> covering all 184 implemented curriculum entries
-          (25 Sorting, 20 Searching, 14 Two-Pointer techniques, 15 Sliding Window algorithms, 15 String algorithms,
-          25 Data Structures, 21 Trees, 4 Hashing strategies, 20 Graph algorithms, 3 Recursion, 6 Backtracking,
-          6 Greedy, and 10 Dynamic Programming algorithms) across C99, C++17, Python 3,
-          Java 17, and JavaScript ESM—while preserving all 920 native educational source files under
-          <code>implementations/</code> and the deterministic JavaScript visualization tracer.
+          All {summary.totalCurriculumEntries} curriculum entries span 10 hubs: Sorting (25), Searching (20), Two Pointers (14), Sliding Window (15), Strings (15), Linked Structures (25), Trees (21), Hashing (4), Graphs (20), and Advanced Algorithms (25: 3 Recursion, 6 Backtracking, 6 Greedy, 10 DP), backed by {summary.totalNativeSources} standalone native source files under <code className="text-[#E6EDF3] light:text-slate-800">implementations/</code> and {summary.laboratories.length} Comparison Laboratories.
         </p>
-        <p className="leading-relaxed">
-          <strong className="text-[#E6EDF3] light:text-[#1F2328]">WebAssembly Execution Pilot:</strong>{' '}
-          WebAssembly (WASM) compiles 10 pilot C99 kernels from <code>libraries/c</code> (Bubble Sort, Merge Sort,
-          Linear Search, Iterative Binary Search, Move Zeroes, Pair with Target Sum, Maximum Sum Subarray of Size K,
-          Sliding Window Maximum, Knuth–Morris–Pratt, and Manacher&apos;s Algorithm) into a sandboxed browser binary.
-          JavaScript still generates step-by-step educational frames, and automatic JavaScript fallback ensures all 89
-          algorithms work even when WASM artifacts are absent or unsupported. Because marshaling buffers across the
-          JS–WASM boundary has fixed overhead, WASM is not automatically faster for small interactive inputs.
-        </p>
+        <div className="flex items-start gap-2">
+          <Layers className="w-4 h-4 text-cyan-400 light:text-cyan-700 shrink-0 mt-0.5" />
+          <p className="leading-relaxed">
+            <strong className="text-[#E6EDF3] light:text-slate-900">5 Standalone Libraries:</strong>{' '}
+            <code>libalgolens.a</code> (C99), <code>libalgolens_cpp.a</code> (C++17), <code>algolens</code> (Python 3), <code>org.algolens</code> (Java 17 JAR), and <code>@algolens/native-js</code> (ESM) under <code>libraries/</code>.
+          </p>
+        </div>
+        <div className="flex items-start gap-2">
+          <Cpu className="w-4 h-4 text-amber-400 light:text-amber-700 shrink-0 mt-0.5" />
+          <p className="leading-relaxed">
+            <strong className="text-[#E6EDF3] light:text-slate-900">WebAssembly Execution Pilot:</strong>{' '}
+            10 C99 kernels (Bubble Sort, Merge Sort, Linear Search, Iterative Binary Search, Move Zeroes, Pair with Target Sum, Maximum Sum Subarray of Size K, Sliding Window Maximum, KMP, and Manacher&apos;s Algorithm) support compiled WASM execution with transparent automatic JavaScript fallback when compiled artifacts are absent or unsupported.
+          </p>
+        </div>
+      </div>
+
+      {/* License & Open Source */}
+      <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-[#10151B] light:bg-slate-50 border border-[#2B313A] light:border-slate-200 text-xs">
+        <div className="flex items-center gap-2 text-[#8B949E] light:text-slate-600">
+          <Scale className="w-4 h-4 text-emerald-400 light:text-emerald-700" />
+          <span>Distributed under the MIT License • Contributions welcome via issues and pull requests.</span>
+        </div>
+        <a
+          href="https://github.com/ByteCraft0/AlgoLens"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1C2128] light:bg-white border border-[#30363D] light:border-slate-300 text-[#E6EDF3] light:text-slate-900 hover:border-cyan-400 font-medium"
+        >
+          <Github className="w-3.5 h-3.5" />
+          <span>ByteCraft0 / AlgoLens</span>
+        </a>
       </div>
     </div>
   );

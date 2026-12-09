@@ -1,7 +1,10 @@
-import { Suspense, lazy } from 'react';
-import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Suspense, lazy, useEffect } from 'react';
+import { HashRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { SettingsProvider } from './context/SettingsContext.jsx';
+import { AuthProvider } from './auth/AuthProvider.jsx';
+import { useOptionalAuth } from './hooks/useAuth.js';
+import { parseAuthCallbackFromUrl } from './auth/authConfig.js';
 import { TreeStudioProvider } from './context/TreeStudioContext.jsx';
 import { GraphStudioProvider } from './context/GraphStudioContext.jsx';
 import { AdvancedStudioProvider } from './context/AdvancedStudioContext.jsx';
@@ -12,17 +15,30 @@ import { RoadmapPage } from './pages/RoadmapPage.jsx';
 import { ComplexityPage } from './pages/ComplexityPage.jsx';
 import { ProgressPage } from './pages/ProgressPage.jsx';
 import { AboutPage } from './pages/AboutPage.jsx';
+import { WorkspaceSkeleton } from './components/ui/MotionPrimitives.jsx';
 
-import { AlgorithmWorkspace } from './components/workspace/AlgorithmWorkspace.jsx';
-import { LazySortingWorkspace } from './components/workspace/LazySortingWorkspace.jsx';
-import { engineDemoAdapter } from './algorithms/arrays/engineDemoAdapter.js';
-import { bubbleSortAdapter } from './algorithms/sorting/bubbleSortAdapter.js';
-import { selectionSortAdapter } from './algorithms/sorting/selectionSortAdapter.js';
-import { insertionSortAdapter } from './algorithms/sorting/insertionSortAdapter.js';
-import { mergeSortAdapter } from './algorithms/sorting/mergeSortAdapter.js';
-import { quickSortLomutoAdapter } from './algorithms/sorting/quickSortLomutoAdapter.js';
-import { quickSortHoareAdapter } from './algorithms/sorting/quickSortHoareAdapter.js';
-import { heapSortAdapter } from './algorithms/sorting/heapSortAdapter.js';
+const AlgorithmLibraryPage = lazy(() =>
+  import('./pages/AlgorithmLibraryPage.jsx').then((m) => ({ default: m.AlgorithmLibraryPage }))
+);
+const LaboratoriesPage = lazy(() =>
+  import('./pages/LaboratoriesPage.jsx').then((m) => ({ default: m.LaboratoriesPage }))
+);
+const LazyArrayDemoWorkspace = lazy(() =>
+  Promise.all([
+    import('./components/workspace/AlgorithmWorkspace.jsx'),
+    import('./algorithms/arrays/engineDemoAdapter.js'),
+  ]).then(([ws, ad]) => ({
+    default: function ArrayDemoRoute() {
+      const Workspace = ws.AlgorithmWorkspace;
+      return <Workspace adapter={ad.engineDemoAdapter} />;
+    },
+  }))
+);
+const LazySortingWorkspace = lazy(() =>
+  import('./components/workspace/LazySortingWorkspace.jsx').then((m) => ({
+    default: m.LazySortingWorkspace,
+  }))
+);
 
 const SortingExplorerPage = lazy(() =>
   import('./pages/SortingExplorerPage.jsx').then((m) => ({ default: m.SortingExplorerPage }))
@@ -91,25 +107,99 @@ const AdvancedWorkspacePage = lazy(() => import('./pages/AdvancedWorkspacePage.j
 const AdvancedExplorerPage = lazy(() => import('./pages/AdvancedExplorerPage.jsx'));
 const AdvancedLaboratoryPage = lazy(() => import('./pages/AdvancedLaboratoryPage.jsx'));
 
+// Lazy Authentication, Profile, Account & Saved Algorithms Routes (zero initial Guest bundle impact)
+const LoginPage = lazy(() =>
+  import('./pages/LoginPage.jsx').then((m) => ({ default: m.LoginPage }))
+);
+const SignupPage = lazy(() =>
+  import('./pages/SignupPage.jsx').then((m) => ({ default: m.SignupPage }))
+);
+const VerifyPage = lazy(() =>
+  import('./pages/VerifyPage.jsx').then((m) => ({ default: m.VerifyPage }))
+);
+const ForgotPasswordPage = lazy(() =>
+  import('./pages/ForgotPasswordPage.jsx').then((m) => ({ default: m.ForgotPasswordPage }))
+);
+const ResetPasswordPage = lazy(() =>
+  import('./pages/ResetPasswordPage.jsx').then((m) => ({ default: m.ResetPasswordPage }))
+);
+const AuthCallbackPage = lazy(() =>
+  import('./pages/AuthCallbackPage.jsx').then((m) => ({ default: m.AuthCallbackPage }))
+);
+const ProfilePage = lazy(() =>
+  import('./pages/ProfilePage.jsx').then((m) => ({ default: m.ProfilePage }))
+);
+const AccountSettingsPage = lazy(() =>
+  import('./pages/AccountSettingsPage.jsx').then((m) => ({ default: m.AccountSettingsPage }))
+);
+const AccountSecurityPage = lazy(() =>
+  import('./pages/AccountSecurityPage.jsx').then((m) => ({ default: m.AccountSecurityPage }))
+);
+const SavedAlgorithmsPage = lazy(() =>
+  import('./pages/SavedAlgorithmsPage.jsx').then((m) => ({ default: m.SavedAlgorithmsPage }))
+);
+
+function AuthRouteCoordinator({ children }) {
+  const navigate = useNavigate();
+  const { isInitializing, callbackOutcome, clearCallbackOutcome } = useOptionalAuth();
+  const pendingUrlCallback = parseAuthCallbackFromUrl().hasCallback;
+
+  useEffect(() => {
+    if (!isInitializing && callbackOutcome?.nextRoute) {
+      const target = callbackOutcome.nextRoute;
+      clearCallbackOutcome();
+      navigate(target, { replace: true });
+    }
+  }, [isInitializing, callbackOutcome, clearCallbackOutcome, navigate]);
+
+  if (isInitializing && pendingUrlCallback) {
+    return <WorkspaceSkeleton />;
+  }
+
+  return children;
+}
+
 export function App() {
   return (
     <ThemeProvider>
       <SettingsProvider>
+        <AuthProvider>
         <TreeStudioProvider>
           <GraphStudioProvider>
             <AdvancedStudioProvider>
               <HashRouter>
+              <AuthRouteCoordinator>
           <Routes>
             <Route element={<AppShell />}>
               {/* Workspace Root & Overview */}
               <Route path="/" element={<OverviewPage />} />
+              <Route
+                path="/library"
+                element={
+                  <Suspense fallback={<WorkspaceSkeleton />}>
+                    <AlgorithmLibraryPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/labs"
+                element={
+                  <Suspense fallback={<WorkspaceSkeleton />}>
+                    <LaboratoriesPage />
+                  </Suspense>
+                }
+              />
               <Route path="/roadmap" element={<RoadmapPage />} />
-              <Route path="/workspace/sliding-window/:algorithmId?" element={<Suspense fallback={<p>Loading sliding windows…</p>}><SlidingWindowPage /></Suspense>} />
+              <Route path="/workspace/sliding-window/:algorithmId?" element={<Suspense fallback={<WorkspaceSkeleton />}><SlidingWindowPage /></Suspense>} />
 
               {/* Fundamentals */}
               <Route
                 path="/workspace/arrays"
-                element={<AlgorithmWorkspace adapter={engineDemoAdapter} />}
+                element={
+                  <Suspense fallback={<WorkspaceSkeleton />}>
+                    <LazyArrayDemoWorkspace />
+                  </Suspense>
+                }
               />
               <Route
                 path="/workspace/strings"
@@ -241,40 +331,16 @@ export function App() {
               />
               <Route
                 path="/workspace/sorting"
-                element={<AlgorithmWorkspace adapter={bubbleSortAdapter} />}
-              />
-              <Route
-                path="/workspace/sorting/bubble-sort"
-                element={<AlgorithmWorkspace adapter={bubbleSortAdapter} />}
-              />
-              <Route
-                path="/workspace/sorting/selection-sort"
-                element={<AlgorithmWorkspace adapter={selectionSortAdapter} />}
-              />
-              <Route
-                path="/workspace/sorting/insertion-sort"
-                element={<AlgorithmWorkspace adapter={insertionSortAdapter} />}
-              />
-              <Route
-                path="/workspace/sorting/merge-sort"
-                element={<AlgorithmWorkspace adapter={mergeSortAdapter} />}
-              />
-              <Route
-                path="/workspace/sorting/quick-sort-lomuto"
-                element={<AlgorithmWorkspace adapter={quickSortLomutoAdapter} />}
-              />
-              <Route
-                path="/workspace/sorting/quick-sort-hoare"
-                element={<AlgorithmWorkspace adapter={quickSortHoareAdapter} />}
-              />
-              <Route
-                path="/workspace/sorting/heap-sort"
-                element={<AlgorithmWorkspace adapter={heapSortAdapter} />}
+                element={
+                  <Suspense fallback={<WorkspaceSkeleton />}>
+                    <LazySortingWorkspace algorithmId="bubble-sort" />
+                  </Suspense>
+                }
               />
               <Route
                 path="/workspace/sorting/explorer"
                 element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Sorting Explorer...</div>}>
+                  <Suspense fallback={<WorkspaceSkeleton />}>
                     <SortingExplorerPage />
                   </Suspense>
                 }
@@ -282,14 +348,18 @@ export function App() {
               <Route
                 path="/workspace/sorting/compare"
                 element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Comparison Laboratory...</div>}>
+                  <Suspense fallback={<WorkspaceSkeleton />}>
                     <SortingComparisonPage />
                   </Suspense>
                 }
               />
               <Route
                 path="/workspace/sorting/:algorithmId"
-                element={<LazySortingWorkspace />}
+                element={
+                  <Suspense fallback={<WorkspaceSkeleton />}>
+                    <LazySortingWorkspace />
+                  </Suspense>
+                }
               />
 
               {/* Linear Data Structures (Phase 03) */}
@@ -551,14 +621,98 @@ export function App() {
               <Route path="/progress" element={<ProgressPage />} />
               <Route path="/about" element={<AboutPage />} />
 
+              {/* Authentication & Personalized Account Routes (Lazy) */}
+              <Route
+                path="/login"
+                element={
+                  <Suspense fallback={<WorkspaceSkeleton />}>
+                    <LoginPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/signup"
+                element={
+                  <Suspense fallback={<WorkspaceSkeleton />}>
+                    <SignupPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/verify"
+                element={
+                  <Suspense fallback={<WorkspaceSkeleton />}>
+                    <VerifyPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/forgot-password"
+                element={
+                  <Suspense fallback={<WorkspaceSkeleton />}>
+                    <ForgotPasswordPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/reset-password"
+                element={
+                  <Suspense fallback={<WorkspaceSkeleton />}>
+                    <ResetPasswordPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/auth/callback"
+                element={
+                  <Suspense fallback={<WorkspaceSkeleton />}>
+                    <AuthCallbackPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/profile"
+                element={
+                  <Suspense fallback={<WorkspaceSkeleton />}>
+                    <ProfilePage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/saved"
+                element={
+                  <Suspense fallback={<WorkspaceSkeleton />}>
+                    <SavedAlgorithmsPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/account/settings"
+                element={
+                  <Suspense fallback={<WorkspaceSkeleton />}>
+                    <AccountSettingsPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/account/security"
+                element={
+                  <Suspense fallback={<WorkspaceSkeleton />}>
+                    <AccountSecurityPage />
+                  </Suspense>
+                }
+              />
+
               {/* Catch-all fallback */}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Routes>
+              </AuthRouteCoordinator>
         </HashRouter>
         </AdvancedStudioProvider>
         </GraphStudioProvider>
         </TreeStudioProvider>
+        </AuthProvider>
       </SettingsProvider>
     </ThemeProvider>
   );

@@ -267,7 +267,7 @@ function buildFilename(language, snakeName, javaClassName) {
 }
 
 async function defaultAdapterSourceLoader(algorithmId, language) {
-  const { loadAdapterById } = await import('./registry.js');
+  const { loadAdapterById } = await import('./adapterLoader.js');
   const adapter = await loadAdapterById(algorithmId);
   if (!adapter) {
     throw new Error(`Algorithm adapter "${algorithmId}" could not be resolved.`);

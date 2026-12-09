@@ -1,14 +1,51 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { getStoredSettings, saveStoredSettings, resetStoredSettings as resetStorageSettings } from '../services/storageService';
+import {
+  getActiveAccountScope,
+  getStoredSettings,
+  saveStoredSettings,
+  resetStoredSettings as resetStorageSettings,
+} from '../services/storageService';
 
 const SettingsContext = createContext(null);
 
+function detectOsReducedMotion() {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  try {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch {
+    return false;
+  }
+}
+
 export function SettingsProvider({ children }) {
   const [settings, setSettings] = useState(getStoredSettings);
+  const [osReducedMotion, setOsReducedMotion] = useState(detectOsReducedMotion);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleChange = (e) => setOsReducedMotion(Boolean(e.matches));
+    setOsReducedMotion(Boolean(mq.matches));
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', handleChange);
+      return () => mq.removeEventListener('change', handleChange);
+    }
+    if (typeof mq.addListener === 'function') {
+      mq.addListener(handleChange);
+      return () => mq.removeListener(handleChange);
+    }
+    return undefined;
+  }, []);
 
   const updateSettings = (updates) => {
     const updated = saveStoredSettings(updates);
     setSettings(updated);
+    const uid = getActiveAccountScope();
+    if (uid) {
+      import('../services/cloudSyncService.js')
+        .then((m) => m.pushPreferencesToCloud(uid, updated))
+        .catch(() => {});
+    }
   };
 
   const resetSettings = () => {
@@ -16,18 +53,37 @@ export function SettingsProvider({ children }) {
     setSettings(defaults);
   };
 
-  // Sync reduced motion class to root element
+  const effectiveReducedMotion = Boolean(
+    osReducedMotion || settings.reducedMotion || settings.motionIntensity === 'reduced'
+  );
+  const effectiveIntensity = effectiveReducedMotion
+    ? 'reduced'
+    : settings.motionIntensity || 'standard';
+
+  // Sync reduced motion and intensity classes to root element
   useEffect(() => {
     if (typeof document === 'undefined') return;
-    if (settings.reducedMotion) {
-      document.documentElement.classList.add('reduced-motion');
+    const root = document.documentElement;
+    root.classList.remove('motion-reduced', 'motion-standard', 'motion-expressive');
+    root.classList.add(`motion-${effectiveIntensity}`);
+    if (effectiveReducedMotion) {
+      root.classList.add('reduced-motion');
     } else {
-      document.documentElement.classList.remove('reduced-motion');
+      root.classList.remove('reduced-motion');
     }
-  }, [settings.reducedMotion]);
+  }, [effectiveReducedMotion, effectiveIntensity]);
 
   return (
-    <SettingsContext.Provider value={{ settings, updateSettings, resetSettings }}>
+    <SettingsContext.Provider
+      value={{
+        settings,
+        osReducedMotion,
+        effectiveReducedMotion,
+        effectiveIntensity,
+        updateSettings,
+        resetSettings,
+      }}
+    >
       {children}
     </SettingsContext.Provider>
   );

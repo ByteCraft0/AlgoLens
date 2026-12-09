@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSettings } from '../context/SettingsContext.jsx';
 import { AlertCircle } from 'lucide-react';
 
@@ -8,6 +8,30 @@ import { AlertCircle } from 'lucide-react';
  * Insertion Sort temporary key / logical hole visualization, Merge & Quick Sort metadata,
  * plus unified Phase 01.F extensions (Bars/Cells mode, gap groups, prefix reversal ranges, and pointers).
  */
+/**
+ * Deterministic object-identity key generator for ArrayVisualizer.
+ * Guarantees unique React keys across permutations, duplicate values,
+ * Insertion Sort logical holes, and duplicate (value, elementTag) snapshots.
+ */
+export function buildUniqueIdentityKeys(array, elementTags = null, holeIndex = null) {
+  const baseOccMap = new Map();
+  const hasHole = holeIndex !== null && holeIndex !== undefined;
+
+  return array.map((val, idx) => {
+    if (hasHole && holeIndex === idx) {
+      return `hole-${idx}`;
+    }
+    const explicitTag = elementTags && elementTags[idx];
+    const baseKey = explicitTag ? `tag-${val}-${explicitTag}` : `val-${val}`;
+    const occ = baseOccMap.get(baseKey) || 0;
+    baseOccMap.set(baseKey, occ + 1);
+    if (explicitTag) {
+      return occ === 0 ? baseKey : `${baseKey}-occ-${occ}`;
+    }
+    return `${baseKey}-occ-${occ}`;
+  });
+}
+
 export function ArrayVisualizer({
   state = [],
   activeIds = [],
@@ -87,6 +111,100 @@ export function ArrayVisualizer({
   const viewMode =
     controlledDisplayMode || localDisplayMode || arrayOverlay?.displayMode || 'bars';
 
+  // Stable object identity across permutations (preserving duplicate tags cleanly)
+  const holeIndex = insertion?.holeIndex ?? null;
+  const itemIdentityKeys = useMemo(
+    () => buildUniqueIdentityKeys(array, elementTags, holeIndex),
+    [array, elementTags, holeIndex]
+  );
+
+  const barNodeRefs = useRef(new Map());
+  const prevPositionsRef = useRef(new Map());
+  const prevViewModeRef = useRef(viewMode);
+  const flipRafRef = useRef(null);
+
+  // Canvas Dimensions
+  const svgWidth = 800;
+  const svgHeight = 360;
+  const paddingX = 40;
+  const paddingTop = 44;
+  const paddingBottom = 54;
+  const plotHeight = svgHeight - paddingTop - paddingBottom;
+  const plotWidth = svgWidth - paddingX * 2;
+
+  // Interruptible FLIP spatial identity transitions for swaps/shifts across steps
+  useLayoutEffect(() => {
+    if (flipRafRef.current !== null) {
+      cancelAnimationFrame(flipRafRef.current);
+      flipRafRef.current = null;
+    }
+
+    const wasSameMode = prevViewModeRef.current === viewMode;
+    prevViewModeRef.current = viewMode;
+
+    const prevMap = prevPositionsRef.current;
+    const nextMap = new Map();
+    const stride = array.length > 0 ? plotWidth / array.length : 0;
+    const movedNodes = [];
+
+    itemIdentityKeys.forEach((idKey, idx) => {
+      const node = barNodeRefs.current.get(idKey);
+      const rect =
+        viewMode === 'cells' && node && typeof node.getBoundingClientRect === 'function'
+          ? node.getBoundingClientRect()
+          : null;
+      nextMap.set(idKey, { idx, rect });
+
+      if (!node || !wasSameMode || reducedMotion || array.length > 50) {
+        if (node) {
+          node.style.transition = '';
+          node.style.transform = '';
+        }
+        return;
+      }
+
+      const prev = prevMap.get(idKey);
+      if (!prev) return;
+
+      let dx = 0;
+      let dy = 0;
+      if (viewMode === 'bars' && prev.idx !== idx) {
+        dx = (prev.idx - idx) * stride;
+      } else if (viewMode === 'cells' && prev.rect && rect) {
+        dx = prev.rect.left - rect.left;
+        dy = prev.rect.top - rect.top;
+      }
+
+      if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+        node.style.transition = 'none';
+        node.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+        movedNodes.push(node);
+      } else {
+        node.style.transition = '';
+        node.style.transform = '';
+      }
+    });
+
+    prevPositionsRef.current = nextMap;
+
+    if (movedNodes.length > 0 && typeof requestAnimationFrame === 'function') {
+      flipRafRef.current = requestAnimationFrame(() => {
+        flipRafRef.current = null;
+        for (const node of movedNodes) {
+          node.style.transition = 'transform 200ms var(--ease-instrument, cubic-bezier(0.22, 1, 0.36, 1))';
+          node.style.transform = 'translate3d(0, 0, 0)';
+        }
+      });
+    }
+
+    return () => {
+      if (flipRafRef.current !== null) {
+        cancelAnimationFrame(flipRafRef.current);
+        flipRafRef.current = null;
+      }
+    };
+  }, [itemIdentityKeys, viewMode, reducedMotion, array.length, plotWidth]);
+
   // Determine scaling bounds
   const { minVal, maxVal, maxAbs, zeroRatio } = useMemo(() => {
     if (array.length === 0) {
@@ -101,15 +219,6 @@ export function ArrayVisualizer({
     const zeroYRatio = max / range; // 0 position relative to top (1.0 = at bottom, 0.5 = middle)
     return { minVal: min, maxVal: max, maxAbs: abs, zeroRatio: zeroYRatio };
   }, [array, insertion]);
-
-  // Canvas Dimensions
-  const svgWidth = 800;
-  const svgHeight = 360;
-  const paddingX = 40;
-  const paddingTop = 44;
-  const paddingBottom = 54;
-  const plotHeight = svgHeight - paddingTop - paddingBottom;
-  const plotWidth = svgWidth - paddingX * 2;
 
   // Zero-line Y coordinate
   const zeroY = paddingTop + plotHeight * zeroRatio;
@@ -474,13 +583,17 @@ export function ArrayVisualizer({
         </div>
       ) : null}
 
-      {/* SVG Canvas or Indexed Cell View */}
+      {/* SVG Canvas or Indexed Cell View (morphs cleanly on viewMode change) */}
       {viewMode === 'cells' ? (
         <div
+          key="mode-cells"
           data-testid="array-cell-view"
-          className="w-full px-4 py-6 overflow-x-auto flex flex-wrap items-center justify-center gap-2 min-h-[220px]"
+          className={`w-full px-4 py-6 overflow-x-auto flex flex-wrap items-center justify-center gap-2 min-h-[220px] ${
+            reducedMotion ? '' : 'algolens-mode-morph'
+          }`}
         >
           {array.map((val, idx) => {
+            const stableKey = itemIdentityKeys[idx] || `cell-${idx}`;
             const isModified = modifiedIds.includes(idx);
             const isComparing = comparisonIds.includes(idx);
             const isActive = activeIds.includes(idx);
@@ -549,7 +662,14 @@ export function ArrayVisualizer({
             );
 
             return (
-              <div key={`cell-wrap-${idx}`} className="flex items-center gap-2">
+              <div
+                key={stableKey}
+                ref={(el) => {
+                  if (el) barNodeRefs.current.set(stableKey, el);
+                  else barNodeRefs.current.delete(stableKey);
+                }}
+                className="flex items-center gap-2"
+              >
                 {hasInsertionBefore && (
                   <div
                     data-testid={`insertion-boundary-marker-${idx}`}
@@ -613,7 +733,12 @@ export function ArrayVisualizer({
           })}
         </div>
       ) : (
-        <div className="relative w-full overflow-x-auto py-2 flex justify-center items-center">
+        <div
+          key="mode-bars"
+          className={`relative w-full overflow-x-auto py-2 flex justify-center items-center ${
+            reducedMotion ? '' : 'algolens-mode-morph'
+          }`}
+        >
           <svg
             viewBox={`0 0 ${svgWidth} ${svgHeight}`}
             className="w-full max-w-4xl h-auto select-none font-sans"
@@ -1077,7 +1202,7 @@ export function ArrayVisualizer({
               const labelY = holeVal >= 0 ? barY - 32 : barY + barH + 36;
 
               return (
-                <g key={`bar-${idx}`} data-testid={`hole-slot-${idx}`}>
+                <g key={itemIdentityKeys[idx] || `hole-${idx}`} data-testid={`hole-slot-${idx}`}>
                   <rect
                     x={x}
                     y={barY}
@@ -1202,27 +1327,24 @@ export function ArrayVisualizer({
               accessibilityBadge = '●';
             }
 
+            const stableKey = itemIdentityKeys[idx] || `bar-${idx}`;
             const isSelectedBar = selectedIndex === idx;
             const motionClass = reducedMotion
               ? ''
-              : isShiftedDest
-                ? 'algolens-shift-right'
-                : isInsertedBar || isMergeWriteBack
-                  ? 'algolens-key-insert'
-                  : 'transition-all duration-300';
-
-            const motionStyle =
-              !reducedMotion && isShiftedDest
-                ? { '--shift-dx': `${-availableWidthPerBar}px` }
-                : undefined;
+              : isInsertedBar || isMergeWriteBack
+                ? 'algolens-key-insert'
+                : 'transition-colors duration-200';
 
             return (
               <g
-                key={`bar-${idx}`}
+                key={stableKey}
+                ref={(el) => {
+                  if (el) barNodeRefs.current.set(stableKey, el);
+                  else barNodeRefs.current.delete(stableKey);
+                }}
                 className={motionClass}
                 onClick={() => onSelectIndex && onSelectIndex(idx)}
                 style={{
-                  ...(motionStyle || {}),
                   opacity: isOutsideActivePartition || isSearchEliminated ? 0.42 : 1,
                   cursor: onSelectIndex ? 'pointer' : 'default',
                 }}

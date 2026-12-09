@@ -35,7 +35,7 @@ AlgoLens is built from first principles to be more than a simple sorting visuali
 - **Multi-Language Source Code:** Inspect implementations across **C, C++, JavaScript, Python, and Java** (920 implementations across 184 curriculum entries, 920 public curriculum APIs across 5 standalone libraries) with locally bundled Monaco Editor presentation.
 - **WebAssembly Execution Pilot (v1.5.0):** 10 pilot algorithms compile from C99 (`libraries/wasm/`) to WebAssembly via Emscripten (`npm run build:wasm`, `npm run test:wasm`, `npm run benchmark:wasm`) with automatic JavaScript fallback when compiled artifacts are absent, while JavaScript continues generating deterministic visualization frames. See [WASM_EXECUTION_ARCHITECTURE.md](docs/WASM_EXECUTION_ARCHITECTURE.md).
 - **Theoretical vs. Measured Complexity:** Clearly distinguishes measured machine operations (comparisons, memory swaps, reads, writes) from theoretical Big O asymptotic bounds.
-- **Zero Backend & Offline-Ready:** 100% client-side web application. Runs entirely within the browser without external databases, user accounts, paid APIs, or telemetry.
+- **Local-First Guest Access & Optional Cloud Accounts (P01.1):** 100% client-side and open-access for guests with zero mandatory login or behavioral tracking. Optional Supabase integration adds verified email/mobile authentication, Stay signed in session controls, personalized time-aware greetings, saved algorithm bookmarks, profile management, and consent-based cross-device synchronization (see [AUTHENTICATION_ARCHITECTURE.md](docs/AUTHENTICATION_ARCHITECTURE.md) and [SUPABASE_SETUP_GUIDE.md](docs/SUPABASE_SETUP_GUIDE.md)).
 
 ---
 
@@ -93,7 +93,7 @@ npm run build
 | **Styling** | Tailwind CSS, PostCSS, Custom Developer Dark CSS Variables |
 | **Visualization Canvas** | Responsive SVG, Geometric Accessible Symbols |
 | **Code Presentation** | Lazy-loaded Monaco Editor with accessible `<pre><code>` fallback |
-| **State Management** | Pure JS Engine Event Emitter + Versioned LocalStorage Service |
+| **State Management** | Pure JS Engine Event Emitter + Versioned LocalStorage + Optional Supabase Sync |
 | **Automated Testing** | Vitest, React Testing Library, jsdom |
 | **Icons & Motion** | Lucide React, Framer Motion |
 

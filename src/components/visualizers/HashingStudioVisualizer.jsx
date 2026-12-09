@@ -85,7 +85,7 @@ export function HashingStudioVisualizer({ frame }) {
                   </div>
                   <ArrowRight className="w-3.5 h-3.5 text-[#8B949E] shrink-0" />
                   {chain.length === 0 ? (
-                    <span className="text-xs font-mono text-[#6E7681]">NULL</span>
+                    <span className="text-xs font-mono text-[#8B949E]">NULL</span>
                   ) : (
                     <div className="flex flex-wrap items-center gap-2">
                       {chain.map((node, ni) => (
@@ -112,13 +112,13 @@ export function HashingStudioVisualizer({ frame }) {
               return (
                 <div
                   key={`slot-${slot.index}`}
-                  className={`p-2.5 rounded-lg border transition-all ${
+                  className={`p-2.5 rounded-lg border transition-all duration-200 ${
                     isMatch
-                      ? 'border-emerald-400 bg-emerald-500/20 shadow-[0_0_10px_rgba(52,211,153,0.3)]'
+                      ? 'border-emerald-400 bg-emerald-500/20 shadow-[0_0_10px_rgba(52,211,153,0.3)] algolens-node-pulse'
                       : isColl
-                      ? 'border-rose-400 bg-rose-500/15'
+                      ? 'border-rose-400 bg-rose-500/15 algolens-node-pulse'
                       : isAct
-                      ? 'border-amber-400 bg-amber-500/15'
+                      ? 'border-amber-400 bg-amber-500/15 algolens-node-pulse'
                       : 'border-[#30363D] light:border-[#D0D7DE] bg-[#161B22] light:bg-white'
                   }`}
                 >
@@ -135,7 +135,7 @@ export function HashingStudioVisualizer({ frame }) {
                       </span>
                     )}
                     {slot.status === SlotStatus.EMPTY && (
-                      <span className="text-[#6E7681]">EMPTY</span>
+                      <span className="text-[#8B949E]">EMPTY</span>
                     )}
                   </div>
                   <div className="text-sm font-mono font-bold text-[#E6EDF3] light:text-[#1F2328]">

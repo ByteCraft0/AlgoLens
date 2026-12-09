@@ -241,7 +241,7 @@ export function TreeStudioVisualizer({
         {!snapshot.rootId ? (
           <div className="text-center py-12 space-y-1">
             <div className="text-sm font-mono text-[#8B949E]">Empty Tree</div>
-            <div className="text-xs text-[#6E7681]">Use the builder or insert a value to construct the tree.</div>
+            <div className="text-xs text-[#8B949E]">Use the builder or insert a value to construct the tree.</div>
           </div>
         ) : (
           <svg
@@ -264,11 +264,12 @@ export function TreeStudioVisualizer({
                     y1={edge.y1}
                     x2={edge.x2}
                     y2={edge.y2}
+                    pathLength={isMatched ? '1' : undefined}
                     style={{ transition: `all ${animDurationMs}ms ease` }}
                     strokeWidth={isMatched ? 3.2 : isActive ? 2.6 : 1.8}
                     className={
                       isMatched
-                        ? 'stroke-emerald-400'
+                        ? 'stroke-emerald-400 algolens-path-draw-active'
                         : isActive
                         ? 'stroke-amber-400'
                         : 'stroke-[#30363D] light:stroke-[#CBD5E1]'
@@ -331,7 +332,12 @@ export function TreeStudioVisualizer({
                   <circle
                     r={layout.nodeRadius}
                     strokeWidth={visualKey === TreeNodeVisualState.CURRENT || isSelected ? 2.8 : 2}
-                    className={`${isRb ? rbFill : style.fill} ${style.stroke} ${style.glow} transition-colors`}
+                    className={`${isRb ? rbFill : style.fill} ${style.stroke} ${style.glow} transition-colors ${
+                      visualKey === TreeNodeVisualState.ROTATING ||
+                      visualKey === TreeNodeVisualState.INSERTED
+                        ? 'algolens-node-pulse'
+                        : ''
+                    }`}
                   />
 
                   {/* Main Value */}

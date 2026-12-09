@@ -8,7 +8,7 @@
 
 import { SORTING_CATALOGUE, SortingImplementationStatus } from './sortingCatalogue.js';
 import { loadSortingAdapterById } from './lazySortingLoader.js';
-import { getAdapterById } from '../registry.js';
+import { getAdapterById } from '../adapterLoader.js';
 import { validateFrames } from '../../engine/frameValidator.js';
 
 /**

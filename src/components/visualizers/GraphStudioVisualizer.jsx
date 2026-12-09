@@ -120,9 +120,9 @@ export default function GraphStudioVisualizer({
 
   return (
     <div className="space-y-3">
-      <div className="relative rounded-xl border border-[#30363D] bg-[#0D1117] overflow-hidden">
+      <div className="relative rounded-xl border border-[#30363D] light:border-slate-200 bg-[#0D1117] light:bg-slate-50 overflow-hidden">
         {/* Canvas Zoom/Pan Controls */}
-        <div className="absolute top-3 right-3 z-10 flex items-center gap-1 rounded-lg border border-[#30363D] bg-[#161B22]/90 p-1 backdrop-blur">
+        <div className="absolute top-3 right-3 z-10 flex items-center gap-1 rounded-lg border border-[#30363D] light:border-slate-300 bg-[#161B22]/90 light:bg-white/95 p-1 backdrop-blur">
           <button
             type="button"
             onClick={() => setZoom((z) => Math.min(2, Number((z + 0.15).toFixed(2))))}
@@ -214,6 +214,7 @@ export default function GraphStudioVisualizer({
                 <g key={edge.id}>
                   <path
                     d={geom.path}
+                    pathLength={isHighlighted && !style.dash ? '1' : undefined}
                     fill="none"
                     stroke={style.stroke}
                     strokeWidth={style.width}
@@ -225,7 +226,9 @@ export default function GraphStudioVisualizer({
                           : 'url(#graph-arrow-default)'
                         : undefined
                     }
-                    className="transition-all duration-200"
+                    className={`transition-all duration-200 ${
+                      isHighlighted && !style.dash ? 'algolens-path-draw-active' : ''
+                    }`}
                   />
                   {weighted && (
                     <g transform={`translate(${geom.labelX}, ${geom.labelY})`}>
@@ -287,7 +290,9 @@ export default function GraphStudioVisualizer({
                     fill={palette.fill}
                     stroke={palette.stroke}
                     strokeWidth="2.5"
-                    className="transition-colors duration-200"
+                    className={`transition-colors duration-200 ${
+                      state === GraphNodeVisualState.CURRENT ? 'algolens-node-pulse' : ''
+                    }`}
                   />
                   <text
                     textAnchor="middle"
@@ -340,7 +345,7 @@ export default function GraphStudioVisualizer({
             </div>
             <div className="flex flex-wrap gap-1.5">
               {(snapshot.queue || snapshot.stack).length === 0 ? (
-                <span className="text-[#6E7681]">Empty</span>
+                <span className="text-[#8B949E]">Empty</span>
               ) : (
                 (snapshot.queue || snapshot.stack).map((v, i) => (
                   <span
@@ -384,7 +389,7 @@ export default function GraphStudioVisualizer({
             <table className="w-full text-center border-collapse">
               <thead>
                 <tr>
-                  <th className="p-1 text-[#6E7681]" />
+                  <th className="p-1 text-[#8B949E]" />
                   {vertices.map((v) => (
                     <th key={v} className="p-1 text-[#8B949E] border-b border-[#30363D]">
                       {v}
@@ -421,7 +426,7 @@ export default function GraphStudioVisualizer({
                 >
                   <span className="text-[#8B949E]">{v}→</span>
                   <span className="text-[#34D399] font-semibold">{snapshot.dsuParent[v]}</span>
-                  <span className="text-[#6E7681]">(r={snapshot.dsuRank?.[v] ?? 0})</span>
+                  <span className="text-[#8B949E]">(r={snapshot.dsuRank?.[v] ?? 0})</span>
                 </div>
               ))}
             </div>
