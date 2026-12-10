@@ -4,7 +4,7 @@
  * Supports Binary Trees, BST, AVL, Red-Black, Heaps (+ array view), Tries, Segment Trees, and Fenwick Trees.
  */
 
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { ZoomIn, ZoomOut, Maximize2, Layers } from 'lucide-react';
 import { computeTreeLayout } from '../../algorithms/trees/layoutEngine.js';
 import { TreeNodeVisualState } from '../../algorithms/trees/contracts.js';
@@ -96,7 +96,7 @@ const STATE_STYLES = {
   },
 };
 
-export function TreeStudioVisualizer({
+export const TreeStudioVisualizer = memo(function TreeStudioVisualizer({
   frame,
   selectedNodeId = null,
   onSelectNode = null,
@@ -481,4 +481,4 @@ export function TreeStudioVisualizer({
       )}
     </div>
   );
-}
+});

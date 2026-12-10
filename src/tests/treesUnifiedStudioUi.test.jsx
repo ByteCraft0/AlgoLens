@@ -9,6 +9,7 @@ import { TreeHashExplorerPage } from '../pages/TreeHashExplorerPage.jsx';
 import { TreeHashLaboratoryPage } from '../pages/TreeHashLaboratoryPage.jsx';
 
 function renderStudio(initialRoute = '/workspace/trees/binary-tree-preorder') {
+  localStorage.setItem('algolens_inspector_prefs_v1', JSON.stringify({ width: 380, collapsed: false }));
   return render(
     <ThemeProvider>
       <SettingsProvider>

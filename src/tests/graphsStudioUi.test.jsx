@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { GraphStudioProvider } from '../context/GraphStudioContext.jsx';
@@ -7,6 +7,12 @@ import GraphWorkspacePage from '../pages/GraphWorkspacePage.jsx';
 import GraphLaboratoryPage from '../pages/GraphLaboratoryPage.jsx';
 
 describe('Phase 05 Graph UI Components & Pages', () => {
+  beforeEach(() => {
+    localStorage.setItem('algolens_inspector_prefs_v1', JSON.stringify({ width: 380, collapsed: false }));
+  });
+  afterEach(() => {
+    localStorage.clear();
+  });
   it('renders GraphExplorerPage with all 20 algorithms and filters by search', () => {
     render(
       <MemoryRouter>

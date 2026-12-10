@@ -10,7 +10,7 @@ An interactive educational platform designed to help computer science students u
 [![CI](https://github.com/ByteCraft0/AlgoLens/actions/workflows/ci.yml/badge.svg)](https://github.com/ByteCraft0/AlgoLens/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-indigo.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/Version-5.0.0-indigo.svg)](ROADMAP.md)
-[![Tests](https://img.shields.io/badge/Tests-826%20passed-emerald.svg)](PHASE_06_ADVANCED_ALGORITHMS_REPORT.md)
+[![Tests](https://img.shields.io/badge/Tests-936%20passed-emerald.svg)](docs/P02_1_INTERFACE_REFINEMENT_REPORT.md)
 [![Vite](https://img.shields.io/badge/Vite-6.4-purple.svg)](https://vitejs.dev)
 [![React](https://img.shields.io/badge/React-18.3-blue.svg)](https://react.dev)
 
@@ -35,7 +35,8 @@ AlgoLens is built from first principles to be more than a simple sorting visuali
 - **Multi-Language Source Code:** Inspect implementations across **C, C++, JavaScript, Python, and Java** (920 implementations across 184 curriculum entries, 920 public curriculum APIs across 5 standalone libraries) with locally bundled Monaco Editor presentation.
 - **WebAssembly Execution Pilot (v1.5.0):** 10 pilot algorithms compile from C99 (`libraries/wasm/`) to WebAssembly via Emscripten (`npm run build:wasm`, `npm run test:wasm`, `npm run benchmark:wasm`) with automatic JavaScript fallback when compiled artifacts are absent, while JavaScript continues generating deterministic visualization frames. See [WASM_EXECUTION_ARCHITECTURE.md](docs/WASM_EXECUTION_ARCHITECTURE.md).
 - **Theoretical vs. Measured Complexity:** Clearly distinguishes measured machine operations (comparisons, memory swaps, reads, writes) from theoretical Big O asymptotic bounds.
-- **Local-First Guest Access & Optional Cloud Accounts (P01.1):** 100% client-side and open-access for guests with zero mandatory login or behavioral tracking. Optional Supabase integration adds verified email/mobile authentication, Stay signed in session controls, personalized time-aware greetings, saved algorithm bookmarks, profile management, and consent-based cross-device synchronization (see [AUTHENTICATION_ARCHITECTURE.md](docs/AUTHENTICATION_ARCHITECTURE.md) and [SUPABASE_SETUP_GUIDE.md](docs/SUPABASE_SETUP_GUIDE.md)).
+- **Authenticated Platform & Account-Scoped Sync (P02.1):** Mandatory authenticated entry (`VITE_SUPABASE_URL` & `VITE_SUPABASE_PUBLISHABLE_KEY` required at build/runtime; public signup remains restricted by default unless `VITE_AUTH_SIGNUP_ENABLED=true`) with email-only login, route guards, fixed Instrument Bench shell, 6-section personal dashboard, monthly activity calendar, and server-side Supabase RLS isolation (see [AUTHENTICATION_ARCHITECTURE.md](docs/AUTHENTICATION_ARCHITECTURE.md), [APPLICATION_ROUTING_ARCHITECTURE.md](docs/APPLICATION_ROUTING_ARCHITECTURE.md), and [SUPABASE_SETUP_GUIDE.md](docs/SUPABASE_SETUP_GUIDE.md)).
+- **Memory & Hardware Intelligence (P03):** Lazy-loaded educational simulation of contiguous & heap memory (`DATA`/`HEAP`/`STACK`), C-like pointers, recursive call stacks, configurable CPU caches (Direct-Mapped, Set-Associative, Fully Associative LRU/FIFO), and operation-count flame graphs across 36 instrumented algorithms plus 3 dedicated hardware laboratories (`/labs/memory-layout`, `/labs/stack-heap`, `/labs/cpu-cache`). See [P03_MEMORY_HARDWARE_REPORT.md](docs/P03_MEMORY_HARDWARE_REPORT.md) and [INSTRUMENTATION_CAPABILITY_MATRIX.md](docs/INSTRUMENTATION_CAPABILITY_MATRIX.md).
 
 ---
 
@@ -78,8 +79,10 @@ npm run test
 # Check linting standards (ESLint)
 npm run lint
 
-# Build production bundle (Vite)
+# Build production bundle (Vite) & check budgets / CDP perf
 npm run build
+npm run check:budgets
+npm run audit:perf
 ```
 
 ---
@@ -95,7 +98,7 @@ npm run build
 | **Code Presentation** | Lazy-loaded Monaco Editor with accessible `<pre><code>` fallback |
 | **State Management** | Pure JS Engine Event Emitter + Versioned LocalStorage + Optional Supabase Sync |
 | **Automated Testing** | Vitest, React Testing Library, jsdom |
-| **Icons & Motion** | Lucide React, Framer Motion |
+| **Icons & Motion** | Lucide React, CSS Motion Primitives |
 
 For in-depth architectural details, see [ARCHITECTURE.md](docs/ARCHITECTURE.md) and [VISUALIZATION_ENGINE.md](docs/VISUALIZATION_ENGINE.md).
 
@@ -166,6 +169,17 @@ deterministic, educational, and mathematically accurate.
 - [Phase 02.2.1 Native Multilingual Architecture Report](docs/PHASE_02_2_1_NATIVE_MULTILINGUAL_ARCHITECTURE_REPORT.md)
 - [Phase 02.2.2 Native Libraries Report](docs/PHASE_02_2_2_NATIVE_LIBRARIES_REPORT.md)
 - [Visualization Engine](docs/VISUALIZATION_ENGINE.md)
+- [Architecture Boundaries](docs/ARCHITECTURE_BOUNDARIES.md)
+- [Performance Budgets](docs/PERFORMANCE_BUDGETS.md)
+- [Execution & Worker Architecture](docs/EXECUTION_AND_WORKER_ARCHITECTURE.md)
+- [Performance Benchmark Guide](docs/PERFORMANCE_BENCHMARK_GUIDE.md)
+- [P02 Architecture & Performance Report](docs/P02_ARCHITECTURE_PERFORMANCE_REPORT.md)
+- [P02 Architecture & Performance Checkpoint](docs/P02_ARCHITECTURE_PERFORMANCE_CHECKPOINT.md)
+- [P02.1 Authenticated Experience Checkpoint](docs/P02_1_AUTHENTICATED_EXPERIENCE_CHECKPOINT.md)
+- [P02.1 Interface Refinement Report](docs/P02_1_INTERFACE_REFINEMENT_REPORT.md)
+- [Application Routing Architecture](docs/APPLICATION_ROUTING_ARCHITECTURE.md)
+- [Contextual Loading System](docs/CONTEXTUAL_LOADING_SYSTEM.md)
+- [Dashboard & Application Shell](docs/DASHBOARD_AND_APPLICATION_SHELL.md)
 - [Project Roadmap](ROADMAP.md)
 - [Report an Issue](https://github.com/ByteCraft0/AlgoLens/issues)
 

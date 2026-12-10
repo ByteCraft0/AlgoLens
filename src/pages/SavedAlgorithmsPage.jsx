@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bookmark, Search, ArrowRight, Library, RotateCcw } from 'lucide-react';
 import { getSavedAlgorithmEntries } from '../services/bookmarkService.js';
-import { getCurriculumSummary } from '../data/curriculumMeta.js';
+import { getCurriculumSummary } from '../data/curriculumSummary.js';
 import { getCategoryTheme } from '../styles/categoryTheme.js';
 import { BookmarkButton } from '../components/ui/BookmarkButton.jsx';
 import { BentoCard } from '../components/ui/SurfacePrimitives.jsx';

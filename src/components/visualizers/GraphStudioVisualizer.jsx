@@ -3,7 +3,7 @@
  * Interactive SVG Graph Canvas with Drag, Zoom, Pan, Fit-to-View, Animated States, and Auxiliary Algorithm Panels.
  */
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Maximize2, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
 import { GraphEdgeVisualState, GraphNodeVisualState } from '../../algorithms/graphs/contracts.js';
 import { CANVAS_BOUNDS, computeEdgeGeometry } from '../../algorithms/graphs/layoutEngine.js';
@@ -40,22 +40,32 @@ const EDGE_COLORS = {
   [GraphEdgeVisualState.DISCARDED]: { stroke: '#30363D', width: 1.5, dash: '5 4' },
 };
 
-export default function GraphStudioVisualizer({
+const GraphStudioVisualizer = memo(function GraphStudioVisualizer({
   frame,
   onNodeMove,
   selectedVertex,
   onVertexClick,
 }) {
   const svgRef = useRef(null);
+  const pointerRafRef = useRef(null);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [draggingNode, setDraggingNode] = useState(null);
   const [panning, setPanning] = useState(null);
 
+  useEffect(() => {
+    return () => {
+      if (pointerRafRef.current !== null) {
+        cancelAnimationFrame(pointerRafRef.current);
+        pointerRafRef.current = null;
+      }
+    };
+  }, []);
+
   const snapshot = frame?.snapshot;
   const vertices = snapshot?.vertices || [];
   const edges = useMemo(() => snapshot?.edges || [], [snapshot]);
-  const positions = snapshot?.positions || {};
+  const positions = useMemo(() => snapshot?.positions || {}, [snapshot]);
   const nodeStates = snapshot?.nodeStates || {};
   const edgeStates = snapshot?.edgeStates || {};
   const directed = Boolean(snapshot?.directed);
@@ -66,6 +76,21 @@ export default function GraphStudioVisualizer({
     for (const e of edges) s.add(`${e.u}->${e.v}`);
     return s;
   }, [edges]);
+
+  const edgeGeometries = useMemo(() => {
+    return edges.map((edge) => {
+      const fromPos = positions[edge.u];
+      const toPos = positions[edge.v];
+      const reverseExists =
+        directed && edge.u !== edge.v && directedEdgeSet.has(`${edge.v}->${edge.u}`);
+      const geom = computeEdgeGeometry(fromPos, toPos, {
+        directed,
+        reverseExists,
+        selfLoop: edge.u === edge.v,
+      });
+      return { edge, geom };
+    });
+  }, [edges, positions, directed, directedEdgeSet]);
 
   const clientToSvg = useCallback(
     (clientX, clientY) => {
@@ -85,22 +110,35 @@ export default function GraphStudioVisualizer({
 
   const handlePointerMove = useCallback(
     (e) => {
-      if (draggingNode && onNodeMove) {
-        const pt = clientToSvg(e.clientX, e.clientY);
-        onNodeMove(draggingNode, {
-          x: Math.max(28, Math.min(CANVAS_BOUNDS.WIDTH - 28, Math.round(pt.x))),
-          y: Math.max(28, Math.min(CANVAS_BOUNDS.HEIGHT - 28, Math.round(pt.y))),
-        });
-      } else if (panning) {
-        const dx = e.clientX - panning.startX;
-        const dy = e.clientY - panning.startY;
-        setPan({ x: panning.origX + dx, y: panning.origY + dy });
+      if (!draggingNode && !panning) return;
+      const clientX = e.clientX;
+      const clientY = e.clientY;
+      if (pointerRafRef.current !== null) {
+        cancelAnimationFrame(pointerRafRef.current);
       }
+      pointerRafRef.current = requestAnimationFrame(() => {
+        pointerRafRef.current = null;
+        if (draggingNode && onNodeMove) {
+          const pt = clientToSvg(clientX, clientY);
+          onNodeMove(draggingNode, {
+            x: Math.max(28, Math.min(CANVAS_BOUNDS.WIDTH - 28, Math.round(pt.x))),
+            y: Math.max(28, Math.min(CANVAS_BOUNDS.HEIGHT - 28, Math.round(pt.y))),
+          });
+        } else if (panning) {
+          const dx = clientX - panning.startX;
+          const dy = clientY - panning.startY;
+          setPan({ x: panning.origX + dx, y: panning.origY + dy });
+        }
+      });
     },
     [draggingNode, panning, clientToSvg, onNodeMove]
   );
 
   const handlePointerUp = useCallback(() => {
+    if (pointerRafRef.current !== null) {
+      cancelAnimationFrame(pointerRafRef.current);
+      pointerRafRef.current = null;
+    }
     setDraggingNode(null);
     setPanning(null);
   }, []);
@@ -197,15 +235,7 @@ export default function GraphStudioVisualizer({
 
           <g transform={`translate(${pan.x}, ${pan.y}) scale(${zoom})`}>
             {/* Edges */}
-            {edges.map((edge) => {
-              const fromPos = positions[edge.u];
-              const toPos = positions[edge.v];
-              const reverseExists = directed && edge.u !== edge.v && directedEdgeSet.has(`${edge.v}->${edge.u}`);
-              const geom = computeEdgeGeometry(fromPos, toPos, {
-                directed,
-                reverseExists,
-                selfLoop: edge.u === edge.v,
-              });
+            {edgeGeometries.map(({ edge, geom }) => {
               if (!geom) return null;
               const style = EDGE_COLORS[edgeStates[edge.id]] || EDGE_COLORS[GraphEdgeVisualState.DEFAULT];
               const isHighlighted = edgeStates[edge.id] && edgeStates[edge.id] !== GraphEdgeVisualState.DEFAULT;
@@ -435,4 +465,6 @@ export default function GraphStudioVisualizer({
       </div>
     </div>
   );
-}
+});
+
+export default GraphStudioVisualizer;

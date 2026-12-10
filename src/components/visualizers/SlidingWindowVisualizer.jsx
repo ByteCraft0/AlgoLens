@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 const surface =
   'rounded-xl border border-[#30363D] light:border-[#D0D7DE] bg-[#161B22] light:bg-white';
 
@@ -147,7 +149,7 @@ const windowStatuses = {
   }
 };
 
-export function SlidingWindowVisualizer({ frame }) {
+export const SlidingWindowVisualizer = memo(function SlidingWindowVisualizer({ frame }) {
   if (!frame) return null;
 
   const { start, end, panel = {} } = frame.metadata;
@@ -295,4 +297,4 @@ export function SlidingWindowVisualizer({ frame }) {
       </details>
     </section>
   );
-}
+});

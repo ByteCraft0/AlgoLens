@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { enableMockAuthSession, cleanupMockAuthSession } from './helpers/mockAuthSession.js';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { ThemeProvider } from '../context/ThemeContext.jsx';
@@ -11,6 +12,14 @@ import { TWO_POINTER_INDEX } from '../algorithms/twoPointers/twoPointerIndex.js'
 import App from '../App.jsx';
 
 describe('Phase 02.2 Two-Pointer Explorer, Technique Lab, Visualizers, Routing & UI Controls', () => {
+  beforeEach(() => {
+    enableMockAuthSession();
+    localStorage.setItem('algolens_inspector_prefs_v1', JSON.stringify({ width: 380, collapsed: false }));
+  });
+
+  afterEach(() => {
+    cleanupMockAuthSession();
+  });
   it('renders TwoPointerExplorerPage with all 14 modules and supports category filters + search', () => {
     render(
       <ThemeProvider>

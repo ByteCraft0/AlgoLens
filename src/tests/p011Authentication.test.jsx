@@ -3,6 +3,8 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import {
   evaluatePasswordStrength,
+  maskEmail,
+  maskPhoneNumber,
   normalizeEmail,
   normalizeOtpToken,
   sanitizeDisplayName,
@@ -10,8 +12,7 @@ import {
   validateDisplayName,
   validateEmail,
 } from '../auth/authValidation.js';
-import { maskEmail, maskPhoneNumber, normalizeToE164 } from '../auth/phoneUtils.js';
-import { buildHashAuthRedirect } from '../auth/authConfig.js';
+import { buildHashAuthRedirect, getAuthMethodConfig } from '../auth/authConfig.js';
 import {
   normalizeAuthError,
   parseAuthCallbackFromUrl,
@@ -28,6 +29,8 @@ import { OTPInput } from '../components/auth/OTPInput.jsx';
 import { PasswordField } from '../components/auth/PasswordField.jsx';
 import { LoginPage } from '../pages/LoginPage.jsx';
 import { SignupPage } from '../pages/SignupPage.jsx';
+import { ForgotPasswordPage } from '../pages/ForgotPasswordPage.jsx';
+import { AccountSettingsPage } from '../pages/AccountSettingsPage.jsx';
 import { ResetPasswordPage } from '../pages/ResetPasswordPage.jsx';
 import { AuthProvider } from '../auth/AuthProvider.jsx';
 import { ThemeProvider } from '../context/ThemeContext.jsx';
@@ -76,34 +79,13 @@ describe('P01.1 Authentication Validation & Security Contracts', () => {
     expect(sanitizeReturnTo('https://evil.example.com')).toBe('/');
     expect(sanitizeReturnTo('javascript:alert(1)')).toBe('/');
     expect(sanitizeReturnTo('/login')).toBe('/');
+    expect(sanitizeReturnTo('/login?returnTo=/dashboard')).toBe('/');
+    expect(sanitizeReturnTo('/signup#hash')).toBe('/');
+    expect(sanitizeReturnTo('/\\evil.example.com')).toBe('/');
     expect(sanitizeReturnTo('/auth/callback')).toBe('/');
   });
 
-  it('normalizes international phone numbers to E.164 without a 10-digit-only assumption', () => {
-    expect(normalizeToE164('IN', '98765 43210')).toEqual({
-      valid: true,
-      e164: '+919876543210',
-      error: null,
-    });
-    expect(normalizeToE164('SG', '8123 4567')).toEqual({
-      valid: true,
-      e164: '+6581234567',
-      error: null,
-    });
-    expect(normalizeToE164('GB', '07700 900077')).toEqual({
-      valid: true,
-      e164: '+447700900077',
-      error: null,
-    });
-    expect(normalizeToE164('IN', '+81 90 1234 5678')).toEqual({
-      valid: true,
-      e164: '+819012345678',
-      error: null,
-    });
-    expect(normalizeToE164('IN', '12345').valid).toBe(false);
-  });
-
-  it('masks emails and phone numbers for private UI surfaces', () => {
+  it('masks emails and legacy phone numbers for private UI and export surfaces', () => {
     expect(maskEmail('aditya@example.com')).toBe('a•••a@example.com');
     expect(maskPhoneNumber('+919876543210')).toBe('+919 ••••••3210');
   });
@@ -154,7 +136,6 @@ describe('P01.1 Auth Service Integration (Mocked Supabase Client)', () => {
     vi.stubEnv('VITE_SUPABASE_URL', 'https://testproject.supabase.co');
     vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test_key');
     vi.stubEnv('VITE_AUTH_EMAIL_ENABLED', 'true');
-    vi.stubEnv('VITE_AUTH_PHONE_ENABLED', 'false');
 
     mockAuth = {
       signUp: vi.fn(),
@@ -315,7 +296,6 @@ describe('P01.1 Auth Service Integration (Mocked Supabase Client)', () => {
     mockAuth.signInWithOtp.mockResolvedValue({ error: null });
     const otpRes = await requestSessionReauthOtp({
       user: { id: 'u-pwless', email: 'pwless@example.com' },
-      phoneEnabled: false,
     });
     expect(otpRes.channel).toBe('email');
     expect(mockAuth.signInWithOtp).toHaveBeenCalledWith(
@@ -384,28 +364,59 @@ describe('P01.1 Auth UI Components & Pages', () => {
     await waitFor(() => expect(onVerify).toHaveBeenCalledTimes(1));
   });
 
-  it('renders honest unavailable state on LoginPage when Supabase is not configured', () => {
+  it('renders honest unavailable state on LoginPage without guest fallback when Supabase is not configured', () => {
     vi.stubEnv('VITE_SUPABASE_URL', '');
     vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', '');
     renderWithProviders(<LoginPage />);
-    expect(screen.getByText(/Cloud authentication is not configured/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Continue as guest/i })).toBeInTheDocument();
+    expect(screen.getByText(/Authentication service is not configured/i)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Continue as guest/i })).not.toBeInTheDocument();
   });
 
-  it('shows honest SMS unavailable state when VITE_AUTH_PHONE_ENABLED is false', () => {
+  it('renders email-exclusive authentication UI without phone, country-code, or SMS controls', () => {
     vi.stubEnv('VITE_SUPABASE_URL', 'https://testproject.supabase.co');
     vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test_key');
-    vi.stubEnv('VITE_AUTH_PHONE_ENABLED', 'false');
+    vi.stubEnv('VITE_AUTH_SIGNUP_ENABLED', 'true');
 
-    renderWithProviders(<LoginPage />);
-    fireEvent.click(screen.getByRole('tab', { name: /Mobile number/i }));
-    expect(screen.getByText(/SMS sign-in is currently unavailable/i)).toBeInTheDocument();
+    expect(getAuthMethodConfig()).toEqual({
+      configured: true,
+      emailEnabled: true,
+      signupEnabled: true,
+    });
+
+    const loginView = renderWithProviders(<LoginPage />);
+    expect(screen.getByRole('tab', { name: /^Password$/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Email OTP/i })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: /Mobile number/i })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Country code/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/SMS sign-in is currently unavailable/i)).not.toBeInTheDocument();
+    loginView.unmount();
+
+    const forgotView = renderWithProviders(<ForgotPasswordPage />, ['/forgot-password']);
+    expect(screen.getByLabelText(/Email address/i)).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: /Mobile number/i })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Country code/i)).not.toBeInTheDocument();
+    forgotView.unmount();
+
+    const signupView = renderWithProviders(<SignupPage />, ['/signup']);
+    expect(screen.getByLabelText(/Email address/i)).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: /Mobile number/i })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Country code/i)).not.toBeInTheDocument();
+    signupView.unmount();
+
+    renderWithProviders(<AccountSettingsPage />, ['/settings']);
+    expect(screen.queryByText(/Update mobile number/i)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Country code/i)).not.toBeInTheDocument();
   });
 
-  it('validates password mismatch on SignupPage', () => {
+  it('restricts public registration on SignupPage by default and validates password mismatch when enabled', () => {
     vi.stubEnv('VITE_SUPABASE_URL', 'https://testproject.supabase.co');
     vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test_key');
 
+    const { unmount } = renderWithProviders(<SignupPage />);
+    expect(screen.getByText(/Public account registration is currently disabled/i)).toBeInTheDocument();
+    unmount();
+
+    vi.stubEnv('VITE_AUTH_SIGNUP_ENABLED', 'true');
     renderWithProviders(<SignupPage />);
     fireEvent.change(screen.getByLabelText('Create password'), {
       target: { value: 'correct horse battery' },

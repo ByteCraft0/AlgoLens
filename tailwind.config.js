@@ -2,7 +2,13 @@
 export default {
   content: [
     "./index.html",
-    "./src/**/*.{js,jsx}",
+    "./src/App.jsx",
+    "./src/pages/**/*.{js,jsx}",
+    "./src/components/**/*.{js,jsx}",
+    "./src/visualizers/**/*.{js,jsx}",
+    "./src/styles/**/*.{js,jsx}",
+    "./src/context/**/*.{js,jsx}",
+    "./src/hooks/**/*.{js,jsx}",
   ],
   darkMode: 'class',
   theme: {

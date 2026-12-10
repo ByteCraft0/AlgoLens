@@ -1,10 +1,17 @@
-import { useState, useEffect, useRef } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import { Header } from './Header.jsx';
 import { Sidebar } from './Sidebar.jsx';
-import { SearchModal } from './SearchModal.jsx';
-import { SettingsModal } from './SettingsModal.jsx';
 import { recordRecentWorkspace } from '../../services/storageService.js';
+import { LoadingErrorBoundary } from '../loading/ContextualLoaders.jsx';
+
+const loadSearchModal = () =>
+  import('./SearchModal.jsx').then((m) => ({ default: m.SearchModal }));
+const loadSettingsModal = () =>
+  import('./SettingsModal.jsx').then((m) => ({ default: m.SettingsModal }));
+
+const LazySearchModal = lazy(loadSearchModal);
+const LazySettingsModal = lazy(loadSettingsModal);
 
 const WORKSPACE_CATEGORY_LABELS = {
   sorting: 'Sorting',
@@ -22,7 +29,8 @@ const WORKSPACE_CATEGORY_LABELS = {
 
 function formatWorkspaceTitle(pathname) {
   const parts = pathname.split('/').filter(Boolean);
-  if (parts[0] !== 'workspace' || parts.length < 2) return null;
+  if ((parts[0] !== 'workspace' && parts[0] !== 'algorithms') || parts.length < 2) return null;
+  if (parts[0] === 'algorithms' && parts.length < 3) return null;
   const categorySlug = parts[1];
   const category = WORKSPACE_CATEGORY_LABELS[categorySlug] || categorySlug;
   const sub = parts[2];
@@ -50,10 +58,14 @@ export function AppShell() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [retrySeq, setRetrySeq] = useState(0);
   const location = useLocation();
+  const navigationType = useNavigationType();
   const prevFocusRef = useRef(null);
+  const mainRef = useRef(null);
+  const scrollPositionsRef = useRef(new Map());
 
-  // Track recently visited workspace routes for dashboard quick-resume
+  // Track recently visited workspace routes for Continue Learning
   useEffect(() => {
     const info = formatWorkspaceTitle(location.pathname);
     if (info) {
@@ -66,7 +78,29 @@ export function AppShell() {
     }
   }, [location.pathname]);
 
-  // Close mobile drawer on route navigation
+  // Save & restore scroll positions cleanly on main content container
+  useLayoutEffect(() => {
+    const el = mainRef.current;
+    const positions = scrollPositionsRef.current;
+    if (!el) return undefined;
+
+    if (navigationType === 'POP' && positions.has(location.key)) {
+      el.scrollTop = positions.get(location.key) || 0;
+    } else {
+      el.scrollTop = 0;
+    }
+
+    const currentKey = location.key;
+    return () => {
+      if (positions.size > 40) {
+        const oldest = positions.keys().next().value;
+        positions.delete(oldest);
+      }
+      positions.set(currentKey, el.scrollTop);
+    };
+  }, [location.key, location.pathname, navigationType]);
+
+  // Close mobile drawer on route navigation & prevent body scroll leakage
   useEffect(() => {
     setSidebarOpen(false);
   }, [location.pathname]);
@@ -86,36 +120,49 @@ export function AppShell() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [searchOpen]);
 
-  const openSearch = () => {
+  const openSearch = useCallback(() => {
     prevFocusRef.current = document.activeElement;
+    loadSearchModal();
     setSearchOpen(true);
-  };
+  }, []);
 
-  const closeSearch = () => {
+  const closeSearch = useCallback(() => {
     setSearchOpen(false);
     const target = prevFocusRef.current;
     prevFocusRef.current = null;
     if (target && typeof target.focus === 'function') {
       requestAnimationFrame(() => target.focus());
     }
-  };
+  }, []);
 
-  const openSettings = () => {
+  const openSettings = useCallback(() => {
     prevFocusRef.current = document.activeElement;
+    loadSettingsModal();
     setSettingsOpen(true);
-  };
+  }, []);
 
-  const closeSettings = () => {
+  const closeSettings = useCallback(() => {
     setSettingsOpen(false);
     const target = prevFocusRef.current;
     prevFocusRef.current = null;
     if (target && typeof target.focus === 'function') {
       requestAnimationFrame(() => target.focus());
     }
-  };
+  }, []);
+
+  const [hasOpenedSearch, setHasOpenedSearch] = useState(false);
+  const [hasOpenedSettings, setHasOpenedSettings] = useState(false);
+
+  useEffect(() => {
+    if (searchOpen) setHasOpenedSearch(true);
+  }, [searchOpen]);
+
+  useEffect(() => {
+    if (settingsOpen) setHasOpenedSettings(true);
+  }, [settingsOpen]);
 
   return (
-    <div className="min-h-screen bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F3F5F8] text-[#E6EDF3] dark:text-[#E6EDF3] light:text-slate-900 flex flex-col font-sans transition-colors">
+    <div className="h-dvh h-screen overflow-hidden bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F3F5F8] text-[#E6EDF3] dark:text-[#E6EDF3] light:text-slate-900 flex flex-col font-sans transition-colors">
       <Header
         onOpenSearch={openSearch}
         onOpenSettings={openSettings}
@@ -123,24 +170,37 @@ export function AppShell() {
         onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
       />
 
-      <div className="flex-1 flex w-full">
+      <div className="flex-1 min-h-0 flex w-full overflow-hidden">
         <Sidebar
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
-          onOpenSettings={openSettings}
         />
 
-        <main className="flex-1 min-w-0">
-          <Outlet />
+        <main
+          ref={mainRef}
+          tabIndex={-1}
+          className="flex-1 min-w-0 h-full overflow-y-auto overflow-x-hidden focus:outline-none"
+        >
+          <LoadingErrorBoundary key={`${location.pathname}:${retrySeq}`} onRetry={() => setRetrySeq((s) => s + 1)}>
+            <Outlet />
+          </LoadingErrorBoundary>
         </main>
       </div>
 
-      <SearchModal
-        isOpen={searchOpen}
-        onClose={closeSearch}
-        onOpenSettings={openSettings}
-      />
-      <SettingsModal isOpen={settingsOpen} onClose={closeSettings} />
+      {(searchOpen || hasOpenedSearch) && (
+        <Suspense fallback={null}>
+          <LazySearchModal
+            isOpen={searchOpen}
+            onClose={closeSearch}
+            onOpenSettings={openSettings}
+          />
+        </Suspense>
+      )}
+      {(settingsOpen || hasOpenedSettings) && (
+        <Suspense fallback={null}>
+          <LazySettingsModal isOpen={settingsOpen} onClose={closeSettings} />
+        </Suspense>
+      )}
     </div>
   );
 }

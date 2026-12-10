@@ -8,6 +8,9 @@ import { OperationType, OPERATION_SEMANTICS } from './types.js';
 export const MAX_EXECUTION_FRAMES = 5000;
 export const VALID_OPERATION_TYPES = new Set(Object.values(OperationType));
 
+const EMPTY_ARRAY = Object.freeze([]);
+const EMPTY_OBJECT = Object.freeze({});
+
 /**
  * Recursively deep freeze an object to guarantee immutable historical execution frames.
  * @template T
@@ -55,12 +58,24 @@ export function sanitizeFrame(frame, expectedIndex) {
   const sanitized = {
     stepIndex: typeof frame.stepIndex === 'number' ? frame.stepIndex : expectedIndex,
     operationType: frame.operationType || OperationType.INIT,
-    state: frame.state !== undefined ? frame.state : [],
-    activeIds: Array.isArray(frame.activeIds) ? [...frame.activeIds] : [],
-    comparisonIds: Array.isArray(frame.comparisonIds) ? [...frame.comparisonIds] : [],
-    modifiedIds: Array.isArray(frame.modifiedIds) ? [...frame.modifiedIds] : [],
-    finalizedIds: Array.isArray(frame.finalizedIds) ? [...frame.finalizedIds] : [],
-    candidateIds: Array.isArray(frame.candidateIds) ? [...frame.candidateIds] : [],
+    state: frame.state !== undefined ? frame.state : EMPTY_ARRAY,
+    activeIds: Array.isArray(frame.activeIds) && frame.activeIds.length > 0 ? [...frame.activeIds] : EMPTY_ARRAY,
+    comparisonIds:
+      Array.isArray(frame.comparisonIds) && frame.comparisonIds.length > 0
+        ? [...frame.comparisonIds]
+        : EMPTY_ARRAY,
+    modifiedIds:
+      Array.isArray(frame.modifiedIds) && frame.modifiedIds.length > 0
+        ? [...frame.modifiedIds]
+        : EMPTY_ARRAY,
+    finalizedIds:
+      Array.isArray(frame.finalizedIds) && frame.finalizedIds.length > 0
+        ? [...frame.finalizedIds]
+        : EMPTY_ARRAY,
+    candidateIds:
+      Array.isArray(frame.candidateIds) && frame.candidateIds.length > 0
+        ? [...frame.candidateIds]
+        : EMPTY_ARRAY,
     explanation: typeof frame.explanation === 'string' ? frame.explanation : 'Step executed.',
     codeLine: typeof frame.codeLine === 'number' ? frame.codeLine : null,
     stats: {
@@ -70,7 +85,10 @@ export function sanitizeFrame(frame, expectedIndex) {
       writes: Number(frame.stats?.writes) || 0,
       ...(frame.stats?.custom ? { custom: { ...frame.stats.custom } } : {}),
     },
-    metadata: frame.metadata && typeof frame.metadata === 'object' ? { ...frame.metadata } : {},
+    metadata:
+      frame.metadata && typeof frame.metadata === 'object' && Object.keys(frame.metadata).length > 0
+        ? { ...frame.metadata }
+        : EMPTY_OBJECT,
   };
 
   return deepFreeze(sanitized);

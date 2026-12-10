@@ -3,6 +3,7 @@ import { sourceLines } from './sourceLines.js';
 import { getAlgorithmSourceEntries } from '../sourceRegistry.js';
 import { MAX_EXECUTION_FRAMES } from '../../engine/frameValidator.js';
 import { OperationType } from '../../engine/types.js';
+import { createBoundedCache } from '../../utils/boundedCache.js';
 
 const sources = import.meta.glob([
   '../../../implementations/{c,cpp,python,javascript}/{naive_pattern_matching,knuth_morris_pratt,rabin_karp,z_algorithm,boyer_moore,horspool,finite_automaton_pattern_matching,manachers_algorithm,longest_common_prefix,longest_palindromic_substring,string_rotation,string_periodicity,run_length_encoding,string_anagram_checking,isomorphic_strings}.*',
@@ -80,7 +81,7 @@ const WRITE_OPS = new Set([
   'freq-update',
 ]);
 
-const adapterCache = new Map();
+const adapterCache = createBoundedCache(16);
 
 function isPrintableAscii(value) {
   return typeof value === 'string' && !/[^\x20-\x7e]/.test(value);

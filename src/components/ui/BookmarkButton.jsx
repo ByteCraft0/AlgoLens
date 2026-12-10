@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Bookmark } from 'lucide-react';
 import { isAlgorithmSaved, toggleBookmark } from '../../services/bookmarkService.js';
 import { useOptionalAuth } from '../../hooks/useAuth.js';
@@ -7,7 +7,11 @@ import { useOptionalAuth } from '../../hooks/useAuth.js';
  * Account-aware Save / Bookmark toggle for any verified curriculum algorithm ID.
  * Works locally for Guests and triggers deferred cloud sync when authenticated.
  */
-export function BookmarkButton({ algorithmId, algorithmName = '', compact = false }) {
+export const BookmarkButton = memo(function BookmarkButton({
+  algorithmId,
+  algorithmName = '',
+  compact = false,
+}) {
   const { user, isAuthenticated, triggerSync } = useOptionalAuth();
   const [saved, setSaved] = useState(() => isAlgorithmSaved(algorithmId));
   const [pulse, setPulse] = useState(false);
@@ -15,7 +19,12 @@ export function BookmarkButton({ algorithmId, algorithmName = '', compact = fals
 
   useEffect(() => {
     setSaved(isAlgorithmSaved(algorithmId));
-    const handleUpdate = () => setSaved(isAlgorithmSaved(algorithmId));
+    const handleUpdate = (e) => {
+      const area = e?.detail?.area;
+      if (area && area !== 'bookmarks' && area !== 'scope') return;
+      const next = isAlgorithmSaved(algorithmId);
+      setSaved((prev) => (prev === next ? prev : next));
+    };
     window.addEventListener('algolens:storage-updated', handleUpdate);
     return () => {
       window.removeEventListener('algolens:storage-updated', handleUpdate);
@@ -77,4 +86,4 @@ export function BookmarkButton({ algorithmId, algorithmName = '', compact = fals
       {!compact && <span>{saved ? 'Saved' : 'Save'}</span>}
     </button>
   );
-}
+});

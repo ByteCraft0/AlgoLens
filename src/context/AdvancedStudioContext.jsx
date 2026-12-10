@@ -4,14 +4,25 @@
  * Preserves compatible user inputs across algorithm switches without pulling engines into main bundle.
  */
 
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
-import { COMPATIBLE_INPUT_GROUPS } from '../algorithms/advanced/contracts.js';
+import { createContext, useCallback, useContext, useMemo, useRef } from 'react';
+
+const COMPATIBLE_INPUT_GROUPS = {
+  'fibonacci-recursion': 'fibonacci',
+  'fibonacci-dp': 'fibonacci',
+  'longest-common-subsequence': 'two-strings',
+  'edit-distance': 'two-strings',
+  'fractional-knapsack': 'knapsack',
+  'zero-one-knapsack': 'knapsack',
+  'coin-change-minimum': 'coin-change',
+  'coin-change-count': 'coin-change',
+  'recursive-subsets': 'subset-items',
+  'subset-sum': 'subset-items',
+};
 
 const AdvancedStudioContext = createContext(null);
 
 export function AdvancedStudioProvider({ children }) {
   const groupInputsRef = useRef({});
-  const [, setTick] = useState(0);
 
   const getCompatibleInput = useCallback((algorithmId) => {
     const group = COMPATIBLE_INPUT_GROUPS[algorithmId];
@@ -23,7 +34,6 @@ export function AdvancedStudioProvider({ children }) {
     const group = COMPATIBLE_INPUT_GROUPS[algorithmId];
     if (!group) return;
     groupInputsRef.current[group] = { algorithmId, input };
-    setTick((t) => t + 1);
   }, []);
 
   const value = useMemo(

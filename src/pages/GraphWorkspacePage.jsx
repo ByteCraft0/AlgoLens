@@ -32,6 +32,7 @@ import GraphStudioVisualizer from '../components/visualizers/GraphStudioVisualiz
 import { PlaybackControls } from '../components/controls/PlaybackControls.jsx';
 import { SourceCodePanel } from '../components/workspace/SourceCodePanel.jsx';
 import { WorkspaceShell } from '../components/workspace/WorkspaceShell.jsx';
+import { LazyMemoryExecutionTab } from '../components/hardware/LazyMemoryExecutionTab.jsx';
 import { recordStoredActivity } from '../services/storageService.js';
 
 export default function GraphWorkspacePage({ algorithmId: propAlgId }) {
@@ -498,6 +499,13 @@ export default function GraphWorkspacePage({ algorithmId: propAlgId }) {
         { id: 'source', label: 'Source', content: sourceElement },
       ]}
       sourceContent={sourceElement}
+      memoryContent={
+        <LazyMemoryExecutionTab
+          algorithmId={entry.id}
+          frames={frames}
+          stepIndex={clampedStep}
+        />
+      }
       learnContent={
         <div className="rounded-xl border border-[#2B313A] light:border-slate-200 bg-[#141920] light:bg-white p-5 space-y-2.5 text-sm text-[#8B949E] light:text-slate-600">
           <h2 className="text-base font-bold text-[#E6EDF3] light:text-slate-900">

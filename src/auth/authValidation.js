@@ -171,13 +171,14 @@ export function sanitizeReturnTo(raw) {
     return '/';
   }
   // Do not loop back into auth routes after completing auth
+  const pathname = lower.split(/[?#]/)[0];
   if (
-    lower === '/login' ||
-    lower === '/signup' ||
-    lower === '/verify' ||
-    lower === '/forgot-password' ||
-    lower === '/reset-password' ||
-    lower.startsWith('/auth/')
+    pathname === '/login' ||
+    pathname === '/signup' ||
+    pathname === '/verify' ||
+    pathname === '/forgot-password' ||
+    pathname === '/reset-password' ||
+    pathname.startsWith('/auth/')
   ) {
     return '/';
   }

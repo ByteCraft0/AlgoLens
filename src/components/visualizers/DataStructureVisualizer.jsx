@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { DSMode } from '../../algorithms/dataStructures/contracts.js';
 
 const STATE_STYLES = {
@@ -61,7 +62,7 @@ function LinkedNodeCard({ node, isDoubly, showAddress }) {
   );
 }
 
-export function DataStructureVisualizer({ frame, showAddresses = true }) {
+export const DataStructureVisualizer = memo(function DataStructureVisualizer({ frame, showAddresses = true }) {
   const snapshot = frame?.snapshot;
   if (!snapshot) {
     return (
@@ -266,4 +267,4 @@ export function DataStructureVisualizer({ frame, showAddresses = true }) {
       </div>
     </div>
   );
-}
+});

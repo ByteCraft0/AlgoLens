@@ -97,6 +97,7 @@ describe('P01 Instrument Bench Recovery & Completion Regressions', () => {
   });
 
   it('renders structured graphical inputs for all 25 Advanced Algorithms and optional JSON toggle', () => {
+    localStorage.setItem('algolens_inspector_prefs_v1', JSON.stringify({ width: 380, collapsed: false }));
     const { rerender } = render(
       <ThemeProvider>
         <SettingsProvider>
@@ -136,6 +137,7 @@ describe('P01 Instrument Bench Recovery & Completion Regressions', () => {
     fireEvent.click(screen.getByRole('button', { name: /Edit Raw JSON \(Optional\)/i }));
     expect(screen.getByLabelText('Algorithm input JSON')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Apply JSON Input/i }));
+    localStorage.clear();
   }, 20000);
 
   it('enforces single inspector mount and supports keyboard resize and collapse in WorkspaceShell', () => {
@@ -157,6 +159,7 @@ describe('P01 Instrument Bench Recovery & Completion Regressions', () => {
       </MemoryRouter>
     );
 
+    fireEvent.click(screen.getByLabelText('Expand inspector panel'));
     expect(screen.getAllByRole('button', { name: 'Unique Control' })).toHaveLength(1);
     const separator = screen.getByRole('separator', { name: /Resize inspector panel/i });
     const initialWidth = Number(separator.getAttribute('aria-valuenow'));

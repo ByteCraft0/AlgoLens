@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { Cpu, CheckCircle2, AlertTriangle, Info, Loader2 } from 'lucide-react';
 import { useOptionalSettings } from '../../context/SettingsContext.jsx';
 import { isWasmPilotAlgorithm } from '../../algorithms/wasm/registry.js';
@@ -182,7 +182,7 @@ function formatResultSummary(result) {
   return '';
 }
 
-export function ExecutionBackendControl({ algorithmId, input }) {
+export const ExecutionBackendControl = memo(function ExecutionBackendControl({ algorithmId, input }) {
   const settingsCtx = useOptionalSettings();
   const [localMode, setLocalMode] = useState('auto');
   const executionMode = settingsCtx?.settings?.executionMode || localMode;
@@ -381,4 +381,4 @@ export function ExecutionBackendControl({ algorithmId, input }) {
       </div>
     </section>
   );
-}
+});

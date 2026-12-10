@@ -13,6 +13,7 @@ import { DS_INDEX } from '../algorithms/dataStructures/dsIndex.js';
 import { loadDataStructureAdapter } from '../algorithms/dataStructures/adapter.js';
 
 function renderWithProviders(ui, initialEntries = ['/']) {
+  localStorage.setItem('algolens_inspector_prefs_v1', JSON.stringify({ width: 380, collapsed: false }));
   return render(
     <ThemeProvider>
       <SettingsProvider>

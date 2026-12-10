@@ -71,6 +71,9 @@ export default defineConfig({
       ],
     },
   },
+  worker: {
+    format: 'es',
+  },
   build: {
     chunkSizeWarningLimit: 3000,
     rollupOptions: {
@@ -86,9 +89,6 @@ export default defineConfig({
             id.includes('node_modules/scheduler/')
           ) {
             return 'vendor';
-          }
-          if (id.includes('node_modules/lucide-react/')) {
-            return 'icons';
           }
           if (id.includes('node_modules/@supabase/')) {
             return 'supabase';

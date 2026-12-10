@@ -4,13 +4,12 @@
  * Keeps tree/hashing engines out of the main bundle; pages populate and read sessions by studioFamily.
  */
 
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef } from 'react';
 
 const TreeStudioContext = createContext(null);
 
 export function TreeStudioProvider({ children }) {
   const sessionsRef = useRef({});
-  const [, setTick] = useState(0);
 
   const getSession = useCallback((family) => {
     return sessionsRef.current[family] || null;
@@ -18,12 +17,10 @@ export function TreeStudioProvider({ children }) {
 
   const setSession = useCallback((family, sessionData) => {
     sessionsRef.current[family] = sessionData;
-    setTick((t) => t + 1);
   }, []);
 
   const clearSession = useCallback((family) => {
     delete sessionsRef.current[family];
-    setTick((t) => t + 1);
   }, []);
 
   const value = useMemo(

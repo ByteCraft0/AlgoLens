@@ -18,6 +18,7 @@ import { validateFrames } from '../engine/frameValidator.js';
 import { OperationType } from '../engine/types.js';
 
 function renderWithProviders(ui) {
+  localStorage.setItem('algolens_inspector_prefs_v1', JSON.stringify({ width: 380, collapsed: false }));
   return render(
     <ThemeProvider>
       <SettingsProvider>

@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   compareSortingAdaptersAsync,
   getComparableSortingProfiles,
 } from '../algorithms/sorting/comparisonLab.js';
+import { getSharedAlgorithmWorkerClient } from '../engine/worker/workerClient.js';
 import { ArrayVisualizer } from '../visualizers/ArrayVisualizer.jsx';
 import {
   GitCompare,
@@ -50,6 +51,15 @@ export function SortingComparisonPage() {
   // Synchronized multi-view preview state (for up to first 3 successful runs)
   const [syncStep, setSyncStep] = useState(0);
   const [isSyncPlaying, setIsSyncPlaying] = useState(false);
+  const activeRunAbortRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      activeRunAbortRef.current?.abort();
+      activeRunAbortRef.current = null;
+      getSharedAlgorithmWorkerClient().cancelByKey('sorting-comparison');
+    };
+  }, []);
 
   const runComparison = async (idsToRun = selectedIds, rawText = inputText, runOrder = order) => {
     setParseError(null);
@@ -72,6 +82,10 @@ export function SortingComparisonPage() {
       return;
     }
 
+    activeRunAbortRef.current?.abort();
+    const controller = new AbortController();
+    activeRunAbortRef.current = controller;
+
     setIsRunning(true);
     setIsSyncPlaying(false);
     setSyncStep(0);
@@ -79,10 +93,20 @@ export function SortingComparisonPage() {
       const outcome = await compareSortingAdaptersAsync(idsToRun, parsed, {
         order: runOrder,
         includeFrames: true,
+        signal: controller.signal,
+        supersedeKey: 'sorting-comparison',
       });
-      setComparison(outcome);
+      if (!controller.signal.aborted) {
+        setComparison(outcome);
+      }
+    } catch (err) {
+      if (!err?.cancelled && err?.name !== 'AbortError') {
+        setParseError(err?.message || 'Comparison failed.');
+      }
     } finally {
-      setIsRunning(false);
+      if (activeRunAbortRef.current === controller) {
+        setIsRunning(false);
+      }
     }
   };
 

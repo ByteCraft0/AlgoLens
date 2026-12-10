@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { GitCompare, ChevronDown, ChevronUp, ArrowRight, Info } from 'lucide-react';
 import { quickSortLomutoAdapter } from '../../algorithms/sorting/quickSortLomutoAdapter.js';
@@ -94,7 +94,7 @@ const CONCEPT_ROWS = [
   },
 ];
 
-export function QuickSortComparisonPanel({ activeScheme = 'hoare' }) {
+export const QuickSortComparisonPanel = memo(function QuickSortComparisonPanel({ activeScheme = 'hoare' }) {
   const [isOpen, setIsOpen] = useState(true);
   const metrics = useMemo(() => getDefaultComparisonMetrics(), []);
 
@@ -243,4 +243,4 @@ export function QuickSortComparisonPanel({ activeScheme = 'hoare' }) {
       )}
     </div>
   );
-}
+});

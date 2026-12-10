@@ -8,7 +8,7 @@
 
 import { getSupabaseClient } from '../auth/supabaseClient.js';
 import { isSupabaseConfigured } from '../auth/authConfig.js';
-import { maskEmail, maskPhoneNumber } from '../auth/phoneUtils.js';
+import { maskEmail, maskPhoneNumber } from '../auth/authValidation.js';
 import { clearAllAuthStorage } from '../auth/sessionStorageAdapter.js';
 import { clearProfileCaches } from './profileService.js';
 import {
@@ -31,6 +31,75 @@ import {
 } from './storageService.js';
 
 const SYNC_STATUS_CONSENT_PREFIX = 'algolens_sync_consent_v1::';
+
+const inflightSyncByUser = new Map();
+const pendingPrefTimers = new Map();
+const pendingPrefPayloads = new Map();
+const lastPushedPrefSignature = new Map();
+let prefLifecycleBound = false;
+
+function isTransientSyncError(errOrResult) {
+  const msg = String(errOrResult?.message || errOrResult || '').toLowerCase();
+  const status = Number(errOrResult?.status || 0);
+  if (status >= 400 && status < 500) return false;
+  return (
+    status >= 500 ||
+    msg.includes('fetch') ||
+    msg.includes('network') ||
+    msg.includes('timeout') ||
+    msg.includes('temporar')
+  );
+}
+
+async function waitWithAbort(ms, signal) {
+  if (signal?.aborted) return false;
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      signal?.removeEventListener?.('abort', onAbort);
+      resolve(true);
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      resolve(false);
+    };
+    signal?.addEventListener?.('abort', onAbort, { once: true });
+  });
+}
+
+function buildPreferencesRecord(userId, settings) {
+  const updated = settings || saveStoredSettings({});
+  return {
+    user_id: userId,
+    theme: updated.theme || 'dark',
+    motion_preference: updated.reducedMotion
+      ? 'reduced'
+      : updated.motionIntensity || 'standard',
+    preferences_payload: {
+      preferredLanguage: updated.preferredLanguage,
+      playbackSpeed: updated.playbackSpeed,
+      codeFontSize: updated.codeFontSize,
+      showLabels: updated.showLabels,
+      showIndices: updated.showIndices,
+    },
+    schema_version: 1,
+  };
+}
+
+function ensurePreferenceLifecycleFlush() {
+  if (prefLifecycleBound || typeof window === 'undefined') return;
+  prefLifecycleBound = true;
+  const flushAll = () => {
+    flushPendingPreferenceSync().catch(() => {});
+  };
+  window.addEventListener('pagehide', flushAll);
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        flushAll();
+      }
+    });
+  }
+}
 
 const PROGRESS_RANK = {
   planned: 0,
@@ -231,187 +300,272 @@ export async function synchronizeAccountData(userId, { signal, applyRemoteSettin
   if (!client) return { status: 'local_only' };
   if (signal?.aborted) return { status: 'cancelled' };
 
-  try {
-    // 1. Pull remote tables in parallel
-    const [
-      { data: remoteProgress, error: progErr },
-      { data: remoteBookmarks, error: bmErr },
-      { data: remotePrefs, error: prefErr },
-      { data: remoteActivity, error: actErr },
-    ] = await Promise.all([
-      client.from('user_algorithm_progress').select('*').eq('user_id', userId),
-      client.from('user_saved_algorithms').select('*').eq('user_id', userId),
-      client.from('user_preferences').select('*').eq('user_id', userId).maybeSingle(),
-      client
-        .from('user_learning_activity')
-        .select('*')
-        .eq('user_id', userId)
-        .order('occurred_at', { ascending: false })
-        .limit(50),
-    ]);
-
-    if (signal?.aborted) return { status: 'cancelled' };
-    if (progErr || bmErr || prefErr || actErr) {
-      return { status: 'error', error: 'Unable to fetch cloud learning records.' };
-    }
-
-    // 2. Merge progress & push local delta
-    const localProgress = getStoredProgress(userId);
-    const mergedProgress = mergeProgressRecords(localProgress, remoteProgress || []);
-    saveStoredProgress(mergedProgress, userId);
-
-    const progressUpserts = Object.entries(mergedProgress.topics || {}).map(([algorithmId, val]) => ({
-      user_id: userId,
-      algorithm_id: algorithmId,
-      status: val.status,
-      first_studied_at: val.firstStudiedAt || val.updatedAt || new Date().toISOString(),
-      last_studied_at: val.updatedAt || new Date().toISOString(),
-      completed_at: val.completedAt || null,
-      schema_version: 1,
-    }));
-
-    if (progressUpserts.length > 0) {
-      await client
-        .from('user_algorithm_progress')
-        .upsert(progressUpserts, { onConflict: 'user_id,algorithm_id' });
-    }
-
-    if (signal?.aborted) return { status: 'cancelled' };
-
-    // 3. Merge bookmarks & push delta
-    const localBookmarks = getStoredBookmarkMap(userId);
-    const mergedBookmarks = mergeBookmarkStores(localBookmarks, remoteBookmarks || []);
-    saveStoredBookmarkMap(mergedBookmarks, userId);
-
-    const bookmarkUpserts = Object.values(mergedBookmarks.items || {}).map((item) => ({
-      user_id: userId,
-      algorithm_id: item.algorithmId,
-      created_at: item.createdAt || new Date().toISOString(),
-      deleted_at: item.deletedAt || null,
-    }));
-
-    if (bookmarkUpserts.length > 0) {
-      await client
-        .from('user_saved_algorithms')
-        .upsert(bookmarkUpserts, { onConflict: 'user_id,algorithm_id' });
-    }
-
-    if (signal?.aborted) return { status: 'cancelled' };
-
-    // 4. Sync activity log idempotently using unique event_id
-    const localActivity = getStoredActivity(userId);
-    const remoteEventIds = new Set((remoteActivity || []).map((r) => r.event_id));
-    const activityInserts = localActivity
-      .filter((act) => {
-        const eid = act.eventId || `${act.id}:${act.timestamp}`;
-        return !remoteEventIds.has(eid);
-      })
-      .map((act) => ({
-        user_id: userId,
-        event_id: act.eventId || `${act.id}:${act.timestamp}`,
-        algorithm_id: act.id,
-        activity_type: 'workspace_visit',
-        occurred_at: act.timestamp || new Date().toISOString(),
-        metadata: { title: act.title, category: act.category, visitCount: act.visitCount || 1 },
-      }));
-
-    if (activityInserts.length > 0) {
-      await client
-        .from('user_learning_activity')
-        .upsert(activityInserts, { onConflict: 'user_id,event_id', ignoreDuplicates: true });
-    }
-
-    // 5. Sync selected preferences (never overwrite newer cloud preferences when applyRemoteSettings is omitted)
-    const localSettings = getStoredSettings();
-    if (remotePrefs && remotePrefs.updated_at) {
-      if (applyRemoteSettings) {
-        const remotePayload = remotePrefs.preferences_payload || {};
-        applyRemoteSettings({
-          theme: remotePrefs.theme || localSettings.theme,
-          motionIntensity: remotePrefs.motion_preference || localSettings.motionIntensity,
-          reducedMotion: (remotePrefs.motion_preference || localSettings.motionIntensity) === 'reduced',
-          preferredLanguage: remotePayload.preferredLanguage || localSettings.preferredLanguage,
-          playbackSpeed: remotePayload.playbackSpeed || localSettings.playbackSpeed,
-          codeFontSize: remotePayload.codeFontSize || localSettings.codeFontSize,
-          showLabels:
-            typeof remotePayload.showLabels === 'boolean'
-              ? remotePayload.showLabels
-              : localSettings.showLabels,
-          showIndices:
-            typeof remotePayload.showIndices === 'boolean'
-              ? remotePayload.showIndices
-              : localSettings.showIndices,
-        });
-      }
-    } else {
-      await client.from('user_preferences').upsert(
-        {
-          user_id: userId,
-          theme: localSettings.theme || 'dark',
-          motion_preference: localSettings.reducedMotion
-            ? 'reduced'
-            : localSettings.motionIntensity || 'standard',
-          preferences_payload: {
-            preferredLanguage: localSettings.preferredLanguage,
-            playbackSpeed: localSettings.playbackSpeed,
-            codeFontSize: localSettings.codeFontSize,
-            showLabels: localSettings.showLabels,
-            showIndices: localSettings.showIndices,
-          },
-          schema_version: 1,
-        },
-        { onConflict: 'user_id' }
-      );
-    }
-
-    if (signal?.aborted) return { status: 'cancelled' };
-
-    return {
-      status: 'up_to_date',
-      lastSyncedAt: new Date().toISOString(),
-    };
-  } catch (err) {
-    if (signal?.aborted) return { status: 'cancelled' };
-    const isOffline =
-      (typeof navigator !== 'undefined' && navigator.onLine === false) ||
-      String(err?.message || '').toLowerCase().includes('fetch');
-    return {
-      status: isOffline ? 'offline' : 'error',
-      error: isOffline
-        ? 'Offline — changes remain saved locally on this device.'
-        : 'Cloud sync paused due to a temporary error.',
-    };
+  if (inflightSyncByUser.has(userId) && !signal && !applyRemoteSettings) {
+    return inflightSyncByUser.get(userId);
   }
+
+  const runSync = async () => {
+    try {
+      // 1. Pull remote tables in parallel (with 1 bounded transient retry)
+      let pullResults;
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        pullResults = await Promise.all([
+          client.from('user_algorithm_progress').select('*').eq('user_id', userId),
+          client.from('user_saved_algorithms').select('*').eq('user_id', userId),
+          client.from('user_preferences').select('*').eq('user_id', userId).maybeSingle(),
+          client
+            .from('user_learning_activity')
+            .select('*')
+            .eq('user_id', userId)
+            .order('occurred_at', { ascending: false })
+            .limit(50),
+        ]);
+        if (signal?.aborted) return { status: 'cancelled' };
+        const firstErr = pullResults.find((r) => r?.error)?.error;
+        if (!firstErr) break;
+        if (attempt === 0 && isTransientSyncError(firstErr)) {
+          const okToRetry = await waitWithAbort(250, signal);
+          if (!okToRetry) return { status: 'cancelled' };
+          continue;
+        }
+        return { status: 'error', error: 'Unable to fetch cloud learning records.' };
+      }
+
+      const [
+        { data: remoteProgress },
+        { data: remoteBookmarks },
+        { data: remotePrefs },
+        { data: remoteActivity },
+      ] = pullResults;
+
+      if (signal?.aborted) return { status: 'cancelled' };
+
+      // 2. Merge progress & push only changed delta rows
+      const localProgress = getStoredProgress(userId);
+      const mergedProgress = mergeProgressRecords(localProgress, remoteProgress || []);
+      saveStoredProgress(mergedProgress, userId);
+
+      const remoteProgressMap = new Map(
+        (remoteProgress || []).filter((r) => r?.algorithm_id).map((r) => [r.algorithm_id, r])
+      );
+      const progressUpserts = Object.entries(mergedProgress.topics || {})
+        .filter(([algorithmId, val]) => {
+          const remote = remoteProgressMap.get(algorithmId);
+          if (!remote) return true;
+          return (
+            remote.status !== val.status ||
+            (remote.completed_at || null) !== (val.completedAt || null) ||
+            Date.parse(val.updatedAt || 0) > Date.parse(remote.last_studied_at || remote.updated_at || 0)
+          );
+        })
+        .map(([algorithmId, val]) => ({
+          user_id: userId,
+          algorithm_id: algorithmId,
+          status: val.status,
+          first_studied_at: val.firstStudiedAt || val.updatedAt || new Date().toISOString(),
+          last_studied_at: val.updatedAt || new Date().toISOString(),
+          completed_at: val.completedAt || null,
+          schema_version: 1,
+        }));
+
+      if (progressUpserts.length > 0) {
+        await client
+          .from('user_algorithm_progress')
+          .upsert(progressUpserts, { onConflict: 'user_id,algorithm_id' });
+      }
+
+      if (signal?.aborted) return { status: 'cancelled' };
+
+      // 3. Merge bookmarks & push only changed delta rows
+      const localBookmarks = getStoredBookmarkMap(userId);
+      const mergedBookmarks = mergeBookmarkStores(localBookmarks, remoteBookmarks || []);
+      saveStoredBookmarkMap(mergedBookmarks, userId);
+
+      const remoteBookmarkMap = new Map(
+        (remoteBookmarks || []).filter((r) => r?.algorithm_id).map((r) => [r.algorithm_id, r])
+      );
+      const bookmarkUpserts = Object.values(mergedBookmarks.items || {})
+        .filter((item) => {
+          const remote = remoteBookmarkMap.get(item.algorithmId);
+          if (!remote) return true;
+          return (remote.deleted_at || null) !== (item.deletedAt || null);
+        })
+        .map((item) => ({
+          user_id: userId,
+          algorithm_id: item.algorithmId,
+          created_at: item.createdAt || new Date().toISOString(),
+          deleted_at: item.deletedAt || null,
+        }));
+
+      if (bookmarkUpserts.length > 0) {
+        await client
+          .from('user_saved_algorithms')
+          .upsert(bookmarkUpserts, { onConflict: 'user_id,algorithm_id' });
+      }
+
+      if (signal?.aborted) return { status: 'cancelled' };
+
+      // 4. Sync activity log idempotently using unique event_id
+      const localActivity = getStoredActivity(userId);
+      const remoteEventIds = new Set((remoteActivity || []).map((r) => r.event_id));
+      const activityInserts = localActivity
+        .filter((act) => {
+          const eid = act.eventId || `${act.id}:${act.timestamp}`;
+          return !remoteEventIds.has(eid);
+        })
+        .map((act) => ({
+          user_id: userId,
+          event_id: act.eventId || `${act.id}:${act.timestamp}`,
+          algorithm_id: act.id,
+          activity_type: 'workspace_visit',
+          occurred_at: act.timestamp || new Date().toISOString(),
+          metadata: { title: act.title, category: act.category, visitCount: act.visitCount || 1 },
+        }));
+
+      if (activityInserts.length > 0) {
+        await client
+          .from('user_learning_activity')
+          .upsert(activityInserts, { onConflict: 'user_id,event_id', ignoreDuplicates: true });
+      }
+
+      // 5. Sync selected preferences (never overwrite newer cloud preferences when applyRemoteSettings is omitted)
+      const localSettings = getStoredSettings();
+      if (remotePrefs && remotePrefs.updated_at) {
+        if (applyRemoteSettings) {
+          const remotePayload = remotePrefs.preferences_payload || {};
+          applyRemoteSettings({
+            theme: remotePrefs.theme || localSettings.theme,
+            motionIntensity: remotePrefs.motion_preference || localSettings.motionIntensity,
+            reducedMotion: (remotePrefs.motion_preference || localSettings.motionIntensity) === 'reduced',
+            preferredLanguage: remotePayload.preferredLanguage || localSettings.preferredLanguage,
+            playbackSpeed: remotePayload.playbackSpeed || localSettings.playbackSpeed,
+            codeFontSize: remotePayload.codeFontSize || localSettings.codeFontSize,
+            showLabels:
+              typeof remotePayload.showLabels === 'boolean'
+                ? remotePayload.showLabels
+                : localSettings.showLabels,
+            showIndices:
+              typeof remotePayload.showIndices === 'boolean'
+                ? remotePayload.showIndices
+                : localSettings.showIndices,
+          });
+        }
+      } else {
+        await client
+          .from('user_preferences')
+          .upsert(buildPreferencesRecord(userId, localSettings), { onConflict: 'user_id' });
+      }
+
+      if (signal?.aborted) return { status: 'cancelled' };
+
+      return {
+        status: 'up_to_date',
+        lastSyncedAt: new Date().toISOString(),
+      };
+    } catch (err) {
+      if (signal?.aborted) return { status: 'cancelled' };
+      const isOffline =
+        (typeof navigator !== 'undefined' && navigator.onLine === false) ||
+        String(err?.message || '').toLowerCase().includes('fetch');
+      return {
+        status: isOffline ? 'offline' : 'error',
+        error: isOffline
+          ? 'Offline — changes remain saved locally on this device.'
+          : 'Cloud sync paused due to a temporary error.',
+      };
+    } finally {
+      if (inflightSyncByUser.get(userId) === syncPromise) {
+        inflightSyncByUser.delete(userId);
+      }
+    }
+  };
+
+  const syncPromise = runSync();
+  if (!signal && !applyRemoteSettings) {
+    inflightSyncByUser.set(userId, syncPromise);
+  }
+  return syncPromise;
 }
 
 export async function pushPreferencesToCloud(userId, settings) {
   if (!userId || !isCloudSyncEnabledForUser(userId) || !isSupabaseConfigured()) return;
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+
+  const record = buildPreferencesRecord(userId, settings);
+  const signature = JSON.stringify(record);
+  if (lastPushedPrefSignature.get(userId) === signature) {
+    return;
+  }
+
   const client = await getSupabaseClient().catch(() => null);
   if (!client) return;
 
-  const updated = settings || saveStoredSettings({});
   await client
     .from('user_preferences')
-    .upsert(
-      {
-        user_id: userId,
-        theme: updated.theme || 'dark',
-        motion_preference: updated.reducedMotion
-          ? 'reduced'
-          : updated.motionIntensity || 'standard',
-        preferences_payload: {
-          preferredLanguage: updated.preferredLanguage,
-          playbackSpeed: updated.playbackSpeed,
-          codeFontSize: updated.codeFontSize,
-          showLabels: updated.showLabels,
-          showIndices: updated.showIndices,
-        },
-        schema_version: 1,
-      },
-      { onConflict: 'user_id' }
-    )
+    .upsert(record, { onConflict: 'user_id' })
+    .then((res) => {
+      if (!res?.error) {
+        lastPushedPrefSignature.set(userId, signature);
+        if (lastPushedPrefSignature.size > 8) {
+          const oldest = lastPushedPrefSignature.keys().next().value;
+          lastPushedPrefSignature.delete(oldest);
+        }
+      }
+    })
     .catch(() => {});
+}
+
+export function schedulePreferencesPush(userId, settings, delayMs = 400) {
+  if (!userId || !isCloudSyncEnabledForUser(userId) || !isSupabaseConfigured()) return;
+  ensurePreferenceLifecycleFlush();
+  pendingPrefPayloads.set(userId, settings);
+  const existingTimer = pendingPrefTimers.get(userId);
+  if (existingTimer) {
+    clearTimeout(existingTimer);
+  }
+  const timer = setTimeout(() => {
+    pendingPrefTimers.delete(userId);
+    const latest = pendingPrefPayloads.get(userId);
+    pendingPrefPayloads.delete(userId);
+    pushPreferencesToCloud(userId, latest).catch(() => {});
+  }, delayMs);
+  pendingPrefTimers.set(userId, timer);
+}
+
+export async function flushPendingPreferenceSync(targetUserId = null) {
+  const userIds = targetUserId
+    ? [targetUserId]
+    : Array.from(new Set([...pendingPrefTimers.keys(), ...pendingPrefPayloads.keys()]));
+
+  await Promise.all(
+    userIds.map(async (uid) => {
+      const timer = pendingPrefTimers.get(uid);
+      if (timer) {
+        clearTimeout(timer);
+        pendingPrefTimers.delete(uid);
+      }
+      if (pendingPrefPayloads.has(uid)) {
+        const latest = pendingPrefPayloads.get(uid);
+        pendingPrefPayloads.delete(uid);
+        await pushPreferencesToCloud(uid, latest).catch(() => {});
+      }
+    })
+  );
+}
+
+export function cancelPendingPreferenceSync(userId = null) {
+  const keys = userId ? [userId] : Array.from(pendingPrefTimers.keys());
+  for (const uid of keys) {
+    const t = pendingPrefTimers.get(uid);
+    if (t) clearTimeout(t);
+    pendingPrefTimers.delete(uid);
+    pendingPrefPayloads.delete(uid);
+  }
+  if (!userId) {
+    lastPushedPrefSignature.clear();
+  } else {
+    lastPushedPrefSignature.delete(userId);
+  }
 }
 
 /**

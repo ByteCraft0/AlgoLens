@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react';
-import { HashRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { HashRouter, Routes, Route, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext.jsx';
 import { SettingsProvider } from './context/SettingsContext.jsx';
 import { AuthProvider } from './auth/AuthProvider.jsx';
@@ -9,20 +9,50 @@ import { TreeStudioProvider } from './context/TreeStudioContext.jsx';
 import { GraphStudioProvider } from './context/GraphStudioContext.jsx';
 import { AdvancedStudioProvider } from './context/AdvancedStudioContext.jsx';
 import { AppShell } from './components/layout/AppShell.jsx';
+import { ProtectedRoute } from './components/auth/ProtectedRoute.jsx';
+import { AppInitializationLoader } from './components/loading/AlgorithmLoadingAnimation.jsx';
+import {
+  ContextualRouteLoader,
+  NavigationLoadingProvider,
+} from './components/loading/ContextualLoaders.jsx';
 
-import { OverviewPage } from './pages/OverviewPage.jsx';
-import { RoadmapPage } from './pages/RoadmapPage.jsx';
-import { ComplexityPage } from './pages/ComplexityPage.jsx';
-import { ProgressPage } from './pages/ProgressPage.jsx';
-import { AboutPage } from './pages/AboutPage.jsx';
-import { WorkspaceSkeleton } from './components/ui/MotionPrimitives.jsx';
-
+// Lazy Authenticated Platform Pages (protected behind ProtectedRoute)
+const OverviewPage = lazy(() =>
+  import('./pages/OverviewPage.jsx').then((m) => ({ default: m.OverviewPage }))
+);
+const RoadmapPage = lazy(() =>
+  import('./pages/RoadmapPage.jsx').then((m) => ({ default: m.RoadmapPage }))
+);
+const ComplexityPage = lazy(() =>
+  import('./pages/ComplexityPage.jsx').then((m) => ({ default: m.ComplexityPage }))
+);
+const ProgressPage = lazy(() =>
+  import('./pages/ProgressPage.jsx').then((m) => ({ default: m.ProgressPage }))
+);
+const AboutPage = lazy(() =>
+  import('./pages/AboutPage.jsx').then((m) => ({ default: m.AboutPage }))
+);
 const AlgorithmLibraryPage = lazy(() =>
   import('./pages/AlgorithmLibraryPage.jsx').then((m) => ({ default: m.AlgorithmLibraryPage }))
+);
+const CategoryExplorerPage = lazy(() =>
+  import('./pages/CategoryExplorerPage.jsx').then((m) => ({ default: m.CategoryExplorerPage }))
+);
+const LearningResourcesPage = lazy(() =>
+  import('./pages/LearningResourcesPage.jsx').then((m) => ({ default: m.LearningResourcesPage }))
+);
+const ResourceDetailPage = lazy(() =>
+  import('./pages/ResourceDetailPage.jsx').then((m) => ({ default: m.ResourceDetailPage }))
+);
+const ComparisonArenaPage = lazy(() =>
+  import('./pages/ComparisonArenaPage.jsx').then((m) => ({ default: m.ComparisonArenaPage }))
 );
 const LaboratoriesPage = lazy(() =>
   import('./pages/LaboratoriesPage.jsx').then((m) => ({ default: m.LaboratoriesPage }))
 );
+const MemoryLayoutLabPage = lazy(() => import('./pages/MemoryLayoutLabPage.jsx'));
+const StackHeapLabPage = lazy(() => import('./pages/StackHeapLabPage.jsx'));
+const CpuCacheLabPage = lazy(() => import('./pages/CpuCacheLabPage.jsx'));
 const LazyArrayDemoWorkspace = lazy(() =>
   Promise.all([
     import('./components/workspace/AlgorithmWorkspace.jsx'),
@@ -107,7 +137,7 @@ const AdvancedWorkspacePage = lazy(() => import('./pages/AdvancedWorkspacePage.j
 const AdvancedExplorerPage = lazy(() => import('./pages/AdvancedExplorerPage.jsx'));
 const AdvancedLaboratoryPage = lazy(() => import('./pages/AdvancedLaboratoryPage.jsx'));
 
-// Lazy Authentication, Profile, Account & Saved Algorithms Routes (zero initial Guest bundle impact)
+// Public Authentication & Privacy Pages + Protected Personal Pages
 const LoginPage = lazy(() =>
   import('./pages/LoginPage.jsx').then((m) => ({ default: m.LoginPage }))
 );
@@ -126,6 +156,9 @@ const ResetPasswordPage = lazy(() =>
 const AuthCallbackPage = lazy(() =>
   import('./pages/AuthCallbackPage.jsx').then((m) => ({ default: m.AuthCallbackPage }))
 );
+const PrivacyPage = lazy(() =>
+  import('./pages/PrivacyPage.jsx').then((m) => ({ default: m.PrivacyPage }))
+);
 const ProfilePage = lazy(() =>
   import('./pages/ProfilePage.jsx').then((m) => ({ default: m.ProfilePage }))
 );
@@ -138,6 +171,47 @@ const AccountSecurityPage = lazy(() =>
 const SavedAlgorithmsPage = lazy(() =>
   import('./pages/SavedAlgorithmsPage.jsx').then((m) => ({ default: m.SavedAlgorithmsPage }))
 );
+
+const LAB_REDIRECT_MAP = {
+  sorting: '/workspace/sorting/compare',
+  'sorting-lab': '/workspace/sorting/compare',
+  searching: '/workspace/searching/compare',
+  'searching-lab': '/workspace/searching/compare',
+  'two-pointers': '/workspace/two-pointers/compare',
+  'two-pointer-lab': '/workspace/two-pointers/compare',
+  'sliding-window': '/workspace/sliding-window/compare',
+  'sliding-window-lab': '/workspace/sliding-window/compare',
+  strings: '/workspace/strings/compare',
+  'string-lab': '/workspace/strings/compare',
+  'data-structures': '/workspace/data-structures/compare',
+  'ds-lab': '/workspace/data-structures/compare',
+  trees: '/workspace/trees/laboratory',
+  hashing: '/workspace/trees/laboratory',
+  'tree-hash-lab': '/workspace/trees/laboratory',
+  graphs: '/workspace/graphs/compare',
+  'graph-lab': '/workspace/graphs/compare',
+  advanced: '/workspace/advanced/compare',
+  'advanced-lab': '/workspace/advanced/compare',
+};
+
+function AlgorithmWorkspaceRedirect() {
+  const { category, algorithm } = useParams();
+  return <Navigate to={`/workspace/${category}/${algorithm}`} replace />;
+}
+
+function LabRouteRedirect() {
+  const { lab } = useParams();
+  const target = LAB_REDIRECT_MAP[String(lab || '').toLowerCase()] || '/labs';
+  return <Navigate to={target} replace />;
+}
+
+function RouteSuspense({ variant = null, children }) {
+  return (
+    <Suspense fallback={<ContextualRouteLoader variant={variant} />}>
+      {children}
+    </Suspense>
+  );
+}
 
 function AuthRouteCoordinator({ children }) {
   const navigate = useNavigate();
@@ -153,7 +227,12 @@ function AuthRouteCoordinator({ children }) {
   }, [isInitializing, callbackOutcome, clearCallbackOutcome, navigate]);
 
   if (isInitializing && pendingUrlCallback) {
-    return <WorkspaceSkeleton />;
+    return (
+      <AppInitializationLoader
+        status="Initializing AlgoLens"
+        detail="Completing authentication callback..."
+      />
+    );
   }
 
   return children;
@@ -164,554 +243,712 @@ export function App() {
     <ThemeProvider>
       <SettingsProvider>
         <AuthProvider>
-        <TreeStudioProvider>
-          <GraphStudioProvider>
-            <AdvancedStudioProvider>
-              <HashRouter>
-              <AuthRouteCoordinator>
-          <Routes>
-            <Route element={<AppShell />}>
-              {/* Workspace Root & Overview */}
-              <Route path="/" element={<OverviewPage />} />
-              <Route
-                path="/library"
-                element={
-                  <Suspense fallback={<WorkspaceSkeleton />}>
-                    <AlgorithmLibraryPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/labs"
-                element={
-                  <Suspense fallback={<WorkspaceSkeleton />}>
-                    <LaboratoriesPage />
-                  </Suspense>
-                }
-              />
-              <Route path="/roadmap" element={<RoadmapPage />} />
-              <Route path="/workspace/sliding-window/:algorithmId?" element={<Suspense fallback={<WorkspaceSkeleton />}><SlidingWindowPage /></Suspense>} />
+          <TreeStudioProvider>
+            <GraphStudioProvider>
+              <AdvancedStudioProvider>
+                <HashRouter>
+                  <NavigationLoadingProvider>
+                    <AuthRouteCoordinator>
+                      <Routes>
+                        {/* Public Authentication & Support Routes (never mount AppShell or curriculum) */}
+                        <Route
+                          path="/login"
+                          element={
+                            <Suspense fallback={<AppInitializationLoader status="Preparing Sign In" detail="Loading authentication interface..." />}>
+                              <LoginPage />
+                            </Suspense>
+                          }
+                        />
+                        <Route
+                          path="/signup"
+                          element={
+                            <Suspense fallback={<AppInitializationLoader status="Preparing Registration" detail="Loading account interface..." />}>
+                              <SignupPage />
+                            </Suspense>
+                          }
+                        />
+                        <Route
+                          path="/verify"
+                          element={
+                            <Suspense fallback={<AppInitializationLoader status="Preparing Verification" detail="Loading verification screen..." />}>
+                              <VerifyPage />
+                            </Suspense>
+                          }
+                        />
+                        <Route
+                          path="/forgot-password"
+                          element={
+                            <Suspense fallback={<AppInitializationLoader status="Preparing Recovery" detail="Loading password recovery..." />}>
+                              <ForgotPasswordPage />
+                            </Suspense>
+                          }
+                        />
+                        <Route
+                          path="/reset-password"
+                          element={
+                            <Suspense fallback={<AppInitializationLoader status="Preparing Reset" detail="Loading password reset..." />}>
+                              <ResetPasswordPage />
+                            </Suspense>
+                          }
+                        />
+                        <Route
+                          path="/auth/callback"
+                          element={
+                            <Suspense fallback={<AppInitializationLoader status="Completing Sign In" detail="Verifying authentication callback..." />}>
+                              <AuthCallbackPage />
+                            </Suspense>
+                          }
+                        />
+                        <Route
+                          path="/privacy"
+                          element={
+                            <Suspense fallback={<ContextualRouteLoader variant="content" />}>
+                              <PrivacyPage />
+                            </Suspense>
+                          }
+                        />
+                        <Route
+                          path="/support"
+                          element={
+                            <Suspense fallback={<ContextualRouteLoader variant="content" />}>
+                              <PrivacyPage />
+                            </Suspense>
+                          }
+                        />
 
-              {/* Fundamentals */}
-              <Route
-                path="/workspace/arrays"
-                element={
-                  <Suspense fallback={<WorkspaceSkeleton />}>
-                    <LazyArrayDemoWorkspace />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/strings"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading String Explorer...</div>}>
-                    <StringExplorerPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/strings/explorer"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading String Explorer...</div>}>
-                    <StringExplorerPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/strings/compare"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading String Laboratory...</div>}>
-                    <StringLaboratoryPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/strings/laboratory"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading String Laboratory...</div>}>
-                    <StringLaboratoryPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/strings/:algorithmId"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading String Workspace...</div>}>
-                    <StringWorkspacePage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/strings"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading String Explorer...</div>}>
-                    <StringExplorerPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/strings/laboratory"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading String Laboratory...</div>}>
-                    <StringLaboratoryPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/strings/:algorithmId"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading String Workspace...</div>}>
-                    <StringWorkspacePage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/searching"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Searching Workspace...</div>}>
-                    <LazySearchingWorkspace algorithmId="linear-search" />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/searching/explorer"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Searching Explorer...</div>}>
-                    <SearchingExplorerPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/searching/compare"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Searching Comparison Laboratory...</div>}>
-                    <SearchingComparisonPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/searching/:algorithmId"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Searching Workspace...</div>}>
-                    <LazySearchingWorkspace />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/two-pointers"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Two-Pointer Workspace...</div>}>
-                    <LazyTwoPointerWorkspace algorithmId="pair-with-target-sum" />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/two-pointers/explorer"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Two-Pointer Explorer...</div>}>
-                    <TwoPointerExplorerPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/two-pointers/compare"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Two-Pointer Technique Lab...</div>}>
-                    <TwoPointerComparisonPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/two-pointers/:algorithmId"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Two-Pointer Workspace...</div>}>
-                    <LazyTwoPointerWorkspace />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/sorting"
-                element={
-                  <Suspense fallback={<WorkspaceSkeleton />}>
-                    <LazySortingWorkspace algorithmId="bubble-sort" />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/sorting/explorer"
-                element={
-                  <Suspense fallback={<WorkspaceSkeleton />}>
-                    <SortingExplorerPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/sorting/compare"
-                element={
-                  <Suspense fallback={<WorkspaceSkeleton />}>
-                    <SortingComparisonPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/sorting/:algorithmId"
-                element={
-                  <Suspense fallback={<WorkspaceSkeleton />}>
-                    <LazySortingWorkspace />
-                  </Suspense>
-                }
-              />
+                        {/* Mandatory Authenticated Application Shell */}
+                        <Route
+                          element={
+                            <ProtectedRoute>
+                              <AppShell />
+                            </ProtectedRoute>
+                          }
+                        >
+                          {/* Personal Dashboard & Primary Dedicated Navigation */}
+                          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+                          <Route
+                            path="/dashboard"
+                            element={
+                              <RouteSuspense variant="dashboard">
+                                <OverviewPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/algorithms"
+                            element={
+                              <RouteSuspense variant="content">
+                                <AlgorithmLibraryPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/algorithms/:category"
+                            element={
+                              <RouteSuspense variant="content">
+                                <CategoryExplorerPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/algorithms/:category/:algorithm"
+                            element={<AlgorithmWorkspaceRedirect />}
+                          />
+                          <Route
+                            path="/library"
+                            element={
+                              <RouteSuspense variant="content">
+                                <AlgorithmLibraryPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/learning"
+                            element={
+                              <RouteSuspense variant="content">
+                                <ProgressPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/progress"
+                            element={
+                              <RouteSuspense variant="content">
+                                <ProgressPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/resources"
+                            element={
+                              <RouteSuspense variant="resources">
+                                <LearningResourcesPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/resources/:resource"
+                            element={
+                              <RouteSuspense variant="resources">
+                                <ResourceDetailPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/roadmap"
+                            element={
+                              <RouteSuspense variant="resources">
+                                <RoadmapPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/complexity"
+                            element={
+                              <RouteSuspense variant="resources">
+                                <ComplexityPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/labs"
+                            element={
+                              <RouteSuspense variant="labs">
+                                <LaboratoriesPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/labs/memory-layout"
+                            element={
+                              <RouteSuspense variant="hardware-lab">
+                                <MemoryLayoutLabPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/labs/stack-heap"
+                            element={
+                              <RouteSuspense variant="hardware-lab">
+                                <StackHeapLabPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/labs/cpu-cache"
+                            element={
+                              <RouteSuspense variant="hardware-lab">
+                                <CpuCacheLabPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route path="/labs/:lab" element={<LabRouteRedirect />} />
+                          <Route
+                            path="/compare"
+                            element={
+                              <RouteSuspense variant="labs">
+                                <ComparisonArenaPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/saved"
+                            element={
+                              <RouteSuspense variant="content">
+                                <SavedAlgorithmsPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/settings"
+                            element={
+                              <RouteSuspense variant="content">
+                                <AccountSettingsPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/account/settings"
+                            element={
+                              <RouteSuspense variant="content">
+                                <AccountSettingsPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/account/security"
+                            element={
+                              <RouteSuspense variant="content">
+                                <AccountSecurityPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/profile"
+                            element={
+                              <RouteSuspense variant="content">
+                                <ProfilePage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/help"
+                            element={
+                              <RouteSuspense variant="content">
+                                <AboutPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/about"
+                            element={
+                              <RouteSuspense variant="content">
+                                <AboutPage />
+                              </RouteSuspense>
+                            }
+                          />
 
-              {/* Linear Data Structures (Phase 03) */}
-              <Route
-                path="/workspace/data-structures"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Data Structures Explorer...</div>}>
-                    <DataStructuresExplorerPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/data-structures/explorer"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Data Structures Explorer...</div>}>
-                    <DataStructuresExplorerPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/data-structures/compare"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Data Structure Laboratory...</div>}>
-                    <DataStructureLaboratoryPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/data-structures/laboratory"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Data Structure Laboratory...</div>}>
-                    <DataStructureLaboratoryPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/data-structures/:algorithmId"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Data Structure Workspace...</div>}>
-                    <DataStructureWorkspacePage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/linked-lists"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Data Structures Explorer...</div>}>
-                    <DataStructuresExplorerPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/stacks"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Stack Workspace...</div>}>
-                    <DataStructureWorkspacePage algorithmId="array-stack" />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/queues"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Queue Workspace...</div>}>
-                    <DataStructureWorkspacePage algorithmId="array-queue" />
-                  </Suspense>
-                }
-              />
+                          {/* Preserved 185 Workspace Routes */}
+                          <Route
+                            path="/workspace/sliding-window/:algorithmId?"
+                            element={
+                              <RouteSuspense variant="sliding-window">
+                                <SlidingWindowPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/arrays"
+                            element={
+                              <RouteSuspense variant="sorting">
+                                <LazyArrayDemoWorkspace />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/strings"
+                            element={
+                              <RouteSuspense variant="strings">
+                                <StringExplorerPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/strings/explorer"
+                            element={
+                              <RouteSuspense variant="strings">
+                                <StringExplorerPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/strings/compare"
+                            element={
+                              <RouteSuspense variant="labs">
+                                <StringLaboratoryPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/strings/laboratory"
+                            element={
+                              <RouteSuspense variant="labs">
+                                <StringLaboratoryPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/strings/:algorithmId"
+                            element={
+                              <RouteSuspense variant="strings">
+                                <StringWorkspacePage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/strings"
+                            element={
+                              <RouteSuspense variant="strings">
+                                <StringExplorerPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/strings/laboratory"
+                            element={
+                              <RouteSuspense variant="labs">
+                                <StringLaboratoryPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/strings/:algorithmId"
+                            element={
+                              <RouteSuspense variant="strings">
+                                <StringWorkspacePage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/searching"
+                            element={
+                              <RouteSuspense variant="searching">
+                                <LazySearchingWorkspace algorithmId="linear-search" />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/searching/explorer"
+                            element={
+                              <RouteSuspense variant="searching">
+                                <SearchingExplorerPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/searching/compare"
+                            element={
+                              <RouteSuspense variant="labs">
+                                <SearchingComparisonPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/searching/:algorithmId"
+                            element={
+                              <RouteSuspense variant="searching">
+                                <LazySearchingWorkspace />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/two-pointers"
+                            element={
+                              <RouteSuspense variant="two-pointers">
+                                <LazyTwoPointerWorkspace algorithmId="pair-with-target-sum" />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/two-pointers/explorer"
+                            element={
+                              <RouteSuspense variant="two-pointers">
+                                <TwoPointerExplorerPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/two-pointers/compare"
+                            element={
+                              <RouteSuspense variant="labs">
+                                <TwoPointerComparisonPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/two-pointers/:algorithmId"
+                            element={
+                              <RouteSuspense variant="two-pointers">
+                                <LazyTwoPointerWorkspace />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/sorting"
+                            element={
+                              <RouteSuspense variant="sorting">
+                                <LazySortingWorkspace algorithmId="bubble-sort" />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/sorting/explorer"
+                            element={
+                              <RouteSuspense variant="sorting">
+                                <SortingExplorerPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/sorting/compare"
+                            element={
+                              <RouteSuspense variant="labs">
+                                <SortingComparisonPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/sorting/:algorithmId"
+                            element={
+                              <RouteSuspense variant="sorting">
+                                <LazySortingWorkspace />
+                              </RouteSuspense>
+                            }
+                          />
 
-              {/* Non-Linear Data Structures */}
-              <Route
-                path="/workspace/trees"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Tree Studio...</div>}>
-                    <TreeHashWorkspacePage algorithmId="binary-tree-preorder" />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/trees/explorer"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Trees &amp; Hashing Explorer...</div>}>
-                    <TreeHashExplorerPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/trees/laboratory"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Trees &amp; Hashing Laboratory...</div>}>
-                    <TreeHashLaboratoryPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/trees/compare"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Trees &amp; Hashing Laboratory...</div>}>
-                    <TreeHashLaboratoryPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/trees/:algorithmId"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Tree Studio...</div>}>
-                    <TreeHashWorkspacePage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/graphs"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Graph Studio...</div>}>
-                    <GraphWorkspacePage algorithmId="graph-bfs" />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/graphs/explorer"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Graph Explorer...</div>}>
-                    <GraphExplorerPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/graphs/compare"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Graph Comparison Lab...</div>}>
-                    <GraphLaboratoryPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/graphs/laboratory"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Graph Comparison Lab...</div>}>
-                    <GraphLaboratoryPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/graphs/:algorithmId"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Graph Studio...</div>}>
-                    <GraphWorkspacePage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/hashing"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Hashing Studio...</div>}>
-                    <TreeHashWorkspacePage algorithmId="hash-separate-chaining" defaultGroup="hashing" />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/hashing/explorer"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Hashing Explorer...</div>}>
-                    <TreeHashExplorerPage defaultGroup="hashing" />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/hashing/laboratory"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Hashing Laboratory...</div>}>
-                    <TreeHashLaboratoryPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/hashing/:algorithmId"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Hashing Studio...</div>}>
-                    <TreeHashWorkspacePage defaultGroup="hashing" />
-                  </Suspense>
-                }
-              />
+                          {/* Linear Data Structures */}
+                          <Route
+                            path="/workspace/data-structures"
+                            element={
+                              <RouteSuspense variant="data-structures">
+                                <DataStructuresExplorerPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/data-structures/explorer"
+                            element={
+                              <RouteSuspense variant="data-structures">
+                                <DataStructuresExplorerPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/data-structures/compare"
+                            element={
+                              <RouteSuspense variant="labs">
+                                <DataStructureLaboratoryPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/data-structures/laboratory"
+                            element={
+                              <RouteSuspense variant="labs">
+                                <DataStructureLaboratoryPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/data-structures/:algorithmId"
+                            element={
+                              <RouteSuspense variant="data-structures">
+                                <DataStructureWorkspacePage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/linked-lists"
+                            element={
+                              <RouteSuspense variant="data-structures">
+                                <DataStructuresExplorerPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/stacks"
+                            element={
+                              <RouteSuspense variant="data-structures">
+                                <DataStructureWorkspacePage algorithmId="array-stack" />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/queues"
+                            element={
+                              <RouteSuspense variant="data-structures">
+                                <DataStructureWorkspacePage algorithmId="array-queue" />
+                              </RouteSuspense>
+                            }
+                          />
 
-              {/* Advanced Algorithms */}
-              <Route
-                path="/workspace/advanced"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Advanced Studio...</div>}>
-                    <AdvancedWorkspacePage algorithmId="fibonacci-recursion" />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/advanced/explorer"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Advanced Explorer...</div>}>
-                    <AdvancedExplorerPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/advanced/compare"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Advanced Comparison Lab...</div>}>
-                    <AdvancedLaboratoryPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/advanced/laboratory"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Advanced Comparison Lab...</div>}>
-                    <AdvancedLaboratoryPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/advanced/:algorithmId"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Advanced Studio...</div>}>
-                    <AdvancedWorkspacePage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/recursion"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Recursion Studio...</div>}>
-                    <AdvancedWorkspacePage algorithmId="fibonacci-recursion" />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/backtracking"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Backtracking Studio...</div>}>
-                    <AdvancedWorkspacePage algorithmId="n-queens" />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/greedy"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading Greedy Studio...</div>}>
-                    <AdvancedWorkspacePage algorithmId="activity-selection" />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/workspace/dp"
-                element={
-                  <Suspense fallback={<div className="p-8 text-xs font-mono text-[#8B949E]">Loading DP Studio...</div>}>
-                    <AdvancedWorkspacePage algorithmId="fibonacci-dp" />
-                  </Suspense>
-                }
-              />
+                          {/* Non-Linear Data Structures */}
+                          <Route
+                            path="/workspace/trees"
+                            element={
+                              <RouteSuspense variant="trees">
+                                <TreeHashWorkspacePage algorithmId="binary-tree-preorder" />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/trees/explorer"
+                            element={
+                              <RouteSuspense variant="trees">
+                                <TreeHashExplorerPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/trees/laboratory"
+                            element={
+                              <RouteSuspense variant="labs">
+                                <TreeHashLaboratoryPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/trees/compare"
+                            element={
+                              <RouteSuspense variant="labs">
+                                <TreeHashLaboratoryPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/trees/:algorithmId"
+                            element={
+                              <RouteSuspense variant="trees">
+                                <TreeHashWorkspacePage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/graphs"
+                            element={
+                              <RouteSuspense variant="graphs">
+                                <GraphWorkspacePage algorithmId="graph-bfs" />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/graphs/explorer"
+                            element={
+                              <RouteSuspense variant="graphs">
+                                <GraphExplorerPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/graphs/compare"
+                            element={
+                              <RouteSuspense variant="labs">
+                                <GraphLaboratoryPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/graphs/laboratory"
+                            element={
+                              <RouteSuspense variant="labs">
+                                <GraphLaboratoryPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/graphs/:algorithmId"
+                            element={
+                              <RouteSuspense variant="graphs">
+                                <GraphWorkspacePage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/hashing"
+                            element={
+                              <RouteSuspense variant="hashing">
+                                <TreeHashWorkspacePage algorithmId="hash-separate-chaining" defaultGroup="hashing" />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/hashing/explorer"
+                            element={
+                              <RouteSuspense variant="hashing">
+                                <TreeHashExplorerPage defaultGroup="hashing" />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/hashing/laboratory"
+                            element={
+                              <RouteSuspense variant="labs">
+                                <TreeHashLaboratoryPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/hashing/:algorithmId"
+                            element={
+                              <RouteSuspense variant="hashing">
+                                <TreeHashWorkspacePage defaultGroup="hashing" />
+                              </RouteSuspense>
+                            }
+                          />
 
-              {/* Educational Resources */}
-              <Route path="/complexity" element={<ComplexityPage />} />
-              <Route path="/progress" element={<ProgressPage />} />
-              <Route path="/about" element={<AboutPage />} />
+                          {/* Advanced Algorithms */}
+                          <Route
+                            path="/workspace/advanced"
+                            element={
+                              <RouteSuspense variant="advanced">
+                                <AdvancedWorkspacePage algorithmId="fibonacci-recursion" />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/advanced/explorer"
+                            element={
+                              <RouteSuspense variant="advanced">
+                                <AdvancedExplorerPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/advanced/compare"
+                            element={
+                              <RouteSuspense variant="labs">
+                                <AdvancedLaboratoryPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/advanced/laboratory"
+                            element={
+                              <RouteSuspense variant="labs">
+                                <AdvancedLaboratoryPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/advanced/:algorithmId"
+                            element={
+                              <RouteSuspense variant="advanced">
+                                <AdvancedWorkspacePage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/recursion"
+                            element={
+                              <RouteSuspense variant="advanced">
+                                <AdvancedWorkspacePage algorithmId="fibonacci-recursion" />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/backtracking"
+                            element={
+                              <RouteSuspense variant="advanced">
+                                <AdvancedWorkspacePage algorithmId="n-queens" />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/greedy"
+                            element={
+                              <RouteSuspense variant="advanced">
+                                <AdvancedWorkspacePage algorithmId="activity-selection" />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/workspace/dp"
+                            element={
+                              <RouteSuspense variant="advanced">
+                                <AdvancedWorkspacePage algorithmId="fibonacci-dp" />
+                              </RouteSuspense>
+                            }
+                          />
 
-              {/* Authentication & Personalized Account Routes (Lazy) */}
-              <Route
-                path="/login"
-                element={
-                  <Suspense fallback={<WorkspaceSkeleton />}>
-                    <LoginPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/signup"
-                element={
-                  <Suspense fallback={<WorkspaceSkeleton />}>
-                    <SignupPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/verify"
-                element={
-                  <Suspense fallback={<WorkspaceSkeleton />}>
-                    <VerifyPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/forgot-password"
-                element={
-                  <Suspense fallback={<WorkspaceSkeleton />}>
-                    <ForgotPasswordPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/reset-password"
-                element={
-                  <Suspense fallback={<WorkspaceSkeleton />}>
-                    <ResetPasswordPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/auth/callback"
-                element={
-                  <Suspense fallback={<WorkspaceSkeleton />}>
-                    <AuthCallbackPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/profile"
-                element={
-                  <Suspense fallback={<WorkspaceSkeleton />}>
-                    <ProfilePage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/saved"
-                element={
-                  <Suspense fallback={<WorkspaceSkeleton />}>
-                    <SavedAlgorithmsPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/account/settings"
-                element={
-                  <Suspense fallback={<WorkspaceSkeleton />}>
-                    <AccountSettingsPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/account/security"
-                element={
-                  <Suspense fallback={<WorkspaceSkeleton />}>
-                    <AccountSecurityPage />
-                  </Suspense>
-                }
-              />
-
-              {/* Catch-all fallback */}
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Route>
-          </Routes>
-              </AuthRouteCoordinator>
-        </HashRouter>
-        </AdvancedStudioProvider>
-        </GraphStudioProvider>
-        </TreeStudioProvider>
+                          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+                        </Route>
+                      </Routes>
+                    </AuthRouteCoordinator>
+                  </NavigationLoadingProvider>
+                </HashRouter>
+              </AdvancedStudioProvider>
+            </GraphStudioProvider>
+          </TreeStudioProvider>
         </AuthProvider>
       </SettingsProvider>
     </ThemeProvider>

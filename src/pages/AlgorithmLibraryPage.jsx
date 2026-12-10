@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -19,13 +19,24 @@ import { CategoryIllustration } from '../components/ui/CategoryIllustrations.jsx
 import { BentoCard, AccentBadge } from '../components/ui/SurfacePrimitives.jsx';
 import { BookmarkButton } from '../components/ui/BookmarkButton.jsx';
 
-export function AlgorithmLibraryPage() {
-  const [browseMode, setBrowseMode] = useState('categories'); // 'categories' | 'algorithms'
+export function AlgorithmLibraryPage({ initialCategory = 'all' }) {
+  const [browseMode, setBrowseMode] = useState(
+    initialCategory !== 'all' ? 'algorithms' : 'categories'
+  ); // 'categories' | 'algorithms'
   const [viewLayout, setViewLayout] = useState('grid'); // 'grid' | 'list'
   const [query, setQuery] = useState('');
-  const [selectedFamily, setSelectedFamily] = useState('all');
+  const [selectedFamily, setSelectedFamily] = useState(initialCategory);
   const [selectedTechnique, setSelectedTechnique] = useState('all');
   const [hoveredFamily, setHoveredFamily] = useState(null);
+  const [visibleLimit, setVisibleLimit] = useState(48);
+  const loadMoreSentinelRef = useRef(null);
+
+  useEffect(() => {
+    if (initialCategory && initialCategory !== 'all') {
+      setSelectedFamily(initialCategory);
+      setBrowseMode('algorithms');
+    }
+  }, [initialCategory]);
 
   const summary = useMemo(() => getCurriculumSummary(), []);
   const allEntries = useMemo(() => getAllCurriculumEntries(), []);
@@ -75,7 +86,39 @@ export function AlgorithmLibraryPage() {
     setQuery('');
     setSelectedFamily('all');
     setSelectedTechnique('all');
+    setVisibleLimit(48);
   };
+
+  useEffect(() => {
+    setVisibleLimit(48);
+  }, [query, selectedFamily, selectedTechnique, effectiveBrowseMode]);
+
+  const visibleAlgorithms = useMemo(
+    () => filteredAlgorithms.slice(0, visibleLimit),
+    [filteredAlgorithms, visibleLimit]
+  );
+
+  useEffect(() => {
+    if (
+      effectiveBrowseMode !== 'algorithms' ||
+      visibleLimit >= filteredAlgorithms.length ||
+      typeof IntersectionObserver !== 'function'
+    ) {
+      return undefined;
+    }
+    const target = loadMoreSentinelRef.current;
+    if (!target) return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisibleLimit((prev) => Math.min(filteredAlgorithms.length, prev + 48));
+        }
+      },
+      { rootMargin: '200px' }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [effectiveBrowseMode, visibleLimit, filteredAlgorithms.length]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
@@ -343,8 +386,9 @@ export function AlgorithmLibraryPage() {
             </button>
           </BentoCard>
         ) : viewLayout === 'list' ? (
+          <div className="space-y-3">
           <div className="rounded-xl border border-[#2B313A] light:border-slate-200 bg-[#141920] light:bg-white overflow-hidden divide-y divide-[#2B313A]/60 light:divide-slate-200">
-            {filteredAlgorithms.map((entry) => {
+            {visibleAlgorithms.map((entry) => {
               const theme = getCategoryTheme(entry.familyKey);
               const status = progress.topics?.[entry.id]?.status;
               return (
@@ -382,9 +426,29 @@ export function AlgorithmLibraryPage() {
               );
             })}
           </div>
+          {visibleLimit < filteredAlgorithms.length && (
+            <div ref={loadMoreSentinelRef} className="flex items-center justify-center pt-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setVisibleLimit((prev) => Math.min(filteredAlgorithms.length, prev + 48))}
+                className="px-4 py-1.5 rounded-lg text-xs font-medium bg-[#141920] light:bg-white border border-[#2B313A] light:border-slate-200 text-[#E6EDF3] light:text-slate-800 hover:border-cyan-500/50"
+              >
+                Show More ({filteredAlgorithms.length - visibleLimit} remaining)
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisibleLimit(filteredAlgorithms.length)}
+                className="px-3 py-1.5 rounded-lg text-xs font-mono text-[#8B949E] light:text-slate-600 hover:text-cyan-400"
+              >
+                Show All ({filteredAlgorithms.length})
+              </button>
+            </div>
+          )}
+          </div>
         ) : (
+          <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            {filteredAlgorithms.map((entry) => {
+            {visibleAlgorithms.map((entry) => {
               const theme = getCategoryTheme(entry.familyKey);
               const status = progress.topics?.[entry.id]?.status;
               return (
@@ -439,6 +503,25 @@ export function AlgorithmLibraryPage() {
                 </Link>
               );
             })}
+          </div>
+          {visibleLimit < filteredAlgorithms.length && (
+            <div ref={loadMoreSentinelRef} className="flex items-center justify-center pt-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setVisibleLimit((prev) => Math.min(filteredAlgorithms.length, prev + 48))}
+                className="px-4 py-1.5 rounded-lg text-xs font-medium bg-[#141920] light:bg-white border border-[#2B313A] light:border-slate-200 text-[#E6EDF3] light:text-slate-800 hover:border-cyan-500/50"
+              >
+                Show More ({filteredAlgorithms.length - visibleLimit} remaining)
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisibleLimit(filteredAlgorithms.length)}
+                className="px-3 py-1.5 rounded-lg text-xs font-mono text-[#8B949E] light:text-slate-600 hover:text-cyan-400"
+              >
+                Show All ({filteredAlgorithms.length})
+              </button>
+            </div>
+          )}
           </div>
         )
       )}

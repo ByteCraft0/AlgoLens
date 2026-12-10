@@ -1,19 +1,26 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Search, Settings, Github, ChevronRight } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext.jsx';
 import { AnimatedIcon, AnimatedLogo } from '../ui/MotionPrimitives.jsx';
 import { AccountMenu } from '../auth/AccountMenu.jsx';
+import { NavigationProgress } from '../loading/ContextualLoaders.jsx';
 
 const ROUTE_LABELS = {
-  library: 'Algorithm Library',
-  labs: 'Comparison Laboratory',
-  roadmap: 'Learning Roadmap',
-  progress: 'My Progress',
+  dashboard: 'Dashboard',
+  algorithms: 'Explore Algorithms',
+  learning: 'My Learning',
+  resources: 'Learning Resources',
+  compare: 'Comparison Arena',
+  help: 'Help & About',
+  library: 'Explore Algorithms',
+  labs: 'Laboratories',
+  roadmap: 'DSA Learning Roadmap',
+  progress: 'My Learning',
   saved: 'Saved Algorithms',
-  profile: 'My Profile',
+  profile: 'Profile',
   account: 'Account',
-  settings: 'Account Settings',
+  settings: 'Settings',
   security: 'Security & Sessions',
   login: 'Sign In',
   signup: 'Create Account',
@@ -22,6 +29,9 @@ const ROUTE_LABELS = {
   'reset-password': 'Reset Password',
   complexity: 'Complexity Reference',
   about: 'About',
+  patterns: 'Problem-Solving Patterns',
+  languages: 'Multi-Language Reference',
+  'data-structures-guide': 'Data Structure Reference',
   sorting: 'Sorting',
   searching: 'Searching',
   'two-pointers': 'Two Pointers',
@@ -34,7 +44,6 @@ const ROUTE_LABELS = {
   advanced: 'Advanced Algorithms',
   arrays: 'Array Engine Demo',
   explorer: 'Explorer',
-  compare: 'Compare Lab',
   laboratory: 'Laboratory',
   recursion: 'Recursion',
   backtracking: 'Backtracking',
@@ -62,7 +71,8 @@ function shouldAnimateBrandOnce() {
 }
 
 /**
- * Top navigation header with contextual breadcrumbs, global search, theme toggle, and settings.
+ * Persistent top navigation header (#010409) with breadcrumbs, search, theme, settings,
+ * account menu, and non-blocking NavigationProgress bar.
  */
 export function Header({
   onOpenSearch,
@@ -77,25 +87,37 @@ export function Header({
 
   const breadcrumbs = useMemo(() => {
     const parts = location.pathname.split('/').filter(Boolean);
-    if (parts.length === 0) {
-      return [{ label: 'Overview', to: '/' }];
+    if (parts.length === 0 || (parts.length === 1 && parts[0] === 'dashboard')) {
+      return [{ label: 'Dashboard', to: '/dashboard' }];
     }
-    if (parts[0] === 'workspace' && parts.length > 1) {
-      const crumbs = [{ label: 'Library', to: '/library' }];
+    if ((parts[0] === 'workspace' || parts[0] === 'algorithms') && parts.length > 1) {
+      const crumbs = [{ label: 'Explore Algorithms', to: '/algorithms' }];
       const category = parts[1];
       crumbs.push({
         label: formatSegment(category),
-        to: parts[2] ? `/workspace/${category}/explorer` : null,
+        to: parts[2] ? `/algorithms/${category}` : null,
       });
       if (parts[2]) {
         crumbs.push({ label: formatSegment(parts[2]), to: null });
       }
       return crumbs;
     }
+    if (parts[0] === 'resources' && parts.length > 1) {
+      return [
+        { label: 'Learning Resources', to: '/resources' },
+        { label: formatSegment(parts[1]), to: null },
+      ];
+    }
+    if (parts[0] === 'labs' && parts.length > 1) {
+      return [
+        { label: 'Laboratories', to: '/labs' },
+        { label: formatSegment(parts[1]), to: null },
+      ];
+    }
     if (parts[0] === 'strings') {
       const crumbs = [
-        { label: 'Library', to: '/library' },
-        { label: 'Strings', to: '/workspace/strings/explorer' },
+        { label: 'Explore Algorithms', to: '/algorithms' },
+        { label: 'Strings', to: '/algorithms/strings' },
       ];
       if (parts[1]) crumbs.push({ label: formatSegment(parts[1]), to: null });
       return crumbs;
@@ -103,8 +125,15 @@ export function Header({
     return [{ label: formatSegment(parts[0]), to: null }];
   }, [location.pathname]);
 
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      const leaf = breadcrumbs[breadcrumbs.length - 1]?.label || 'Dashboard';
+      document.title = `${leaf} — AlgoLens`;
+    }
+  }, [breadcrumbs]);
+
   return (
-    <header className="sticky top-0 z-30 h-14 border-b border-[#2B313A] dark:border-[#2B313A] light:border-slate-200 bg-[#0D1117]/95 dark:bg-[#0D1117]/95 light:bg-white/95 backdrop-blur-md px-3 sm:px-4 flex items-center justify-between gap-3 transition-colors">
+    <header className="relative shrink-0 z-30 h-14 border-b border-[#30363D] dark:border-[#30363D] light:border-slate-200 bg-[#010409] dark:bg-[#010409] light:bg-white/95 backdrop-blur-md px-3 sm:px-4 flex items-center justify-between gap-3 transition-colors">
       {/* Left: Mobile Toggle, Brand & Contextual Breadcrumbs */}
       <div className="flex items-center gap-2.5 min-w-0">
         <button
@@ -112,12 +141,12 @@ export function Header({
           onClick={onToggleSidebar}
           aria-label={sidebarOpen ? 'Close sidebar' : 'Open sidebar'}
           aria-expanded={sidebarOpen}
-          className="p-1.5 rounded-md text-[#8B949E] light:text-slate-600 hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#1C2128] light:hover:bg-slate-100 md:hidden algolens-press"
+          className="p-1.5 rounded-md text-[#8B949E] light:text-slate-600 hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#212830] light:hover:bg-slate-100 md:hidden algolens-press"
         >
           <AnimatedIcon variant="menu" active={sidebarOpen} className="w-5 h-5" />
         </button>
 
-        <Link to="/" className="flex items-center gap-2.5 group shrink-0">
+        <Link to="/dashboard" className="flex items-center gap-2.5 group shrink-0">
           <AnimatedLogo size="sm" animate={animateBrand} />
           <span className="font-bold text-base sm:text-lg tracking-tight text-[#E6EDF3] light:text-slate-900">
             Algo<span className="text-cyan-400 light:text-cyan-700">Lens</span>
@@ -127,7 +156,7 @@ export function Header({
         {/* Contextual Breadcrumbs */}
         <nav
           aria-label="Breadcrumb"
-          className="hidden lg:flex items-center gap-1.5 pl-3 ml-1 border-l border-[#2B313A] light:border-slate-200 text-xs min-w-0"
+          className="hidden lg:flex items-center gap-1.5 pl-3 ml-1 border-l border-[#30363D] light:border-slate-200 text-xs min-w-0"
         >
           {breadcrumbs.map((crumb, idx) => {
             const isLast = idx === breadcrumbs.length - 1;
@@ -157,13 +186,13 @@ export function Header({
         <button
           type="button"
           onClick={onOpenSearch}
-          className="w-full flex items-center justify-between px-3 py-1.5 text-xs text-[#8B949E] light:text-slate-600 bg-[#141920] light:bg-slate-100 border border-[#2B313A] light:border-slate-200 rounded-lg hover:border-cyan-500/50 light:hover:border-cyan-500 algolens-press"
+          className="w-full flex items-center justify-between px-3 py-1.5 text-xs text-[#8B949E] light:text-slate-600 bg-[#161B22] light:bg-slate-100 border border-[#30363D] light:border-slate-200 rounded-lg hover:border-[#3D444D] hover:bg-[#212830] light:hover:border-cyan-500 algolens-press"
         >
           <span className="flex items-center gap-2 truncate">
             <Search className="w-3.5 h-3.5 text-[#8B949E] light:text-slate-500 shrink-0" />
             <span className="truncate">Search 184 algorithms, labs, or actions...</span>
           </span>
-          <kbd className="hidden md:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-[#1B222C] light:bg-white text-[#8B949E] light:text-slate-600 rounded border border-[#2B313A] light:border-slate-300 shrink-0">
+          <kbd className="hidden md:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-[#212830] light:bg-white text-[#8B949E] light:text-slate-600 rounded border border-[#30363D] light:border-slate-300 shrink-0">
             Ctrl K
           </kbd>
         </button>
@@ -175,7 +204,7 @@ export function Header({
           type="button"
           onClick={onOpenSearch}
           aria-label="Search"
-          className="p-2 rounded-md text-[#8B949E] light:text-slate-600 hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#1C2128] light:hover:bg-slate-100 sm:hidden algolens-press"
+          className="p-2 rounded-md text-[#8B949E] light:text-slate-600 hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#212830] light:hover:bg-slate-100 sm:hidden algolens-press"
         >
           <Search className="w-4 h-4" />
         </button>
@@ -185,7 +214,7 @@ export function Header({
           onClick={toggleTheme}
           aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
           title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-          className="p-2 rounded-md text-[#8B949E] light:text-slate-700 hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#1C2128] light:hover:bg-slate-100 algolens-press"
+          className="p-2 rounded-md text-[#8B949E] light:text-slate-700 hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#212830] light:hover:bg-slate-100 algolens-press"
         >
           <AnimatedIcon variant="theme" active={isDark} className="w-4 h-4" />
         </button>
@@ -195,7 +224,7 @@ export function Header({
           onClick={onOpenSettings}
           aria-label="Application Settings"
           title="Settings"
-          className="p-2 rounded-md text-[#8B949E] light:text-slate-700 hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#1C2128] light:hover:bg-slate-100 algolens-press"
+          className="p-2 rounded-md text-[#8B949E] light:text-slate-700 hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#212830] light:hover:bg-slate-100 algolens-press"
         >
           <Settings className="w-4 h-4" />
         </button>
@@ -207,7 +236,7 @@ export function Header({
             rel="noopener noreferrer"
             aria-label="GitHub Repository"
             title="GitHub Repository"
-            className="hidden sm:inline-flex p-2 rounded-md text-[#8B949E] light:text-slate-700 hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#1C2128] light:hover:bg-slate-100 algolens-press"
+            className="hidden sm:inline-flex p-2 rounded-md text-[#8B949E] light:text-slate-700 hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#212830] light:hover:bg-slate-100 algolens-press"
           >
             <Github className="w-4 h-4" />
           </a>
@@ -215,6 +244,8 @@ export function Header({
 
         <AccountMenu />
       </div>
+
+      <NavigationProgress />
     </header>
   );
 }

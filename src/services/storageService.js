@@ -51,7 +51,10 @@ export function clearAccountScopedStorage(userId) {
         keysToRemove.push(k);
       }
     }
-    keysToRemove.forEach((k) => window.localStorage.removeItem(k));
+    keysToRemove.forEach((k) => {
+      window.localStorage.removeItem(k);
+      storageReadCache.delete(k);
+    });
   } catch {
     // Ignore storage enumeration errors
   }
@@ -79,11 +82,55 @@ const DEFAULT_PROGRESS = {
 
 const DEFAULT_INSPECTOR_PREFS = {
   width: 380,
-  collapsed: false,
+  collapsed: true,
 };
 
-// In-memory StrictMode double-effect guard (event-based mount/tick deduplication)
+// In-memory StrictMode double-effect guard (bounded to prevent unbounded growth)
+const MAX_ACTIVITY_EVENT_KEYS = 64;
 const recentActivityEventKeys = new Map();
+
+// In-memory parsed JSON read cache keyed by localStorage key (validated against raw string)
+const MAX_STORAGE_CACHE_ENTRIES = 32;
+const storageReadCache = new Map();
+
+function setReadCache(key, raw, parsed) {
+  if (storageReadCache.has(key)) {
+    storageReadCache.delete(key);
+  } else if (storageReadCache.size >= MAX_STORAGE_CACHE_ENTRIES) {
+    const oldest = storageReadCache.keys().next().value;
+    storageReadCache.delete(oldest);
+  }
+  storageReadCache.set(key, { raw, parsed });
+}
+
+function resolveAreaFromStorageKey(key) {
+  if (!key) return null;
+  if (key.startsWith(STORAGE_KEYS.PROGRESS)) return 'progress';
+  if (key.startsWith(STORAGE_KEYS.SAVED_ALGORITHMS)) return 'bookmarks';
+  if (key.startsWith(STORAGE_KEYS.ACTIVITY) || key.startsWith(STORAGE_KEYS.DAILY_ACTIVITY)) {
+    return 'activity';
+  }
+  if (key.startsWith(STORAGE_KEYS.SETTINGS)) return 'settings';
+  return null;
+}
+
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('storage', (e) => {
+    if (!e || (window.localStorage && e.storageArea && e.storageArea !== window.localStorage)) {
+      return;
+    }
+    if (!e.key) {
+      storageReadCache.clear();
+      emitStorageUpdated('scope');
+      return;
+    }
+    storageReadCache.delete(e.key);
+    const area = resolveAreaFromStorageKey(e.key);
+    if (area) {
+      emitStorageUpdated(area);
+    }
+  });
+}
 
 /**
  * Safely parse JSON from localStorage with fallback on corruption
@@ -98,16 +145,27 @@ export function safeGetItem(key, fallback) {
       return fallback;
     }
     const item = window.localStorage.getItem(key);
-    if (!item) return fallback;
+    if (!item) {
+      storageReadCache.delete(key);
+      return fallback;
+    }
+
+    const cached = storageReadCache.get(key);
+    if (cached && cached.raw === item) {
+      return cached.parsed;
+    }
 
     const parsed = JSON.parse(item);
     if (!parsed || typeof parsed !== 'object') {
       console.warn(`[AlgoLens Storage] Corrupted data for key: ${key}. Reverting to fallback.`);
+      storageReadCache.delete(key);
       return fallback;
     }
+    setReadCache(key, item, parsed);
     return parsed;
   } catch (err) {
     console.warn(`[AlgoLens Storage] Parse error for key: ${key}. Recovered using fallback.`, err);
+    storageReadCache.delete(key);
     return fallback;
   }
 }
@@ -123,7 +181,13 @@ export function safeSetItem(key, value) {
     if (typeof window === 'undefined' || !window.localStorage) {
       return false;
     }
-    window.localStorage.setItem(key, JSON.stringify(value));
+    const serialized = JSON.stringify(value);
+    window.localStorage.setItem(key, serialized);
+    if (value && typeof value === 'object') {
+      setReadCache(key, serialized, value);
+    } else {
+      storageReadCache.delete(key);
+    }
     return true;
   } catch (err) {
     console.error(`[AlgoLens Storage] Failed to write key: ${key}`, err);
@@ -276,6 +340,12 @@ export function recordStoredActivity(item) {
   const lastRecordedAt = recentActivityEventKeys.get(dedupeKey) || 0;
   // Guard StrictMode double-effect within the same micro-cycle (<250ms) without suppressing genuine revisits
   const isStrictModeBurst = now - lastRecordedAt < 250;
+  if (recentActivityEventKeys.has(dedupeKey)) {
+    recentActivityEventKeys.delete(dedupeKey);
+  } else if (recentActivityEventKeys.size >= MAX_ACTIVITY_EVENT_KEYS) {
+    const oldestKey = recentActivityEventKeys.keys().next().value;
+    recentActivityEventKeys.delete(oldestKey);
+  }
   recentActivityEventKeys.set(dedupeKey, now);
 
   const current = getStoredActivity();
@@ -304,7 +374,7 @@ export function recordStoredActivity(item) {
 
   safeSetItem(scopedKey(STORAGE_KEYS.ACTIVITY), updated);
   if (!isStrictModeBurst) {
-    recordDailyActivity();
+    recordDailyActivity(getLocalDateKey(), activeAccountScopeId, { emitEvent: false });
   }
   emitStorageUpdated('activity');
   return updated;
@@ -345,14 +415,20 @@ export function getDailyActivityMap(accountId = activeAccountScopeId) {
  * Increment genuine learning interaction count for a given date (defaults to today).
  * @param {string} [dateKey]
  */
-export function recordDailyActivity(dateKey = getLocalDateKey(), accountId = activeAccountScopeId) {
+export function recordDailyActivity(
+  dateKey = getLocalDateKey(),
+  accountId = activeAccountScopeId,
+  options = {}
+) {
   const map = getDailyActivityMap(accountId);
   const next = {
     ...map,
     [dateKey]: (Number(map[dateKey]) || 0) + 1,
   };
   safeSetItem(scopedKey(STORAGE_KEYS.DAILY_ACTIVITY, accountId), next);
-  emitStorageUpdated('activity');
+  if (options?.emitEvent !== false) {
+    emitStorageUpdated('activity');
+  }
   return next;
 }
 
@@ -387,6 +463,17 @@ export function getRecentWorkspaces(accountId = activeAccountScopeId) {
 export function recordRecentWorkspace(entry) {
   if (!entry?.path) return getRecentWorkspaces();
   const current = getRecentWorkspaces();
+  const head = current[0];
+  if (
+    head &&
+    head.path === entry.path &&
+    head.title === (entry.title || entry.path) &&
+    head.category === (entry.category || 'Workspace') &&
+    head.kind === (entry.kind || 'algorithm') &&
+    Date.now() - Date.parse(head.visitedAt || 0) < 2000
+  ) {
+    return current;
+  }
   const filtered = current.filter((item) => item.path !== entry.path);
   const updated = [
     {

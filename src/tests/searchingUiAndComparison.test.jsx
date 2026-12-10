@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { enableMockAuthSession, cleanupMockAuthSession } from './helpers/mockAuthSession.js';
 import { MemoryRouter } from 'react-router-dom';
 import { ThemeProvider } from '../context/ThemeContext.jsx';
 import { SettingsProvider } from '../context/SettingsContext.jsx';
@@ -10,6 +11,14 @@ import { SEARCHING_INDEX } from '../algorithms/searching/searchingIndex.js';
 import App from '../App.jsx';
 
 describe('Phase 02.1 Searching Explorer, Comparison Lab, Routing & UI Controls', () => {
+  beforeEach(() => {
+    enableMockAuthSession();
+    localStorage.setItem('algolens_inspector_prefs_v1', JSON.stringify({ width: 380, collapsed: false }));
+  });
+
+  afterEach(() => {
+    cleanupMockAuthSession();
+  });
   it('renders SearchingExplorerPage with all 20 searching modules and supports search & filtering', () => {
     render(
       <ThemeProvider>

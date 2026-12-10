@@ -5,6 +5,8 @@
  * application bundle remains compact.
  */
 
+import { createBoundedCache } from '../../utils/boundedCache.js';
+
 const LAZY_SEARCHING_LOADERS = {
   'linear-search': () => import('./linearSearchAdapter.js').then((m) => m.linearSearchAdapter),
   'sentinel-linear-search': () =>
@@ -42,7 +44,7 @@ const LAZY_SEARCHING_LOADERS = {
     import('./sortedMatrixSearchAdapter.js').then((m) => m.sortedMatrixSearchAdapter),
 };
 
-const adapterCache = new Map();
+const adapterCache = createBoundedCache(20);
 
 /**
  * Dynamically resolves any of the 20 searching adapters by ID/slug.

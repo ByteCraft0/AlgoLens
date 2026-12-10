@@ -128,6 +128,7 @@ describe('P01 Motion, Shell, Storage, Search & Accessibility Regressions', () =>
   });
 
   it('supports ResizableInspector keyboard Arrow/Home/End/pointer drag and rapid collapse interruption', () => {
+    saveInspectorPrefs({ width: 380, collapsed: false });
     const onSelect = vi.fn();
     const panels = [
       { id: 'input', label: 'Inputs', content: <div>Input Body</div> },
@@ -373,7 +374,7 @@ describe('P01 Motion, Shell, Storage, Search & Accessibility Regressions', () =>
         </SettingsProvider>
       </ThemeProvider>
     );
-    expect(screen.getByText('Completed by You').parentElement).toHaveTextContent(/0\s*\/\s*184/i);
+    expect(screen.getByText('Completed').parentElement).toHaveTextContent(/0\s*\/\s*184/i);
     ov.unmount();
 
     // Library filtering & view toggle

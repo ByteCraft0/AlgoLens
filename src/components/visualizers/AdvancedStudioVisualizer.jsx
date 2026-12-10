@@ -5,7 +5,35 @@
  * and DP Studio (1D/2D + Reconstruction) across dark and light themes.
  */
 
-export default function AdvancedStudioVisualizer({ frame }) {
+import { memo } from 'react';
+
+const MAX_RENDERED_TREE_NODES = 80;
+
+function getWindowedTreeNodes(treeNodes, activeNodeId) {
+  if (!Array.isArray(treeNodes) || treeNodes.length <= MAX_RENDERED_TREE_NODES) {
+    return { items: treeNodes || [], total: treeNodes?.length || 0, isWindowed: false };
+  }
+  const activeIdx = Math.max(
+    0,
+    treeNodes.findIndex((n) => n.id === activeNodeId)
+  );
+  const half = Math.floor(MAX_RENDERED_TREE_NODES / 2);
+  let start = Math.max(0, activeIdx - half);
+  let end = start + MAX_RENDERED_TREE_NODES;
+  if (end > treeNodes.length) {
+    end = treeNodes.length;
+    start = Math.max(0, end - MAX_RENDERED_TREE_NODES);
+  }
+  return {
+    items: treeNodes.slice(start, end),
+    total: treeNodes.length,
+    isWindowed: true,
+    start,
+    end,
+  };
+}
+
+const AdvancedStudioVisualizer = memo(function AdvancedStudioVisualizer({ frame }) {
   const snap = frame?.snapshot;
   if (!snap || !snap.kind) {
     return (
@@ -18,14 +46,21 @@ export default function AdvancedStudioVisualizer({ frame }) {
   return (
     <div className="rounded-xl border border-[#30363D] light:border-slate-200 bg-[#0D1117] light:bg-slate-50 p-4 space-y-4">
       {/* 1. Recursion Tree + Call Stack */}
-      {snap.kind === 'recursion-tree' && (
+      {snap.kind === 'recursion-tree' && (() => {
+        const treeWindow = getWindowedTreeNodes(snap.treeNodes, snap.activeNodeId);
+        return (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2 rounded-lg border border-[#21262D] light:border-slate-200 bg-[#161B22] light:bg-white p-3 max-h-[360px] overflow-auto">
-            <div className="text-[11px] font-mono text-[#8B949E] light:text-slate-600 mb-2 uppercase">
-              Recursive Call Tree ({snap.treeNodes?.length || 0} calls)
+            <div className="text-[11px] font-mono text-[#8B949E] light:text-slate-600 mb-2 uppercase flex items-center justify-between gap-2">
+              <span>Recursive Call Tree ({treeWindow.total} calls)</span>
+              {treeWindow.isWindowed && (
+                <span className="text-[10px] text-cyan-400">
+                  Showing {treeWindow.start + 1}–{treeWindow.end} of {treeWindow.total}
+                </span>
+              )}
             </div>
             <div className="space-y-1.5">
-              {(snap.treeNodes || []).map((node) => {
+              {treeWindow.items.map((node) => {
                 const isActive = node.id === snap.activeNodeId;
                 return (
                   <div
@@ -85,7 +120,8 @@ export default function AdvancedStudioVisualizer({ frame }) {
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* 2. Tower of Hanoi */}
       {snap.kind === 'hanoi' && (
@@ -509,4 +545,6 @@ export default function AdvancedStudioVisualizer({ frame }) {
       )}
     </div>
   );
-}
+});
+
+export default AdvancedStudioVisualizer;

@@ -20,19 +20,18 @@
     "format": "prettier --write \"src/**/*.{js,jsx,css,md}\" \"docs/**/*.md\"",
     "verify:native": "node scripts/verify-algorithms.mjs && node scripts/verify-native-libraries.mjs",
     "test:libraries": "node scripts/verify-native-libraries.mjs",
-    "benchmark:native": "node scripts/benchmark-native.mjs"
+    "benchmark:native": "node scripts/benchmark-native.mjs",
+    "check:budgets": "node scripts/check-bundle-budgets.mjs",
+    "audit:perf": "node scripts/perf-audit.mjs"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.6.0",
     "@supabase/supabase-js": "^2.120.0",
-    "clsx": "^2.1.1",
-    "framer-motion": "^11.15.0",
     "lucide-react": "^0.469.0",
     "monaco-editor": "^0.52.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^7.18.7",
-    "tailwind-merge": "^2.6.0"
+    "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",

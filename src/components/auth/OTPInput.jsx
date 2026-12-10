@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Loader2, RefreshCw, ArrowLeft, ShieldCheck } from 'lucide-react';
-import { maskEmail, maskPhoneNumber } from '../../auth/phoneUtils.js';
-import { normalizeOtpToken } from '../../auth/authValidation.js';
+import { maskEmail, normalizeOtpToken } from '../../auth/authValidation.js';
 
 /**
  * Accessible OTP verification component using a single logical numeric input
@@ -9,7 +8,6 @@ import { normalizeOtpToken } from '../../auth/authValidation.js';
  * screen readers, and caret stability without 6-input focus jumping).
  */
 export function OTPInput({
-  channel = 'email',
   contact = '',
   onVerify,
   onResend,
@@ -36,8 +34,7 @@ export function OTPInput({
     return () => clearTimeout(id);
   }, [secondsLeft]);
 
-  const maskedContact =
-    channel === 'sms' ? maskPhoneNumber(contact) : maskEmail(contact);
+  const maskedContact = maskEmail(contact);
 
   const handleCodeChange = (raw) => {
     const cleaned = normalizeOtpToken(raw);
@@ -86,9 +83,7 @@ export function OTPInput({
       <div className="rounded-lg bg-[#0D1117] light:bg-slate-50 border border-[#2B313A] light:border-slate-200 p-3.5 space-y-1">
         <div className="flex items-center gap-2 text-xs font-semibold text-[#E6EDF3] light:text-slate-900">
           <ShieldCheck className="w-4 h-4 text-cyan-400 light:text-cyan-700" />
-          <span>
-            {channel === 'sms' ? 'Verify your mobile number' : 'Verify your email address'}
-          </span>
+          <span>Verify your email address</span>
         </div>
         <p className="text-xs text-[#8B949E] light:text-slate-600">
           Enter the 6-digit verification code sent to{' '}
@@ -211,7 +206,7 @@ export function OTPInput({
             className="inline-flex items-center gap-1 text-[#8B949E] light:text-slate-600 hover:text-[#E6EDF3] light:hover:text-slate-900"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Change {channel === 'sms' ? 'number' : 'email'}</span>
+            <span>Change email</span>
           </button>
         )}
       </div>

@@ -1,10 +1,40 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, GitCompare } from 'lucide-react';
-import { getCurriculumSummary } from '../data/curriculumMeta.js';
+import { ArrowRight, GitCompare, Cpu, HardDrive, Layers } from 'lucide-react';
+import { getCurriculumSummary } from '../data/curriculumSummary.js';
 import { getCategoryTheme } from '../styles/categoryTheme.js';
 import { AccentBadge } from '../components/ui/SurfacePrimitives.jsx';
 import { CategoryIllustration } from '../components/ui/CategoryIllustrations.jsx';
+
+const HARDWARE_LABS = [
+  {
+    id: 'memory-layout-lab',
+    title: 'Memory Layout Laboratory',
+    path: '/labs/memory-layout',
+    badge: 'Address & Heap',
+    description:
+      'Explore contiguous array addressing, element byte widths, aligned block allocation, release reuse, and controlled bounds diagnostics.',
+    icon: HardDrive,
+  },
+  {
+    id: 'stack-heap-lab',
+    title: 'Stack & Heap Laboratory',
+    path: '/labs/stack-heap',
+    badge: 'Lifetimes & Pointers',
+    description:
+      'Step through function call frames, return values, and dynamic heap node lifetimes across stack unwinding.',
+    icon: Layers,
+  },
+  {
+    id: 'cpu-cache-lab',
+    title: 'CPU Cache Laboratory',
+    path: '/labs/cpu-cache',
+    badge: 'Locality & Sets',
+    description:
+      'Experiment with direct-mapped, set-associative, and fully associative LRU/FIFO caches across sequential and strided accesses.',
+    icon: Cpu,
+  },
+];
 
 export function LaboratoriesPage() {
   const summary = useMemo(() => getCurriculumSummary(), []);
@@ -76,6 +106,52 @@ export function LaboratoriesPage() {
             </Link>
           );
         })}
+      </div>
+
+      {/* P03 Memory & Hardware Intelligence Laboratories */}
+      <div className="pt-4 border-t border-[#2B313A] light:border-slate-200 space-y-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-xs font-mono text-cyan-400 light:text-cyan-700">
+            <Cpu className="w-4 h-4" />
+            <span>3 Memory &amp; Hardware Intelligence Laboratories</span>
+          </div>
+          <h2 className="text-lg font-bold text-[#E6EDF3] light:text-slate-900">
+            Simulated Memory, Stack &amp; CPU Cache Labs
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {HARDWARE_LABS.map((lab) => {
+            const Icon = lab.icon;
+            return (
+              <Link
+                key={lab.id}
+                to={lab.path}
+                className="group rounded-xl bg-[#161B22] light:bg-white border border-[#30363D] light:border-slate-200 hover:border-cyan-400 p-5 shadow-sm flex flex-col justify-between gap-4 transition-colors"
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="px-2 py-0.5 rounded bg-[#212830] light:bg-slate-100 border border-[#30363D] light:border-slate-200 text-[10px] font-mono text-cyan-400 light:text-cyan-700 font-semibold">
+                      {lab.badge}
+                    </span>
+                    <Icon className="w-4 h-4 text-[#8B949E] light:text-slate-600 group-hover:text-cyan-400 light:group-hover:text-cyan-700" />
+                  </div>
+                  <h3 className="text-base font-bold text-[#E6EDF3] light:text-slate-900 group-hover:text-cyan-400 light:group-hover:text-cyan-700 transition-colors">
+                    {lab.title}
+                  </h3>
+                  <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
+                    {lab.description}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between pt-3 border-t border-[#2B313A]/60 light:border-slate-200/80 text-xs font-medium text-[#E6EDF3] light:text-slate-800">
+                  <span>Open Hardware Lab</span>
+                  <ArrowRight className="w-4 h-4 text-[#8B949E] light:text-slate-500 group-hover:translate-x-0.5 group-hover:text-cyan-400 light:group-hover:text-cyan-700 transition-all" />
+                </div>
+              </Link>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

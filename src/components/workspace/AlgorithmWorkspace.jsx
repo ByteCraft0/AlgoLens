@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useVisualizationEngine } from '../../hooks/useVisualizationEngine.js';
 import { PlaybackControls } from '../controls/PlaybackControls.jsx';
@@ -34,6 +34,7 @@ import { InputConfigPanel } from './InputConfigPanel.jsx';
 import { EducationalDetailsPanel } from './EducationalDetailsPanel.jsx';
 import { QuickSortComparisonPanel } from './QuickSortComparisonPanel.jsx';
 import { WorkspaceShell } from './WorkspaceShell.jsx';
+import { LazyMemoryExecutionTab } from '../hardware/LazyMemoryExecutionTab.jsx';
 import { recordStoredActivity } from '../../services/storageService.js';
 import { AlertCircle, Info, Terminal } from 'lucide-react';
 
@@ -147,6 +148,7 @@ function getOpBadgeClass(opType) {
 export function AlgorithmWorkspace({ adapter }) {
   const navigate = useNavigate();
   const {
+    engine,
     state,
     loadError,
     togglePlay,
@@ -160,6 +162,48 @@ export function AlgorithmWorkspace({ adapter }) {
 
   const [highlightedTreeArrayIndex, setHighlightedTreeArrayIndex] = useState(null);
   const [showPlannedMenu, setShowPlannedMenu] = useState(false);
+
+  const handleSelectArrayIndex = useCallback((idx) => {
+    setHighlightedTreeArrayIndex((prev) => (prev === idx ? null : idx));
+  }, []);
+
+  const handleApplyInput = useCallback(
+    (newInput) => {
+      setInput(newInput);
+    },
+    [setInput]
+  );
+
+  const availableSortingList = useMemo(() => getAvailableSortingEntries(), []);
+  const plannedSortingList = useMemo(() => getPlannedSortingEntries(), []);
+  const availableSearchingList = useMemo(() => getAvailableSearchingEntries(), []);
+
+  const learnElement = useMemo(() => {
+    if (!adapter) return null;
+    if (adapter.educationalDetails) {
+      return (
+        <EducationalDetailsPanel
+          educationalDetails={adapter.educationalDetails}
+          complexity={adapter.complexity}
+          name={adapter.name}
+        />
+      );
+    }
+    return (
+      <div className="rounded-xl border border-[#2B313A] light:border-slate-200 bg-[#141920] light:bg-white p-5 space-y-2.5 text-sm text-[#8B949E] light:text-slate-600">
+        <h2 className="text-base font-bold text-[#E6EDF3] light:text-slate-900">{adapter.name}</h2>
+        <p>{adapter.description}</p>
+      </div>
+    );
+  }, [adapter]);
+
+  const badges = useMemo(() => {
+    if (!adapter) return [];
+    return [
+      `${adapter.category} • ${adapter.subCategory || adapter.dataStructureType}`,
+      ...(adapter.isDemonstration ? ['Phase 00 Demonstration'] : []),
+    ];
+  }, [adapter]);
 
   // Record genuine activity when workspace is loaded
   useEffect(() => {
@@ -238,9 +282,6 @@ export function AlgorithmWorkspace({ adapter }) {
     : isTwoPointer
       ? resolveTwoPointerInputConstraints(adapter)
       : resolveInputConstraints(adapter);
-  const availableSortingList = getAvailableSortingEntries();
-  const plannedSortingList = getPlannedSortingEntries();
-  const availableSearchingList = getAvailableSearchingEntries();
 
   const switcherElement = isSearching ? (
     <div className="flex flex-wrap items-center gap-1 bg-[#0D1117] dark:bg-[#0D1117] light:bg-slate-100 p-1 rounded-lg border border-[#2B313A] light:border-slate-200">
@@ -438,9 +479,7 @@ export function AlgorithmWorkspace({ adapter }) {
           metadata={currentFrame?.metadata || null}
           showViewToggle={capabilities.cellViewToggle}
           selectedIndex={highlightedTreeArrayIndex}
-          onSelectIndex={(idx) =>
-            setHighlightedTreeArrayIndex((prev) => (prev === idx ? null : idx))
-          }
+          onSelectIndex={handleSelectArrayIndex}
         />
       )}
 
@@ -491,9 +530,7 @@ export function AlgorithmWorkspace({ adapter }) {
         <TreeHeapVisualizer
           treeHeap={treeHeapMeta}
           highlightedArrayIndex={highlightedTreeArrayIndex}
-          onSelectArrayIndex={(idx) =>
-            setHighlightedTreeArrayIndex((prev) => (prev === idx ? null : idx))
-          }
+          onSelectArrayIndex={handleSelectArrayIndex}
         />
       )}
 
@@ -519,12 +556,23 @@ export function AlgorithmWorkspace({ adapter }) {
     />
   );
 
+  const inlineSourceElement = (
+    <SourceCodePanel
+      algorithmId={adapter.id}
+      codeMap={adapter.code}
+      activeLine={currentFrame?.metadata?.codeLines || currentFrame?.codeLine}
+      isDemonstration={adapter.isDemonstration}
+      isDescendingVariant={currentFrame?.metadata?.order === 'desc'}
+      deferEditor
+    />
+  );
+
   const inputPanelElement = isSearching ? (
     <Suspense fallback={null}>
       <LazySearchingInputConfigPanel
         key={adapter.id}
         currentInput={state?.input || adapter.defaultInput}
-        onApplyInput={(newInput) => setInput(newInput)}
+        onApplyInput={handleApplyInput}
         disabled={state?.isPlaying}
         presets={adapter.presets}
         inputConstraints={inputConstraints}
@@ -535,7 +583,7 @@ export function AlgorithmWorkspace({ adapter }) {
       <LazyTwoPointerInputConfigPanel
         key={adapter.id}
         currentInput={state?.input || adapter.defaultInput}
-        onApplyInput={(newInput) => setInput(newInput)}
+        onApplyInput={handleApplyInput}
         disabled={state?.isPlaying}
         presets={adapter.presets}
         inputConstraints={inputConstraints}
@@ -545,7 +593,7 @@ export function AlgorithmWorkspace({ adapter }) {
     <InputConfigPanel
       key={adapter.id}
       currentInput={state?.input || adapter.defaultInput}
-      onApplyInput={(newInput) => setInput(newInput)}
+      onApplyInput={handleApplyInput}
       disabled={state?.isPlaying}
       presets={adapter.presets}
       supportsOrder={capabilities.orderToggle}
@@ -597,9 +645,9 @@ export function AlgorithmWorkspace({ adapter }) {
         </div>
       )}
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-        <div className="xl:col-span-5">{statsPanelElement}</div>
-        <div className="xl:col-span-7">{sourceElement}</div>
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(280px,38%)_minmax(0,1fr)] gap-4 items-start">
+        <div className="min-w-0">{statsPanelElement}</div>
+        <div className="min-w-0">{inlineSourceElement}</div>
       </div>
 
       {capabilities.comparisonLab &&
@@ -618,24 +666,6 @@ export function AlgorithmWorkspace({ adapter }) {
       )}
     </div>
   );
-
-  const learnElement = adapter.educationalDetails ? (
-    <EducationalDetailsPanel
-      educationalDetails={adapter.educationalDetails}
-      complexity={adapter.complexity}
-      name={adapter.name}
-    />
-  ) : (
-    <div className="rounded-xl border border-[#2B313A] light:border-slate-200 bg-[#141920] light:bg-white p-5 space-y-2.5 text-sm text-[#8B949E] light:text-slate-600">
-      <h2 className="text-base font-bold text-[#E6EDF3] light:text-slate-900">{adapter.name}</h2>
-      <p>{adapter.description}</p>
-    </div>
-  );
-
-  const badges = [
-    `${adapter.category} • ${adapter.subCategory || adapter.dataStructureType}`,
-    ...(adapter.isDemonstration ? ['Phase 00 Demonstration'] : []),
-  ];
 
   return (
     <WorkspaceShell
@@ -695,6 +725,13 @@ export function AlgorithmWorkspace({ adapter }) {
         { id: 'stats', label: 'Telemetry', content: statsPanelElement },
       ]}
       sourceContent={sourceElement}
+      memoryContent={
+        <LazyMemoryExecutionTab
+          algorithmId={adapter.id}
+          frames={engine?.frames || []}
+          stepIndex={state?.stepIndex || 0}
+        />
+      }
       learnContent={learnElement}
     />
   );

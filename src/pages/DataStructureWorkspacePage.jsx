@@ -14,6 +14,7 @@ import { DataStructureVisualizer } from '../components/visualizers/DataStructure
 import { MemoryInspectorPanel } from '../components/visualizers/MemoryInspectorPanel.jsx';
 import { SourceCodePanel } from '../components/workspace/SourceCodePanel.jsx';
 import { WorkspaceShell } from '../components/workspace/WorkspaceShell.jsx';
+import { LazyMemoryExecutionTab } from '../components/hardware/LazyMemoryExecutionTab.jsx';
 import { PlannedModulePage } from './PlannedModulePage.jsx';
 import { recordStoredActivity } from '../services/storageService.js';
 
@@ -492,7 +493,18 @@ export function DataStructureWorkspacePage({ algorithmId: explicitId = null }) {
         />
       }
       secondaryCanvasContent={<MemoryInspectorPanel frame={currentFrame} />}
-      memoryContent={<MemoryInspectorPanel frame={currentFrame} />}
+      memoryContent={
+        <div className="space-y-4">
+          <MemoryInspectorPanel frame={currentFrame} />
+          <LazyMemoryExecutionTab
+            algorithmId={meta.id}
+            frames={frames}
+            stepIndex={stepIndex}
+            onInitializeExecution={handleExecuteOperation}
+            initializeLabel="Run Operation"
+          />
+        </div>
+      }
       inspectorPanels={[
         { id: 'controls', label: 'Controls', content: controlsPanel },
         { id: 'source', label: 'Source', content: sourceElement },

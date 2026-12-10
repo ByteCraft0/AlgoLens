@@ -6,6 +6,7 @@
  */
 
 import { getTreeOrHashById } from './catalogue.js';
+import { createBoundedCache } from '../../utils/boundedCache.js';
 
 const cSources = import.meta.glob(
   '../../../implementations/c/{binary_tree_preorder,binary_tree_inorder,binary_tree_postorder,binary_tree_level_order,binary_tree_height,binary_tree_diameter,bst_insertion,bst_deletion,bst_searching,bst_validation,avl_tree_insertion,avl_tree_deletion,red_black_tree_insertion,min_heap,max_heap,priority_queue,trie_insertion,trie_searching,trie_prefix_matching,segment_tree,fenwick_tree,hash_separate_chaining,hash_linear_probing,hash_quadratic_probing,hash_double_hashing}.c',
@@ -32,7 +33,7 @@ const javaSources = import.meta.glob(
   { query: '?raw', import: 'default' }
 );
 
-const adapterCache = new Map();
+const adapterCache = createBoundedCache(16);
 
 export function getCachedTreeOrHashAdapter(id) {
   return adapterCache.get(id) || null;

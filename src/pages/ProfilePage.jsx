@@ -28,9 +28,8 @@ import {
   getStoredProgress,
 } from '../services/storageService.js';
 import { getSavedAlgorithmEntries } from '../services/bookmarkService.js';
-import { getCurriculumSummary } from '../data/curriculumMeta.js';
-import { MAX_DISPLAY_NAME_LENGTH, validateDisplayName } from '../auth/authValidation.js';
-import { maskEmail, maskPhoneNumber } from '../auth/phoneUtils.js';
+import { getCurriculumSummary } from '../data/curriculumSummary.js';
+import { MAX_DISPLAY_NAME_LENGTH, maskEmail, validateDisplayName } from '../auth/authValidation.js';
 
 export function ProfilePage() {
   const {
@@ -324,17 +323,6 @@ export function ProfilePage() {
                     {maskEmail(user.email)}{' '}
                     <span className="text-[10px] text-emerald-400 light:text-emerald-700">
                       ({user.email_confirmed_at ? 'Verified' : 'Unverified'})
-                    </span>
-                  </dd>
-                </div>
-              )}
-              {user?.phone && (
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="text-[#8B949E] light:text-slate-600">Mobile</dt>
-                  <dd className="font-mono text-[#E6EDF3] light:text-slate-900">
-                    {maskPhoneNumber(user.phone)}{' '}
-                    <span className="text-[10px] text-emerald-400 light:text-emerald-700">
-                      ({user.phone_confirmed_at ? 'Verified' : 'Unverified'})
                     </span>
                   </dd>
                 </div>

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ADVANCED_INDEX } from '../algorithms/advanced/advancedIndex.js';
@@ -15,6 +15,12 @@ import { SettingsProvider } from '../context/SettingsContext.jsx';
 import { AdvancedStudioProvider } from '../context/AdvancedStudioContext.jsx';
 
 describe('P01 Advanced Algorithms Structured Input Contracts (All 25)', () => {
+  beforeEach(() => {
+    localStorage.setItem('algolens_inspector_prefs_v1', JSON.stringify({ width: 380, collapsed: false }));
+  });
+  afterEach(() => {
+    localStorage.clear();
+  });
   it.each(ADVANCED_INDEX.map((entry) => [entry.id, entry.name]))(
     'executes %s cleanly with defaults and syncs structured UI + raw JSON editor',
     (algId) => {
