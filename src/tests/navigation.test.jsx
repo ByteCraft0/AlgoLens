@@ -1,31 +1,44 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import App from '../App.jsx';
+import { enableMockAuthSession, cleanupMockAuthSession } from './helpers/mockAuthSession.js';
 
 describe('Application Shell & Route Navigation', () => {
-  it('renders AlgoLens application shell and Overview page by default for Guests', () => {
-    vi.useFakeTimers();
+  beforeEach(() => {
+    enableMockAuthSession({ displayName: 'Aditya' });
+  });
+
+  afterEach(() => {
+    cleanupMockAuthSession();
+  });
+
+  it('redirects unauthenticated users to Login and renders authenticated Dashboard after session initialization', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
-      // Deterministic local evening time (19:30)
+      // 1. Unauthenticated root redirects cleanly to /login
+      cleanupMockAuthSession();
+      window.location.hash = '#/';
+      const unauth = render(<App />);
+      expect(
+        await screen.findByRole('heading', { name: /Sign in to AlgoLens/i })
+      ).toBeInTheDocument();
+      unauth.unmount();
+
+      // 2. Authenticated session renders Personal Dashboard at /dashboard
+      enableMockAuthSession({ displayName: 'Aditya' });
       vi.setSystemTime(new Date(2026, 11, 9, 19, 30, 0));
       window.location.hash = '#/';
       render(<App />);
 
-      // Intentional time-aware guest greeting replaces static tagline on Overview
-      expect(screen.getByRole('heading', { name: /^Good evening\.$/i })).toBeInTheDocument();
+      expect(
+        await screen.findByRole('heading', { name: /Good evening, Aditya\./i })
+      ).toBeInTheDocument();
       expect(screen.getByText(/Your Instrument Bench/i)).toBeInTheDocument();
-
-      // Curriculum navigation & starter recommendations remain intact
-      expect(screen.getByText(/Curriculum Hubs \(10 Categories\)/i)).toBeInTheDocument();
-      expect(screen.getByText(/Phase 01\.4\.3: Quick Sort \(Hoare Partition\)/i)).toBeInTheDocument();
-
-      // Regression check: Guest access to dashboard is non-blocking (no login redirect)
-      expect(window.location.hash).toBe('#/');
-      expect(screen.getByRole('link', { name: /^Sign in$/i })).toHaveAttribute(
-        'href',
-        '#/login?returnTo=%2F'
-      );
-      expect(screen.getByRole('link', { name: /Browse Library/i })).toHaveAttribute('href', '#/library');
+      expect(screen.getByTestId('continue-learning-card')).toBeInTheDocument();
+      expect(screen.getByTestId('monthly-activity-calendar')).toBeInTheDocument();
+      expect(
+        screen.getAllByRole('link', { name: /Explore Algorithms/i }).length
+      ).toBeGreaterThan(0);
     } finally {
       vi.useRealTimers();
     }
@@ -35,7 +48,7 @@ describe('Application Shell & Route Navigation', () => {
     window.location.hash = '#/roadmap';
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: 'Learning Roadmap' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Learning Roadmap' })).toBeInTheDocument();
     expect(screen.getByText(/Structured Computer Science Curriculum/i)).toBeInTheDocument();
   });
 
@@ -93,7 +106,7 @@ describe('Application Shell & Route Navigation', () => {
 
     expect(await screen.findByRole('heading', { name: 'Merge Sort' })).toBeInTheDocument();
     expect(screen.getByText(/Sorting • Divide & Conquer Sorts/i)).toBeInTheDocument();
-    expect(screen.getByTestId('merge-subarray-bar')).toBeInTheDocument();
+    expect(await screen.findByTestId('merge-subarray-bar')).toBeInTheDocument();
     expect(screen.getAllByTestId('recursion-tree-panel').length).toBeGreaterThan(0);
     expect(screen.getAllByTestId('call-stack-panel').length).toBeGreaterThan(0);
     expect(screen.getByText(/Educational Analysis & Concept Deep Dive: Merge Sort/i)).toBeInTheDocument();
@@ -108,7 +121,7 @@ describe('Application Shell & Route Navigation', () => {
 
     expect(await screen.findByRole('heading', { name: 'Quick Sort (Lomuto Partition)' })).toBeInTheDocument();
     expect(screen.getByText(/Sorting • Divide & Conquer Sorts/i)).toBeInTheDocument();
-    expect(screen.getByTestId('partition-subarray-bar')).toBeInTheDocument();
+    expect(await screen.findByTestId('partition-subarray-bar')).toBeInTheDocument();
     expect(screen.getByTestId('partition-info-panel')).toBeInTheDocument();
     expect(screen.queryByTestId('aux-arrays-idle')).not.toBeInTheDocument();
     expect(screen.getAllByTestId('recursion-tree-panel').length).toBeGreaterThan(0);
@@ -127,7 +140,7 @@ describe('Application Shell & Route Navigation', () => {
 
     expect(await screen.findByRole('heading', { name: 'Quick Sort (Hoare Partition)' })).toBeInTheDocument();
     expect(screen.getByText(/Sorting • Divide & Conquer Sorts/i)).toBeInTheDocument();
-    expect(screen.getByTestId('partition-subarray-bar')).toBeInTheDocument();
+    expect(await screen.findByTestId('partition-subarray-bar')).toBeInTheDocument();
     expect(screen.getByTestId('partition-info-panel')).toBeInTheDocument();
     expect(screen.getByTestId('quicksort-comparison-panel')).toBeInTheDocument();
     expect(screen.queryByTestId('aux-arrays-idle')).not.toBeInTheDocument();
@@ -160,7 +173,7 @@ describe('Application Shell & Route Navigation', () => {
     window.location.hash = '#/complexity';
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: /Asymptotic Complexity & Notation/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Asymptotic Complexity & Notation/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Big O Notation/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Big Omega Notation/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Big Theta Notation/i })).toBeInTheDocument();
@@ -170,14 +183,14 @@ describe('Application Shell & Route Navigation', () => {
     window.location.hash = '#/progress';
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: 'Learning Progress' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'My Learning' })).toBeInTheDocument();
   });
 
   it('navigates to About page', async () => {
     window.location.hash = '#/about';
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: /Visualize\. Understand\. Implement\./i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Visualize\. Understand\. Implement\./i })).toBeInTheDocument();
     expect(screen.getByText(/Educational Philosophy/i)).toBeInTheDocument();
   });
 });

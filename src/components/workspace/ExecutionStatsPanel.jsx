@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Activity, Info, GitCompare, RefreshCw, Eye, Edit3, Layers, CheckCircle2 } from 'lucide-react';
 import { CUSTOM_STAT_DESCRIPTORS } from '../../engine/sortingContract.js';
 import { SEARCHING_STAT_DESCRIPTORS } from '../../engine/searchingDescriptors.js';
@@ -38,7 +39,7 @@ const SEARCHING_SPECIFIC_KEYS = [
   'matrixColMoves',
 ];
 
-export function ExecutionStatsPanel({
+export const ExecutionStatsPanel = memo(function ExecutionStatsPanel({
   stats = { comparisons: 0, swaps: 0, reads: 0, writes: 0 },
   complexity = {},
   currentStep = 0,
@@ -579,4 +580,4 @@ export function ExecutionStatsPanel({
       </div>
     </div>
   );
-}
+});

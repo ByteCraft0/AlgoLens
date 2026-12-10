@@ -1,23 +1,33 @@
 import { useEffect, useRef, useState } from 'react';
-import { NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Library,
-  Map,
   CheckCircle2,
-  Bookmark,
+  BookOpen,
+  Wrench,
   GitCompare,
-  BarChart2,
-  Info,
+  Bookmark,
   Settings,
+  HelpCircle,
   PanelLeftClose,
   PanelLeftOpen,
+  LogOut,
 } from 'lucide-react';
 import { getSidebarCollapsed, saveSidebarCollapsed } from '../../services/storageService.js';
+import { useOptionalAuth } from '../../hooks/useAuth.js';
+import { UserAvatar } from '../profile/UserAvatar.jsx';
+import { maskEmail } from '../../auth/authValidation.js';
 
-export function Sidebar({ isOpen, onClose, onOpenSettings }) {
+/**
+ * Fixed application sidebar (#0D1117) anchored alongside the independently scrollable main region.
+ * Organized into LEARN, PRACTICE, PERSONAL, and a pinned bottom Account section.
+ */
+export function Sidebar({ isOpen, onClose }) {
   const [collapsed, setCollapsed] = useState(getSidebarCollapsed);
   const closeRef = useRef(null);
+  const navigate = useNavigate();
+  const { user, displayName, avatarUrl, signOut } = useOptionalAuth();
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -39,42 +49,51 @@ export function Sidebar({ isOpen, onClose, onOpenSettings }) {
     });
   };
 
+  const handleLogout = async () => {
+    onClose?.();
+    await signOut({ scope: 'local' });
+    navigate('/login', { replace: true });
+  };
+
   const getLinkClass = ({ isActive }) => {
     const base = `flex items-center ${
       collapsed ? 'md:justify-center md:px-2' : 'justify-between px-3'
-    } gap-2.5 py-2 rounded-lg text-xs font-medium transition-colors my-0.5`;
+    } gap-2.5 h-9 rounded-lg text-xs font-medium transition-colors`;
 
     if (isActive) {
-      return `${base} bg-cyan-500/12 text-cyan-300 border border-cyan-500/30 font-semibold light:bg-cyan-50 light:text-cyan-800 light:border-cyan-200`;
+      return `${base} bg-[#212830] text-cyan-300 border border-[#3D444D] font-semibold light:bg-cyan-50 light:text-cyan-800 light:border-cyan-200`;
     }
-    return `${base} text-[#8B949E] light:text-slate-600 border border-transparent hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#1B222C] light:hover:bg-slate-100`;
+    return `${base} text-[#8B949E] light:text-slate-600 border border-transparent hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#212830] light:hover:bg-slate-100`;
   };
 
   const sections = [
     {
       heading: 'LEARN',
       items: [
-        { label: 'Overview', to: '/', end: true, icon: LayoutDashboard, iconColor: 'text-cyan-400 light:text-cyan-700' },
-        { label: 'Algorithm Library', to: '/library', icon: Library, iconColor: 'text-sky-400 light:text-sky-700' },
-        { label: 'Learning Roadmap', to: '/roadmap', icon: Map, iconColor: 'text-teal-400 light:text-teal-700' },
-        { label: 'My Progress', to: '/progress', icon: CheckCircle2, iconColor: 'text-emerald-400 light:text-emerald-700' },
+        { label: 'Overview', to: '/dashboard', icon: LayoutDashboard, iconColor: 'text-cyan-400 light:text-cyan-700' },
+        { label: 'Explore Algorithms', to: '/algorithms', icon: Library, iconColor: 'text-sky-400 light:text-sky-700' },
+        { label: 'My Learning', to: '/learning', icon: CheckCircle2, iconColor: 'text-emerald-400 light:text-emerald-700' },
+        { label: 'Learning Resources', to: '/resources', icon: BookOpen, iconColor: 'text-teal-400 light:text-teal-700' },
+      ],
+    },
+    {
+      heading: 'PRACTICE',
+      items: [
+        { label: 'Laboratories', to: '/labs', icon: Wrench, iconColor: 'text-amber-400 light:text-amber-700' },
+        { label: 'Comparison Arena', to: '/compare', icon: GitCompare, iconColor: 'text-indigo-400 light:text-indigo-700' },
+      ],
+    },
+    {
+      heading: 'PERSONAL',
+      items: [
         { label: 'Saved Algorithms', to: '/saved', icon: Bookmark, iconColor: 'text-amber-400 light:text-amber-700' },
-      ],
-    },
-    {
-      heading: 'LABORATORIES',
-      items: [
-        { label: 'Comparison Laboratory', to: '/labs', icon: GitCompare, iconColor: 'text-amber-400 light:text-amber-700' },
-      ],
-    },
-    {
-      heading: 'RESOURCES',
-      items: [
-        { label: 'Complexity Reference', to: '/complexity', icon: BarChart2, iconColor: 'text-orange-400 light:text-orange-700' },
-        { label: 'About', to: '/about', icon: Info, iconColor: 'text-slate-400 light:text-slate-600' },
+        { label: 'Settings', to: '/settings', icon: Settings, iconColor: 'text-slate-400 light:text-slate-600' },
+        { label: 'Help & About', to: '/help', icon: HelpCircle, iconColor: 'text-slate-400 light:text-slate-600' },
       ],
     },
   ];
+
+  const accountSubtitle = user?.email ? maskEmail(user.email) : 'Authenticated learner';
 
   return (
     <>
@@ -87,25 +106,26 @@ export function Sidebar({ isOpen, onClose, onOpenSettings }) {
         />
       )}
 
-      {/* Sidebar Container */}
+      {/* Fixed Sidebar Container */}
       <aside
         ref={closeRef}
         aria-label="Primary Navigation"
-        className={`fixed md:sticky top-14 left-0 z-40 h-[calc(100vh-3.5rem)] ${
+        className={`fixed md:static top-14 bottom-0 left-0 z-40 md:h-full ${
           collapsed ? 'w-60 md:w-[68px]' : 'w-60'
-        } border-r border-[#2B313A] dark:border-[#2B313A] light:border-slate-200 bg-[#10151B] dark:bg-[#10151B] light:bg-white flex flex-col shrink-0 transition-[width,transform] duration-200 ease-[var(--ease-instrument)] ${
+        } border-r border-[#30363D] dark:border-[#30363D] light:border-slate-200 bg-[#0D1117] dark:bg-[#0D1117] light:bg-white flex flex-col shrink-0 transition-[width,transform] duration-200 ease-[var(--ease-instrument)] ${
           isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0 pointer-events-none md:pointer-events-auto'
         }`}
       >
-        <div className="flex-1 overflow-y-auto px-2.5 py-3 space-y-5">
+        {/* Scrollable Nav Groups (scrolls only when viewport height is tight) */}
+        <div className="flex-1 min-h-0 overflow-y-auto px-2.5 py-3 space-y-4">
           {sections.map((section) => (
-            <div key={section.heading}>
+            <div key={section.heading} className="space-y-1">
               {!collapsed ? (
-                <div className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-[#8B949E] light:text-slate-500">
+                <div className="px-2.5 pb-0.5 text-[10px] font-semibold uppercase tracking-widest text-[#8B949E] light:text-slate-500">
                   {section.heading}
                 </div>
               ) : (
-                <div className="hidden md:block border-t border-[#2B313A]/60 light:border-slate-200 mx-2 mb-2" />
+                <div className="hidden md:block border-t border-[#30363D]/60 light:border-slate-200 mx-2 mb-1.5" />
               )}
 
               <nav className="space-y-0.5" aria-label={section.heading}>
@@ -115,7 +135,6 @@ export function Sidebar({ isOpen, onClose, onOpenSettings }) {
                     <NavLink
                       key={item.to}
                       to={item.to}
-                      end={item.end}
                       className={getLinkClass}
                       onClick={onClose}
                       title={collapsed ? item.label : undefined}
@@ -130,49 +149,55 @@ export function Sidebar({ isOpen, onClose, onOpenSettings }) {
                     </NavLink>
                   );
                 })}
-
-                {/* Settings Action inside RESOURCES */}
-                {section.heading === 'RESOURCES' && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onClose?.();
-                      onOpenSettings?.();
-                    }}
-                    title={collapsed ? 'Settings' : undefined}
-                    aria-label="Settings"
-                    className={`w-full flex items-center ${
-                      collapsed ? 'md:justify-center md:px-2' : 'justify-between px-3'
-                    } gap-2.5 py-2 rounded-lg text-xs font-medium text-[#8B949E] light:text-slate-600 border border-transparent hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#1B222C] light:hover:bg-slate-100 transition-colors my-0.5`}
-                  >
-                    <span className="flex items-center gap-2.5 min-w-0">
-                      <Settings className="w-4 h-4 shrink-0 text-slate-400 light:text-slate-600" />
-                      <span className={`${collapsed ? 'md:hidden' : ''} truncate`}>
-                        Settings
-                      </span>
-                    </span>
-                  </button>
-                )}
               </nav>
             </div>
           ))}
         </div>
 
-        {/* Pinned Footer & Desktop Collapse Toggle */}
-        <div className="p-2.5 border-t border-[#2B313A] light:border-slate-200 flex items-center justify-between gap-2 bg-[#10151B] light:bg-white">
-          <div className={`${collapsed ? 'md:hidden' : 'flex'} items-center gap-1.5 text-[11px] font-mono text-emerald-400 light:text-emerald-700 pl-1`}>
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 light:bg-emerald-600" />
-            <span>Engine Ready</span>
+        {/* Anchored Bottom Account Section */}
+        <div className="shrink-0 p-2.5 border-t border-[#30363D] light:border-slate-200 bg-[#0D1117] light:bg-white space-y-2">
+          <div className={`flex items-center ${collapsed ? 'md:justify-center' : 'justify-between'} gap-2`}>
+            <Link
+              to="/profile"
+              onClick={onClose}
+              title="Open Profile"
+              className={`flex items-center gap-2.5 min-w-0 rounded-lg p-1 hover:bg-[#212830] light:hover:bg-slate-100 transition-colors ${
+                collapsed ? 'md:p-0.5' : 'flex-1'
+              }`}
+            >
+              <UserAvatar displayName={displayName} avatarUrl={avatarUrl} seed={user?.id} size="sm" />
+              <div className={`${collapsed ? 'md:hidden' : ''} min-w-0`}>
+                <div className="text-xs font-semibold text-[#E6EDF3] light:text-slate-900 truncate">
+                  {displayName || 'Learner'}
+                </div>
+                <div className="text-[10px] font-mono text-[#8B949E] light:text-slate-600 truncate">
+                  {accountSubtitle}
+                </div>
+              </div>
+            </Link>
+
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              className="hidden md:inline-flex items-center justify-center p-1.5 rounded-md text-[#8B949E] light:text-slate-600 hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#212830] light:hover:bg-slate-100 transition-colors shrink-0 algolens-press"
+            >
+              {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+            </button>
           </div>
 
           <button
             type="button"
-            onClick={toggleCollapsed}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="hidden md:inline-flex items-center justify-center p-1.5 rounded-md text-[#8B949E] light:text-slate-600 hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#1B222C] light:hover:bg-slate-100 transition-colors ml-auto algolens-press"
+            onClick={handleLogout}
+            title={collapsed ? 'Sign out' : undefined}
+            aria-label="Sign out"
+            className={`w-full flex items-center ${
+              collapsed ? 'md:justify-center md:px-2' : 'gap-2.5 px-2.5'
+            } py-1.5 rounded-lg text-xs font-medium text-[#8B949E] light:text-slate-600 hover:text-rose-300 light:hover:text-rose-700 hover:bg-rose-500/10 transition-colors`}
           >
-            {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+            <LogOut className="w-3.5 h-3.5 shrink-0" />
+            <span className={`${collapsed ? 'md:hidden' : ''} truncate`}>Sign out</span>
           </button>
         </div>
       </aside>

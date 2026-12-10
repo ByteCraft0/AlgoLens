@@ -43,7 +43,7 @@ export function SettingsProvider({ children }) {
     const uid = getActiveAccountScope();
     if (uid) {
       import('../services/cloudSyncService.js')
-        .then((m) => m.pushPreferencesToCloud(uid, updated))
+        .then((m) => m.schedulePreferencesPush(uid, updated))
         .catch(() => {});
     }
   };

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { enableMockAuthSession, cleanupMockAuthSession } from './helpers/mockAuthSession.js';
 import { MemoryRouter } from 'react-router-dom';
 import { SettingsProvider } from '../context/SettingsContext.jsx';
 import { SortingExplorerPage } from '../pages/SortingExplorerPage.jsx';
@@ -125,19 +126,24 @@ describe('Phase 01.COMPLETE UI Integration: Explorer, Comparison Lab, Lazy Works
   });
 
   it('routes cleanly through App for lazy-loaded TimSort and Sorting Explorer pages', async () => {
-    const user = userEvent.setup();
-    window.location.hash = '#/workspace/sorting/tim-sort';
-    render(<App />);
+    enableMockAuthSession();
+    try {
+      const user = userEvent.setup();
+      window.location.hash = '#/workspace/sorting/tim-sort';
+      render(<App />);
 
-    expect(await screen.findByRole('heading', { name: 'TimSort' })).toBeInTheDocument();
-    expect(screen.getByTestId('sorting-algorithm-select')).toHaveValue('tim-sort');
-    await waitFor(() => {
-      expect(screen.queryByTestId('sorting-workspace-loading')).not.toBeInTheDocument();
-    });
+      expect(await screen.findByRole('heading', { name: 'TimSort' })).toBeInTheDocument();
+      expect(screen.getByTestId('sorting-algorithm-select')).toHaveValue('tim-sort');
+      await waitFor(() => {
+        expect(screen.queryByTestId('sorting-workspace-loading')).not.toBeInTheDocument();
+      });
 
-    await user.click(screen.getByRole('link', { name: /Explorer \(25\)/i }));
-    expect(
-      await screen.findByRole('heading', { name: 'Sorting Algorithm Explorer' }, { timeout: 10000 })
-    ).toBeInTheDocument();
+      await user.click(screen.getByRole('link', { name: /Explorer \(25\)/i }));
+      expect(
+        await screen.findByRole('heading', { name: 'Sorting Algorithm Explorer' }, { timeout: 10000 })
+      ).toBeInTheDocument();
+    } finally {
+      cleanupMockAuthSession();
+    }
   }, 15000);
 });

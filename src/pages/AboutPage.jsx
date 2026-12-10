@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Info, Code2, CheckCircle2, Github, Scale, Cpu, Layers } from 'lucide-react';
-import { getCurriculumSummary } from '../data/curriculumMeta.js';
+import { getCurriculumSummary } from '../data/curriculumSummary.js';
 import { AnimatedLogo } from '../components/ui/MotionPrimitives.jsx';
 
 export function AboutPage() {
@@ -46,6 +46,20 @@ export function AboutPage() {
         ))}
       </div>
 
+      {/* Keyboard & Workspace Help */}
+      <div className="p-6 rounded-2xl bg-[#161B22] light:bg-white border border-[#30363D] light:border-slate-200 shadow-xs space-y-3">
+        <h2 className="text-base font-bold text-[#E6EDF3] light:text-slate-900 flex items-center space-x-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 light:text-emerald-700" />
+          <span>Workspace Shortcuts &amp; Navigation Help</span>
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-[#8B949E] light:text-slate-600">
+          <div><kbd className="px-1.5 py-0.5 rounded bg-[#212830] light:bg-slate-100 border border-[#30363D] light:border-slate-300 font-mono text-[10px]">Ctrl/Cmd + K</kbd> — Open global search</div>
+          <div><kbd className="px-1.5 py-0.5 rounded bg-[#212830] light:bg-slate-100 border border-[#30363D] light:border-slate-300 font-mono text-[10px]">Space</kbd> — Play / Pause active visualizer</div>
+          <div><kbd className="px-1.5 py-0.5 rounded bg-[#212830] light:bg-slate-100 border border-[#30363D] light:border-slate-300 font-mono text-[10px]">← / →</kbd> — Step backward / forward</div>
+          <div><kbd className="px-1.5 py-0.5 rounded bg-[#212830] light:bg-slate-100 border border-[#30363D] light:border-slate-300 font-mono text-[10px]">R</kbd> — Restart visualization to step 0</div>
+        </div>
+      </div>
+
       {/* Core Mission & Authorship */}
       <div className="p-6 rounded-2xl bg-[#141920] light:bg-white border border-[#2B313A] light:border-slate-200 shadow-xs space-y-4">
         <h2 className="text-base font-bold text-[#E6EDF3] light:text-slate-900 flex items-center space-x-2">
@@ -62,12 +76,12 @@ export function AboutPage() {
 
       {/* Architectural Pillars */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-[#141920] light:bg-white border border-[#2B313A] light:border-slate-200 rounded-xl p-5 shadow-xs space-y-2">
+        <div className="bg-[#161B22] light:bg-white border border-[#30363D] light:border-slate-200 rounded-xl p-5 shadow-xs space-y-2">
           <div className="text-xs font-semibold uppercase tracking-wider text-cyan-400 light:text-cyan-700">
-            Local-First &amp; Optional Sync
+            Authenticated &amp; Account-Scoped
           </div>
           <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
-            Runs 100% client-side for guests with zero mandatory login, external font CDNs, or behavioral tracking. Optional Supabase accounts add verified identity, personalized greetings, and consent-based cloud sync while remaining deployable to static GitHub Pages.
+            Authenticated learners access account-scoped progress, bookmarks, and optional Supabase cloud synchronization backed by server-side Row Level Security (RLS), with zero third-party behavioral tracking.
           </p>
         </div>
 

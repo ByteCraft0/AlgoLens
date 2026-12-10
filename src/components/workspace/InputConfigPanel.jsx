@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { memo, useState, useEffect } from 'react';
 import { Sliders, AlertCircle, ArrowUpAZ, ArrowDownZA } from 'lucide-react';
 import { validateSortingInput } from '../../engine/sortingContract.js';
 
-export function InputConfigPanel({
+export const InputConfigPanel = memo(function InputConfigPanel({
   currentInput = [],
   onApplyInput,
   disabled = false,
@@ -322,4 +322,4 @@ export function InputConfigPanel({
       </div>
     </div>
   );
-}
+});

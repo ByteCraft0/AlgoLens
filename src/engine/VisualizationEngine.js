@@ -4,17 +4,9 @@
  */
 
 import { validateFrames, validateAdapter } from './frameValidator.js';
+import { PlaybackSpeed, ALLOWED_SPEEDS } from './constants.js';
 
-export const PlaybackSpeed = {
-  QUARTER: 0.25,
-  HALF: 0.5,
-  NORMAL: 1,
-  ONE_AND_HALF: 1.5,
-  DOUBLE: 2,
-  QUAD: 4,
-};
-
-export const ALLOWED_SPEEDS = [0.25, 0.5, 1, 1.5, 2, 4];
+export { PlaybackSpeed, ALLOWED_SPEEDS };
 
 export class VisualizationEngine {
   /**
@@ -356,6 +348,10 @@ export class VisualizationEngine {
     this._clearTimer();
     this.isPlaying = false;
     this._listeners.clear();
+    this.frames = [];
+    this.adapter = null;
+    this.currentInput = null;
+    this.currentStepIndex = 0;
   }
 
   /**

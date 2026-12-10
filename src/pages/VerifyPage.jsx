@@ -13,10 +13,9 @@ export function VerifyPage() {
   const { hydrateAuthenticatedUser } = useOptionalAuth();
   const state = location.state || {};
 
-  const channel = state.channel || 'email';
   const contact = state.contact || '';
-  const type = state.type || (channel === 'sms' ? 'sms' : 'signup');
-  const returnTo = sanitizeReturnTo(state.returnTo || '/');
+  const type = state.type || 'signup';
+  const returnTo = sanitizeReturnTo(state.returnTo || '/dashboard');
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -27,7 +26,7 @@ export function VerifyPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await verifyOtpCode({ channel, contact, token, type });
+      const res = await verifyOtpCode({ contact, token, type });
       try {
         sessionStorage.setItem('algolens_just_signed_in', '1');
       } catch {
@@ -50,15 +49,14 @@ export function VerifyPage() {
 
   const handleResend = async () => {
     if (!contact) return;
-    await resendVerificationCode({ channel, contact, type });
+    await resendVerificationCode({ contact, type });
     setStatusMsg('A new verification code has been requested.');
   };
 
   return (
     <AuthLayout
-      title="Verify your contact"
-      subtitle="Complete verification to activate or access your account."
-      returnTo={returnTo}
+      title="Verify your email"
+      subtitle="Complete email verification to activate or access your account."
     >
       {!contact ? (
         <div className="space-y-4">
@@ -83,7 +81,6 @@ export function VerifyPage() {
         </div>
       ) : (
         <OTPInput
-          channel={channel}
           contact={contact}
           onVerify={handleVerify}
           onResend={handleResend}

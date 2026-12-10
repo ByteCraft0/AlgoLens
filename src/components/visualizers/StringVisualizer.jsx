@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 const surface =
   'rounded-xl border border-[#30363D] light:border-[#D0D7DE] bg-[#161B22] light:bg-white';
 const muted = 'text-[#8B949E] light:text-[#656D76]';
@@ -584,7 +586,7 @@ function PropertiesView({ panel, algorithmId }) {
   );
 }
 
-export function StringVisualizer({ frame }) {
+export const StringVisualizer = memo(function StringVisualizer({ frame }) {
   if (!frame) return null;
   const { panel = {}, visualMode, algorithmId } = frame.metadata || {};
 
@@ -612,4 +614,4 @@ export function StringVisualizer({ frame }) {
       )}
     </section>
   );
-}
+});

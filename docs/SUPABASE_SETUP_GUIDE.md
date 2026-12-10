@@ -20,12 +20,12 @@ Copy `.env.example` to `.env.local` for local development (or set them as build-
 |---|---|---|
 | `VITE_SUPABASE_URL` | Public | `https://<project-ref>.supabase.co` |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Public | Your Supabase publishable (or anon) key |
-| `VITE_AUTH_EMAIL_ENABLED` | Public | `true` |
-| `VITE_AUTH_PHONE_ENABLED` | Public | `false` until an SMS provider is configured, then `true` |
+| `VITE_AUTH_EMAIL_ENABLED` | Public | `true` (default; email-exclusive auth) |
+| `VITE_AUTH_SIGNUP_ENABLED` | Public | `false` (default; gates frontend signup UI only) |
 | `VITE_AUTH_REDIRECT_URL` | Public | Optional override (e.g. `https://bytecraft0.github.io/AlgoLens`) |
 | `VITE_PRIVACY_CONTACT` | Public | Owner-controlled privacy contact email |
 
-> **Never** place `SUPABASE_SERVICE_ROLE_KEY`, secret keys, database passwords, SMTP passwords, or SMS provider credentials in `VITE_*` variables.
+> **Never** place `SUPABASE_SERVICE_ROLE_KEY`, secret keys, database passwords, or SMTP passwords in `VITE_*` variables. Phone/SMS authentication is intentionally disabled (`VITE_AUTH_PHONE_ENABLED` is no longer used at runtime).
 
 ---
 
@@ -77,9 +77,14 @@ In **Authentication → URL Configuration**:
 
 In **Authentication → Providers → Email**:
 - Enable **Email** provider.
+- Keep **"Allow new users to sign up"** **OFF** while public registration is restricted. (Frontend `VITE_AUTH_SIGNUP_ENABLED=false` only disables the UI; Supabase's server-side toggle is required to reject direct `/auth/v1/signup` API requests.)
 - Enable **Confirm email** for verified signups.
 - Set **Email OTP length** to **6** digits (matching AlgoLens's 6-digit `OTPInput` component and `normalizeOtpToken()` validation).
 - Configure custom **SMTP** (e.g., Resend, Postmark, Amazon SES, or Brevo) with a verified sender domain for production reliability and rate-limit headroom (built-in default Supabase email sending is strictly rate-limited for development).
+
+In **Authentication → Providers → Phone & Anonymous**:
+- Keep **Phone** provider **disabled** (AlgoLens uses email-exclusive authentication with zero paid SMS providers).
+- Keep **Enable anonymous sign-ins** **disabled**.
 
 In **Authentication → Email Templates**:
 - Apply the branded examples from `supabase/templates/`:
@@ -90,14 +95,9 @@ In **Authentication → Email Templates**:
 
 ---
 
-## 6. Configure Phone / SMS Authentication (Optional)
+## 6. Phone / SMS Authentication Policy
 
-SMS OTP delivery is **not free** and requires a third-party messaging provider (such as Twilio, MessageBird, Vonage, or Textlocal):
-
-1. Review provider pricing, DLT/sender registration rules (especially for India `+91` routes), and geographic coverage.
-2. Configure the provider credentials inside **Supabase Dashboard → Authentication → Providers → Phone** (never in frontend env files).
-3. Enable **Phone** provider and phone confirmation.
-4. Set `VITE_AUTH_PHONE_ENABLED=true` in `.env.local` / production build config.
+AlgoLens exclusively uses email-based authentication to avoid recurring third-party SMS provider costs (Twilio, MessageBird, Vonage, etc.). Phone/SMS login, registration, and settings UI are removed from the application, and Supabase **Phone** provider must remain **disabled**.
 
 ---
 
@@ -140,7 +140,6 @@ Public registration remains disabled for production deployment until all securit
 - [ ] Run `node scripts/verify-supabase-rls.mjs --require-live --confirm-isolated-test-project` against the isolated test project and verify all 5 tables, storage isolation, challenge expiry, and User A deletion + User B preservation pass.
 - [ ] Email signup → receive real 6-digit OTP / confirmation link (`/#/auth/callback`) → verify → personalized greeting appears.
 - [ ] Email password login, Email OTP login, resend cooldown, Forgot Password → Reset Password (`/#/reset-password`).
-- [ ] Re-verify identity on `/account/security` via both password and passwordless OTP before account deletion.
-- [ ] Phone signup & SMS OTP login (only if a paid SMS provider is configured and `VITE_AUTH_PHONE_ENABLED=true` is explicitly enabled).
+- [ ] Re-verify identity on `/account/security` via both password and passwordless email OTP before account deletion.
 - [ ] Upload/remove avatar in private `avatars` bucket; confirm another user cannot read, overwrite, or delete it.
 - [ ] Sync progress across two browsers, export JSON data, and test `delete-account` on a disposable test account.

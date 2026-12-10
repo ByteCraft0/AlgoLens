@@ -3,6 +3,8 @@
  * Code-splitting dynamic loader for all 14 AlgoLens Two-Pointer adapters.
  */
 
+import { createBoundedCache } from '../../utils/boundedCache.js';
+
 const LAZY_TWO_POINTER_LOADERS = {
   'pair-with-target-sum': () =>
     import('./pairWithTargetSumAdapter.js').then((m) => m.pairWithTargetSumAdapter),
@@ -29,7 +31,7 @@ const LAZY_TWO_POINTER_LOADERS = {
   'partition-array': () => import('./partitionArrayAdapter.js').then((m) => m.partitionArrayAdapter),
 };
 
-const adapterCache = new Map();
+const adapterCache = createBoundedCache(16);
 
 /**
  * Dynamically resolves any of the 14 Two-Pointer adapters by ID.

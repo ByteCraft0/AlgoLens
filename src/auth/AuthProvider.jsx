@@ -23,20 +23,23 @@ export function AuthProvider({ children }) {
   const configured = isSupabaseConfigured();
   const methodConfig = useMemo(() => getAuthMethodConfig(), []);
 
-  // Only start in 'initializing' if a stored session or auth callback exists;
-  // otherwise Guests enter immediately with zero blocking and zero Supabase JS download.
+  // Start in 'initializing' only when configured and a stored session or callback exists;
+  // when not configured, fail closed to 'unavailable' (never silent guest fallback).
   const [authStatus, setAuthStatus] = useState(() => {
-    if (!configured) return 'guest';
+    if (!configured) return 'unavailable';
     const hasCallback = parseAuthCallbackFromUrl().hasCallback;
     const hasSession = hasStoredSupabaseSession();
-    return hasCallback || hasSession ? 'initializing' : 'guest';
+    return hasCallback || hasSession ? 'initializing' : 'unauthenticated';
   });
 
   const [session, setSession] = useState(null);
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [avatarUrl, setAvatarUrl] = useState(null);
-  const [authError, setAuthError] = useState(null);
+  const [authError, setAuthError] = useState(() =>
+    configured ? null : 'Authentication service is not configured for this build.'
+  );
+  const [initRetrySeq, setInitRetrySeq] = useState(0);
   const [callbackOutcome, setCallbackOutcome] = useState(null);
   const [persistenceMode, setPersistenceModeState] = useState(getPersistenceMode);
 
@@ -47,6 +50,7 @@ export function AuthProvider({ children }) {
 
   const activeRequestAbortRef = useRef(null);
   const activeUserIdRef = useRef(null);
+  const hydratedSessionKeyRef = useRef(null);
   const listenerBoundRef = useRef(false);
   const authSubscriptionRef = useRef(null);
 
@@ -64,6 +68,7 @@ export function AuthProvider({ children }) {
         clearAccountScopedStorage(clearCacheForUserId);
       }
       activeUserIdRef.current = null;
+      hydratedSessionKeyRef.current = null;
       setActiveAccountScope(null);
       setSession(null);
       setUser(null);
@@ -74,6 +79,9 @@ export function AuthProvider({ children }) {
       setSyncError(null);
       import('../services/profileService.js')
         .then((m) => m.clearProfileCaches())
+        .catch(() => {});
+      import('../services/cloudSyncService.js')
+        .then((m) => m.cancelPendingPreferenceSync(clearCacheForUserId || undefined))
         .catch(() => {});
     },
     [cancelPendingAccountWork]
@@ -88,6 +96,12 @@ export function AuthProvider({ children }) {
         setAuthStatus('guest');
         return;
       }
+
+      const sessionKey = `${nextUser.id}:${nextSession?.access_token ? nextSession.access_token.slice(-16) : 'session'}`;
+      if (hydratedSessionKeyRef.current === sessionKey && activeUserIdRef.current === nextUser.id) {
+        return;
+      }
+      hydratedSessionKeyRef.current = sessionKey;
 
       cancelPendingAccountWork();
       const controller = new AbortController();
@@ -170,7 +184,7 @@ export function AuthProvider({ children }) {
         if (event === 'SIGNED_OUT') {
           const prevId = activeUserIdRef.current;
           clearAccountRuntimeState({ clearCacheForUserId: prevId });
-          setAuthStatus('guest');
+          setAuthStatus('unauthenticated');
           return;
         }
         if (event === 'PASSWORD_RECOVERY') {
@@ -185,7 +199,7 @@ export function AuthProvider({ children }) {
         if (nextSession?.user) {
           hydrateAuthenticatedUser(nextSession);
         } else if (event === 'INITIAL_SESSION' && !nextSession) {
-          setAuthStatus('guest');
+          setAuthStatus('unauthenticated');
         }
       });
       authSubscriptionRef.current = data?.subscription || null;
@@ -196,11 +210,15 @@ export function AuthProvider({ children }) {
 
   // Bootstrap existing session or URL callback on mount
   useEffect(() => {
-    if (!configured) return undefined;
+    if (!configured) {
+      setAuthStatus('unavailable');
+      setAuthError('Authentication service is not configured for this build.');
+      return undefined;
+    }
 
     const hasCallback = parseAuthCallbackFromUrl().hasCallback;
     const hasSession = hasStoredSupabaseSession();
-    if (!hasCallback && !hasSession) {
+    if (!hasCallback && !hasSession && initRetrySeq === 0) {
       return undefined;
     }
 
@@ -209,7 +227,7 @@ export function AuthProvider({ children }) {
       try {
         const client = await ensureClientAndListener();
         if (cancelled || !client) {
-          if (!cancelled) setAuthStatus('guest');
+          if (!cancelled) setAuthStatus('unavailable');
           return;
         }
 
@@ -219,7 +237,7 @@ export function AuthProvider({ children }) {
           if (cancelled) return;
           if (res.error) {
             setAuthError(res.error);
-            setAuthStatus('guest');
+            setAuthStatus('unauthenticated');
             return;
           }
           if (res.handled) {
@@ -241,10 +259,11 @@ export function AuthProvider({ children }) {
         if (data?.session) {
           await hydrateAuthenticatedUser(data.session);
         } else {
-          setAuthStatus('guest');
+          setAuthStatus('unauthenticated');
         }
       } catch {
         if (!cancelled) {
+          setAuthError('Unable to reach the authentication service.');
           setAuthStatus('unavailable');
         }
       }
@@ -253,7 +272,7 @@ export function AuthProvider({ children }) {
     return () => {
       cancelled = true;
     };
-  }, [configured, ensureClientAndListener, hydrateAuthenticatedUser]);
+  }, [configured, ensureClientAndListener, hydrateAuthenticatedUser, initRetrySeq]);
 
   useEffect(() => {
     return () => {
@@ -381,11 +400,19 @@ export function AuthProvider({ children }) {
   const signOut = useCallback(
     async ({ scope = 'local' } = {}) => {
       const prevId = activeUserIdRef.current;
+      if (scope !== 'others' && prevId) {
+        try {
+          const syncMod = await import('../services/cloudSyncService.js');
+          await syncMod.flushPendingPreferenceSync(prevId);
+        } catch {
+          // Non-fatal: still proceed with sign-out
+        }
+      }
       const { signOutUser } = await import('./authService.js');
       const result = await signOutUser({ scope });
       if (scope !== 'others') {
         await clearAccountRuntimeState({ clearCacheForUserId: prevId });
-        setAuthStatus('guest');
+        setAuthStatus('unauthenticated');
       }
       return result;
     },
@@ -397,6 +424,16 @@ export function AuthProvider({ children }) {
     if (fromProfile) return fromProfile;
     return sanitizeDisplayName(user?.user_metadata?.display_name || '');
   }, [profile?.display_name, user?.user_metadata?.display_name]);
+
+  const retrySessionInit = useCallback(() => {
+    setAuthError(configured ? null : 'Authentication service is not configured for this build.');
+    if (!configured) {
+      setAuthStatus('unavailable');
+      return;
+    }
+    setAuthStatus('initializing');
+    setInitRetrySeq((prev) => prev + 1);
+  }, [configured]);
 
   const value = useMemo(
     () => ({
@@ -411,6 +448,7 @@ export function AuthProvider({ children }) {
       displayName,
       avatarUrl,
       authError,
+      retrySessionInit,
       callbackOutcome,
       clearCallbackOutcome: () => setCallbackOutcome(null),
       persistenceMode,
@@ -439,6 +477,7 @@ export function AuthProvider({ children }) {
       displayName,
       avatarUrl,
       authError,
+      retrySessionInit,
       callbackOutcome,
       persistenceMode,
       updateStaySignedIn,

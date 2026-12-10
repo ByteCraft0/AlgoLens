@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -7,7 +7,7 @@ import {
   AlertTriangle,
   CircleDot,
 } from 'lucide-react';
-import { ALLOWED_SPEEDS } from '../../engine/VisualizationEngine.js';
+import { ALLOWED_SPEEDS } from '../../engine/constants.js';
 import { AnimatedIcon } from '../ui/MotionPrimitives.jsx';
 
 function resolveStatusBadge({ status, isPlaying, isCompleted, currentStep, totalSteps }) {
@@ -54,7 +54,7 @@ function resolveStatusBadge({ status, isPlaying, isCompleted, currentStep, total
   };
 }
 
-export function PlaybackControls({
+export const PlaybackControls = memo(function PlaybackControls({
   isPlaying,
   isCompleted,
   status = null,
@@ -217,4 +217,4 @@ export function PlaybackControls({
       </div>
     </div>
   );
-}
+});

@@ -14,17 +14,33 @@ import {
   resetStoredProgress,
   clearStoredActivity,
 } from '../services/storageService.js';
-import { getAllCurriculumEntries, getCurriculumSummary } from '../data/curriculumMeta.js';
+import { getCurriculumSummary } from '../data/curriculumSummary.js';
+import { computeLearningStreak } from '../services/learningMetrics.js';
 import { ActivityHeatmap } from '../components/ui/ActivityHeatmap.jsx';
+import { MonthlyActivityCalendar } from '../components/dashboard/MonthlyActivityCalendar.jsx';
 
 export function ProgressPage() {
   const [progress, setProgress] = useState(getStoredProgress);
   const [activity, setActivity] = useState(getStoredActivity);
   const [dailyMap, setDailyMap] = useState(getDailyActivityMap);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [allEntries, setAllEntries] = useState([]);
 
   const summary = useMemo(() => getCurriculumSummary(), []);
-  const allEntries = useMemo(() => getAllCurriculumEntries(), []);
+
+  useEffect(() => {
+    let active = true;
+    import('../data/curriculumMeta.js')
+      .then((m) => {
+        if (active && typeof m.getAllCurriculumEntries === 'function') {
+          setAllEntries(m.getAllCurriculumEntries());
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const refresh = () => {
@@ -53,6 +69,10 @@ export function ProgressPage() {
   const completedEntries = Object.entries(topicsMap).filter(
     ([, val]) => val.status === 'completed'
   );
+  const inProgressEntries = Object.entries(topicsMap).filter(
+    ([, val]) => val.status === 'in_progress' || val.status === 'studied'
+  );
+  const currentStreak = useMemo(() => computeLearningStreak(dailyMap), [dailyMap]);
 
   const totalHeatmapSessions = useMemo(
     () => Object.values(dailyMap).reduce((sum, v) => sum + (Number(v) || 0), 0),
@@ -87,10 +107,10 @@ export function ProgressPage() {
             <span>Local Progress Verification</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#E6EDF3] dark:text-[#E6EDF3] light:text-[#1F2328]">
-            Learning Progress
+            My Learning
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-[#8B949E] light:text-slate-600">
-            Genuine local tracking distinguishing mastered topics, recent unique workspaces, and total daily activity sessions.
+            Account-scoped curriculum progress distinguishing completed milestones, explored/in-progress topics, streak, and daily activity.
           </p>
         </div>
 
@@ -128,54 +148,69 @@ export function ProgressPage() {
       </div>
 
       {/* Honest Metrics Row */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-[#141920] light:bg-white border border-[#2B313A] light:border-slate-200 rounded-xl p-5 shadow-xs space-y-1.5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-[#161B22] light:bg-white border border-[#30363D] light:border-slate-200 rounded-xl p-5 shadow-xs space-y-1.5">
           <div className="text-xs font-semibold uppercase tracking-wider text-[#8B949E] light:text-slate-600">
-            Completed Milestones
+            Completed
           </div>
-          <div className="text-3xl font-bold font-mono tabular-nums text-[#E6EDF3] light:text-slate-900">
+          <div className="text-2xl font-bold font-mono tabular-nums text-[#E6EDF3] light:text-slate-900">
             {completedEntries.length}
           </div>
           <p className="text-xs text-[#8B949E] light:text-slate-600">
             {completedEntries.length === 0
-              ? 'No topics marked completed yet. Initial mastery is strictly zero.'
-              : 'Topics & stages explicitly marked completed by you.'}
+              ? 'No topics marked completed yet.'
+              : 'Topics explicitly marked completed.'}
           </p>
         </div>
 
-        <div className="bg-[#141920] light:bg-white border border-[#2B313A] light:border-slate-200 rounded-xl p-5 shadow-xs space-y-1.5">
+        <div className="bg-[#161B22] light:bg-white border border-[#30363D] light:border-slate-200 rounded-xl p-5 shadow-xs space-y-1.5">
           <div className="text-xs font-semibold uppercase tracking-wider text-[#8B949E] light:text-slate-600">
-            Total Learning Sessions
+            Explored / In Progress
           </div>
-          <div className="text-3xl font-bold font-mono tabular-nums text-emerald-400 light:text-emerald-700">
-            {totalHeatmapSessions}
+          <div className="text-2xl font-bold font-mono tabular-nums text-sky-400 light:text-sky-700">
+            {inProgressEntries.length}
           </div>
           <p className="text-xs text-[#8B949E] light:text-slate-600">
-            Across {activeDaysCount} active day{activeDaysCount === 1 ? '' : 's'} (matches heatmap total).
+            Visited or active topics not yet completed.
           </p>
         </div>
 
-        <div className="bg-[#141920] light:bg-white border border-[#2B313A] light:border-slate-200 rounded-xl p-5 shadow-xs space-y-1.5">
+        <div className="bg-[#161B22] light:bg-white border border-[#30363D] light:border-slate-200 rounded-xl p-5 shadow-xs space-y-1.5">
+          <div className="text-xs font-semibold uppercase tracking-wider text-[#8B949E] light:text-slate-600">
+            Sessions &amp; Streak
+          </div>
+          <div className="text-2xl font-bold font-mono tabular-nums text-emerald-400 light:text-emerald-700">
+            {totalHeatmapSessions} <span className="text-xs font-normal text-[#8B949E]">({currentStreak}d streak)</span>
+          </div>
+          <p className="text-xs text-[#8B949E] light:text-slate-600">
+            Across {activeDaysCount} active day{activeDaysCount === 1 ? '' : 's'}.
+          </p>
+        </div>
+
+        <div className="bg-[#161B22] light:bg-white border border-[#30363D] light:border-slate-200 rounded-xl p-5 shadow-xs space-y-1.5">
           <div className="text-xs font-semibold uppercase tracking-wider text-[#8B949E] light:text-slate-600">
             Recent Unique Topics
           </div>
-          <div className="text-3xl font-bold font-mono tabular-nums text-cyan-400 light:text-cyan-700">
+          <div className="text-2xl font-bold font-mono tabular-nums text-cyan-400 light:text-cyan-700">
             {activity.length}
             <span className="text-xs font-normal text-[#8B949E] light:text-slate-600"> / 10 max</span>
           </div>
           <p className="text-xs text-[#8B949E] light:text-slate-600">
-            Deduplicated list of your 10 most recently studied algorithms.
+            Most recently explored algorithms.
           </p>
         </div>
       </div>
 
-      {/* Compact Contribution Heatmap + Category Breakdown */}
+      {/* Monthly Calendar + Contribution Heatmap + Category Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div className="lg:col-span-6 bg-[#141920] light:bg-white border border-[#2B313A] light:border-slate-200 rounded-xl p-5 shadow-xs space-y-3">
-          <div className="text-xs font-semibold uppercase tracking-wider text-[#8B949E] light:text-slate-600">
-            Daily Activity Heatmap
+        <div className="lg:col-span-6 space-y-5">
+          <MonthlyActivityCalendar dailyMap={dailyMap} />
+          <div className="bg-[#161B22] light:bg-white border border-[#30363D] light:border-slate-200 rounded-xl p-5 shadow-xs space-y-3">
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#8B949E] light:text-slate-600">
+              Daily Activity Heatmap
+            </div>
+            <ActivityHeatmap dailyMap={dailyMap} />
           </div>
-          <ActivityHeatmap dailyMap={dailyMap} />
         </div>
 
         <div className="lg:col-span-6 bg-[#141920] light:bg-white border border-[#2B313A] light:border-slate-200 rounded-xl p-5 shadow-xs space-y-3">

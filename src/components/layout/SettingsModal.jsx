@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { X, RotateCcw, Moon, Sun, Monitor, Sparkles, Sliders, Cpu } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext.jsx';
 import { useTheme } from '../../context/ThemeContext.jsx';
-import { ALLOWED_SPEEDS } from '../../engine/VisualizationEngine.js';
+import { ALLOWED_SPEEDS } from '../../engine/constants.js';
 
 export function SettingsModal({ isOpen, onClose }) {
   const { settings, osReducedMotion, updateSettings, resetSettings } = useSettings();

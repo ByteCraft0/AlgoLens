@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { VisualizationEngine, PlaybackSpeed } from '../engine/VisualizationEngine.js';
+import { measurePerfSync } from '../utils/perfMonitor.js';
 
 /**
  * Custom React hook for controlling the AlgoLens Visualization Engine.
@@ -48,7 +49,11 @@ export function useVisualizationEngine(adapter, initialInput = null, options = {
   useEffect(() => {
     const engine = engineRef.current;
     if (adapter && engine) {
-      const result = engine.loadAdapter(adapter, initialInput);
+      const result = measurePerfSync(
+        'engine.loadAdapter',
+        () => engine.loadAdapter(adapter, initialInput),
+        { algorithmId: adapter?.id || null }
+      );
       if (!result.success) {
         setLoadError(result.error || 'Failed to load algorithm adapter.');
       } else {

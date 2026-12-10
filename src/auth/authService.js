@@ -137,59 +137,6 @@ export async function signUpWithEmailOtp({ email, displayName = '', staySignedIn
   };
 }
 
-export async function signUpWithPhonePassword({
-  phone,
-  password,
-  displayName = '',
-  staySignedIn = false,
-}) {
-  setPersistenceMode(staySignedIn ? 'local' : 'session');
-  const client = await requireClient();
-  const cleanName = sanitizeDisplayName(displayName);
-
-  const { data, error } = await client.auth.signUp({
-    phone,
-    password,
-    options: {
-      data: cleanName ? { display_name: cleanName } : {},
-    },
-  });
-
-  if (error) throw new Error(normalizeAuthError(error));
-
-  return {
-    user: data.user || null,
-    session: data.session || null,
-    needsVerification: !data.session,
-    channel: 'sms',
-    contact: phone,
-    verifyType: 'sms',
-  };
-}
-
-export async function signUpWithPhoneOtp({ phone, displayName = '', staySignedIn = false }) {
-  setPersistenceMode(staySignedIn ? 'local' : 'session');
-  const client = await requireClient();
-  const cleanName = sanitizeDisplayName(displayName);
-
-  const { error } = await client.auth.signInWithOtp({
-    phone,
-    options: {
-      shouldCreateUser: true,
-      data: cleanName ? { display_name: cleanName } : {},
-    },
-  });
-
-  if (error) throw new Error(normalizeAuthError(error));
-
-  return {
-    needsVerification: true,
-    channel: 'sms',
-    contact: phone,
-    verifyType: 'sms',
-  };
-}
-
 export async function signInWithEmailPassword({ email, password, staySignedIn = false }) {
   setPersistenceMode(staySignedIn ? 'local' : 'session');
   const client = await requireClient();
@@ -210,38 +157,6 @@ export async function signInWithEmailPassword({ email, password, staySignedIn = 
         channel: 'email',
         contact: cleanEmail,
         verifyType: 'signup',
-        notice: normalizeAuthError(error),
-      };
-    }
-    throw new Error(normalizeAuthError(error));
-  }
-
-  return {
-    user: data.user,
-    session: data.session,
-    needsVerification: false,
-  };
-}
-
-export async function signInWithPhonePassword({ phone, password, staySignedIn = false }) {
-  setPersistenceMode(staySignedIn ? 'local' : 'session');
-  const client = await requireClient();
-
-  const { data, error } = await client.auth.signInWithPassword({
-    phone,
-    password,
-  });
-
-  if (error) {
-    const raw = (error.message || '').toLowerCase();
-    if (raw.includes('phone not confirmed')) {
-      return {
-        user: null,
-        session: null,
-        needsVerification: true,
-        channel: 'sms',
-        contact: phone,
-        verifyType: 'sms',
         notice: normalizeAuthError(error),
       };
     }
@@ -278,48 +193,18 @@ export async function requestEmailOtp({ email, shouldCreateUser = false, staySig
   };
 }
 
-export async function requestSmsOtp({ phone, shouldCreateUser = false, staySignedIn = false }) {
-  setPersistenceMode(staySignedIn ? 'local' : 'session');
-  const client = await requireClient();
-
-  const { error } = await client.auth.signInWithOtp({
-    phone,
-    options: {
-      shouldCreateUser,
-    },
-  });
-
-  if (error) throw new Error(normalizeAuthError(error));
-
-  return {
-    needsVerification: true,
-    channel: 'sms',
-    contact: phone,
-    verifyType: 'sms',
-  };
-}
-
-export async function verifyOtpCode({ channel, contact, token, type }) {
+export async function verifyOtpCode({ contact, token, type }) {
   const client = await requireClient();
   const cleanToken = String(token || '').replace(/\D/g, '').trim();
   if (!cleanToken) {
     throw new Error('Enter the verification code.');
   }
 
-  let result;
-  if (channel === 'sms') {
-    result = await client.auth.verifyOtp({
-      phone: contact,
-      token: cleanToken,
-      type: type || 'sms',
-    });
-  } else {
-    result = await client.auth.verifyOtp({
-      email: normalizeEmail(contact),
-      token: cleanToken,
-      type: type || 'email',
-    });
-  }
+  const result = await client.auth.verifyOtp({
+    email: normalizeEmail(contact),
+    token: cleanToken,
+    type: type || 'email',
+  });
 
   if (result.error) throw new Error(normalizeAuthError(result.error));
 
@@ -329,23 +214,8 @@ export async function verifyOtpCode({ channel, contact, token, type }) {
   };
 }
 
-export async function resendVerificationCode({ channel, contact, type }) {
+export async function resendVerificationCode({ contact, type }) {
   const client = await requireClient();
-
-  if (channel === 'sms') {
-    if (type === 'phone_change') {
-      const { error } = await client.auth.resend({ type: 'phone_change', phone: contact });
-      if (error) throw new Error(normalizeAuthError(error));
-    } else {
-      const { error } = await client.auth.signInWithOtp({
-        phone: contact,
-        options: { shouldCreateUser: type === 'signup' },
-      });
-      if (error) throw new Error(normalizeAuthError(error));
-    }
-    return true;
-  }
-
   const cleanEmail = normalizeEmail(contact);
   if (type === 'signup' || type === 'email_change') {
     const { error } = await client.auth.resend({
@@ -379,18 +249,6 @@ export async function requestPasswordResetEmail({ email }) {
   return true;
 }
 
-export async function requestPhonePasswordResetOtp({ phone }) {
-  const client = await requireClient();
-  // Uses documented Supabase SMS OTP sign-in with shouldCreateUser=false so password
-  // update is only permitted after Supabase issues a verified authenticated session.
-  const { error } = await client.auth.signInWithOtp({
-    phone,
-    options: { shouldCreateUser: false },
-  });
-  if (error) throw new Error(normalizeAuthError(error));
-  return true;
-}
-
 export async function updateAccountPassword({ newPassword, nonce }) {
   const client = await requireClient();
   const attrs = { password: newPassword };
@@ -411,37 +269,15 @@ export async function updateAccountEmail({ newEmail }) {
   return data?.user || null;
 }
 
-export async function updateAccountPhone({ newPhone }) {
-  const client = await requireClient();
-  const { data, error } = await client.auth.updateUser({ phone: newPhone });
-  if (error) throw new Error(normalizeAuthError(error));
-  return data?.user || null;
-}
-
-export async function reauthenticateUser() {
-  const client = await requireClient();
-  const { error } = await client.auth.reauthenticate();
-  if (error) throw new Error(normalizeAuthError(error));
-  return true;
-}
-
-/**
- * Establish a fresh session-bound `amr` timestamp for the currently signed-in account
- * using either password verification or passwordless OTP verification.
- */
 export async function reauthenticateSessionWithPassword({ user, password }) {
   const client = await requireClient();
   if (!user?.id) throw new Error('You must be signed in to verify your identity.');
   if (!password) throw new Error('Enter your current password to continue.');
-
-  let result;
-  if (user.email) {
-    result = await client.auth.signInWithPassword({ email: user.email, password });
-  } else if (user.phone) {
-    result = await client.auth.signInWithPassword({ phone: user.phone, password });
-  } else {
-    throw new Error('No verified contact method is associated with this account.');
+  if (!user.email) {
+    throw new Error('No verified email address is associated with this account.');
   }
+
+  const result = await client.auth.signInWithPassword({ email: user.email, password });
 
   if (result.error) throw new Error(normalizeAuthError(result.error));
   if (result.data?.user?.id && result.data.user.id !== user.id) {
@@ -450,23 +286,16 @@ export async function reauthenticateSessionWithPassword({ user, password }) {
   return result.data?.session || null;
 }
 
-export async function requestSessionReauthOtp({ user, phoneEnabled = false }) {
+export async function requestSessionReauthOtp({ user }) {
   if (!user?.id) throw new Error('You must be signed in to verify your identity.');
-  if (user.email) {
-    return requestEmailOtp({
-      email: user.email,
-      shouldCreateUser: false,
-      staySignedIn: false,
-    });
+  if (!user.email) {
+    throw new Error('No verified email address is associated with this account.');
   }
-  if (user.phone && phoneEnabled) {
-    return requestSmsOtp({
-      phone: user.phone,
-      shouldCreateUser: false,
-      staySignedIn: false,
-    });
-  }
-  throw new Error('No enabled verification channel is available for this account.');
+  return requestEmailOtp({
+    email: user.email,
+    shouldCreateUser: false,
+    staySignedIn: false,
+  });
 }
 
 export async function signOutUser({ scope = 'local' } = {}) {

@@ -32,14 +32,13 @@ export function isSupabaseConfigured() {
 export function getAuthMethodConfig() {
   const configured = isSupabaseConfigured();
   const emailFlag = import.meta.env?.VITE_AUTH_EMAIL_ENABLED;
-  const phoneFlag = import.meta.env?.VITE_AUTH_PHONE_ENABLED;
+  const signupFlag = import.meta.env?.VITE_AUTH_SIGNUP_ENABLED;
 
   return {
     configured,
     emailEnabled: configured && emailFlag !== 'false',
-    // Phone/SMS requires an external SMS delivery provider configured in Supabase.
-    // Disabled in UI until owner explicitly sets VITE_AUTH_PHONE_ENABLED=true.
-    phoneEnabled: configured && phoneFlag === 'true',
+    // Public registration remains restricted until owner security & privacy acceptance.
+    signupEnabled: configured && signupFlag === 'true',
   };
 }
 

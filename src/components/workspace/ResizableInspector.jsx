@@ -11,10 +11,14 @@ export function ResizableInspector({
   activePanelId,
   onSelectPanel,
   title = 'Inspector',
+  collapsed: controlledCollapsed,
+  onToggleCollapse,
 }) {
   const initialPrefs = getInspectorPrefs();
   const [width, setWidth] = useState(initialPrefs.width);
-  const [collapsed, setCollapsed] = useState(initialPrefs.collapsed);
+  const [internalCollapsed, setInternalCollapsed] = useState(initialPrefs.collapsed);
+  const isControlled = controlledCollapsed !== undefined;
+  const collapsed = isControlled ? controlledCollapsed : internalCollapsed;
   const [dragging, setDragging] = useState(false);
   const startRef = useRef({ x: 0, width: initialPrefs.width });
   const tabListRef = useRef(null);
@@ -26,7 +30,11 @@ export function ResizableInspector({
   }, []);
 
   const handleToggleCollapse = () => {
-    setCollapsed((prev) => {
+    if (isControlled) {
+      onToggleCollapse?.();
+      return;
+    }
+    setInternalCollapsed((prev) => {
       const next = !prev;
       commitPrefs(width, next);
       return next;
@@ -93,6 +101,8 @@ export function ResizableInspector({
 
   if (validPanels.length === 0) return null;
 
+  if (isControlled && collapsed) return null;
+
   if (collapsed) {
     return (
       <div className="hidden lg:flex flex-col items-center py-2 px-1.5 rounded-xl border border-[#2B313A] light:border-slate-200 bg-[#141920] light:bg-white shrink-0">
@@ -112,7 +122,7 @@ export function ResizableInspector({
               type="button"
               onClick={() => {
                 onSelectPanel?.(p.id);
-                setCollapsed(false);
+                setInternalCollapsed(false);
                 commitPrefs(width, false);
               }}
               title={p.label}

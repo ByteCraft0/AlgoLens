@@ -1,6 +1,50 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSettings } from '../context/SettingsContext.jsx';
 import { AlertCircle } from 'lucide-react';
+
+function getPointerColorClass(color) {
+  switch (color) {
+    case 'indigo':
+      return 'bg-indigo-500/25 border-indigo-400/60 text-indigo-300';
+    case 'amber':
+      return 'bg-amber-500/25 border-amber-400/60 text-amber-300';
+    case 'emerald':
+      return 'bg-emerald-500/25 border-emerald-400/60 text-emerald-300';
+    case 'purple':
+      return 'bg-purple-500/25 border-purple-400/60 text-purple-300';
+    case 'pink':
+      return 'bg-pink-500/25 border-pink-400/60 text-pink-300';
+    case 'rose':
+      return 'bg-rose-500/25 border-rose-400/60 text-rose-300';
+    case 'slate':
+      return 'bg-slate-500/25 border-slate-400/60 text-slate-300';
+    case 'cyan':
+    default:
+      return 'bg-cyan-500/25 border-cyan-400/60 text-cyan-300';
+  }
+}
+
+function getPointerSvgFill(color) {
+  switch (color) {
+    case 'indigo':
+      return '#818CF8';
+    case 'amber':
+      return '#FBBF24';
+    case 'emerald':
+      return '#34D399';
+    case 'purple':
+      return '#C084FC';
+    case 'pink':
+      return '#F472B6';
+    case 'rose':
+      return '#FB7185';
+    case 'slate':
+      return '#94A3B8';
+    case 'cyan':
+    default:
+      return '#22D3EE';
+  }
+}
 
 /**
  * Reusable SVG & Indexed Cell Array Visualizer Component.
@@ -32,7 +76,7 @@ export function buildUniqueIdentityKeys(array, elementTags = null, holeIndex = n
   });
 }
 
-export function ArrayVisualizer({
+export const ArrayVisualizer = memo(function ArrayVisualizer({
   state = [],
   activeIds = [],
   comparisonIds = [],
@@ -59,50 +103,6 @@ export function ArrayVisualizer({
   const searchMeta = metadata?.search || null;
   const twoPointerMeta = metadata?.twoPointer || null;
   const arrayOverlay = metadata?.array || null;
-
-  const getPointerColorClass = (color) => {
-    switch (color) {
-      case 'indigo':
-        return 'bg-indigo-500/25 border-indigo-400/60 text-indigo-300';
-      case 'amber':
-        return 'bg-amber-500/25 border-amber-400/60 text-amber-300';
-      case 'emerald':
-        return 'bg-emerald-500/25 border-emerald-400/60 text-emerald-300';
-      case 'purple':
-        return 'bg-purple-500/25 border-purple-400/60 text-purple-300';
-      case 'pink':
-        return 'bg-pink-500/25 border-pink-400/60 text-pink-300';
-      case 'rose':
-        return 'bg-rose-500/25 border-rose-400/60 text-rose-300';
-      case 'slate':
-        return 'bg-slate-500/25 border-slate-400/60 text-slate-300';
-      case 'cyan':
-      default:
-        return 'bg-cyan-500/25 border-cyan-400/60 text-cyan-300';
-    }
-  };
-
-  const getPointerSvgFill = (color) => {
-    switch (color) {
-      case 'indigo':
-        return '#818CF8';
-      case 'amber':
-        return '#FBBF24';
-      case 'emerald':
-        return '#34D399';
-      case 'purple':
-        return '#C084FC';
-      case 'pink':
-        return '#F472B6';
-      case 'rose':
-        return '#FB7185';
-      case 'slate':
-        return '#94A3B8';
-      case 'cyan':
-      default:
-        return '#22D3EE';
-    }
-  };
   const isHoarePartition = partitionMeta?.scheme === 'hoare';
   const activeBoundaries = metadata?.recursion?.activeBoundaries || null;
   const elementTags = Array.isArray(metadata?.elementTags) ? metadata.elementTags : null;
@@ -146,25 +146,30 @@ export function ArrayVisualizer({
     const nextMap = new Map();
     const stride = array.length > 0 ? plotWidth / array.length : 0;
     const movedNodes = [];
+    const skipFlip = !wasSameMode || reducedMotion || array.length > 50;
 
-    itemIdentityKeys.forEach((idKey, idx) => {
+    // Pass 1: batch all DOM measurements before mutating styles (avoids layout thrashing)
+    const measured = itemIdentityKeys.map((idKey, idx) => {
       const node = barNodeRefs.current.get(idKey);
       const rect =
-        viewMode === 'cells' && node && typeof node.getBoundingClientRect === 'function'
+        !skipFlip && viewMode === 'cells' && node && typeof node.getBoundingClientRect === 'function'
           ? node.getBoundingClientRect()
           : null;
       nextMap.set(idKey, { idx, rect });
+      return { idKey, idx, node, rect };
+    });
 
-      if (!node || !wasSameMode || reducedMotion || array.length > 50) {
-        if (node) {
-          node.style.transition = '';
-          node.style.transform = '';
-        }
-        return;
+    // Pass 2: apply all inline transform updates
+    for (const { idKey, idx, node, rect } of measured) {
+      if (!node) continue;
+      if (skipFlip) {
+        node.style.transition = '';
+        node.style.transform = '';
+        continue;
       }
 
       const prev = prevMap.get(idKey);
-      if (!prev) return;
+      if (!prev) continue;
 
       let dx = 0;
       let dy = 0;
@@ -183,7 +188,7 @@ export function ArrayVisualizer({
         node.style.transition = '';
         node.style.transform = '';
       }
-    });
+    }
 
     prevPositionsRef.current = nextMap;
 
@@ -1959,4 +1964,4 @@ export function ArrayVisualizer({
       </div>
     </div>
   );
-}
+});

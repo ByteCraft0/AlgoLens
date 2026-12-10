@@ -5,7 +5,6 @@ import {
   Cloud,
   Download,
   Mail,
-  Smartphone,
   Shield,
   Moon,
   Sun,
@@ -18,16 +17,14 @@ import { useTheme } from '../context/ThemeContext.jsx';
 import { useSettings } from '../context/SettingsContext.jsx';
 import { BentoCard } from '../components/ui/SurfacePrimitives.jsx';
 import { AuthFeedback } from '../components/auth/AuthFeedback.jsx';
-import { PhoneInputField } from '../components/auth/PhoneInputField.jsx';
-import { updateAccountEmail, updateAccountPhone } from '../auth/authService.js';
+import { updateAccountEmail } from '../auth/authService.js';
 import { buildAccountExportPayload, mergeGuestDataIntoAccount } from '../services/cloudSyncService.js';
-import { validateEmail } from '../auth/authValidation.js';
-import { maskEmail, maskPhoneNumber, normalizeToE164 } from '../auth/phoneUtils.js';
+import { maskEmail, validateEmail } from '../auth/authValidation.js';
 import { getPrivacyContact } from '../auth/authConfig.js';
 import { hasGuestLearningData } from '../services/storageService.js';
 
 export function AccountSettingsPage() {
-  const { configured, methodConfig, isAuthenticated, user, profile } = useOptionalAuth();
+  const { configured, isAuthenticated, user, profile } = useOptionalAuth();
   const {
     syncEnabled,
     syncStatus,
@@ -40,8 +37,6 @@ export function AccountSettingsPage() {
   const { settings, updateSettings } = useSettings();
 
   const [newEmail, setNewEmail] = useState('');
-  const [countryIso, setCountryIso] = useState('IN');
-  const [newPhone, setNewPhone] = useState('');
   const [busyAction, setBusyAction] = useState(null);
   const [feedback, setFeedback] = useState(null);
 
@@ -64,30 +59,6 @@ export function AccountSettingsPage() {
       });
     } catch (err) {
       setFeedback({ type: 'error', message: err?.message || 'Unable to update email address.' });
-    } finally {
-      setBusyAction(null);
-    }
-  };
-
-  const handlePhoneChange = async (e) => {
-    e.preventDefault();
-    if (!isAuthenticated || !methodConfig.phoneEnabled || busyAction) return;
-    const check = normalizeToE164(countryIso, newPhone);
-    if (!check.valid) {
-      setFeedback({ type: 'error', message: check.error });
-      return;
-    }
-    setBusyAction('phone');
-    setFeedback(null);
-    try {
-      await updateAccountPhone({ newPhone: check.e164 });
-      setNewPhone('');
-      setFeedback({
-        type: 'success',
-        message: 'Verification SMS requested for your new mobile number.',
-      });
-    } catch (err) {
-      setFeedback({ type: 'error', message: err?.message || 'Unable to update mobile number.' });
     } finally {
       setBusyAction(null);
     }
@@ -330,43 +301,6 @@ export function AccountSettingsPage() {
               </button>
             </div>
           </form>
-
-          <div className="pt-3 border-t border-[#2B313A] light:border-slate-200 space-y-2 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="font-medium text-[#E6EDF3] light:text-slate-800 flex items-center gap-1.5">
-                <Smartphone className="w-3.5 h-3.5 text-cyan-400 light:text-cyan-700" />
-                <span>Update mobile number</span>
-              </span>
-              <span className="font-mono text-[11px] text-[#8B949E] light:text-slate-600">
-                Current: {user?.phone ? maskPhoneNumber(user.phone) : 'None'}
-              </span>
-            </div>
-
-            {methodConfig.phoneEnabled ? (
-              <form onSubmit={handlePhoneChange} className="space-y-2">
-                <PhoneInputField
-                  id="settings-new-phone"
-                  label="New mobile number"
-                  countryIso={countryIso}
-                  onCountryChange={setCountryIso}
-                  value={newPhone}
-                  onChange={setNewPhone}
-                  disabled={busyAction === 'phone'}
-                />
-                <button
-                  type="submit"
-                  disabled={busyAction === 'phone'}
-                  className="px-3.5 py-1.5 rounded-lg bg-cyan-500 text-[#0D1117] font-bold disabled:opacity-50"
-                >
-                  {busyAction === 'phone' ? 'Sending...' : 'Verify new number'}
-                </button>
-              </form>
-            ) : (
-              <p className="text-[11px] text-[#8B949E] light:text-slate-600">
-                SMS delivery is not enabled on this deployment, so mobile number updates are unavailable.
-              </p>
-            )}
-          </div>
         </BentoCard>
       )}
 

@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { useOptionalAuth } from '../../hooks/useAuth.js';
 import { UserAvatar } from '../profile/UserAvatar.jsx';
-import { maskEmail, maskPhoneNumber } from '../../auth/authValidation.js';
+import { maskEmail } from '../../auth/authValidation.js';
 
 /**
  * Header account menu (upper-right).
@@ -116,11 +116,7 @@ export function AccountMenu() {
     );
   }
 
-  const maskedContact = user?.email
-    ? maskEmail(user.email)
-    : user?.phone
-      ? maskPhoneNumber(user.phone)
-      : 'Authenticated account';
+  const maskedContact = user?.email ? maskEmail(user.email) : 'Authenticated account';
 
   const isVerified = Boolean(user?.email_confirmed_at || user?.phone_confirmed_at);
 
@@ -128,7 +124,7 @@ export function AccountMenu() {
     setOpen(false);
     await signOut({ scope: 'local' });
     if (mountedRef.current) {
-      navigate('/', { replace: false });
+      navigate('/login', { replace: true });
     }
   };
 
@@ -190,9 +186,9 @@ export function AccountMenu() {
           <div className="p-1.5 space-y-0.5 text-xs">
             {[
               { to: '/profile', label: 'My Profile', icon: User },
-              { to: '/progress', label: 'My Learning Progress', icon: CheckCircle2 },
+              { to: '/learning', label: 'My Learning', icon: CheckCircle2 },
               { to: '/saved', label: 'Saved Algorithms', icon: Bookmark },
-              { to: '/account/settings', label: 'Account Settings', icon: Settings },
+              { to: '/settings', label: 'Settings', icon: Settings },
               { to: '/account/security', label: 'Security & Sessions', icon: Shield },
             ].map((item) => {
               const Icon = item.icon;

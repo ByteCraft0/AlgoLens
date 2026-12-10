@@ -9,12 +9,15 @@ import {
   Maximize2,
   Minimize2,
   Cpu,
+  PanelRightClose,
+  PanelRightOpen,
   SlidersHorizontal,
 } from 'lucide-react';
 import { ResizableInspector } from './ResizableInspector.jsx';
 import { getCategoryTheme } from '../../styles/categoryTheme.js';
 import { BookmarkButton } from '../ui/BookmarkButton.jsx';
 import { getCurriculumEntryByPath } from '../../services/bookmarkService.js';
+import { getInspectorPrefs, saveInspectorPrefs } from '../../services/storageService.js';
 
 function RouterAwareBookmark({ algorithmId, title }) {
   const location = useLocation();
@@ -65,9 +68,19 @@ export function WorkspaceShell({
   const theme = getCategoryTheme(categoryKey);
   const [mode, setMode] = useState(initialMode);
   const [canvasExpanded, setCanvasExpanded] = useState(false);
+  const [inspectorCollapsed, setInspectorCollapsed] = useState(
+    () => getInspectorPrefs().collapsed
+  );
   const [inspectorTab, setInspectorTab] = useState(
     initialInspectorTab || inspectorPanels[0]?.id || 'input'
   );
+  const handleToggleInspector = () => {
+    setInspectorCollapsed((prev) => {
+      const next = !prev;
+      saveInspectorPrefs({ collapsed: next });
+      return next;
+    });
+  };
   const [mobileSection, setMobileSection] = useState('canvas');
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
@@ -115,7 +128,7 @@ export function WorkspaceShell({
   }, [mode, modes.length, isDesktop]);
 
   return (
-    <div className="max-w-[1520px] mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-4">
+    <div className="w-full px-3 sm:px-6 py-4 sm:py-5 space-y-4">
       {/* Compact Instrument Bench Header */}
       <header className="rounded-xl border border-[#2B313A] light:border-slate-200 bg-[#141920] light:bg-white px-4 py-3.5 shadow-sm space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -219,32 +232,52 @@ export function WorkspaceShell({
             )}
           </nav>
 
-          {/* Mobile Section Tabs inside Visualize mode */}
+          {/* Desktop Inspector Toggle + Mobile Section Tabs inside Visualize mode */}
           {mode === 'visualize' && (
-            <div className="flex lg:hidden items-center gap-1 bg-[#0D1117] light:bg-slate-100 p-1 rounded-lg border border-[#2B313A] light:border-slate-200">
-              <button
-                type="button"
-                onClick={() => setMobileSection('canvas')}
-                className={`px-2.5 py-1 rounded text-[11px] font-medium ${
-                  mobileSection === 'canvas'
-                    ? 'bg-cyan-500/15 text-cyan-300 light:text-cyan-700'
-                    : 'text-[#8B949E] light:text-slate-600'
-                }`}
-              >
-                Canvas
-              </button>
-              <button
-                type="button"
-                onClick={() => setMobileSection('inspector')}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-medium ${
-                  mobileSection === 'inspector'
-                    ? 'bg-cyan-500/15 text-cyan-300 light:text-cyan-700'
-                    : 'text-[#8B949E] light:text-slate-600'
-                }`}
-              >
-                <SlidersHorizontal className="w-3 h-3" />
-                <span>Controls</span>
-              </button>
+            <div className="flex items-center gap-2">
+              {validInspectorPanels.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleToggleInspector}
+                  aria-expanded={!inspectorCollapsed}
+                  aria-label={inspectorCollapsed ? 'Expand inspector panel' : 'Hide inspector panel'}
+                  title={inspectorCollapsed ? 'Show inspector' : 'Hide inspector'}
+                  className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#2B313A] light:border-slate-200 bg-[#0D1117] light:bg-slate-100 text-xs font-medium text-[#8B949E] light:text-slate-600 hover:text-[#E6EDF3] light:hover:text-slate-900 hover:border-[#3D444D] light:hover:border-slate-300 transition-colors algolens-press"
+                >
+                  {inspectorCollapsed ? (
+                    <PanelRightOpen className="w-3.5 h-3.5 text-cyan-400 light:text-cyan-700" />
+                  ) : (
+                    <PanelRightClose className="w-3.5 h-3.5 text-cyan-400 light:text-cyan-700" />
+                  )}
+                  <span>{inspectorCollapsed ? 'Show Inspector' : 'Hide Inspector'}</span>
+                </button>
+              )}
+
+              <div className="flex lg:hidden items-center gap-1 bg-[#0D1117] light:bg-slate-100 p-1 rounded-lg border border-[#2B313A] light:border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => setMobileSection('canvas')}
+                  className={`px-2.5 py-1 rounded text-[11px] font-medium ${
+                    mobileSection === 'canvas'
+                      ? 'bg-cyan-500/15 text-cyan-300 light:text-cyan-700'
+                      : 'text-[#8B949E] light:text-slate-600'
+                  }`}
+                >
+                  Canvas
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileSection('inspector')}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-medium ${
+                    mobileSection === 'inspector'
+                      ? 'bg-cyan-500/15 text-cyan-300 light:text-cyan-700'
+                      : 'text-[#8B949E] light:text-slate-600'
+                  }`}
+                >
+                  <SlidersHorizontal className="w-3 h-3" />
+                  <span>Controls</span>
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -257,7 +290,7 @@ export function WorkspaceShell({
         <div className="flex flex-col lg:flex-row gap-4 items-stretch">
           {/* Dominant Canvas + Playback Column */}
           <div
-            className={`flex-1 min-w-0 space-y-3 ${
+            className={`flex-1 min-w-0 w-full space-y-3 ${
               mobileSection === 'inspector' ? 'hidden lg:block' : 'block'
             }`}
           >
@@ -306,6 +339,8 @@ export function WorkspaceShell({
               panels={validInspectorPanels}
               activePanelId={inspectorTab}
               onSelectPanel={setInspectorTab}
+              collapsed={inspectorCollapsed}
+              onToggleCollapse={handleToggleInspector}
             />
           )}
 
@@ -345,11 +380,23 @@ export function WorkspaceShell({
       )}
 
       {mode === 'learn' && learnContent && (
-        <div className="max-w-4xl space-y-4">{learnContent}</div>
+        <div className="w-full space-y-4">{learnContent}</div>
       )}
 
       {mode === 'memory' && memoryContent && (
-        <div className="space-y-4">{memoryContent}</div>
+        <div className="space-y-4">
+          {playbackControls && (
+            <div className="space-y-2">
+              {narration && (
+                <div className="rounded-xl border border-[#2B313A] light:border-slate-200 bg-[#141920] light:bg-white px-3.5 py-2 text-xs font-mono text-[#E6EDF3] light:text-slate-800 truncate">
+                  {narration}
+                </div>
+              )}
+              {playbackControls}
+            </div>
+          )}
+          {memoryContent}
+        </div>
       )}
 
       {mode === 'compare' && (

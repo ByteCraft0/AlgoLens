@@ -6,7 +6,7 @@ import {
   updateTopicProgress,
   resetStoredProgress,
 } from '../services/storageService.js';
-import { getCurriculumSummary } from '../data/curriculumMeta.js';
+import { getCurriculumSummary } from '../data/curriculumSummary.js';
 import { getCategoryTheme } from '../styles/categoryTheme.js';
 
 export function RoadmapPage() {

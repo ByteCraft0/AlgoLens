@@ -44,6 +44,7 @@ import { TreeStudioVisualizer } from '../components/visualizers/TreeStudioVisual
 import { HashingStudioVisualizer } from '../components/visualizers/HashingStudioVisualizer.jsx';
 import { SourceCodePanel } from '../components/workspace/SourceCodePanel.jsx';
 import { WorkspaceShell } from '../components/workspace/WorkspaceShell.jsx';
+import { LazyMemoryExecutionTab } from '../components/hardware/LazyMemoryExecutionTab.jsx';
 import { PlannedModulePage } from './PlannedModulePage.jsx';
 import { recordStoredActivity } from '../services/storageService.js';
 
@@ -808,6 +809,15 @@ export function TreeHashWorkspacePage({ algorithmId: explicitId = null, defaultG
         { id: 'source', label: 'Source', content: sourceElement },
       ]}
       sourceContent={sourceElement}
+      memoryContent={
+        <LazyMemoryExecutionTab
+          algorithmId={meta.id}
+          frames={frames}
+          stepIndex={stepIndex}
+          onInitializeExecution={() => handleRunOperation()}
+          initializeLabel="Run Operation"
+        />
+      }
       learnContent={
         <div className="rounded-xl border border-[#2B313A] light:border-slate-200 bg-[#141920] light:bg-white p-5 space-y-3 text-sm text-[#8B949E] light:text-slate-600">
           <h2 className="text-base font-bold text-[#E6EDF3] light:text-slate-900">

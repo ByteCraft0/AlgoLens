@@ -5,14 +5,30 @@
  */
 
 import { getDataStructureById } from './catalogue.js';
+import { createBoundedCache } from '../../utils/boundedCache.js';
 
-const cSources = import.meta.glob('../../../implementations/c/*.c', { query: '?raw', import: 'default' });
-const cppSources = import.meta.glob('../../../implementations/cpp/*.cpp', { query: '?raw', import: 'default' });
-const pySources = import.meta.glob('../../../implementations/python/*.py', { query: '?raw', import: 'default' });
-const jsSources = import.meta.glob('../../../implementations/javascript/*.js', { query: '?raw', import: 'default' });
-const javaSources = import.meta.glob('../../../implementations/java/*.java', { query: '?raw', import: 'default' });
+const cSources = import.meta.glob(
+  '../../../implementations/c/{singly_linked_list_traversal,singly_linked_list_insert_beginning,singly_linked_list_insert_end,singly_linked_list_insert_position,singly_linked_list_deletion,singly_linked_list_searching,doubly_linked_list_insertion,doubly_linked_list_deletion,doubly_linked_list_traversal,doubly_linked_list_reversal,circular_linked_list_insertion,circular_linked_list_deletion,circular_linked_list_traversal,array_stack,linked_stack,balanced_parentheses,postfix_evaluation,array_queue,linked_queue,circular_queue,queue_using_stacks,array_deque,linked_deque,floyd_cycle_detection,singly_linked_list_reversal}.c',
+  { query: '?raw', import: 'default' }
+);
+const cppSources = import.meta.glob(
+  '../../../implementations/cpp/{singly_linked_list_traversal,singly_linked_list_insert_beginning,singly_linked_list_insert_end,singly_linked_list_insert_position,singly_linked_list_deletion,singly_linked_list_searching,doubly_linked_list_insertion,doubly_linked_list_deletion,doubly_linked_list_traversal,doubly_linked_list_reversal,circular_linked_list_insertion,circular_linked_list_deletion,circular_linked_list_traversal,array_stack,linked_stack,balanced_parentheses,postfix_evaluation,array_queue,linked_queue,circular_queue,queue_using_stacks,array_deque,linked_deque,floyd_cycle_detection,singly_linked_list_reversal}.cpp',
+  { query: '?raw', import: 'default' }
+);
+const pySources = import.meta.glob(
+  '../../../implementations/python/{singly_linked_list_traversal,singly_linked_list_insert_beginning,singly_linked_list_insert_end,singly_linked_list_insert_position,singly_linked_list_deletion,singly_linked_list_searching,doubly_linked_list_insertion,doubly_linked_list_deletion,doubly_linked_list_traversal,doubly_linked_list_reversal,circular_linked_list_insertion,circular_linked_list_deletion,circular_linked_list_traversal,array_stack,linked_stack,balanced_parentheses,postfix_evaluation,array_queue,linked_queue,circular_queue,queue_using_stacks,array_deque,linked_deque,floyd_cycle_detection,singly_linked_list_reversal}.py',
+  { query: '?raw', import: 'default' }
+);
+const jsSources = import.meta.glob(
+  '../../../implementations/javascript/{singly_linked_list_traversal,singly_linked_list_insert_beginning,singly_linked_list_insert_end,singly_linked_list_insert_position,singly_linked_list_deletion,singly_linked_list_searching,doubly_linked_list_insertion,doubly_linked_list_deletion,doubly_linked_list_traversal,doubly_linked_list_reversal,circular_linked_list_insertion,circular_linked_list_deletion,circular_linked_list_traversal,array_stack,linked_stack,balanced_parentheses,postfix_evaluation,array_queue,linked_queue,circular_queue,queue_using_stacks,array_deque,linked_deque,floyd_cycle_detection,singly_linked_list_reversal}.js',
+  { query: '?raw', import: 'default' }
+);
+const javaSources = import.meta.glob(
+  '../../../implementations/java/{SinglyLinkedListTraversal,SinglyLinkedListInsertBeginning,SinglyLinkedListInsertEnd,SinglyLinkedListInsertPosition,SinglyLinkedListDeletion,SinglyLinkedListSearching,DoublyLinkedListInsertion,DoublyLinkedListDeletion,DoublyLinkedListTraversal,DoublyLinkedListReversal,CircularLinkedListInsertion,CircularLinkedListDeletion,CircularLinkedListTraversal,ArrayStack,LinkedStack,BalancedParentheses,PostfixEvaluation,ArrayQueue,LinkedQueue,CircularQueue,QueueUsingStacks,ArrayDequeDS,LinkedDeque,FloydCycleDetection,SinglyLinkedListReversal}.java',
+  { query: '?raw', import: 'default' }
+);
 
-const adapterCache = new Map();
+const adapterCache = createBoundedCache(16);
 
 export function getCachedDataStructureAdapter(id) {
   return adapterCache.get(id) || null;

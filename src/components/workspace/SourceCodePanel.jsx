@@ -7,7 +7,9 @@ import {
   getSourceEntry,
   loadNativeSource,
 } from '../../algorithms/sourceRegistry.js';
+import { isPerfInstrumentationEnabled, recordPerfMetric } from '../../utils/perfMonitor.js';
 import { AnimatedIcon, WorkspaceSkeleton } from '../ui/MotionPrimitives.jsx';
+import { AlgorithmLoadingAnimation } from '../loading/AlgorithmLoadingAnimation.jsx';
 
 // Truly lazy-load Monaco Editor and configure it with the locally bundled instance (zero remote CDN)
 const MonacoEditor = lazy(async () => {
@@ -29,6 +31,7 @@ export function SourceCodePanel({
   isDemonstration = false,
   isDescendingVariant = false,
   sourceLoader = null,
+  deferEditor = false,
 }) {
   const settingsCtx = useOptionalSettings();
   const themeCtx = useOptionalTheme();
@@ -38,6 +41,13 @@ export function SourceCodePanel({
 
   const [localLang, setLocalLang] = useState(settings.preferredLanguage || 'javascript');
   const [localFontSize, setLocalFontSize] = useState(settings.codeFontSize || 14);
+  const [editorActivated, setEditorActivated] = useState(!deferEditor);
+
+  useEffect(() => {
+    if (!deferEditor) {
+      setEditorActivated(true);
+    }
+  }, [deferEditor]);
 
   const selectedLanguage = settingsCtx ? settings.preferredLanguage || 'javascript' : localLang;
   const fontSize = settingsCtx ? settings.codeFontSize || 14 : localFontSize;
@@ -53,20 +63,30 @@ export function SourceCodePanel({
   const editorRef = useRef(null);
   const monacoRef = useRef(null);
   const decorationsRef = useRef([]);
+  const staticContainerRef = useRef(null);
+  const staticActiveLineRef = useRef(null);
   const requestSeqRef = useRef(0);
   const copyTimerRef = useRef(null);
 
-  // Cleanup copy timer & editor decorations on unmount
+  // Cleanup copy timer, editor decorations, and Monaco model on unmount
   useEffect(() => {
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-      if (editorRef.current && typeof editorRef.current.deltaDecorations === 'function') {
+      if (editorRef.current) {
         try {
-          editorRef.current.deltaDecorations(decorationsRef.current, []);
+          if (typeof editorRef.current.deltaDecorations === 'function') {
+            editorRef.current.deltaDecorations(decorationsRef.current, []);
+          }
+          const model =
+            typeof editorRef.current.getModel === 'function' ? editorRef.current.getModel() : null;
+          if (model && typeof model.dispose === 'function' && !model.isDisposed?.()) {
+            model.dispose();
+          }
         } catch {
-          // Ignore disposed editor
+          // Ignore disposed editor/model
         }
       }
+      decorationsRef.current = [];
       editorRef.current = null;
       monacoRef.current = null;
     };
@@ -91,6 +111,10 @@ export function SourceCodePanel({
     const seq = ++requestSeqRef.current;
     setLoadingKey(requestKey);
     setLoadError(null);
+    const loadStartMs =
+      isPerfInstrumentationEnabled() && typeof performance !== 'undefined'
+        ? performance.now()
+        : 0;
 
     loadNativeSource(algorithmId, selectedLanguage, {
       customLoader: sourceLoader || undefined,
@@ -98,6 +122,12 @@ export function SourceCodePanel({
     })
       .then((result) => {
         if (seq !== requestSeqRef.current) return;
+        if (loadStartMs) {
+          recordPerfMetric('source.loadNative', performance.now() - loadStartMs, {
+            algorithmId,
+            language: selectedLanguage,
+          });
+        }
         setAsyncSource({ key: requestKey, code: result.code, entry: result.entry });
         setLoadingKey(null);
         setLoadError(null);
@@ -163,6 +193,17 @@ export function SourceCodePanel({
     }
   }, [resolvedActiveLine, selectedLanguage, currentCode, loadError]);
 
+  useEffect(() => {
+    if (editorActivated) return;
+    const container = staticContainerRef.current;
+    const activeEl = staticActiveLineRef.current;
+    if (!container || !activeEl || !resolvedActiveLine || resolvedActiveLine <= 0) return;
+
+    const targetTop =
+      activeEl.offsetTop - container.clientHeight / 2 + activeEl.clientHeight / 2;
+    container.scrollTop = Math.max(0, targetTop);
+  }, [resolvedActiveLine, editorActivated, selectedLanguage, currentCode]);
+
   const handleCopy = async () => {
     if (!currentCode || loadError) return;
     try {
@@ -213,10 +254,49 @@ export function SourceCodePanel({
     }
   };
 
+  const staticCodeView = (
+    <div
+      ref={staticContainerRef}
+      data-testid="lightweight-source-viewer"
+      className="p-4 font-mono overflow-auto h-full space-y-0.5"
+      style={{ fontSize: `${fontSize}px`, lineHeight: 1.5 }}
+    >
+      {lines.map((line, idx) => {
+        const lineNum = idx + 1;
+        const isHighlight = resolvedActiveLine === lineNum;
+        return (
+          <div
+            key={lineNum}
+            ref={isHighlight ? staticActiveLineRef : null}
+            data-active-line={isHighlight ? 'true' : undefined}
+            className={`flex items-start px-2 py-0.5 rounded ${
+              isHighlight
+                ? 'bg-indigo-500/20 text-indigo-300 light:text-indigo-700 font-bold'
+                : 'text-[#8B949E] light:text-slate-600'
+            }`}
+          >
+            <span className="w-8 shrink-0 select-none text-[10px] text-[#8B949E]/50 tabular-nums pt-0.5">
+              {lineNum}
+            </span>
+            <span className="text-[#E6EDF3] light:text-slate-900 whitespace-pre">
+              {line}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  const adaptiveEditorHeight = Math.min(
+    620,
+    Math.max(320, lines.length * Math.round(fontSize * 1.55) + 56)
+  );
+
   return (
     <div
+      style={!isExpanded && editorActivated ? { height: `${adaptiveEditorHeight}px` } : undefined}
       className={`bg-[#141920] dark:bg-[#141920] light:bg-[#FFFFFF] border border-[#2B313A] dark:border-[#2B313A] light:border-slate-200 rounded-xl overflow-hidden shadow-xs flex flex-col transition-all duration-200 ${
-        isExpanded ? 'fixed inset-4 z-50 shadow-2xl' : 'h-[440px]'
+        isExpanded ? 'fixed inset-4 z-50 shadow-2xl' : 'min-h-[240px] max-h-[620px]'
       }`}
     >
       {/* Panel Header */}
@@ -313,6 +393,17 @@ export function SourceCodePanel({
             <Download className="w-4 h-4" />
           </button>
 
+          {!editorActivated && (
+            <button
+              type="button"
+              onClick={() => setEditorActivated(true)}
+              data-testid="activate-monaco-btn"
+              className="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 light:text-cyan-700 border border-cyan-500/30 text-[10px] font-mono hover:bg-cyan-500/25 transition-colors algolens-press"
+            >
+              Interactive Monaco
+            </button>
+          )}
+
           {/* Expand / Collapse Button */}
           <button
             type="button"
@@ -369,8 +460,17 @@ export function SourceCodePanel({
           <div data-testid="source-loading-indicator" className="p-3">
             <WorkspaceSkeleton variant="editor" />
           </div>
+        ) : !editorActivated ? (
+          staticCodeView
         ) : (
-          <Suspense fallback={<WorkspaceSkeleton variant="editor" />}>
+          <Suspense
+            fallback={
+              <AlgorithmLoadingAnimation
+                variant="editor"
+                statusMessage="Preparing interactive editor..."
+              />
+            }
+          >
             <div className="h-full w-full">
               <MonacoEditor
                 height="100%"
@@ -392,31 +492,7 @@ export function SourceCodePanel({
                   folding: true,
                   renderLineHighlight: 'none',
                 }}
-                loading={
-                  <div className="p-4 font-mono text-xs overflow-auto h-full space-y-1">
-                    {lines.map((line, idx) => {
-                      const lineNum = idx + 1;
-                      const isHighlight = resolvedActiveLine === lineNum;
-                      return (
-                        <div
-                          key={lineNum}
-                          className={`flex items-start px-2 py-0.5 rounded ${
-                            isHighlight
-                              ? 'bg-indigo-500/20 text-indigo-300 light:text-indigo-700 font-bold'
-                              : 'text-[#8B949E] light:text-slate-600'
-                          }`}
-                        >
-                          <span className="w-8 select-none text-[10px] text-[#8B949E]/50 tabular-nums">
-                            {lineNum}
-                          </span>
-                          <span className="text-[#E6EDF3] light:text-slate-900 whitespace-pre">
-                            {line}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                }
+                loading={staticCodeView}
               />
             </div>
           </Suspense>
@@ -427,7 +503,11 @@ export function SourceCodePanel({
       <div className="px-3 py-1.5 border-t border-[#2B313A] light:border-slate-200 bg-[#141920] light:bg-white text-[11px] text-[#8B949E] light:text-slate-600 flex items-center justify-between">
         <span className="flex items-center space-x-1.5">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 light:bg-emerald-600" />
-          <span>Local Bundled Monaco • Reference Code</span>
+          <span>
+            {editorActivated
+              ? 'Local Bundled Monaco • Reference Code'
+              : 'Fast Lightweight Code View • Interactive Monaco Ready'}
+          </span>
         </span>
         <span className="font-mono tabular-nums text-[10px]">
           {resolvedActiveLine && resolvedActiveLine > 0

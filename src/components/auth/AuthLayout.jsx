@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { ShieldCheck, AlertTriangle, RefreshCw } from 'lucide-react';
 import { AnimatedLogo } from '../ui/MotionPrimitives.jsx';
-import { getCurriculumSummary } from '../../data/curriculumMeta.js';
+import { getCurriculumSummary } from '../../data/curriculumSummary.js';
 import { useOptionalAuth } from '../../hooks/useAuth.js';
 import { useMotionPreference } from '../../hooks/useMotionPreference.js';
 
@@ -56,7 +56,7 @@ function AuthBenchIllustration() {
       </svg>
       <div className="mt-2 flex items-center justify-between text-[11px] font-mono text-[#8B949E] light:text-slate-600">
         <span>Deterministic Step Engine</span>
-        <span className="text-cyan-400 light:text-cyan-700">Local-first + Optional Sync</span>
+        <span className="text-cyan-400 light:text-cyan-700">Account-Scoped Progress</span>
       </div>
     </div>
   );
@@ -69,152 +69,167 @@ export function AuthLayout({
   title,
   subtitle,
   children,
-  returnTo = '/',
   footerLinks = null,
 }) {
-  const { configured } = useOptionalAuth();
+  const { configured, authStatus, authError, retrySessionInit } = useOptionalAuth();
   const summary = useMemo(() => getCurriculumSummary(), []);
+  const serviceUnavailable = !configured || authStatus === 'unavailable';
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
-      <div className="mb-4 flex items-center justify-between gap-2">
-        <Link
-          to={returnTo || '/'}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#8B949E] light:text-slate-600 hover:text-[#E6EDF3] light:hover:text-slate-900 transition-colors"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Continue as guest</span>
-        </Link>
-
-        <span className="text-[11px] font-mono text-[#8B949E] light:text-slate-600">
-          Open educational access • No login required to study
-        </span>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left column: Instrument Bench identity & genuine inventory */}
-        <section
-          aria-label="AlgoLens platform overview"
-          className="hidden lg:flex lg:col-span-5 flex-col gap-4 rounded-xl border border-[#2B313A] light:border-slate-200 bg-[#141920] light:bg-white p-5 shadow-sm"
-        >
-          <div className="flex items-center gap-3">
-            <AnimatedLogo size="lg" animate />
-            <div>
-              <div className="font-bold text-lg tracking-tight text-[#E6EDF3] light:text-slate-900">
-                Algo<span className="text-cyan-400 light:text-cyan-700">Lens</span>
-              </div>
-              <div className="text-xs text-[#8B949E] light:text-slate-600">
-                Visualize. Understand. Implement.
-              </div>
-            </div>
-          </div>
-
-          <AuthBenchIllustration />
-
-          <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
-            Sign in optionally to personalize your dashboard, bookmark algorithms, and synchronize learning progress across devices. All visualizations and reference implementations remain freely accessible in guest mode.
-          </p>
-
-          <dl className="grid grid-cols-2 gap-2 pt-2 border-t border-[#2B313A] light:border-slate-200 text-xs">
-            <div className="rounded-lg bg-[#0D1117] light:bg-slate-50 border border-[#2B313A] light:border-slate-200 p-2.5">
-              <dt className="text-[11px] text-[#8B949E] light:text-slate-600">Curriculum</dt>
-              <dd className="font-mono font-bold tabular-nums text-[#E6EDF3] light:text-slate-900">
-                {summary.totalCurriculumEntries} Algorithms
-              </dd>
-            </div>
-            <div className="rounded-lg bg-[#0D1117] light:bg-slate-50 border border-[#2B313A] light:border-slate-200 p-2.5">
-              <dt className="text-[11px] text-[#8B949E] light:text-slate-600">Source Library</dt>
-              <dd className="font-mono font-bold tabular-nums text-[#E6EDF3] light:text-slate-900">
-                {summary.totalNativeSources} Files · 5 Langs
-              </dd>
-            </div>
-            <div className="rounded-lg bg-[#0D1117] light:bg-slate-50 border border-[#2B313A] light:border-slate-200 p-2.5">
-              <dt className="text-[11px] text-[#8B949E] light:text-slate-600">Learning Hubs</dt>
-              <dd className="font-mono font-bold tabular-nums text-[#E6EDF3] light:text-slate-900">
-                {summary.families.length} Categories
-              </dd>
-            </div>
-            <div className="rounded-lg bg-[#0D1117] light:bg-slate-50 border border-[#2B313A] light:border-slate-200 p-2.5">
-              <dt className="text-[11px] text-[#8B949E] light:text-slate-600">Comparison Labs</dt>
-              <dd className="font-mono font-bold tabular-nums text-[#E6EDF3] light:text-slate-900">
-                {summary.laboratories.length} Labs
-              </dd>
-            </div>
-          </dl>
-
-          <div className="flex items-start gap-2 pt-2 border-t border-[#2B313A] light:border-slate-200 text-[11px] text-[#8B949E] light:text-slate-600">
-            <ShieldCheck className="w-4 h-4 text-emerald-400 light:text-emerald-700 shrink-0 mt-0.5" />
-            <span>
-              Passwords are handled exclusively by Supabase Auth with salted one-way hashing and are never readable or stored in AlgoLens application tables.
-            </span>
-          </div>
-        </section>
-
-        {/* Right column: Compact Auth Card */}
-        <section className="lg:col-span-7 rounded-xl border border-[#2B313A] light:border-slate-200 bg-[#141920] light:bg-white p-5 sm:p-6 shadow-sm space-y-5">
-          {/* Compact mobile brand header */}
-          <div className="flex lg:hidden items-center gap-2.5 pb-3 border-b border-[#2B313A] light:border-slate-200">
+    <div className="min-h-dvh min-h-screen bg-[#0D1117] light:bg-[#F3F5F8] text-[#E6EDF3] light:text-slate-900">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#E6EDF3] light:text-slate-900">
             <AnimatedLogo size="sm" animate={false} />
-            <div>
-              <div className="font-bold text-sm text-[#E6EDF3] light:text-slate-900">
-                Algo<span className="text-cyan-400 light:text-cyan-700">Lens</span>
-              </div>
-              <div className="text-[11px] text-[#8B949E] light:text-slate-600">
-                The Instrument Bench
-              </div>
-            </div>
-          </div>
-
-          <header className="space-y-1">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#E6EDF3] light:text-slate-900">
-              {title}
-            </h1>
-            {subtitle && (
-              <p className="text-xs sm:text-sm text-[#8B949E] light:text-slate-600">
-                {subtitle}
-              </p>
-            )}
-          </header>
-
-          {!configured && (
-            <div
-              role="status"
-              className="flex items-start gap-2.5 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 light:text-amber-900"
-            >
-              <AlertTriangle className="w-4 h-4 text-amber-400 light:text-amber-700 shrink-0 mt-0.5" />
-              <div className="space-y-1">
-                <div className="font-semibold">Cloud authentication is not configured</div>
-                <p className="text-[11px] opacity-90 leading-relaxed">
-                  Public Supabase credentials (<code className="font-mono">VITE_SUPABASE_URL</code> and{' '}
-                  <code className="font-mono">VITE_SUPABASE_PUBLISHABLE_KEY</code>) are not set for this build. All 184 algorithm workspaces, source code references, and local progress remain fully usable in Guest mode.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {children}
-
-          {footerLinks && (
-            <div className="pt-4 border-t border-[#2B313A] light:border-slate-200 text-xs text-[#8B949E] light:text-slate-600">
-              {footerLinks}
-            </div>
-          )}
-
-          <div className="pt-2 text-[11px] text-[#8B949E] light:text-slate-600 flex flex-wrap items-center justify-between gap-2">
             <span>
-              AlgoLens collects only essential account data.{' '}
-              <Link to="/about" className="text-cyan-400 light:text-cyan-700 hover:underline">
-                Privacy &amp; Data Notice
-              </Link>
+              Algo<span className="text-cyan-400 light:text-cyan-700">Lens</span>
             </span>
-            <Link
-              to={returnTo || '/'}
-              className="text-cyan-400 light:text-cyan-700 hover:underline font-medium"
-            >
-              Use without account →
-            </Link>
           </div>
-        </section>
+
+          <span className="text-[11px] font-mono text-[#8B949E] light:text-slate-600">
+            Authenticated DSA Learning Platform
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left column: Instrument Bench identity & genuine inventory */}
+          <section
+            aria-label="AlgoLens platform overview"
+            className="hidden lg:flex lg:col-span-5 flex-col gap-4 rounded-xl border border-[#30363D] light:border-slate-200 bg-[#161B22] light:bg-white p-5 shadow-sm"
+          >
+            <div className="flex items-center gap-3">
+              <AnimatedLogo size="lg" animate />
+              <div>
+                <div className="font-bold text-lg tracking-tight text-[#E6EDF3] light:text-slate-900">
+                  Algo<span className="text-cyan-400 light:text-cyan-700">Lens</span>
+                </div>
+                <div className="text-xs text-[#8B949E] light:text-slate-600">
+                  Visualize. Understand. Implement.
+                </div>
+              </div>
+            </div>
+
+            <AuthBenchIllustration />
+
+            <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
+              Sign in to access your personal Instrument Bench, deterministic step-by-step visualizers, saved algorithms, and account-scoped learning progress.
+            </p>
+
+            <dl className="grid grid-cols-2 gap-2 pt-2 border-t border-[#30363D] light:border-slate-200 text-xs">
+              <div className="rounded-lg bg-[#0D1117] light:bg-slate-50 border border-[#30363D] light:border-slate-200 p-2.5">
+                <dt className="text-[11px] text-[#8B949E] light:text-slate-600">Curriculum</dt>
+                <dd className="font-mono font-bold tabular-nums text-[#E6EDF3] light:text-slate-900">
+                  {summary.totalCurriculumEntries} Algorithms
+                </dd>
+              </div>
+              <div className="rounded-lg bg-[#0D1117] light:bg-slate-50 border border-[#30363D] light:border-slate-200 p-2.5">
+                <dt className="text-[11px] text-[#8B949E] light:text-slate-600">Source Library</dt>
+                <dd className="font-mono font-bold tabular-nums text-[#E6EDF3] light:text-slate-900">
+                  {summary.totalNativeSources} Files · 5 Langs
+                </dd>
+              </div>
+              <div className="rounded-lg bg-[#0D1117] light:bg-slate-50 border border-[#30363D] light:border-slate-200 p-2.5">
+                <dt className="text-[11px] text-[#8B949E] light:text-slate-600">Learning Hubs</dt>
+                <dd className="font-mono font-bold tabular-nums text-[#E6EDF3] light:text-slate-900">
+                  {summary.families.length} Categories
+                </dd>
+              </div>
+              <div className="rounded-lg bg-[#0D1117] light:bg-slate-50 border border-[#30363D] light:border-slate-200 p-2.5">
+                <dt className="text-[11px] text-[#8B949E] light:text-slate-600">Comparison Labs</dt>
+                <dd className="font-mono font-bold tabular-nums text-[#E6EDF3] light:text-slate-900">
+                  {summary.laboratories.length} Labs
+                </dd>
+              </div>
+            </dl>
+
+            <div className="flex items-start gap-2 pt-2 border-t border-[#30363D] light:border-slate-200 text-[11px] text-[#8B949E] light:text-slate-600">
+              <ShieldCheck className="w-4 h-4 text-emerald-400 light:text-emerald-700 shrink-0 mt-0.5" />
+              <span>
+                Passwords are handled exclusively by Supabase Auth with salted one-way hashing and are never readable or stored in AlgoLens application tables.
+              </span>
+            </div>
+          </section>
+
+          {/* Right column: Compact Auth Card */}
+          <section className="lg:col-span-7 rounded-xl border border-[#30363D] light:border-slate-200 bg-[#161B22] light:bg-white p-5 sm:p-6 shadow-sm space-y-5">
+            {/* Compact mobile brand header */}
+            <div className="flex lg:hidden items-center gap-2.5 pb-3 border-b border-[#30363D] light:border-slate-200">
+              <AnimatedLogo size="sm" animate={false} />
+              <div>
+                <div className="font-bold text-sm text-[#E6EDF3] light:text-slate-900">
+                  Algo<span className="text-cyan-400 light:text-cyan-700">Lens</span>
+                </div>
+                <div className="text-[11px] text-[#8B949E] light:text-slate-600">
+                  The Instrument Bench
+                </div>
+              </div>
+            </div>
+
+            <header className="space-y-1">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#E6EDF3] light:text-slate-900">
+                {title}
+              </h1>
+              {subtitle && (
+                <p className="text-xs sm:text-sm text-[#8B949E] light:text-slate-600">
+                  {subtitle}
+                </p>
+              )}
+            </header>
+
+            {serviceUnavailable && (
+              <div
+                role="status"
+                className="flex items-start gap-2.5 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 light:text-amber-900"
+              >
+                <AlertTriangle className="w-4 h-4 text-amber-400 light:text-amber-700 shrink-0 mt-0.5" />
+                <div className="space-y-1.5 flex-1">
+                  <div className="font-semibold">
+                    {!configured
+                      ? 'Authentication service is not configured'
+                      : 'Authentication service temporarily unavailable'}
+                  </div>
+                  <p className="text-[11px] opacity-90 leading-relaxed">
+                    {!configured ? (
+                      <>
+                        Public Supabase credentials (<code className="font-mono">VITE_SUPABASE_URL</code> and{' '}
+                        <code className="font-mono">VITE_SUPABASE_PUBLISHABLE_KEY</code>) are not configured for this build.
+                      </>
+                    ) : (
+                      authError || 'Unable to verify your session with the authentication provider.'
+                    )}
+                  </p>
+                  {typeof retrySessionInit === 'function' && (
+                    <button
+                      type="button"
+                      onClick={retrySessionInit}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-300 light:text-amber-900 hover:underline"
+                    >
+                      <RefreshCw className="w-3 h-3" />
+                      <span>Retry authentication check</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {children}
+
+            {footerLinks && (
+              <div className="pt-4 border-t border-[#30363D] light:border-slate-200 text-xs text-[#8B949E] light:text-slate-600">
+                {footerLinks}
+              </div>
+            )}
+
+            <div className="pt-2 text-[11px] text-[#8B949E] light:text-slate-600 flex flex-wrap items-center justify-between gap-2">
+              <span>
+                AlgoLens collects only essential account data.{' '}
+                <Link to="/privacy" className="text-cyan-400 light:text-cyan-700 hover:underline">
+                  Privacy &amp; Data Notice
+                </Link>
+              </span>
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   );

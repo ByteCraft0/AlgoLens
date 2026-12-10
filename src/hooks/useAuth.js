@@ -3,7 +3,7 @@ import { AuthContext } from '../auth/AuthProvider.jsx';
 
 const GUEST_FALLBACK = {
   configured: false,
-  methodConfig: { configured: false, emailEnabled: false, phoneEnabled: false },
+  methodConfig: { configured: false, emailEnabled: false, signupEnabled: false },
   authStatus: 'guest',
   isAuthenticated: false,
   isInitializing: false,

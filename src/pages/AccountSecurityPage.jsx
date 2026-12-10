@@ -20,7 +20,6 @@ export function AccountSecurityPage() {
   const navigate = useNavigate();
   const {
     configured,
-    methodConfig,
     isAuthenticated,
     user,
     staySignedIn,
@@ -177,7 +176,6 @@ export function AccountSecurityPage() {
     try {
       const res = await requestSessionReauthOtp({
         user,
-        phoneEnabled: methodConfig?.phoneEnabled,
       });
       setReauthPendingOtp({
         channel: res.channel,
@@ -381,7 +379,7 @@ export function AccountSecurityPage() {
               <div className="space-y-3">
                 <button
                   type="button"
-                  disabled={reauthBusy || (!user?.email && !(user?.phone && methodConfig?.phoneEnabled))}
+                  disabled={reauthBusy || !user?.email}
                   onClick={handleRequestReauthOtp}
                   className="w-full px-3.5 py-2 rounded-lg border border-cyan-500/40 text-cyan-300 light:text-cyan-800 hover:bg-cyan-500/10 font-semibold disabled:opacity-50"
                 >

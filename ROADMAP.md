@@ -14,6 +14,9 @@ This document outlines the phased milestone roadmap for AlgoLens from foundation
 | **Phase 05** | **Graphs & Network Algorithms** | BFS, DFS, Connectivity, Bipartite, Cycles, Topo Sort, Shortest Paths, MST, SCC, Bridges, Articulation Points, DSU, Unified Graph Studio (20 / 20 — v4.0.0) | **IMPLEMENTATION COMPLETE** (Combined Phase 05 + 06 Publication Pending) |
 | **Phase 06** | **Advanced Algorithmic Paradigms** | Recursion (3), Backtracking (6), Greedy (6), Dynamic Programming (10), Unified Advanced Studio & Comparison Lab (25 / 25 — v5.0.0) | **IMPLEMENTATION COMPLETE** (Combined Phase 05 + 06 Publication Pending) |
 | **P01 / P01.1** | **Instrument Bench UI & Optional Authentication** | Bento Dashboard, Universal WorkspaceShell, Motion System, Optional Supabase Auth, Personalized Time-Aware Greeting, Saved Algorithms, Cloud Sync & Privacy Controls (`v5.0.0`) | **IMPLEMENTATION COMPLETE** (External Supabase setup pending owner configuration) |
+| **P02** | **Architecture & Performance Engineering** | Bundle Splitting (`203.34 kB` entry JS), Deferred Monaco/Supabase, FLIP Batching, Bounded Caches, ES Web Worker Comparisons, Batched Sync & Local Perf Budgets (`v5.0.0`) | **IMPLEMENTATION COMPLETE** (24/24 Owner Checks Passed) |
+| **P02.1** | **Authenticated Experience & Interface Refinement** | Mandatory Auth Guards, Email-Only Login, Restricted Public Signup, Fixed Shell & `#0D1117`/`#010409`/`#161B22` Tokens, 6-Section Dashboard, Dedicated Pages & Option F Contextual Loaders (`v5.0.0`) | **IMPLEMENTATION COMPLETE** (Awaiting Owner Review) |
+| **P03** | **Memory & Hardware Intelligence** | Virtual Memory Inspector, Simulated Allocator, Pointer & Heap Explorer, Call Stack Visualizer, CPU Cache Simulator, Operation-Count Profiler, 36-Algorithm Capability Matrix & 3 Hardware Labs (`v5.0.0`) | **IMPLEMENTATION COMPLETE** (Awaiting Owner Review) |
 
 ---
 
@@ -113,3 +116,12 @@ Phase 02.4 adds 15 complete string algorithms (Naive, KMP, Rabin-Karp, Z-Algorit
 ## Phase 02.5 WebAssembly Pilot & Phase 02.QA (v1.5.0 — Implementation Complete, Hosted CI Pending)
 
 Phase 02.5 introduces a compiled C99-to-WebAssembly execution backend (`libraries/wasm/`, `src/algorithms/wasm/`, `ExecutionBackendControl.jsx`) for 10 pilot algorithms while preserving deterministic JavaScript educational tracing and transparent JavaScript fallback across all 89 algorithms. Phase 02.QA resolves Vitest coverage worker contention (`--maxWorkers=1`), raises overall line coverage to `91.14%`, synchronizes `1.5.0` metadata, and adds strict Emscripten CI (`wasm-verification`) and Linux ASan/UBSan sanitizer verification. Hosted CI execution, compiled `.wasm` browser verification, and owner manual acceptance remain pending before Phase 02 closure.
+
+## P02 Architecture & Performance Engineering (`v5.0.0` — Implementation Complete)
+
+- **Architecture & Bundle Splitting:** Extracted `curriculumSummary.js` and `engine/constants.js`, eliminated wildcard native globs in `dataStructures/adapter.js`, removed unused packages (`clsx`, `framer-motion`, `tailwind-merge`), lazy-loaded `SearchModal`/`SettingsModal`, and deferred inline `MonacoEditor` initialization via `deferEditor` (`index-*.js` `301.81 kB` -> `203.34 kB` raw; initial JS `388.32 kB` raw / `108.94 kB` gzip). See [ARCHITECTURE_BOUNDARIES.md](docs/ARCHITECTURE_BOUNDARIES.md) and [PERFORMANCE_BUDGETS.md](docs/PERFORMANCE_BUDGETS.md).
+- **Rendering, Lifecycle & Workers:** Eliminated FLIP layout thrashing in `ArrayVisualizer.jsx`, bounded adapter/storage caches (`createBoundedCache`), added ES-module Web Worker sorting comparisons (`src/engine/worker/`), batched storage/sync updates, and added `check:budgets` + Chrome CDP `audit:perf` verification. See [P02_ARCHITECTURE_PERFORMANCE_REPORT.md](docs/P02_ARCHITECTURE_PERFORMANCE_REPORT.md).
+
+## P02.1 Authenticated Experience & Interface Refinement (`v5.0.0` — Implementation Complete)
+
+- **Mandatory Auth & Multi-Page Navigation:** Replaced optional guest access with fail-closed `ProtectedRoute` + `AuthProvider` guards (`VITE_SUPABASE_URL` & `VITE_SUPABASE_PUBLISHABLE_KEY` required; public signup gated behind `VITE_AUTH_SIGNUP_ENABLED=true`), fixed viewport `AppShell` + `Sidebar` (`#010409`/`#0D1117`/`#161B22`), 6-section personal Dashboard with `MonthlyActivityCalendar`, dedicated `/algorithms`, `/learning`, `/resources`, `/compare`, `/help` pages, and Option F contextual CSS/SVG loaders. See [P02_1_INTERFACE_REFINEMENT_REPORT.md](docs/P02_1_INTERFACE_REFINEMENT_REPORT.md).

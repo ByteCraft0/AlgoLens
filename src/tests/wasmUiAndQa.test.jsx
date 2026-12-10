@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ThemeProvider } from '../context/ThemeContext.jsx';
@@ -9,6 +9,12 @@ import SlidingWindowPage from '../pages/SlidingWindowPage.jsx';
 import { AboutPage } from '../pages/AboutPage.jsx';
 
 describe('Phase 02.5 WASM UI Controls & Phase 02.QA Lifecycle Coverage', () => {
+  beforeEach(() => {
+    localStorage.setItem('algolens_inspector_prefs_v1', JSON.stringify({ width: 380, collapsed: false }));
+  });
+  afterEach(() => {
+    localStorage.clear();
+  });
   it('renders mode controls and JavaScript fallback cleanly for WASM pilot algorithms and compact badge for JS-only algorithms', async () => {
     render(
       <ThemeProvider>

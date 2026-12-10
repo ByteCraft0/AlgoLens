@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import {
   BookOpen,
   ChevronDown,
@@ -14,7 +14,7 @@ import {
   FileText,
 } from 'lucide-react';
 
-export function EducationalDetailsPanel({ educationalDetails, complexity, name }) {
+export const EducationalDetailsPanel = memo(function EducationalDetailsPanel({ educationalDetails, complexity, name }) {
   const [isOpen, setIsOpen] = useState(true);
 
   if (!educationalDetails) return null;
@@ -70,7 +70,7 @@ export function EducationalDetailsPanel({ educationalDetails, complexity, name }
                 <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
                 <span>Algorithm Definition & Core Principle</span>
               </h3>
-              <p className="pl-3.5 text-xs text-[#8B949E] dark:text-[#8B949E] light:text-[#57606A]">
+              <p className="pl-3.5 max-w-4xl text-xs text-[#8B949E] dark:text-[#8B949E] light:text-[#57606A]">
                 {definition}
               </p>
             </div>
@@ -120,7 +120,7 @@ export function EducationalDetailsPanel({ educationalDetails, complexity, name }
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
                 <span>Algorithm Properties & Invariants</span>
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
                 {properties.map((prop, idx) => (
                   <div
                     key={idx}
@@ -146,8 +146,8 @@ export function EducationalDetailsPanel({ educationalDetails, complexity, name }
                 <Scale className="w-3.5 h-3.5 text-amber-400" />
                 <span>Asymptotic Analysis Summary</span>
               </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                <div className="p-2.5 rounded-lg bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D]">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div className="p-3 rounded-lg bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D]">
                   <div className="text-[10px] text-[#8B949E]">Best Time (Ω)</div>
                   <div className="font-mono font-bold text-emerald-400 text-sm mt-0.5">
                     {complexity.time?.best || 'O(n)'}
@@ -190,46 +190,49 @@ export function EducationalDetailsPanel({ educationalDetails, complexity, name }
             </div>
           )}
 
-          {/* Algorithm Invariants */}
-          {invariant && (
-            <div className="p-3.5 rounded-lg bg-emerald-500/5 border border-emerald-500/20 text-xs space-y-1.5">
-              <div className="flex items-center space-x-1.5 font-semibold text-emerald-400">
-                <ShieldCheck className="w-4 h-4 shrink-0" />
-                <span>Loop Invariant & Mathematical Proof</span>
-              </div>
-              <p className="text-[11px] text-[#8B949E] leading-relaxed">
-                {invariant}
-              </p>
-            </div>
-          )}
+          {/* Algorithm Invariants & Stability */}
+          {(invariant || stability) && (
+            <div className={`grid grid-cols-1 ${invariant && stability ? 'lg:grid-cols-2' : ''} gap-3`}>
+              {invariant && (
+                <div className="p-3.5 rounded-lg bg-emerald-500/5 border border-emerald-500/20 text-xs space-y-1.5">
+                  <div className="flex items-center space-x-1.5 font-semibold text-emerald-400">
+                    <ShieldCheck className="w-4 h-4 shrink-0" />
+                    <span>Loop Invariant & Mathematical Proof</span>
+                  </div>
+                  <p className="max-w-4xl text-[11px] text-[#8B949E] leading-relaxed">
+                    {invariant}
+                  </p>
+                </div>
+              )}
 
-          {/* Stability Analysis */}
-          {stability && (
-            <div
-              className={`p-3.5 rounded-lg text-xs space-y-2 border ${
-                stability.isStable
-                  ? 'bg-emerald-500/5 border-emerald-500/20'
-                  : 'bg-amber-500/5 border-amber-500/20'
-              }`}
-            >
-              <div
-                className={`flex items-center space-x-1.5 font-semibold ${
-                  stability.isStable ? 'text-emerald-400' : 'text-amber-400'
-                }`}
-              >
-                {stability.isStable ? (
-                  <ShieldCheck className="w-4 h-4 shrink-0" />
-                ) : (
-                  <AlertTriangle className="w-4 h-4 shrink-0" />
-                )}
-                <span>Algorithm Stability: {stability.isStable ? 'Stable' : 'Not Stable'}</span>
-              </div>
-              <p className="text-[11px] text-[#8B949E] leading-relaxed">
-                {stability.explanation}
-              </p>
-              {stability.counterexample && (
-                <div className="p-2 rounded bg-[#0D1117] border border-[#30363D] font-mono text-[11px] text-[#E6EDF3]">
-                  <strong>Demonstration:</strong> {stability.counterexample}
+              {stability && (
+                <div
+                  className={`p-3.5 rounded-lg text-xs space-y-2 border ${
+                    stability.isStable
+                      ? 'bg-emerald-500/5 border-emerald-500/20'
+                      : 'bg-amber-500/5 border-amber-500/20'
+                  }`}
+                >
+                  <div
+                    className={`flex items-center space-x-1.5 font-semibold ${
+                      stability.isStable ? 'text-emerald-400' : 'text-amber-400'
+                    }`}
+                  >
+                    {stability.isStable ? (
+                      <ShieldCheck className="w-4 h-4 shrink-0" />
+                    ) : (
+                      <AlertTriangle className="w-4 h-4 shrink-0" />
+                    )}
+                    <span>Algorithm Stability: {stability.isStable ? 'Stable' : 'Not Stable'}</span>
+                  </div>
+                  <p className="max-w-4xl text-[11px] text-[#8B949E] leading-relaxed">
+                    {stability.explanation}
+                  </p>
+                  {stability.counterexample && (
+                    <div className="p-2 rounded bg-[#0D1117] border border-[#30363D] font-mono text-[11px] text-[#E6EDF3]">
+                      <strong>Demonstration:</strong> {stability.counterexample}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -364,7 +367,7 @@ export function EducationalDetailsPanel({ educationalDetails, complexity, name }
                 <GitCompare className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
                 <span>Curriculum Context & Trade-Offs</span>
               </div>
-              <p className="text-[11px] text-[#8B949E] leading-relaxed">
+              <p className="max-w-4xl text-[11px] text-[#8B949E] leading-relaxed">
                 {comparisonWithOthers}
               </p>
             </div>
@@ -373,4 +376,4 @@ export function EducationalDetailsPanel({ educationalDetails, complexity, name }
       )}
     </div>
   );
-}
+});

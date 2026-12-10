@@ -15,22 +15,24 @@ AlgoLens preserves its **open-access, local-first educational philosophy** while
 
 ---
 
-## 2. Supported Authentication Methods
+## 2. Supported Authentication Methods (Email-Exclusive)
+
+AlgoLens exclusively supports email-based authentication and keeps phone/SMS authentication permanently disabled to avoid recurring SMS delivery costs.
 
 | Method | Supabase API | Notes |
 |---|---|---|
-| Email + password signup | `auth.signUp({ email, password, options })` | Supports email confirmation OTP/link |
-| Email OTP signup (passwordless) | `auth.signInWithOtp({ email, options: { shouldCreateUser: true } })` | Sends 6-digit OTP / verification link |
-| Mobile + password signup | `auth.signUp({ phone, password, options })` | Requires SMS provider + `VITE_AUTH_PHONE_ENABLED=true` |
-| Mobile OTP signup | `auth.signInWithOtp({ phone, options: { shouldCreateUser: true } })` | E.164 normalization via `phoneUtils.js` |
+| Email + password signup | `auth.signUp({ email, password, options })` | Gated by `VITE_AUTH_SIGNUP_ENABLED` (default `false`) and server-side Supabase signup settings; supports email confirmation OTP/link |
+| Email OTP signup (passwordless) | `auth.signInWithOtp({ email, options: { shouldCreateUser: true } })` | Gated by `VITE_AUTH_SIGNUP_ENABLED` (default `false`); sends 6-digit OTP / verification link |
 | Email + password sign-in | `auth.signInWithPassword({ email, password })` | Surfaces unconfirmed email as verification step |
-| Mobile + password sign-in | `auth.signInWithPassword({ phone, password })` | E.164 normalized |
 | Email OTP sign-in | `auth.signInWithOtp({ email, options: { shouldCreateUser: false } })` | Prevents silent account creation on login |
-| SMS OTP sign-in | `auth.signInWithOtp({ phone, options: { shouldCreateUser: false } })` | Requires SMS provider |
-| OTP verification | `auth.verifyOtp({ email/phone, token, type })` | Unified accessible 6-digit `OTPInput` |
+| OTP verification | `auth.verifyOtp({ email, token, type })` | Unified accessible 6-digit `OTPInput` |
 | Email password recovery | `auth.resetPasswordForEmail(email, { redirectTo })` | PKCE/recovery callback to `/reset-password` |
-| Phone password recovery | `auth.signInWithOtp({ phone, options: { shouldCreateUser: false } })` + `verifyOtp` | Updates password only after genuine Supabase session |
 | Session revocation | `auth.signOut({ scope })` | Supports `'local'`, `'others'`, `'global'` |
+
+### Frontend Registration Gate vs. Supabase Server-Side Enforcement
+
+- **Frontend gate (`src/auth/authConfig.js`):** `getAuthMethodConfig()` sets `signupEnabled` to `true` only when Supabase is configured AND `VITE_AUTH_SIGNUP_ENABLED === 'true'` (default `false`). When `false`, `SignupPage.jsx` disables account creation controls and renders a restricted-registration notice, and `LoginPage.jsx` / `ForgotPasswordPage.jsx` omit registration links.
+- **Server-side requirement:** Because client-side route/UI guards cannot block direct `POST /auth/v1/signup` HTTP requests to Supabase Auth, **Supabase Dashboard → Authentication → Providers → Email → "Allow new users to sign up"** must remain **disabled** while public registration is restricted, with **Confirm email** enabled, **Phone** provider disabled, and **Enable anonymous sign-ins** disabled.
 
 ---
 

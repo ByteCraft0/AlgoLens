@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AlgorithmWorkspace } from './AlgorithmWorkspace.jsx';
-import { getAdapterById } from '../../algorithms/adapterLoader.js';
 import {
   getCachedSortingAdapterById,
   loadSortingAdapterById,
@@ -10,21 +9,21 @@ import { PlannedSortingPage } from '../../pages/PlannedSortingPage.jsx';
 import { Loader2, AlertCircle } from 'lucide-react';
 
 /**
- * Resolves any of the 25 sorting algorithms by `:algorithmId`, serving eager core
- * adapters synchronously and lazily loading the remaining 18 sorting chunks on demand.
+ * Resolves any of the 25 sorting algorithms by `:algorithmId`, serving cached
+ * baseline adapters synchronously and lazily loading the remaining 18 sorting chunks on demand.
  */
 export function LazySortingWorkspace({ algorithmId: explicitId = null }) {
   const params = useParams();
   const targetId = explicitId || params.algorithmId;
 
-  const initialSync = getAdapterById(targetId) || getCachedSortingAdapterById(targetId);
+  const initialSync = getCachedSortingAdapterById(targetId);
   const [adapter, setAdapter] = useState(initialSync);
   const [loading, setLoading] = useState(!initialSync);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
-    const immediate = getAdapterById(targetId) || getCachedSortingAdapterById(targetId);
+    const immediate = getCachedSortingAdapterById(targetId);
     if (immediate) {
       setAdapter(immediate);
       setLoading(false);
