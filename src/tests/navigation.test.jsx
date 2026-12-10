@@ -1,7 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import App from '../App.jsx';
-import { enableMockAuthSession, cleanupMockAuthSession } from './helpers/mockAuthSession.js';
+import {
+  enableMockAuthSession,
+  enableMockUnauthenticatedAuth,
+  cleanupMockAuthSession,
+} from './helpers/mockAuthSession.js';
 
 describe('Application Shell & Route Navigation', () => {
   beforeEach(() => {
@@ -15,8 +19,8 @@ describe('Application Shell & Route Navigation', () => {
   it('redirects unauthenticated users to Login and renders authenticated Dashboard after session initialization', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
-      // 1. Unauthenticated root redirects cleanly to /login
-      cleanupMockAuthSession();
+      // 1. Configured but unauthenticated root redirects cleanly to /login
+      enableMockUnauthenticatedAuth();
       window.location.hash = '#/';
       const unauth = render(<App />);
       expect(

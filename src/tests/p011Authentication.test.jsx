@@ -79,6 +79,9 @@ describe('P01.1 Authentication Validation & Security Contracts', () => {
     expect(sanitizeReturnTo('https://evil.example.com')).toBe('/');
     expect(sanitizeReturnTo('javascript:alert(1)')).toBe('/');
     expect(sanitizeReturnTo('/login')).toBe('/');
+    expect(sanitizeReturnTo('/login?returnTo=/dashboard')).toBe('/');
+    expect(sanitizeReturnTo('/signup#hash')).toBe('/');
+    expect(sanitizeReturnTo('/\\evil.example.com')).toBe('/');
     expect(sanitizeReturnTo('/auth/callback')).toBe('/');
   });
 

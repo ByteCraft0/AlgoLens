@@ -2,7 +2,12 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor, act, cleanup } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import App from '../App.jsx';
-import { enableMockAuthSession, cleanupMockAuthSession } from './helpers/mockAuthSession.js';
+import {
+  enableMockAuthSession,
+  enableMockUnauthenticatedAuth,
+  createMockAuthSession,
+  cleanupMockAuthSession,
+} from './helpers/mockAuthSession.js';
 import {
   getDailyActivityMap,
   getLocalDateKey,
@@ -307,5 +312,104 @@ describe('P02.1 Mandatory Authentication, Dashboard, Navigation & Contextual Loa
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('fails closed on auth initialization failure and recovers on Retry', async () => {
+    const session = createMockAuthSession({ userId: 'u-retry', displayName: 'Nadia' });
+    localStorage.setItem('algolens-sb-testproject-auth-token', JSON.stringify(session));
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://testproject.supabase.co');
+    vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test_key');
+
+    let shouldFail = true;
+    const { setSupabaseClientForTests } = await import('../auth/supabaseClient.js');
+    setSupabaseClientForTests({
+      auth: {
+        getSession: async () => {
+          if (shouldFail) throw new Error('Network timeout');
+          return { data: { session }, error: null };
+        },
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
+        signOut: async () => ({ error: null }),
+      },
+      from: () => ({
+        select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }),
+      }),
+      storage: { from: () => ({ createSignedUrl: async () => ({ data: null, error: null }) }) },
+    });
+
+    window.location.hash = '#/dashboard';
+    render(<App />);
+    expect(await screen.findByTestId('auth-unavailable-screen')).toBeInTheDocument();
+    expect(screen.getByText(/Unable to reach the authentication service/i)).toBeInTheDocument();
+
+    shouldFail = false;
+    fireEvent.click(screen.getByRole('button', { name: /Retry/i }));
+    expect((await screen.findAllByText(/Nadia/i)).length).toBeGreaterThan(0);
+    expect(await screen.findByTestId('continue-learning-card', {}, { timeout: 4000 })).toBeInTheDocument();
+  });
+
+  it('redirects to validated internal returnTo after login and blocks unsafe returnTo targets', async () => {
+    const session = createMockAuthSession({ userId: 'u-login', displayName: 'Rohan' });
+    enableMockUnauthenticatedAuth({
+      authOverrides: {
+        signInWithPassword: async () => ({ data: { user: session.user, session }, error: null }),
+      },
+    });
+
+    window.location.hash = '#/login?returnTo=%2Fworkspace%2Fsorting%2Fbubble-sort';
+    const r1 = render(<App />);
+    expect(await screen.findByRole('heading', { name: /Sign in to AlgoLens/i })).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/Email address/i), {
+      target: { value: 'rohan@example.com' },
+    });
+    fireEvent.change(screen.getByLabelText(/^Password$/i), {
+      target: { value: 'correct horse battery' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^Sign in$/i }));
+
+    expect(await screen.findByRole('heading', { name: 'Bubble Sort' }, { timeout: 4000 })).toBeInTheDocument();
+    r1.unmount();
+
+    // Unsafe external returnTo falls back safely to /dashboard
+    enableMockUnauthenticatedAuth({
+      authOverrides: {
+        signInWithPassword: async () => ({ data: { user: session.user, session }, error: null }),
+      },
+    });
+    window.location.hash = '#/login?returnTo=https%3A%2F%2Fevil.example.com';
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: /Sign in to AlgoLens/i })).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/Email address/i), {
+      target: { value: 'rohan@example.com' },
+    });
+    fireEvent.change(screen.getByLabelText(/^Password$/i), {
+      target: { value: 'correct horse battery' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^Sign in$/i }));
+
+    expect(await screen.findByTestId('continue-learning-card', {}, { timeout: 4000 })).toBeInTheDocument();
+    expect(window.location.hash).toBe('#/dashboard');
+  });
+
+  it('isolates and clears account-scoped state when switching accounts', async () => {
+    enableMockAuthSession({ userId: 'acct-switch-a', displayName: 'UserA' });
+    window.location.hash = '#/dashboard';
+    const rA = render(<App />);
+    expect((await screen.findAllByText(/UserA/i)).length).toBeGreaterThan(0);
+
+    recordDailyActivity('2026-12-10', 'acct-switch-a');
+    expect(getDailyActivityMap('acct-switch-a')['2026-12-10']).toBe(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(await screen.findByRole('heading', { name: /Sign in to AlgoLens/i })).toBeInTheDocument();
+    rA.unmount();
+
+    enableMockAuthSession({ userId: 'acct-switch-b', displayName: 'UserB' });
+    window.location.hash = '#/dashboard';
+    render(<App />);
+    expect((await screen.findAllByText(/UserB/i)).length).toBeGreaterThan(0);
+    expect(getDailyActivityMap('acct-switch-b')).toEqual({});
   });
 });
