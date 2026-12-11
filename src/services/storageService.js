@@ -40,6 +40,10 @@ export function getActiveAccountScope() {
   return activeAccountScopeId;
 }
 
+export function getAccountScopedStorageKey(baseKey) {
+  return scopedKey(baseKey);
+}
+
 export function clearAccountScopedStorage(userId) {
   if (!userId || typeof window === 'undefined' || !window.localStorage) return;
   const suffix = `::acct:${userId}`;

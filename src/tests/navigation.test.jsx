@@ -97,7 +97,7 @@ describe('Application Shell & Route Navigation', () => {
 
     expect(await screen.findByRole('heading', { name: 'Insertion Sort' })).toBeInTheDocument();
     expect(screen.getByText(/Sorting • Comparison Sorts/i)).toBeInTheDocument();
-    expect(screen.getByTestId('insertion-temp-storage')).toBeInTheDocument();
+    expect(await screen.findByTestId('insertion-temp-storage')).toBeInTheDocument();
     expect(screen.getByText(/Educational Analysis & Concept Deep Dive: Insertion Sort/i)).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.queryByText(/Loading code presentation engine/i)).not.toBeInTheDocument();

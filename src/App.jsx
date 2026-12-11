@@ -47,6 +47,15 @@ const ResourceDetailPage = lazy(() =>
 const ComparisonArenaPage = lazy(() =>
   import('./pages/ComparisonArenaPage.jsx').then((m) => ({ default: m.ComparisonArenaPage }))
 );
+const RaceArenaPage = lazy(() =>
+  import('./pages/RaceArenaPage.jsx').then((m) => ({ default: m.RaceArenaPage }))
+);
+const StressTestPage = lazy(() =>
+  import('./pages/StressTestPage.jsx').then((m) => ({ default: m.StressTestPage }))
+);
+const CodeStudioPage = lazy(() =>
+  import('./pages/CodeStudioPage.jsx').then((m) => ({ default: m.CodeStudioPage }))
+);
 const LaboratoriesPage = lazy(() =>
   import('./pages/LaboratoriesPage.jsx').then((m) => ({ default: m.LaboratoriesPage }))
 );
@@ -453,6 +462,30 @@ export function App() {
                             element={
                               <RouteSuspense variant="labs">
                                 <ComparisonArenaPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/race"
+                            element={
+                              <RouteSuspense variant="labs">
+                                <RaceArenaPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/stress-test"
+                            element={
+                              <RouteSuspense variant="labs">
+                                <StressTestPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/code-studio"
+                            element={
+                              <RouteSuspense variant="content">
+                                <CodeStudioPage />
                               </RouteSuspense>
                             }
                           />

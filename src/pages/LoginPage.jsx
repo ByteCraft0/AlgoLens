@@ -189,28 +189,36 @@ export function LoginPage() {
       title="Sign in to AlgoLens"
       subtitle="Access your personalized dashboard, saved algorithms, and synchronized learning progress."
       footerLinks={
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          {methodConfig.signupEnabled ? (
-            <span>
-              New to AlgoLens?{' '}
-              <Link
-                to={`/signup${returnTo !== '/dashboard' ? `?returnTo=${encodeURIComponent(returnTo)}` : ''}`}
-                className="text-cyan-400 light:text-cyan-700 font-semibold hover:underline"
-              >
-                Create an account
-              </Link>
-            </span>
-          ) : (
-            <span className="text-[#8B949E] light:text-slate-600">
-              Public registration is currently restricted.
-            </span>
-          )}
-          <Link
-            to="/forgot-password"
-            className="text-cyan-400 light:text-cyan-700 hover:underline"
-          >
-            Forgot password?
-          </Link>
+        <div className="space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {methodConfig.signupEnabled ? (
+              <span>
+                New to AlgoLens?{' '}
+                <Link
+                  to={`/signup${returnTo !== '/dashboard' ? `?returnTo=${encodeURIComponent(returnTo)}` : ''}`}
+                  className="text-cyan-400 light:text-cyan-700 font-semibold hover:underline"
+                >
+                  Create New Account
+                </Link>
+              </span>
+            ) : (
+              <span data-testid="signup-unavailable-notice" className="text-[#8B949E] light:text-slate-600">
+                Create New Account: Currently unavailable (restricted by environment policy).{' '}
+                <Link
+                  to={`/signup${returnTo !== '/dashboard' ? `?returnTo=${encodeURIComponent(returnTo)}` : ''}`}
+                  className="text-cyan-400 light:text-cyan-700 hover:underline"
+                >
+                  Registration details
+                </Link>
+              </span>
+            )}
+            <Link
+              to="/forgot-password"
+              className="text-cyan-400 light:text-cyan-700 hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
         </div>
       }
     >

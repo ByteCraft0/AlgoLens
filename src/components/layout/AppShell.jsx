@@ -56,10 +56,12 @@ function formatWorkspaceTitle(pathname) {
 
 export function AppShell() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [studioZenMode, setStudioZenMode] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [retrySeq, setRetrySeq] = useState(0);
   const location = useLocation();
+  const isCodeStudio = location.pathname.startsWith('/code-studio');
   const navigationType = useNavigationType();
   const prevFocusRef = useRef(null);
   const mainRef = useRef(null);
@@ -100,10 +102,21 @@ export function AppShell() {
     };
   }, [location.key, location.pathname, navigationType]);
 
-  // Close mobile drawer on route navigation & prevent body scroll leakage
+  // Close mobile drawer & reset Zen mode on route navigation
   useEffect(() => {
     setSidebarOpen(false);
-  }, [location.pathname]);
+    if (!isCodeStudio) {
+      setStudioZenMode(false);
+    }
+  }, [location.pathname, isCodeStudio]);
+
+  useEffect(() => {
+    const onZenEvent = (e) => {
+      setStudioZenMode(Boolean(e?.detail?.zenMode));
+    };
+    window.addEventListener('algolens:studio-zen', onZenEvent);
+    return () => window.removeEventListener('algolens:studio-zen', onZenEvent);
+  }, []);
 
   // Global Ctrl+K / Cmd+K keyboard shortcut
   useEffect(() => {
@@ -174,12 +187,16 @@ export function AppShell() {
         <Sidebar
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
+          forceCollapsed={isCodeStudio}
+          zenMode={isCodeStudio && studioZenMode}
         />
 
         <main
           ref={mainRef}
           tabIndex={-1}
-          className="flex-1 min-w-0 h-full overflow-y-auto overflow-x-hidden focus:outline-none"
+          className={`flex-1 min-w-0 h-full ${
+            isCodeStudio ? 'overflow-hidden' : 'overflow-y-auto overflow-x-hidden'
+          } focus:outline-none`}
         >
           <LoadingErrorBoundary key={`${location.pathname}:${retrySeq}`} onRetry={() => setRetrySeq((s) => s + 1)}>
             <Outlet />

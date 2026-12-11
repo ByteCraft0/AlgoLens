@@ -29,6 +29,9 @@ import { PersonalizedGreeting } from '../components/dashboard/PersonalizedGreeti
 import { MonthlyActivityCalendar } from '../components/dashboard/MonthlyActivityCalendar.jsx';
 import { CategoryIllustration } from '../components/ui/CategoryIllustrations.jsx';
 import { CURRICULUM_COUNTS } from '../data/curriculumSummary.js';
+import { listRecentExperiments } from '../experiment/experimentStorage.js';
+import { listCodeDrafts } from '../codestudio/draftStorage.js';
+import { listProjects } from '../codestudio/projectStorage.js';
 
 const CATEGORY_KEY_BY_LABEL = {
   Sorting: 'sorting',
@@ -62,6 +65,9 @@ export function OverviewPage() {
   const [recentWorkspaces, setRecentWorkspaces] = useState(getRecentWorkspaces);
   const [dailyMap, setDailyMap] = useState(getDailyActivityMap);
   const [savedIds, setSavedIds] = useState(getSavedAlgorithmIds);
+  const [recentExperiments, setRecentExperiments] = useState(listRecentExperiments);
+  const [recentDrafts, setRecentDrafts] = useState(listCodeDrafts);
+  const [recentProjects, setRecentProjects] = useState(listProjects);
 
   useEffect(() => {
     const refreshData = () => {
@@ -70,6 +76,9 @@ export function OverviewPage() {
       setRecentWorkspaces(getRecentWorkspaces());
       setDailyMap(getDailyActivityMap());
       setSavedIds(getSavedAlgorithmIds());
+      setRecentExperiments(listRecentExperiments());
+      setRecentDrafts(listCodeDrafts());
+      setRecentProjects(listProjects());
     };
     refreshData();
     window.addEventListener('algolens:storage-updated', refreshData);
@@ -316,6 +325,65 @@ export function OverviewPage() {
           <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </section>
+
+      {/* Section G: Recent Experiments & Code Studio Drafts (only shown when recorded) */}
+      {(recentExperiments.length > 0 || recentDrafts.length > 0) && (
+        <section aria-label="Recent experiments and drafts" className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="rounded-xl border border-[#30363D] light:border-slate-200 bg-[#161B22] light:bg-white p-4 space-y-2.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold uppercase tracking-wider text-[#8B949E] light:text-slate-600">
+                Recent Experiments
+              </span>
+              <Link to="/race" className="text-cyan-400 light:text-cyan-700 hover:underline">
+                Open Race Arena →
+              </Link>
+            </div>
+            {recentExperiments.length === 0 ? (
+              <p className="text-xs text-[#8B949E]">No recorded race or stress-test runs yet.</p>
+            ) : (
+              <ul className="space-y-1.5 text-xs">
+                {recentExperiments.slice(0, 3).map((exp) => (
+                  <li key={exp.id} className="flex items-center justify-between gap-2 border-t border-[#30363D]/60 light:border-slate-200 pt-1.5">
+                    <span className="font-medium text-[#E6EDF3] light:text-slate-900 truncate">{exp.title}</span>
+                    <span className="font-mono text-[11px] text-[#8B949E] shrink-0">{exp.summary}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="rounded-xl border border-[#30363D] light:border-slate-200 bg-[#161B22] light:bg-white p-4 space-y-2.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold uppercase tracking-wider text-[#8B949E] light:text-slate-600">
+                Developer Studio Projects & Drafts
+              </span>
+              <Link to="/code-studio" className="text-cyan-400 light:text-cyan-700 hover:underline">
+                Open Developer Studio →
+              </Link>
+            </div>
+            {recentProjects.length === 0 && recentDrafts.length === 0 ? (
+              <p className="text-xs text-[#8B949E]">No local projects or drafts saved yet.</p>
+            ) : (
+              <ul className="space-y-1.5 text-xs">
+                {recentProjects.slice(0, 3).map((proj) => (
+                  <li key={proj.id} className="flex items-center justify-between gap-2 border-t border-[#30363D]/60 light:border-slate-200 pt-1.5">
+                    <span className="font-medium text-[#E6EDF3] light:text-slate-900 truncate">
+                      {proj.name} ({proj.files.length} {proj.files.length === 1 ? 'file' : 'files'})
+                    </span>
+                    <span className="font-mono text-[11px] text-[#8B949E] shrink-0">Project</span>
+                  </li>
+                ))}
+                {recentDrafts.slice(0, 2).map((draft) => (
+                  <li key={draft.id} className="flex items-center justify-between gap-2 border-t border-[#30363D]/60 light:border-slate-200 pt-1.5">
+                    <span className="font-medium text-[#E6EDF3] light:text-slate-900 truncate">{draft.title}</span>
+                    <span className="font-mono text-[11px] text-[#8B949E] shrink-0">Draft</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

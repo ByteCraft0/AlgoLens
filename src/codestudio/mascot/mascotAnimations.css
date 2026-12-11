@@ -1,0 +1,117 @@
+/* WebByte Mascot & Web Transition CSS — GPU-composited transforms & opacity only */
+
+@keyframes webbyte-pendulum {
+  0%, 100% {
+    transform: rotate(-3.5deg);
+  }
+  50% {
+    transform: rotate(3.5deg);
+  }
+}
+
+@keyframes webbyte-settle {
+  0% {
+    transform: rotate(-5.2deg);
+  }
+  45% {
+    transform: rotate(3.8deg);
+  }
+  75% {
+    transform: rotate(-1.6deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes webbyte-recoil {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  30% {
+    transform: translate3d(5px, -3px, 0) rotate(3.5deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+@keyframes webbyte-stream-draw {
+  from {
+    stroke-dashoffset: var(--stream-len, 900);
+    opacity: 0.4;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0.96;
+  }
+}
+
+@keyframes webbyte-strand-draw {
+  from {
+    stroke-dashoffset: var(--web-len, 1200);
+    opacity: 0.15;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0.88;
+  }
+}
+
+@keyframes webbyte-ring-draw {
+  from {
+    stroke-dashoffset: var(--ring-len, 900);
+    opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0.68;
+  }
+}
+
+.webbyte-root {
+  transform-origin: 200px 0px;
+  will-change: transform, opacity;
+}
+
+.webbyte-paused * {
+  animation-play-state: paused !important;
+}
+
+.webbyte-state-Settling .webbyte-body-swing {
+  transform-origin: 200px 0px;
+  animation: webbyte-settle 420ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+.webbyte-state-HangingIdle .webbyte-body-swing {
+  transform-origin: 200px 0px;
+  animation: webbyte-pendulum 4.2s ease-in-out infinite;
+}
+
+.webbyte-state-Shooting .webbyte-body-swing,
+.webbyte-state-WebExpanding .webbyte-body-swing {
+  transform-origin: 200px 0px;
+  animation: webbyte-recoil 260ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+.webbyte-reduced .webbyte-body-swing {
+  animation: none !important;
+}
+
+.webbyte-primary-stream {
+  stroke-dasharray: var(--stream-len, 900);
+  stroke-dashoffset: var(--stream-len, 900);
+  animation: webbyte-stream-draw 150ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.webbyte-radial-strand {
+  stroke-dasharray: var(--web-len, 1200);
+  stroke-dashoffset: var(--web-len, 1200);
+  animation: webbyte-strand-draw 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.webbyte-spiral-ring {
+  stroke-dasharray: var(--ring-len, 900);
+  stroke-dashoffset: var(--ring-len, 900);
+  animation: webbyte-ring-draw 280ms cubic-bezier(0.16, 1, 0.3, 1) 85ms forwards;
+}

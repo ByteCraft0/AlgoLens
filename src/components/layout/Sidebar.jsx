@@ -14,6 +14,9 @@ import {
   PanelLeftOpen,
   LogOut,
   Target,
+  Flag,
+  Activity,
+  Code2,
 } from 'lucide-react';
 import { getSidebarCollapsed, saveSidebarCollapsed } from '../../services/storageService.js';
 import { useOptionalAuth } from '../../hooks/useAuth.js';
@@ -24,8 +27,9 @@ import { maskEmail } from '../../auth/authValidation.js';
  * Fixed application sidebar (#0D1117) anchored alongside the independently scrollable main region.
  * Organized into LEARN, PRACTICE, PERSONAL, and a pinned bottom Account section.
  */
-export function Sidebar({ isOpen, onClose }) {
+export function Sidebar({ isOpen, onClose, forceCollapsed = false, zenMode = false }) {
   const [collapsed, setCollapsed] = useState(getSidebarCollapsed);
+  const effectiveCollapsed = forceCollapsed || collapsed;
   const closeRef = useRef(null);
   const navigate = useNavigate();
   const { user, displayName, avatarUrl, signOut } = useOptionalAuth();
@@ -58,7 +62,7 @@ export function Sidebar({ isOpen, onClose }) {
 
   const getLinkClass = ({ isActive }) => {
     const base = `flex items-center ${
-      collapsed ? 'md:justify-center md:px-2' : 'justify-between px-3'
+      effectiveCollapsed ? 'md:justify-center md:px-2' : 'justify-between px-3'
     } gap-2.5 h-9 rounded-lg text-xs font-medium transition-colors`;
 
     if (isActive) {
@@ -83,6 +87,9 @@ export function Sidebar({ isOpen, onClose }) {
         { label: 'Practice Arena', to: '/practice', icon: Target, iconColor: 'text-emerald-400 light:text-emerald-700' },
         { label: 'Laboratories', to: '/labs', icon: Wrench, iconColor: 'text-amber-400 light:text-amber-700' },
         { label: 'Comparison Arena', to: '/compare', icon: GitCompare, iconColor: 'text-indigo-400 light:text-indigo-700' },
+        { label: 'Race Arena', to: '/race', icon: Flag, iconColor: 'text-cyan-400 light:text-cyan-700' },
+        { label: 'Stress Testing', to: '/stress-test', icon: Activity, iconColor: 'text-amber-400 light:text-amber-700' },
+        { label: 'Code Studio', to: '/code-studio', icon: Code2, iconColor: 'text-sky-400 light:text-sky-700' },
       ],
     },
     {
@@ -96,6 +103,10 @@ export function Sidebar({ isOpen, onClose }) {
   ];
 
   const accountSubtitle = user?.email ? maskEmail(user.email) : 'Authenticated learner';
+
+  if (zenMode) {
+    return null;
+  }
 
   return (
     <>
@@ -112,17 +123,40 @@ export function Sidebar({ isOpen, onClose }) {
       <aside
         ref={closeRef}
         aria-label="Primary Navigation"
+        data-collapsed={effectiveCollapsed ? 'true' : 'false'}
         className={`fixed md:static top-14 bottom-0 left-0 z-40 md:h-full ${
-          collapsed ? 'w-60 md:w-[68px]' : 'w-60'
+          effectiveCollapsed ? 'w-60 md:w-14' : 'w-60'
         } border-r border-[#30363D] dark:border-[#30363D] light:border-slate-200 bg-[#0D1117] dark:bg-[#0D1117] light:bg-white flex flex-col shrink-0 transition-[width,transform] duration-200 ease-[var(--ease-instrument)] ${
           isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0 pointer-events-none md:pointer-events-auto'
         }`}
       >
+        {/* Dedicated Top Sidebar Header with Collapse/Expand Toggle */}
+        <div
+          className={`shrink-0 h-10 px-2.5 border-b border-[#30363D]/70 light:border-slate-200 flex items-center ${
+            effectiveCollapsed ? 'md:justify-center' : 'justify-between'
+          }`}
+        >
+          {!effectiveCollapsed && (
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#8B949E] light:text-slate-500">
+              Navigation
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            aria-label={effectiveCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={effectiveCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="hidden md:inline-flex items-center justify-center p-1.5 rounded-md text-[#8B949E] light:text-slate-600 hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#212830] light:hover:bg-slate-100 transition-colors shrink-0 algolens-press"
+          >
+            {effectiveCollapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+          </button>
+        </div>
+
         {/* Scrollable Nav Groups (scrolls only when viewport height is tight) */}
-        <div className="flex-1 min-h-0 overflow-y-auto px-2.5 py-3 space-y-4">
+        <div className="flex-1 min-h-0 overflow-y-auto px-2 py-3 space-y-4">
           {sections.map((section) => (
             <div key={section.heading} className="space-y-1">
-              {!collapsed ? (
+              {!effectiveCollapsed ? (
                 <div className="px-2.5 pb-0.5 text-[10px] font-semibold uppercase tracking-widest text-[#8B949E] light:text-slate-500">
                   {section.heading}
                 </div>
@@ -139,12 +173,12 @@ export function Sidebar({ isOpen, onClose }) {
                       to={item.to}
                       className={getLinkClass}
                       onClick={onClose}
-                      title={collapsed ? item.label : undefined}
+                      title={effectiveCollapsed ? item.label : undefined}
                       aria-label={item.label}
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
                         <Icon className={`w-4 h-4 shrink-0 ${item.iconColor}`} />
-                        <span className={`${collapsed ? 'md:hidden' : ''} truncate`}>
+                        <span className={`${effectiveCollapsed ? 'md:hidden' : ''} truncate`}>
                           {item.label}
                         </span>
                       </span>
@@ -156,50 +190,42 @@ export function Sidebar({ isOpen, onClose }) {
           ))}
         </div>
 
-        {/* Anchored Bottom Account Section */}
-        <div className="shrink-0 p-2.5 border-t border-[#30363D] light:border-slate-200 bg-[#0D1117] light:bg-white space-y-2">
-          <div className={`flex items-center ${collapsed ? 'md:justify-center' : 'justify-between'} gap-2`}>
-            <Link
-              to="/profile"
-              onClick={onClose}
-              title="Open Profile"
-              className={`flex items-center gap-2.5 min-w-0 rounded-lg p-1 hover:bg-[#212830] light:hover:bg-slate-100 transition-colors ${
-                collapsed ? 'md:p-0.5' : 'flex-1'
-              }`}
-            >
-              <UserAvatar displayName={displayName} avatarUrl={avatarUrl} seed={user?.id} size="sm" />
-              <div className={`${collapsed ? 'md:hidden' : ''} min-w-0`}>
-                <div className="text-xs font-semibold text-[#E6EDF3] light:text-slate-900 truncate">
-                  {displayName || 'Learner'}
-                </div>
-                <div className="text-[10px] font-mono text-[#8B949E] light:text-slate-600 truncate">
-                  {accountSubtitle}
-                </div>
+        {/* Anchored Bottom Account Section (dedicated profile row + separate sign-out row) */}
+        <div
+          data-testid="sidebar-account-footer"
+          className="shrink-0 p-2 border-t border-[#30363D] light:border-slate-200 bg-[#0D1117] light:bg-white space-y-1.5"
+        >
+          <Link
+            to="/profile"
+            onClick={onClose}
+            title="Open Profile"
+            aria-label="Open Profile"
+            className={`w-full flex items-center ${
+              effectiveCollapsed ? 'md:justify-center md:px-1' : 'gap-2.5 px-1.5'
+            } py-1 rounded-lg hover:bg-[#212830] light:hover:bg-slate-100 transition-colors min-w-0`}
+          >
+            <UserAvatar displayName={displayName} avatarUrl={avatarUrl} seed={user?.id} size="sm" />
+            <div className={`${effectiveCollapsed ? 'md:hidden' : ''} min-w-0 flex-1`}>
+              <div className="text-xs font-semibold text-[#E6EDF3] light:text-slate-900 truncate">
+                {displayName || 'Learner'}
               </div>
-            </Link>
-
-            <button
-              type="button"
-              onClick={toggleCollapsed}
-              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              className="hidden md:inline-flex items-center justify-center p-1.5 rounded-md text-[#8B949E] light:text-slate-600 hover:text-[#E6EDF3] light:hover:text-slate-900 hover:bg-[#212830] light:hover:bg-slate-100 transition-colors shrink-0 algolens-press"
-            >
-              {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
-            </button>
-          </div>
+              <div className="text-[10px] font-mono text-[#8B949E] light:text-slate-600 truncate">
+                {accountSubtitle}
+              </div>
+            </div>
+          </Link>
 
           <button
             type="button"
             onClick={handleLogout}
-            title={collapsed ? 'Sign out' : undefined}
+            title={effectiveCollapsed ? 'Sign out' : undefined}
             aria-label="Sign out"
             className={`w-full flex items-center ${
-              collapsed ? 'md:justify-center md:px-2' : 'gap-2.5 px-2.5'
+              effectiveCollapsed ? 'md:justify-center md:px-2' : 'gap-2.5 px-2'
             } py-1.5 rounded-lg text-xs font-medium text-[#8B949E] light:text-slate-600 hover:text-rose-300 light:hover:text-rose-700 hover:bg-rose-500/10 transition-colors`}
           >
             <LogOut className="w-3.5 h-3.5 shrink-0" />
-            <span className={`${collapsed ? 'md:hidden' : ''} truncate`}>Sign out</span>
+            <span className={`${effectiveCollapsed ? 'md:hidden' : ''} truncate`}>Sign out</span>
           </button>
         </div>
       </aside>

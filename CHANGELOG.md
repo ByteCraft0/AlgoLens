@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [5.0.0] - Final Production Cycle (P06–P10) - 2026-12-11 (Release Candidate)
+
+### Added
+- **P06 Race & Stress-Test Arena (`/race`, `/stress-test`):** Simultaneous 2–6 algorithm race across Visual, Operation-Count, and Median/IQR Benchmark modes; 32 deterministic seeded input generators; challenging-input intelligence; independent correctness oracles; worker cancellation; sanitized JSON/CSV exports; and 6 Practice Arena challenges (`p06-race-1`..`p06-race-6`).
+- **P07 / P07.1 Developer Studio (`/code-studio`):** Upgraded into a VS Code-inspired multi-file IDE with Monaco Editor & Diff Editor, file explorer (create/rename/duplicate/delete/download), project import/export, account-scoped autosave with v1 draft migration, 920 importable curriculum implementations, Practice Arena starter challenges, Submit test-suite evaluation, and the lazy-loaded **WebByte** inverted hanging mascot with one-eye wink entrance and full-screen web-shooting transition.
+- **P09 & P10 Release Preparation:** Manual `workflow_dispatch` GitHub Pages deployment workflow (`.github/workflows/deploy-pages.yml`), community governance files (`CODE_OF_CONDUCT.md`, `SECURITY.md`, PR/Issue templates), and full v5.0.0 documentation suite.
+
+### Fixed
+- Resolved `navigation.test.jsx` lazy-loaded `insertion-temp-storage` timing race.
+- Resolved `p04P05UiAndRoutes.test.jsx` async `act(...)` warnings in `ComplexityQuizSection` / `ChallengeCard`.
+- Exported `getAccountScopedStorageKey` from `src/services/storageService.js`.
+
+---
+
 ## [1.5.0] - Phase 02.5 WebAssembly Execution Architecture & Phase 02.QA - 2026-12-07
 
 ### Added
