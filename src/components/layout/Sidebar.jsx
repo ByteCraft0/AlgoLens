@@ -13,6 +13,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   LogOut,
+  Target,
 } from 'lucide-react';
 import { getSidebarCollapsed, saveSidebarCollapsed } from '../../services/storageService.js';
 import { useOptionalAuth } from '../../hooks/useAuth.js';
@@ -79,6 +80,7 @@ export function Sidebar({ isOpen, onClose }) {
     {
       heading: 'PRACTICE',
       items: [
+        { label: 'Practice Arena', to: '/practice', icon: Target, iconColor: 'text-emerald-400 light:text-emerald-700' },
         { label: 'Laboratories', to: '/labs', icon: Wrench, iconColor: 'text-amber-400 light:text-amber-700' },
         { label: 'Comparison Arena', to: '/compare', icon: GitCompare, iconColor: 'text-indigo-400 light:text-indigo-700' },
       ],

@@ -16,6 +16,9 @@ import {
 } from '../services/storageService.js';
 import { getCurriculumSummary } from '../data/curriculumSummary.js';
 import { computeLearningStreak } from '../services/learningMetrics.js';
+import { getLearningAttempts, getMistakeHistory } from '../learning/learningStorage.js';
+import { summarizeMasteryPortfolio } from '../learning/masteryModel.js';
+import { buildRevisionRecommendations } from '../learning/revisionScheduler.js';
 import { ActivityHeatmap } from '../components/ui/ActivityHeatmap.jsx';
 import { MonthlyActivityCalendar } from '../components/dashboard/MonthlyActivityCalendar.jsx';
 
@@ -23,6 +26,8 @@ export function ProgressPage() {
   const [progress, setProgress] = useState(getStoredProgress);
   const [activity, setActivity] = useState(getStoredActivity);
   const [dailyMap, setDailyMap] = useState(getDailyActivityMap);
+  const [attempts, setAttempts] = useState(getLearningAttempts);
+  const [mistakes, setMistakes] = useState(getMistakeHistory);
   const [confirmReset, setConfirmReset] = useState(false);
   const [allEntries, setAllEntries] = useState([]);
 
@@ -47,6 +52,8 @@ export function ProgressPage() {
       setProgress(getStoredProgress());
       setActivity(getStoredActivity());
       setDailyMap(getDailyActivityMap());
+      setAttempts(getLearningAttempts());
+      setMistakes(getMistakeHistory());
     };
     refresh();
     window.addEventListener('algolens:storage-updated', refresh);
@@ -82,6 +89,12 @@ export function ProgressPage() {
   const activeDaysCount = useMemo(
     () => Object.values(dailyMap).filter((v) => Number(v) > 0).length,
     [dailyMap]
+  );
+
+  const masteryPortfolio = useMemo(() => summarizeMasteryPortfolio(attempts), [attempts]);
+  const revisionQueue = useMemo(
+    () => buildRevisionRecommendations({ attempts, mistakes, limit: 4 }),
+    [attempts, mistakes]
   );
 
   const categoryBreakdown = useMemo(() => {
@@ -249,6 +262,53 @@ export function ProgressPage() {
                 </div>
               );
             })}
+          </div>
+        </div>
+      </div>
+
+      {/* P04 Real Assessment & Mastery Evidence */}
+      <div className="bg-[#141920] light:bg-white border border-[#2B313A] light:border-slate-200 rounded-xl p-5 shadow-xs space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2B313A] light:border-slate-200 pb-3">
+          <div>
+            <h2 className="text-sm font-bold text-[#E6EDF3] light:text-slate-900">
+              Practice Assessment &amp; Mastery Evidence (Local-Only)
+            </h2>
+            <p className="text-xs text-[#8B949E] light:text-slate-600">
+              Derived strictly from recorded challenge attempts and mistake history (page visits do not count as mastery).
+            </p>
+          </div>
+          <Link
+            to="/practice"
+            className="text-xs font-semibold text-cyan-400 light:text-cyan-700 hover:underline"
+          >
+            Open Practice Arena →
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
+          <div className="rounded-lg border border-[#2B313A] light:border-slate-200 bg-[#0D1117] light:bg-slate-50 p-3">
+            <div className="text-[#8B949E] light:text-slate-600">Challenges Attempted</div>
+            <div className="text-lg font-bold text-[#E6EDF3] light:text-slate-900 tabular-nums">
+              {masteryPortfolio.totalAttempts}
+            </div>
+          </div>
+          <div className="rounded-lg border border-[#2B313A] light:border-slate-200 bg-[#0D1117] light:bg-slate-50 p-3">
+            <div className="text-[#8B949E] light:text-slate-600">Independent Solves</div>
+            <div className="text-lg font-bold text-emerald-400 light:text-emerald-700 tabular-nums">
+              {masteryPortfolio.independentCorrectTotal}
+            </div>
+          </div>
+          <div className="rounded-lg border border-[#2B313A] light:border-slate-200 bg-[#0D1117] light:bg-slate-50 p-3">
+            <div className="text-[#8B949E] light:text-slate-600">Demonstrated Algos</div>
+            <div className="text-lg font-bold text-cyan-400 light:text-cyan-700 tabular-nums">
+              {masteryPortfolio.counts.demonstrated}
+            </div>
+          </div>
+          <div className="rounded-lg border border-[#2B313A] light:border-slate-200 bg-[#0D1117] light:bg-slate-50 p-3">
+            <div className="text-[#8B949E] light:text-slate-600">Revision Due</div>
+            <div className="text-lg font-bold text-amber-400 light:text-amber-700 tabular-nums">
+              {revisionQueue.length}
+            </div>
           </div>
         </div>
       </div>

@@ -53,6 +53,11 @@ const LaboratoriesPage = lazy(() =>
 const MemoryLayoutLabPage = lazy(() => import('./pages/MemoryLayoutLabPage.jsx'));
 const StackHeapLabPage = lazy(() => import('./pages/StackHeapLabPage.jsx'));
 const CpuCacheLabPage = lazy(() => import('./pages/CpuCacheLabPage.jsx'));
+const PracticeArenaPage = lazy(() => import('./pages/PracticeArenaPage.jsx'));
+const AutocompleteLabPage = lazy(() => import('./pages/labs/AutocompleteLabPage.jsx'));
+const PathfindingLabPage = lazy(() => import('./pages/labs/PathfindingLabPage.jsx'));
+const ConsistentHashingLabPage = lazy(() => import('./pages/labs/ConsistentHashingLabPage.jsx'));
+const LruCacheLabPage = lazy(() => import('./pages/labs/LruCacheLabPage.jsx'));
 const LazyArrayDemoWorkspace = lazy(() =>
   Promise.all([
     import('./components/workspace/AlgorithmWorkspace.jsx'),
@@ -504,6 +509,46 @@ export function App() {
                             element={
                               <RouteSuspense variant="content">
                                 <AboutPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/practice"
+                            element={
+                              <RouteSuspense variant="practice">
+                                <PracticeArenaPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/labs/autocomplete"
+                            element={
+                              <RouteSuspense variant="systems-autocomplete">
+                                <AutocompleteLabPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/labs/pathfinding"
+                            element={
+                              <RouteSuspense variant="systems-pathfinding">
+                                <PathfindingLabPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/labs/consistent-hashing"
+                            element={
+                              <RouteSuspense variant="systems-hashing">
+                                <ConsistentHashingLabPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/labs/lru-cache"
+                            element={
+                              <RouteSuspense variant="systems-lru">
+                                <LruCacheLabPage />
                               </RouteSuspense>
                             }
                           />
