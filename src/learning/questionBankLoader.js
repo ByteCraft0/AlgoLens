@@ -17,6 +17,7 @@ const CATEGORY_LOADERS = {
   graphs: () => import('./banks/concept/graphs.js').then((m) => m.GRAPHS_CONCEPT_QUESTIONS),
   advanced: () => import('./banks/concept/advanced.js').then((m) => m.ADVANCED_CONCEPT_QUESTIONS),
   systems: () => import('./banks/systemsLabBank.js').then((m) => m.SYSTEMS_LAB_CHALLENGES),
+  experiments: () => import('./banks/raceStressBank.js').then((m) => m.RACE_STRESS_CHALLENGES),
 };
 
 const bankCache = new Map();
@@ -85,6 +86,13 @@ export async function loadSystemsLabBank() {
 }
 
 /**
+ * Lazy-load P06 Race & Stress-Test Arena challenges (cached).
+ */
+export async function loadRaceStressBank() {
+  return loadConceptBankByCategory('experiments');
+}
+
+/**
  * Load challenges filtered by category, type, or algorithmId without eagerly loading unneeded banks.
  */
 export async function loadChallengesForFilter({
@@ -100,6 +108,7 @@ export async function loadChallengesForFilter({
         tasks.push(loadConceptBankByCategory(key));
       }
       tasks.push(loadSystemsLabBank());
+      tasks.push(loadRaceStressBank());
     } else if (CATEGORY_LOADERS[categoryKey]) {
       tasks.push(loadConceptBankByCategory(categoryKey));
     }
@@ -115,9 +124,12 @@ export async function loadChallengesForFilter({
     tasks.push(loadPredictionBank());
   }
 
-  // Systems labs also include non-concept types in systemsLabBank
+  // Systems labs and P06 experiments also include non-concept types
   if (categoryKey === 'systems' && challengeType !== 'concept') {
     tasks.push(loadSystemsLabBank());
+  }
+  if (categoryKey === 'experiments' && challengeType !== 'concept') {
+    tasks.push(loadRaceStressBank());
   }
 
   const groups = await Promise.all(tasks);
