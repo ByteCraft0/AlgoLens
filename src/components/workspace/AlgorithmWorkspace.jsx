@@ -669,6 +669,7 @@ export function AlgorithmWorkspace({ adapter }) {
 
   return (
     <WorkspaceShell
+      algorithmId={adapter.id}
       categoryKey={workspaceCategoryKey}
       categoryLabel={workspaceCategoryLabel}
       explorerPath={explorerPath}
@@ -678,6 +679,11 @@ export function AlgorithmWorkspace({ adapter }) {
       badges={badges}
       timeComplexity={adapter.complexity?.time?.average || adapter.complexity?.time?.worst}
       spaceComplexity={adapter.complexity?.space?.auxiliary}
+      predictionContext={{
+        frames: state?.steps || state?.frames || null,
+        stepIndex: state?.stepIndex || 0,
+        onStepForward: nextStep,
+      }}
       switcher={switcherElement}
       notice={noticeElement}
       narration={

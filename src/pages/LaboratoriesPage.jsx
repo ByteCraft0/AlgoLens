@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, GitCompare, Cpu, HardDrive, Layers } from 'lucide-react';
+import { ArrowRight, GitCompare, Cpu, HardDrive, Layers, Search, Compass, Network } from 'lucide-react';
 import { getCurriculumSummary } from '../data/curriculumSummary.js';
 import { getCategoryTheme } from '../styles/categoryTheme.js';
 import { AccentBadge } from '../components/ui/SurfacePrimitives.jsx';
@@ -33,6 +33,45 @@ const HARDWARE_LABS = [
     description:
       'Experiment with direct-mapped, set-associative, and fully associative LRU/FIFO caches across sequential and strided accesses.',
     icon: Cpu,
+  },
+];
+
+const SYSTEMS_LABS = [
+  {
+    id: 'sys-autocomplete-lab',
+    title: 'Trie Autocomplete Engine',
+    path: '/labs/autocomplete',
+    badge: 'Prefix Search & Pruning',
+    description:
+      'Interactive trie insertion, deletion with node pruning, deterministic suggestion ranking, and linear-scan comparison.',
+    icon: Search,
+  },
+  {
+    id: 'sys-pathfinding-lab',
+    title: 'Dijkstra & A* Route Planner',
+    path: '/labs/pathfinding',
+    badge: 'Grid & Road Graph',
+    description:
+      'Compare Dijkstra and A* with admissible heuristics across interactive obstacle grids and editable weighted road networks.',
+    icon: Compass,
+  },
+  {
+    id: 'sys-consistent-hashing-lab',
+    title: 'Consistent Hashing Ring',
+    path: '/labs/consistent-hashing',
+    badge: 'Virtual Nodes & Sharding',
+    description:
+      'Visualize 32-bit hash rings, virtual-node distribution, server additions/removals, and key remapping vs modulo hashing.',
+    icon: Network,
+  },
+  {
+    id: 'sys-lru-cache-lab',
+    title: 'LRU Cache & Memory Management',
+    path: '/labs/lru-cache',
+    badge: 'Hash Map + DLL vs FIFO',
+    description:
+      'Step through O(1) application-level LRU get/put operations, recency promotion, and capacity eviction vs FIFO.',
+    icon: Layers,
   },
 ];
 
@@ -147,6 +186,52 @@ export function LaboratoriesPage() {
                 <div className="flex items-center justify-between pt-3 border-t border-[#2B313A]/60 light:border-slate-200/80 text-xs font-medium text-[#E6EDF3] light:text-slate-800">
                   <span>Open Hardware Lab</span>
                   <ArrowRight className="w-4 h-4 text-[#8B949E] light:text-slate-500 group-hover:translate-x-0.5 group-hover:text-cyan-400 light:group-hover:text-cyan-700 transition-all" />
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* P05 Real-World Systems Laboratories */}
+      <div className="pt-4 border-t border-[#2B313A] light:border-slate-200 space-y-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-xs font-mono text-emerald-400 light:text-emerald-700">
+            <Network className="w-4 h-4" />
+            <span>4 Real-World Systems Laboratories (16 Total Labs)</span>
+          </div>
+          <h2 className="text-lg font-bold text-[#E6EDF3] light:text-slate-900">
+            Real-World Systems
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {SYSTEMS_LABS.map((lab) => {
+            const Icon = lab.icon;
+            return (
+              <Link
+                key={lab.id}
+                to={lab.path}
+                className="group rounded-xl bg-[#161B22] light:bg-white border border-[#30363D] light:border-slate-200 hover:border-emerald-400 p-5 shadow-sm flex flex-col justify-between gap-4 transition-colors"
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="px-2 py-0.5 rounded bg-[#212830] light:bg-slate-100 border border-[#30363D] light:border-slate-200 text-[10px] font-mono text-emerald-400 light:text-emerald-700 font-semibold">
+                      {lab.badge}
+                    </span>
+                    <Icon className="w-4 h-4 text-[#8B949E] light:text-slate-600 group-hover:text-emerald-400 light:group-hover:text-emerald-700" />
+                  </div>
+                  <h3 className="text-base font-bold text-[#E6EDF3] light:text-slate-900 group-hover:text-emerald-400 light:group-hover:text-emerald-700 transition-colors">
+                    {lab.title}
+                  </h3>
+                  <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
+                    {lab.description}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between pt-3 border-t border-[#2B313A]/60 light:border-slate-200/80 text-xs font-medium text-[#E6EDF3] light:text-slate-800">
+                  <span>Launch Systems Lab</span>
+                  <ArrowRight className="w-4 h-4 text-[#8B949E] light:text-slate-500 group-hover:translate-x-0.5 group-hover:text-emerald-400 light:group-hover:text-emerald-700 transition-all" />
                 </div>
               </Link>
             );

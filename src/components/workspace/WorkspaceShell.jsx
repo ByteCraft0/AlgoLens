@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useInRouterContext, useLocation } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -12,12 +12,28 @@ import {
   PanelRightClose,
   PanelRightOpen,
   SlidersHorizontal,
+  Target,
 } from 'lucide-react';
 import { ResizableInspector } from './ResizableInspector.jsx';
 import { getCategoryTheme } from '../../styles/categoryTheme.js';
 import { BookmarkButton } from '../ui/BookmarkButton.jsx';
 import { getCurriculumEntryByPath } from '../../services/bookmarkService.js';
 import { getInspectorPrefs, saveInspectorPrefs } from '../../services/storageService.js';
+
+const LazyWorkspacePracticeTab = lazy(() =>
+  import('../learning/WorkspacePracticeTab.jsx').then((m) => ({
+    default: m.WorkspacePracticeTab,
+  }))
+);
+
+function useResolvedAlgorithmId(algorithmId) {
+  const inRouter = useInRouterContext();
+  if (algorithmId) return algorithmId;
+  if (!inRouter) return null;
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  const location = useLocation();
+  return getCurriculumEntryByPath(location.pathname)?.id || null;
+}
 
 function RouterAwareBookmark({ algorithmId, title }) {
   const location = useLocation();
@@ -62,9 +78,11 @@ export function WorkspaceShell({
   learnContent = null,
   memoryContent = null,
   compareContent = null,
+  predictionContext = null,
   initialMode = 'visualize',
   initialInspectorTab = null,
 }) {
+  const resolvedAlgorithmId = useResolvedAlgorithmId(algorithmId);
   const theme = getCategoryTheme(categoryKey);
   const [mode, setMode] = useState(initialMode);
   const [canvasExpanded, setCanvasExpanded] = useState(false);
@@ -106,6 +124,9 @@ export function WorkspaceShell({
     { id: 'learn', label: 'Learn', icon: BookOpen, available: Boolean(learnContent) },
     ...(memoryContent
       ? [{ id: 'memory', label: 'Memory', icon: Cpu, available: true }]
+      : []),
+    ...(resolvedAlgorithmId
+      ? [{ id: 'practice', label: 'Practice', icon: Target, available: true }]
       : []),
     ...(labPath || compareContent
       ? [{ id: 'compare', label: 'Compare', icon: GitCompare, available: true }]
@@ -396,6 +417,25 @@ export function WorkspaceShell({
             </div>
           )}
           {memoryContent}
+        </div>
+      )}
+
+      {mode === 'practice' && resolvedAlgorithmId && (
+        <div className="w-full">
+          <Suspense
+            fallback={
+              <div className="rounded-xl border border-[#30363D] light:border-slate-200 bg-[#161B22] light:bg-white p-6 text-xs font-mono text-[#8B949E]">
+                Loading practice challenges...
+              </div>
+            }
+          >
+            <LazyWorkspacePracticeTab
+              algorithmId={resolvedAlgorithmId}
+              categoryKey={categoryKey}
+              algorithmTitle={title}
+              predictionContext={predictionContext}
+            />
+          </Suspense>
         </div>
       )}
 

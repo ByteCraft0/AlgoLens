@@ -17,6 +17,8 @@ This document outlines the phased milestone roadmap for AlgoLens from foundation
 | **P02** | **Architecture & Performance Engineering** | Bundle Splitting (`203.34 kB` entry JS), Deferred Monaco/Supabase, FLIP Batching, Bounded Caches, ES Web Worker Comparisons, Batched Sync & Local Perf Budgets (`v5.0.0`) | **IMPLEMENTATION COMPLETE** (24/24 Owner Checks Passed) |
 | **P02.1** | **Authenticated Experience & Interface Refinement** | Mandatory Auth Guards, Email-Only Login, Restricted Public Signup, Fixed Shell & `#0D1117`/`#010409`/`#161B22` Tokens, 6-Section Dashboard, Dedicated Pages & Option F Contextual Loaders (`v5.0.0`) | **IMPLEMENTATION COMPLETE** (Awaiting Owner Review) |
 | **P03** | **Memory & Hardware Intelligence** | Virtual Memory Inspector, Simulated Allocator, Pointer & Heap Explorer, Call Stack Visualizer, CPU Cache Simulator, Operation-Count Profiler, 36-Algorithm Capability Matrix & 3 Hardware Labs (`v5.0.0`) | **IMPLEMENTATION COMPLETE** (Awaiting Owner Review) |
+| **P04** | **Interactive Learning Intelligence** | Practice Arena (`/practice`), Workspace Practice Tabs, Predict-the-Next-Step (28 algos), C Debugging (42), Concept Quizzes (552 across 184 algos), Complexity Engine, 4-Level Hints, Guided Sessions & Mastery/Revision (`v5.0.0`) | **IMPLEMENTATION COMPLETE** (Awaiting Owner Review) |
+| **P05** | **Real-World Systems Laboratory** | 4 Systems Labs (Trie Autocomplete, Dijkstra & A* Route Planner, Consistent Hashing Ring, LRU Cache vs FIFO — 16 Total Labs) + 20 Integrated Systems Challenges (`v5.0.0`) | **IMPLEMENTATION COMPLETE** (Awaiting Owner Review) |
 
 ---
 

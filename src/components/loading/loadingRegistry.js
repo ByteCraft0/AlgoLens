@@ -69,6 +69,26 @@ export const LOADING_META = Object.freeze({
     label: 'Memory & Hardware Laboratory',
     detail: 'Initializing simulated memory cells & cache lines...',
   },
+  practice: {
+    label: 'Practice Arena',
+    detail: 'Loading interactive challenges & mastery evidence...',
+  },
+  'systems-autocomplete': {
+    label: 'Trie Autocomplete Lab',
+    detail: 'Preparing prefix traversal & dictionary trie...',
+  },
+  'systems-pathfinding': {
+    label: 'Route Planner Lab',
+    detail: 'Initializing graph & grid pathfinding simulation...',
+  },
+  'systems-hashing': {
+    label: 'Consistent Hashing Lab',
+    detail: 'Computing distributed hash ring & virtual nodes...',
+  },
+  'systems-lru': {
+    label: 'LRU Cache Lab',
+    detail: 'Preparing hash map & doubly linked list recency...',
+  },
   resources: {
     label: 'Learning Resources',
     detail: 'Preparing educational reference...',
@@ -88,6 +108,11 @@ export function resolveLoadingVariant(pathname = '/') {
   const clean = String(pathname || '/').toLowerCase();
 
   if (clean === '/' || clean === '/dashboard') return 'dashboard';
+  if (clean.startsWith('/practice')) return 'practice';
+  if (clean.startsWith('/labs/autocomplete')) return 'systems-autocomplete';
+  if (clean.startsWith('/labs/pathfinding')) return 'systems-pathfinding';
+  if (clean.startsWith('/labs/consistent-hashing')) return 'systems-hashing';
+  if (clean.startsWith('/labs/lru-cache')) return 'systems-lru';
   if (
     clean.startsWith('/labs/memory-layout') ||
     clean.startsWith('/labs/stack-heap') ||
