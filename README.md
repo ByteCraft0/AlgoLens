@@ -195,3 +195,13 @@ AlgoLens is open-source software distributed under the
 ## Phase 02.3 sliding windows
 
 Browse the 15 [sliding-window algorithms](docs/SLIDING_WINDOW_ARCHITECTURE.md) from the Sliding Window Explorer. The technique laboratory synchronizes up to three traces.
+
+## Learning Beyond Visualization
+
+AlgoLens encourages a deeper understanding of data structures and algorithms through three complementary approaches:
+
+- **Visualize:** Observe algorithm behavior through step-by-step execution.
+- **Understand:** Explore complexity, structural patterns, and the reasoning behind each operation.
+- **Implement:** Study native implementations across C, C++, Python, Java, and JavaScript.
+
+The project emphasizes understanding over memorization. Visualizations and complexity estimates support learning but do not replace formal correctness proofs or independent testing.
