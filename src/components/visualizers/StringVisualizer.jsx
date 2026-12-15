@@ -36,9 +36,25 @@ function CharCell({ ch, index, highlight = 'default', badge = null }) {
 }
 
 function PatternAlignmentView({ panel }) {
-  const text = panel.text || '';
-  const pattern = panel.pattern || '';
-  const alignment = typeof panel.alignment === 'number' ? panel.alignment : 0;
+  const text =
+    typeof panel.text === 'string'
+      ? panel.text
+      : '';
+
+  const pattern =
+    typeof panel.pattern === 'string'
+      ? panel.pattern
+      : '';
+
+  const alignment = Number.isFinite(panel.alignment)
+    ? Math.max(
+        0,
+        Math.min(
+          text.length,
+          Math.trunc(panel.alignment)
+        )
+      )
+    : 0;
   const textChars = text.split('');
   const patternChars = pattern.split('');
 
@@ -150,7 +166,10 @@ function PrefixAndZView({ panel }) {
             Combined Sequence &amp; Z-Array · Active Z-Box [{panel.zLeft ?? 0}, {panel.zRight ?? 0}]
           </div>
           <div className="flex gap-1.5 pb-1">
-            {(panel.displayTokens || []).map((tok, idx) => {
+            {(Array.isArray(panel.displayTokens)
+              ? panel.displayTokens
+              : []
+            ).map((tok, idx) => {
               const inZBox =
                 typeof panel.zLeft === 'number' &&
                 typeof panel.zRight === 'number' &&
@@ -588,7 +607,18 @@ function PropertiesView({ panel, algorithmId }) {
 
 export const StringVisualizer = memo(function StringVisualizer({ frame }) {
   if (!frame) return null;
-  const { panel = {}, visualMode, algorithmId } = frame.metadata || {};
+  const {
+    panel: rawPanel,
+    visualMode,
+    algorithmId,
+  } = frame.metadata || {};
+
+  const panel =
+    rawPanel &&
+    typeof rawPanel === 'object' &&
+    !Array.isArray(rawPanel)
+      ? rawPanel
+      : {};
 
   return (
     <section className={`${surface} p-4 sm:p-5 space-y-4`} data-testid="string-visualizer">

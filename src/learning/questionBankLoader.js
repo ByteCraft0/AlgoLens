@@ -79,6 +79,18 @@ export async function loadPredictionBank() {
 }
 
 /**
+ * Lazy-load P07.12.2 curriculum expansion challenges (cached).
+ */
+export async function loadCurriculumExpansionBank() {
+  if (bankCache.has('__expansion__')) return bankCache.get('__expansion__');
+  const loaded = await import('./banks/curriculumExpansionBank.js').then(
+    (m) => m.CURRICULUM_EXPANSION_CHALLENGES
+  );
+  bankCache.set('__expansion__', loaded);
+  return loaded;
+}
+
+/**
  * Lazy-load systems-lab challenges (cached).
  */
 export async function loadSystemsLabBank() {
@@ -119,6 +131,9 @@ export async function loadChallengesForFilter({
   }
   if (challengeType === 'all' || challengeType === 'complexity') {
     tasks.push(loadComplexityBank());
+  }
+  if (challengeType === 'all' || challengeType === 'concept' || challengeType === 'complexity') {
+    tasks.push(loadCurriculumExpansionBank());
   }
   if (challengeType === 'all' || challengeType === 'prediction') {
     tasks.push(loadPredictionBank());

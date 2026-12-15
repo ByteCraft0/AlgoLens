@@ -17,6 +17,7 @@ import {
   Flag,
   Activity,
   Code2,
+  BarChart3,
 } from 'lucide-react';
 import { getSidebarCollapsed, saveSidebarCollapsed } from '../../services/storageService.js';
 import { useOptionalAuth } from '../../hooks/useAuth.js';
@@ -86,7 +87,7 @@ export function Sidebar({ isOpen, onClose, forceCollapsed = false, zenMode = fal
       items: [
         { label: 'Practice Arena', to: '/practice', icon: Target, iconColor: 'text-emerald-400 light:text-emerald-700' },
         { label: 'Laboratories', to: '/labs', icon: Wrench, iconColor: 'text-amber-400 light:text-amber-700' },
-        { label: 'Comparison Arena', to: '/compare', icon: GitCompare, iconColor: 'text-indigo-400 light:text-indigo-700' },
+        { label: 'Comparison Arena', to: '/compare', icon: GitCompare, iconColor: 'text-sky-400 light:text-sky-700' },
         { label: 'Race Arena', to: '/race', icon: Flag, iconColor: 'text-cyan-400 light:text-cyan-700' },
         { label: 'Stress Testing', to: '/stress-test', icon: Activity, iconColor: 'text-amber-400 light:text-amber-700' },
         { label: 'Code Studio', to: '/code-studio', icon: Code2, iconColor: 'text-sky-400 light:text-sky-700' },
@@ -96,6 +97,7 @@ export function Sidebar({ isOpen, onClose, forceCollapsed = false, zenMode = fal
       heading: 'PERSONAL',
       items: [
         { label: 'Saved Algorithms', to: '/saved', icon: Bookmark, iconColor: 'text-amber-400 light:text-amber-700' },
+        { label: 'Coding Analytics', to: '/analytics', icon: BarChart3, iconColor: 'text-cyan-400 light:text-cyan-700' },
         { label: 'Settings', to: '/settings', icon: Settings, iconColor: 'text-slate-400 light:text-slate-600' },
         { label: 'Help & About', to: '/help', icon: HelpCircle, iconColor: 'text-slate-400 light:text-slate-600' },
       ],

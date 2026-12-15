@@ -32,7 +32,33 @@ export function PartitionInfoPanel({ partition = null }) {
 
   const isHoare = scheme === 'hoare';
   const isThreeWay = scheme === 'three-way';
-  const hasActiveRange = low !== null && low !== undefined && high !== null && high !== undefined;
+
+  const equalRegionValid =
+    Number.isInteger(low) &&
+    Number.isInteger(high) &&
+    Number.isInteger(partition.lt) &&
+    Number.isInteger(partition.gt) &&
+    Number.isInteger(i) &&
+    partition.lt >= low &&
+    partition.lt <= i &&
+    partition.gt <= high &&
+    partition.gt >= low - 1 &&
+    i <= partition.gt + 1;
+
+  const equalRegionEnd = equalRegionValid
+    ? Math.min(i - 1, partition.gt)
+    : null;
+
+  const equalRegionText = !equalRegionValid
+    ? 'Pending'
+    : equalRegionEnd < partition.lt
+      ? 'Empty'
+      : `[${partition.lt}..${equalRegionEnd}]`;
+  const hasActiveRange =
+    Number.isInteger(low) &&
+    Number.isInteger(high) &&
+    low >= 0 &&
+    high >= low;
   const satisfiedText = order === 'desc' ? '≥ pivot' : '≤ pivot';
   const unsatisfiedText = order === 'desc' ? '< pivot' : '> pivot';
   const hoareRightText = order === 'desc' ? '≤ pivot' : '≥ pivot';
@@ -174,7 +200,7 @@ export function PartitionInfoPanel({ partition = null }) {
             </div>
             <div className="text-[10px] text-[#8B949E]">
               {isThreeWay
-                ? `< piv: [${low}..${(partition.lt ?? low) - 1}]`
+                ? `${order === 'desc' ? '>' : '<'} piv: [${low}..${(partition.lt ?? low) - 1}]`
                 : i !== null && i !== undefined
                   ? isHoare
                     ? i < low
@@ -205,7 +231,7 @@ export function PartitionInfoPanel({ partition = null }) {
             </div>
             <div className="text-[10px] text-[#8B949E]">
               {isThreeWay
-                ? `> piv: [${(partition.gt ?? high) + 1}..${high}]`
+                ? `${order === 'desc' ? '<' : '>'} piv: [${(partition.gt ?? high) + 1}..${high}]`
                 : j !== null && j !== undefined
                   ? isHoare
                     ? j > high
@@ -221,24 +247,35 @@ export function PartitionInfoPanel({ partition = null }) {
           {/* Partition Index / Boundary */}
           <div className="p-2 rounded-lg bg-[#0D1117] dark:bg-[#0D1117] light:bg-[#F6F8FA] border border-[#30363D] space-y-0.5">
             <div className="text-[10px] font-sans text-[#8B949E] flex items-center justify-between">
-              <span>{isHoare ? 'Boundary (j)' : 'Returned Index (pi)'}</span>
+              <span>
+                {isHoare
+                  ? 'Boundary (j)'
+                  : isThreeWay
+                    ? 'Confirmed Equal Region'
+                    : 'Returned Index (pi)'}
+              </span>
               <CheckCircle2 className="w-3 h-3 text-emerald-400" />
             </div>
             <div className="font-bold text-emerald-300" data-testid="partition-return-pi">
-              {partitionIndex !== null && partitionIndex !== undefined
-                ? isHoare
-                  ? `bound = ${partitionIndex}`
-                  : `pi = ${partitionIndex}`
-                : 'Pending'}
+              {isThreeWay
+                ? equalRegionText
+                : partitionIndex !== null && partitionIndex !== undefined
+                  ? isHoare
+                    ? `bound = ${partitionIndex}`
+                    : `pi = ${partitionIndex}`
+                  : 'Pending'}
             </div>
             <div className="text-[10px] text-[#8B949E]" data-testid="partition-recursive-splits">
-              {partitionIndex !== null && partitionIndex !== undefined
-                ? isHoare
-                  ? `L [${low}..${partitionIndex}] • R [${partitionIndex + 1}..${high}]`
-                  : `Finalized pivots: ${finalizedPivotIndices.length}`
-                : isHoare
-                  ? 'Returned when i >= j'
-                  : 'Returned as i + 1'}
+              {isThreeWay
+                ? 'Equal region finalized when i > gt'
+                : partitionIndex !== null &&
+                    partitionIndex !== undefined
+                  ? isHoare
+                    ? `L [${low}..${partitionIndex}] • R [${partitionIndex + 1}..${high}]`
+                    : `Finalized pivots: ${finalizedPivotIndices.length}`
+                  : isHoare
+                    ? 'Returned when i >= j'
+                    : 'Returned as i + 1'}
             </div>
           </div>
         </div>
@@ -304,9 +341,13 @@ export function PartitionInfoPanel({ partition = null }) {
                   ? comparison.satisfied
                     ? 'TRUE → continue scan'
                     : `FALSE → stop ${comparison.side === 'left' ? 'i' : 'j'}`
-                  : comparison.satisfied
-                    ? 'TRUE → i++ & swap'
-                    : `FALSE → ${unsatisfiedText}`}
+                  : isThreeWay
+                    ? comparison.satisfied
+                      ? 'TRUE'
+                      : 'FALSE'
+                    : comparison.satisfied
+                      ? 'TRUE → i++ & swap'
+                      : `FALSE → ${unsatisfiedText}`}
               </span>
             </div>
           )}

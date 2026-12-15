@@ -38,6 +38,14 @@ create index if not exists idx_account_deletion_challenges_user_session
 create index if not exists idx_account_deletion_challenges_user_created
   on public.account_deletion_challenges (user_id, created_at desc);
 
+-- Enforce one active destructive deletion claim per account, including claims
+-- made concurrently against different challenge rows. A preflight SELECT in
+-- the Edge Function is useful for a friendly response but cannot provide this
+-- cross-request serialization by itself.
+create unique index if not exists uq_account_deletion_one_active_claim
+  on public.account_deletion_challenges (user_id)
+  where deletion_started_at is not null;
+
 alter table public.account_deletion_challenges enable row level security;
 alter table public.account_deletion_challenges force row level security;
 

@@ -148,9 +148,21 @@ export function TreeHashWorkspacePage({ algorithmId: explicitId = null, defaultG
       setAdapter(cached);
     } else {
       setAdapter(null);
-      loadTreeOrHashAdapter(id).then((loaded) => {
-        if (active && loaded) setAdapter(loaded);
-      });
+      loadTreeOrHashAdapter(id)
+        .then(loaded => {
+          if (!active) return;
+
+          if (loaded) {
+            setAdapter(loaded);
+          } else {
+            setError('Algorithm source could not be loaded.');
+          }
+        })
+        .catch(() => {
+          if (active) {
+            setError('Algorithm source could not be loaded.');
+          }
+        });
     }
 
     return () => {
@@ -164,20 +176,27 @@ export function TreeHashWorkspacePage({ algorithmId: explicitId = null, defaultG
     if (!isPlaying || frames.length <= 1) return undefined;
 
     const intervalMs = Math.max(100, Math.round(650 / speed));
-    timerRef.current = setInterval(() => {
+    const timer = setInterval(() => {
       setStepIndex((prev) => {
         if (prev >= frames.length - 1) {
           setIsPlaying(false);
           return prev;
         }
+
         return prev + 1;
       });
     }, intervalMs);
 
+    timerRef.current = timer;
+
     return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
+      clearInterval(timer);
+
+      if (timerRef.current === timer) {
+        timerRef.current = null;
+      }
     };
-  }, [isPlaying, speed, frames.length]);
+  }, [isPlaying, speed, frames]);
 
   if (!meta) {
     return (
@@ -245,9 +264,10 @@ export function TreeHashWorkspacePage({ algorithmId: explicitId = null, defaultG
   };
 
   const handleLoadBinaryPreset = (presetKey) => {
-    if (isPlaying) setIsPlaying(false);
+    setIsPlaying(false);
     setError('');
     setLastResult(null);
+    setSelectedNode(null);
     let tokens = BINARY_TREE_PRESETS[presetKey] ?? BINARY_TREE_PRESETS.default;
     if (presetKey === 'random') {
       tokens = generateSeededBinaryTreeTokens(Date.now() % 10000, 9);
@@ -268,6 +288,11 @@ export function TreeHashWorkspacePage({ algorithmId: explicitId = null, defaultG
       return;
     }
     const nextState = buildBinaryTreeFromTokens(parsed.tokens);
+
+    setSelectedNode(null);
+    setLastResult(null);
+    setNotice('');
+
     commitNewState(nextState, 'Applied custom level-order tree.');
     setFrames([buildIdleTreeOrHashFrame(id, nextState, 'Custom tree ready.')]);
     setStepIndex(0);
@@ -276,11 +301,45 @@ export function TreeHashWorkspacePage({ algorithmId: explicitId = null, defaultG
   const handleBinaryNodeAction = (action) => {
     if (!committedState || meta.studioFamily !== 'binary-tree') return;
     setError('');
-    const valNum = Number(opValue);
-    if ((action === 'add-root' || action === 'add-left' || action === 'add-right' || action === 'edit') && !Number.isInteger(valNum)) {
+    const allowedActions = [
+      'add-root',
+      'add-left',
+      'add-right',
+      'edit',
+      'remove-subtree',
+    ];
+
+    if (!allowedActions.includes(action)) {
+      setError('Unsupported binary tree action.');
+      return;
+    }
+
+    const rawValue = String(opValue ?? '').trim();
+    const valNum = Number(rawValue);
+
+    if (
+      action !== 'remove-subtree' &&
+      (
+        !/^[+-]?\d+$/.test(rawValue) ||
+        !Number.isSafeInteger(valNum)
+      )
+    ) {
       setError('Enter a valid integer value first.');
       return;
     }
+
+    if (
+      action !== 'add-root' &&
+      (
+        !selectedNode ||
+        !committedState.nodes.has(selectedNode.id)
+      )
+    ) {
+      setSelectedNode(null);
+      setError('Click a node in the canvas to select it first.');
+      return;
+    }
+
     const next = cloneTreeState(committedState);
     if (action === 'add-root') {
       if (next.rootId) {
@@ -317,7 +376,15 @@ export function TreeHashWorkspacePage({ algorithmId: explicitId = null, defaultG
       next.size = next.nodes.size;
     } else if (action === 'edit' && selectedNode) {
       const target = next.nodes.get(selectedNode.id);
-      if (target) target.value = valNum;
+      if (target) {
+        target.value = valNum;
+
+        setSelectedNode(previous =>
+          previous
+            ? { ...previous, value: valNum }
+            : null
+        );
+      }
     } else if (action === 'remove-subtree' && selectedNode) {
       const removeRec = (nid) => {
         const n = next.nodes.get(nid);
@@ -340,6 +407,10 @@ export function TreeHashWorkspacePage({ algorithmId: explicitId = null, defaultG
         setSelectedNode(null);
       }
     }
+    setIsPlaying(false);
+    setLastResult(null);
+    setNotice('');
+
     commitNewState(next);
     setFrames([buildIdleTreeOrHashFrame(id, next, 'Updated binary tree structure.')]);
     setStepIndex(0);
@@ -349,6 +420,8 @@ export function TreeHashWorkspacePage({ algorithmId: explicitId = null, defaultG
     setIsPlaying(false);
     setError('');
     setLastResult(null);
+    setNotice('');
+    setSelectedNode(null);
     const fresh = createInitialTreeOrHashState(id);
     if (meta) {
       studio?.setSession(meta.studioFamily, { algorithmId: id, state: fresh, notice: '' });
@@ -376,6 +449,12 @@ export function TreeHashWorkspacePage({ algorithmId: explicitId = null, defaultG
       setError(parsed.error);
       return;
     }
+    setIsPlaying(false);
+    setError('');
+    setNotice('');
+    setLastResult(null);
+    setSelectedNode(null);
+
     const fresh = createInitialTreeOrHashState(id, { values: parsed.values });
     if (meta) {
       studio?.setSession(meta.studioFamily, { algorithmId: id, state: fresh, notice: '' });
@@ -750,11 +829,23 @@ export function TreeHashWorkspacePage({ algorithmId: explicitId = null, defaultG
           }}
           onNextStep={() => {
             setIsPlaying(false);
-            setStepIndex((i) => Math.min(frames.length - 1, i + 1));
+            setStepIndex(i =>
+              Math.max(0, Math.min(frames.length - 1, i + 1))
+            );
           }}
-          onGoToStep={(idx) => {
+          onGoToStep={idx => {
+            if (!Number.isFinite(idx)) return;
+
             setIsPlaying(false);
-            setStepIndex(idx);
+            setStepIndex(
+              Math.max(
+                0,
+                Math.min(
+                  frames.length - 1,
+                  Math.trunc(idx)
+                )
+              )
+            );
           }}
           onSpeedChange={setSpeed}
         />

@@ -62,6 +62,7 @@ export default function GraphWorkspacePage({ algorithmId: propAlgId }) {
   );
 
   const [sources, setSources] = useState({});
+  const [sourceError, setSourceError] = useState(null);
 
   useEffect(() => {
     recordStoredActivity({
@@ -77,24 +78,34 @@ export default function GraphWorkspacePage({ algorithmId: propAlgId }) {
 
   useEffect(() => {
     setEdgeText(formatGraphEdgeList(graph));
+    setSelectedVertex((previous) => graph.vertices.includes(previous) ? previous : null);
+  }, [graph]);
+
+  useEffect(() => {
     if (graph.vertices.length > 0 && !graph.vertices.includes(sourceVertex)) {
       setSourceVertex(graph.vertices[0]);
     }
     if (graph.vertices.length > 0 && !graph.vertices.includes(edgeU)) {
       setEdgeU(graph.vertices[0]);
     }
-    if (graph.vertices.length > 1 && !graph.vertices.includes(edgeV)) {
-      setEdgeV(graph.vertices[1]);
+    if (graph.vertices.length > 0 && !graph.vertices.includes(edgeV)) {
+      setEdgeV(graph.vertices[1] ?? graph.vertices[0]);
     }
   }, [graph, sourceVertex, edgeU, edgeV]);
 
   useEffect(() => {
     let cancelled = false;
     setSources({});
-    const adapter = createGraphAdapter(entry.id);
-    if (!adapter) return undefined;
-    adapter.loadSources().then((loaded) => {
+    setSourceError(null);
+    Promise.resolve().then(() => {
+      if (cancelled) return null;
+      const adapter = createGraphAdapter(entry.id);
+      if (!adapter) throw new Error('Graph source adapter unavailable.');
+      return adapter.loadSources();
+    }).then((loaded) => {
       if (!cancelled) setSources(loaded || {});
+    }).catch(() => {
+      if (!cancelled) setSourceError('Unable to load graph source code.');
     });
     return () => {
       cancelled = true;
@@ -105,8 +116,8 @@ export default function GraphWorkspacePage({ algorithmId: propAlgId }) {
     return runGraphAlgorithm(entry.id, graph, { source: sourceVertex });
   }, [entry.id, graph, sourceVertex]);
 
-  const frames = execution.frames || [];
-  const clampedStep = Math.min(stepIndex, Math.max(0, frames.length - 1));
+  const frames = useMemo(() => execution.frames || [], [execution.frames]);
+  const clampedStep = Math.max(0, Math.min(stepIndex, Math.max(0, frames.length - 1)));
   const currentFrame = frames[clampedStep] || null;
   const isCompleted = frames.length > 1 && clampedStep >= frames.length - 1;
   const playbackStatus = isPlaying
@@ -130,15 +141,20 @@ export default function GraphWorkspacePage({ algorithmId: propAlgId }) {
     }
     const intervalMs = Math.max(100, Math.round(550 / speed));
     const timer = setTimeout(() => {
-      setStepIndex((i) => Math.min(frames.length - 1, i + 1));
+      setStepIndex((i) => Math.max(0, Math.min(frames.length - 1, i + 1)));
     }, intervalMs);
     return () => clearTimeout(timer);
-  }, [isPlaying, clampedStep, frames.length, speed]);
+  }, [isPlaying, clampedStep, frames, speed]);
 
-  const handleLoadCompatiblePreset = () => {
-    setGraph(createPresetGraph(entry.defaultPreset));
+  const loadPreset = (id) => {
+    setIsPlaying(false);
+    setStepIndex(0);
+    setSelectedVertex(null);
+    setGraph(createPresetGraph(id));
     setBuilderError(null);
   };
+
+  const handleLoadCompatiblePreset = () => loadPreset(entry.defaultPreset);
 
   const handleAddVertex = () => {
     const res = addVertexToGraph(graph, newVertex);
@@ -152,7 +168,12 @@ export default function GraphWorkspacePage({ algorithmId: propAlgId }) {
   };
 
   const handleAddEdge = () => {
-    const res = addEdgeToGraph(graph, edgeU, edgeV, Number(edgeWeight));
+    const weight = graph.weighted ? Number(edgeWeight) : 1;
+    if (graph.weighted && (!edgeWeight.trim() || !Number.isFinite(weight))) {
+      setBuilderError('Enter a finite edge weight.');
+      return;
+    }
+    const res = addEdgeToGraph(graph, edgeU, edgeV, weight);
     if (res.error) {
       setBuilderError(res.error);
     } else {
@@ -162,12 +183,17 @@ export default function GraphWorkspacePage({ algorithmId: propAlgId }) {
   };
 
   const handleApplyEdgeText = () => {
-    const parsed = parseGraphText(graph.vertices.join(' '), edgeText, {
-      directed: graph.directed,
-      weighted: graph.weighted,
-    });
-    setGraph(parsed);
-    setBuilderError(null);
+    try {
+      const parsed = parseGraphText(graph.vertices.join(' '), edgeText, {
+        directed: graph.directed,
+        weighted: graph.weighted,
+      });
+      setSelectedVertex(null);
+      setGraph(parsed);
+      setBuilderError(null);
+    } catch {
+      setBuilderError('Unable to parse edge list.');
+    }
   };
 
   const handleNodeMove = (v, pos) => {
@@ -182,7 +208,9 @@ export default function GraphWorkspacePage({ algorithmId: propAlgId }) {
 
   const compatibility = checkAlgorithmCompatibility(entry.id, graph);
 
-  const sourceElement = (
+  const sourceElement = sourceError ? (
+    <div role="alert">{sourceError}</div>
+  ) : (
     <SourceCodePanel
       algorithmId={entry.id}
       codeMap={sources}
@@ -221,7 +249,7 @@ export default function GraphWorkspacePage({ algorithmId: propAlgId }) {
         </label>
         <select
           aria-label="Load preset graph"
-          onChange={(e) => setGraph(createPresetGraph(e.target.value))}
+          onChange={(e) => loadPreset(e.target.value)}
           defaultValue={entry.defaultPreset}
           className="w-full px-2.5 py-1.5 rounded-lg bg-[#0D1117] light:bg-slate-50 border border-[#2B313A] light:border-slate-300 text-xs font-mono text-[#E6EDF3] light:text-slate-900"
         >
@@ -317,6 +345,7 @@ export default function GraphWorkspacePage({ algorithmId: propAlgId }) {
         </div>
         <div className="grid grid-cols-3 gap-2">
           <select
+            aria-label="Edge start vertex"
             value={edgeU}
             onChange={(e) => setEdgeU(e.target.value)}
             className="px-2 py-1.5 rounded bg-[#0D1117] light:bg-slate-50 border border-[#2B313A] light:border-slate-300 text-xs font-mono text-[#E6EDF3] light:text-slate-900"
@@ -328,6 +357,7 @@ export default function GraphWorkspacePage({ algorithmId: propAlgId }) {
             ))}
           </select>
           <select
+            aria-label="Edge end vertex"
             value={edgeV}
             onChange={(e) => setEdgeV(e.target.value)}
             className="px-2 py-1.5 rounded bg-[#0D1117] light:bg-slate-50 border border-[#2B313A] light:border-slate-300 text-xs font-mono text-[#E6EDF3] light:text-slate-900"
@@ -340,6 +370,7 @@ export default function GraphWorkspacePage({ algorithmId: propAlgId }) {
           </select>
           <input
             type="number"
+            aria-label="Edge weight"
             value={edgeWeight}
             onChange={(e) => setEdgeWeight(e.target.value)}
             disabled={!graph.weighted}
@@ -386,6 +417,7 @@ export default function GraphWorkspacePage({ algorithmId: propAlgId }) {
         </div>
         <textarea
           rows={3}
+          aria-label="Graph edge list"
           value={edgeText}
           onChange={(e) => setEdgeText(e.target.value)}
           className="w-full px-2.5 py-1.5 rounded-lg bg-[#0D1117] light:bg-slate-50 border border-[#2B313A] light:border-slate-300 text-xs font-mono text-[#E6EDF3] light:text-slate-900"
@@ -485,13 +517,16 @@ export default function GraphWorkspacePage({ algorithmId: propAlgId }) {
           }}
           onNextStep={() => {
             setIsPlaying(false);
-            setStepIndex((i) => Math.min(frames.length - 1, i + 1));
+            setStepIndex((i) => Math.max(0, Math.min(frames.length - 1, i + 1)));
           }}
           onGoToStep={(idx) => {
+            if (!Number.isFinite(idx)) return;
             setIsPlaying(false);
-            setStepIndex(idx);
+            setStepIndex(Math.max(0, Math.min(Math.trunc(idx), frames.length - 1)));
           }}
-          onSpeedChange={setSpeed}
+          onSpeedChange={(next) => {
+            if (Number.isFinite(next) && next > 0 && next <= 4) setSpeed(next);
+          }}
         />
       }
       inspectorPanels={[

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Award, Cpu, Play, Sparkles, Terminal } from 'lucide-react';
 import { loadChallengesForFilter } from '../../learning/questionBankLoader.js';
@@ -43,30 +43,85 @@ export function WorkspacePracticeTab({
   const [attempts, setAttempts] = useState(getLearningAttempts);
   const [predictionSolved, setPredictionSolved] = useState(false);
 
+  const [loadedAlgorithm, setLoadedAlgorithm] = useState(null);
+  const [loadError, setLoadError] = useState('');
+  const [scopeEpoch, setScopeEpoch] = useState(0);
+
+  const scopeRef = useRef(0);
+  const ownerRef = useRef(null);
+
+  const owner = useMemo(
+    () => ({ algorithmId, scopeEpoch }),
+    [algorithmId, scopeEpoch]
+  );
+
+  useLayoutEffect(() => {
+    ownerRef.current = owner;
+
+    return () => {
+      if (ownerRef.current === owner) {
+        ownerRef.current = null;
+      }
+    };
+  }, [owner]);
+
+
+
   useEffect(() => {
     let active = true;
+
     setLoading(true);
     setSelectedIdx(0);
-    loadChallengesForFilter({ algorithmId })
-      .then((items) => {
-        if (active) {
-          setChallenges(items);
-          setLoading(false);
+    setLoadedAlgorithm(null);
+    setChallenges([]);
+    setLoadError('');
+
+    Promise.resolve()
+      .then(() => loadChallengesForFilter({ algorithmId }))
+      .then(items => {
+        if (!active) return;
+
+        if (!Array.isArray(items)) {
+          throw new Error('Invalid challenge collection.');
         }
+
+        setChallenges(
+          items.filter(item =>
+            item?.algorithmId === algorithmId
+          )
+        );
+
+        setLoadedAlgorithm(algorithmId);
+        setLoading(false);
       })
       .catch(() => {
-        if (active) {
-          setChallenges([]);
-          setLoading(false);
-        }
+        if (!active) return;
+
+        setChallenges([]);
+        setLoadError(
+          'Unable to load practice challenges.'
+        );
+        setLoading(false);
       });
+
     return () => {
       active = false;
     };
   }, [algorithmId]);
 
   useEffect(() => {
-    const refresh = () => setAttempts(getLearningAttempts());
+    const refresh = event => {
+      if (event?.detail?.area === 'scope') {
+        scopeRef.current += 1;
+        ownerRef.current = null;
+
+        setScopeEpoch(scopeRef.current);
+        setSelectedIdx(0);
+        setPredictionSolved(false);
+      }
+
+      setAttempts(getLearningAttempts());
+    };
     window.addEventListener('algolens:storage-updated', refresh);
     return () => window.removeEventListener('algolens:storage-updated', refresh);
   }, []);
@@ -78,18 +133,67 @@ export function WorkspacePracticeTab({
 
   const predictionCap = useMemo(() => getPredictionCapability(algorithmId), [algorithmId]);
 
+  const predictionFrames = predictionContext?.frames;
+  const predictionStep = predictionContext?.stepIndex ?? 0;
+
+  const predictionOwnerRef = useRef(null);
+  const [predictionRevision, setPredictionRevision] = useState(0);
+
+  const predictionOwner = useMemo(
+    () => ({
+      owner,
+      categoryKey,
+      frames: predictionFrames,
+      step: predictionStep,
+    }),
+    [owner, categoryKey, predictionFrames, predictionStep]
+  );
+
+  useLayoutEffect(() => {
+    predictionOwnerRef.current = predictionOwner;
+
+    setPredictionSolved(false);
+    setPredictionRevision(previous => previous + 1);
+
+    return () => {
+      if (predictionOwnerRef.current === predictionOwner) {
+        predictionOwnerRef.current = null;
+      }
+    };
+  }, [predictionOwner]);
+
   const livePrediction = useMemo(() => {
-    if (!predictionContext?.frames || !predictionCap.supported) return null;
+    if (!predictionFrames || !predictionCap.supported) return null;
+
     return buildPredictionFromExecutionFrames({
       algorithmId,
       categoryKey,
-      frames: predictionContext.frames,
-      currentStepIndex: predictionContext.stepIndex ?? 0,
-      seed: `ws-${algorithmId}-${predictionContext.stepIndex ?? 0}`,
+      frames: predictionFrames,
+      currentStepIndex: predictionStep,
+      seed: `ws-${algorithmId}-${predictionStep}`,
     });
-  }, [algorithmId, categoryKey, predictionCap.supported, predictionContext]);
+  }, [
+    algorithmId,
+    categoryKey,
+    predictionCap.supported,
+    predictionFrames,
+    predictionStep,
+  ]);
+
+  const ownsPrediction = () =>
+    ownerRef.current === owner &&
+    scopeRef.current === scopeEpoch &&
+    predictionOwnerRef.current === predictionOwner;
 
   const handleRecordAttempt = ({ challenge, learnerAnswer, evaluation, hintsUsed }) => {
+    if (
+      ownerRef.current !== owner ||
+      owner.algorithmId !== algorithmId ||
+      owner.scopeEpoch !== scopeEpoch ||
+      scopeRef.current !== scopeEpoch ||
+      challenge?.algorithmId !== algorithmId ||
+      evaluation?.validSubmission !== true
+    ) return false;
     const next = recordLearningAttempt({
       challengeId: challenge.id,
       algorithmId: challenge.algorithmId,
@@ -118,13 +222,27 @@ export function WorkspacePracticeTab({
         hintsUsed,
       });
     }
+
+    return true;
   };
 
   const systemsLabLink = SYSTEMS_LAB_LINKS[algorithmId] || null;
-  const activeChallenge = challenges[selectedIdx] || null;
+  const activeChallenge =
+    !loading && loadedAlgorithm === algorithmId
+      ? challenges[selectedIdx] || null
+      : null;
 
   return (
     <div className="space-y-5">
+      {loadError && (
+        <div
+          role="alert"
+          className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300 light:text-rose-800"
+        >
+          {loadError}
+        </div>
+      )}
+
       {/* Header Summary */}
       <div className="rounded-xl border border-[#30363D] light:border-slate-200 bg-[#161B22] light:bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1">
@@ -171,6 +289,8 @@ export function WorkspacePracticeTab({
             <button
               type="button"
               onClick={() => {
+                if (!ownsPrediction()) return;
+
                 setPredictionSolved(false);
                 predictionContext.onStepForward();
               }}
@@ -193,11 +313,25 @@ export function WorkspacePracticeTab({
         ) : livePrediction?.supported && livePrediction.challenge ? (
           <div className="space-y-3">
             <ChallengeCard
+              key={`${scopeEpoch}-${predictionRevision}-${livePrediction.challenge.id}`}
               compact
               challenge={livePrediction.challenge}
-              onAttemptRecorded={(payload) => {
-                handleRecordAttempt(payload);
-                if (payload.evaluation.isCorrect) setPredictionSolved(true);
+              onAttemptRecorded={payload => {
+                if (
+                  !ownsPrediction() ||
+                  payload?.challenge !== livePrediction.challenge ||
+                  payload?.evaluation?.validSubmission !== true
+                ) return;
+
+                const recorded = handleRecordAttempt(payload);
+
+                if (
+                  recorded &&
+                  ownsPrediction() &&
+                  payload.evaluation.isCorrect === true
+                ) {
+                  setPredictionSolved(true);
+                }
               }}
             />
             {predictionSolved && predictionContext?.onStepForward && (
@@ -205,6 +339,8 @@ export function WorkspacePracticeTab({
                 <button
                   type="button"
                   onClick={() => {
+                    if (!ownsPrediction()) return;
+
                     setPredictionSolved(false);
                     predictionContext.onStepForward();
                   }}
@@ -255,7 +391,8 @@ export function WorkspacePracticeTab({
           </div>
         ) : activeChallenge ? (
           <ChallengeCard
-            challenge={activeChallenge}
+            key={`${scopeEpoch}-${activeChallenge.id}`}
+              challenge={activeChallenge}
             onAttemptRecorded={handleRecordAttempt}
             showNextButton={challenges.length > 1}
             onNext={() => setSelectedIdx((i) => (i + 1) % challenges.length)}

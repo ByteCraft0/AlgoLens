@@ -32,15 +32,26 @@ export function AlgorithmLibraryPage({ initialCategory = 'all' }) {
   const loadMoreSentinelRef = useRef(null);
 
   useEffect(() => {
-    if (initialCategory && initialCategory !== 'all') {
-      setSelectedFamily(initialCategory);
-      setBrowseMode('algorithms');
-    }
+    const family = initialCategory || 'all';
+    setSelectedFamily(family);
+    setSelectedTechnique('all');
+    setBrowseMode(family === 'all' ? 'categories' : 'algorithms');
   }, [initialCategory]);
 
   const summary = useMemo(() => getCurriculumSummary(), []);
   const allEntries = useMemo(() => getAllCurriculumEntries(), []);
-  const progress = useMemo(() => getStoredProgress(), []);
+  const [progress, setProgress] = useState(getStoredProgress);
+
+  useEffect(() => {
+    const refresh = (event) => {
+      if (['progress', 'scope'].includes(event?.detail?.area)) {
+        setProgress(getStoredProgress());
+      }
+    };
+    window.addEventListener('algolens:storage-updated', refresh);
+    setProgress(getStoredProgress());
+    return () => window.removeEventListener('algolens:storage-updated', refresh);
+  }, []);
 
   // Automatically switch to individual algorithm results when user types a specific query
   const effectiveBrowseMode = query.trim().length > 0 ? 'algorithms' : browseMode;
@@ -108,17 +119,21 @@ export function AlgorithmLibraryPage({ initialCategory = 'all' }) {
     }
     const target = loadMoreSentinelRef.current;
     if (!target) return undefined;
+    let active = true;
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
+        if (active && entries.some((e) => e.isIntersecting)) {
           setVisibleLimit((prev) => Math.min(filteredAlgorithms.length, prev + 48));
         }
       },
       { rootMargin: '200px' }
     );
     observer.observe(target);
-    return () => observer.disconnect();
-  }, [effectiveBrowseMode, visibleLimit, filteredAlgorithms.length]);
+    return () => {
+      active = false;
+      observer.disconnect();
+    };
+  }, [effectiveBrowseMode, visibleLimit, filteredAlgorithms, viewLayout]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Search, Plus, Trash2, Upload } from 'lucide-react';
 import {
   AUTOCOMPLETE_PRESETS,
@@ -27,6 +27,12 @@ export default function AutocompleteLabPage() {
   const [showImport, setShowImport] = useState(false);
   const [statusError, setStatusError] = useState('');
   const [stepIndex, setStepIndex] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [speed, setSpeed] = useState(1);
+  const resetPlayback = () => {
+    setIsPlaying(false);
+    setStepIndex(0);
+  };
   const [lastPrunedIds, setLastPrunedIds] = useState([]);
 
   const engine = useMemo(() => buildEngineFromWords(wordsInput), [wordsInput]);
@@ -39,7 +45,52 @@ export default function AutocompleteLabPage() {
   );
 
   const steps = queryResult.steps;
-  const clampedStep = steps.length > 0 ? Math.min(stepIndex, steps.length - 1) : 0;
+  const clampedStep = steps.length > 0
+    ? Math.max(0, Math.min(stepIndex, steps.length - 1))
+    : 0;
+
+  useEffect(() => {
+    if (!isPlaying) return undefined;
+
+    if (clampedStep >= steps.length - 1) {
+      setIsPlaying(false);
+      return undefined;
+    }
+
+    const timer = setTimeout(() => {
+      setStepIndex(previous =>
+        Math.min(previous + 1, steps.length - 1)
+      );
+    }, Math.round(600 / speed));
+
+    return () => clearTimeout(timer);
+  }, [isPlaying, clampedStep, queryResult, steps.length, speed]);
+
+  const togglePlayback = () => {
+    if (steps.length <= 1) return;
+
+    if (isPlaying) {
+      setIsPlaying(false);
+      return;
+    }
+
+    if (clampedStep >= steps.length - 1) {
+      setStepIndex(0);
+    }
+
+    setIsPlaying(true);
+  };
+
+  const seekPlayback = (step) => {
+    if (!Number.isFinite(step)) return;
+
+    setIsPlaying(false);
+    setStepIndex(
+      Math.max(0, Math.min(
+        Math.trunc(step), steps.length - 1
+      ))
+    );
+  };
   const activeStep = steps[clampedStep] || null;
   const highlightedPathSet = new Set(activeStep?.pathIds || queryResult.traversalPathIds || []);
   const prunedSet = new Set(lastPrunedIds);
@@ -50,7 +101,7 @@ export default function AutocompleteLabPage() {
     setPrefix(preset.prefix);
     setLastPrunedIds([]);
     setStatusError('');
-    setStepIndex(0);
+    resetPlayback();
   };
 
   const handleInsertWord = (e) => {
@@ -60,11 +111,15 @@ export default function AutocompleteLabPage() {
       setStatusError('Enter a valid word containing alphanumeric, "_" or "-" characters.');
       return;
     }
+    if (wordsInput.length >= 200) {
+      setStatusError('Dictionary capacity reached (200 entries). Delete a word before inserting.');
+      return;
+    }
     setStatusError('');
     setLastPrunedIds([]);
-    setWordsInput((prev) => [...prev, norm]);
+    setWordsInput((prev) => prev.length < 200 ? [...prev, norm] : prev);
     setNewWord('');
-    setStepIndex(0);
+    resetPlayback();
   };
 
   const handleDeleteWord = (word) => {
@@ -73,7 +128,7 @@ export default function AutocompleteLabPage() {
     if (res.deleted) {
       setLastPrunedIds(res.prunedNodeIds || []);
       setWordsInput((prev) => prev.filter((w) => normalizeTrieWord(w) !== word));
-      setStepIndex(0);
+      resetPlayback();
     }
   };
 
@@ -91,7 +146,7 @@ export default function AutocompleteLabPage() {
     setWordsInput(parsed.slice(0, 200));
     setShowImport(false);
     setBulkText('');
-    setStepIndex(0);
+    resetPlayback();
   };
 
   const telemetry = [
@@ -139,7 +194,7 @@ export default function AutocompleteLabPage() {
               value={prefix}
               onChange={(e) => {
                 setPrefix(e.target.value);
-                setStepIndex(0);
+                resetPlayback();
               }}
               placeholder="Type prefix (empty lists top words)..."
               className="w-full px-3 py-2 rounded-lg border border-[#30363D] light:border-slate-300 bg-[#0D1117] light:bg-slate-50 text-sm font-mono text-[#E6EDF3] light:text-slate-900 focus:outline-none focus:border-cyan-400"
@@ -152,7 +207,10 @@ export default function AutocompleteLabPage() {
                 min={1}
                 max={15}
                 value={limit}
-                onChange={(e) => setLimit(Number(e.target.value))}
+                onChange={(e) => {
+                  setLimit(Number(e.target.value));
+                  resetPlayback();
+                }}
                 className="w-28 accent-cyan-400"
               />
             </label>
@@ -318,18 +376,24 @@ export default function AutocompleteLabPage() {
 
           {steps.length > 0 && (
             <PlaybackControls
-              isPlaying={false}
+              isPlaying={isPlaying}
               isCompleted={clampedStep >= steps.length - 1}
-              status={clampedStep >= steps.length - 1 ? 'completed' : 'paused'}
+              status={clampedStep >= steps.length - 1
+                ? 'completed'
+                : isPlaying ? 'playing' : 'paused'}
               currentStep={clampedStep}
               totalSteps={steps.length}
-              speed={1}
-              onTogglePlay={() => setStepIndex((s) => (s + 1) % steps.length)}
-              onRestart={() => setStepIndex(0)}
-              onPrevStep={() => setStepIndex((s) => Math.max(0, s - 1))}
-              onNextStep={() => setStepIndex((s) => Math.min(steps.length - 1, s + 1))}
-              onGoToStep={(s) => setStepIndex(s)}
-              onSpeedChange={() => {}}
+              speed={speed}
+              onTogglePlay={togglePlayback}
+              onRestart={resetPlayback}
+              onPrevStep={() => seekPlayback(clampedStep - 1)}
+              onNextStep={() => seekPlayback(clampedStep + 1)}
+              onGoToStep={seekPlayback}
+              onSpeedChange={(value) => {
+                if ([0.25, 0.5, 1, 1.5, 2, 4].includes(value)) {
+                  setSpeed(value);
+                }
+              }}
             />
           )}
         </div>

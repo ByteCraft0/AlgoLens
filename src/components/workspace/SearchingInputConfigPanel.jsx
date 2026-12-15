@@ -17,10 +17,30 @@ export function SearchingInputConfigPanel({
   inputConstraints = {},
 }) {
   const isMatrix = Boolean(inputConstraints?.requiresMatrix);
-  const maxSize = typeof inputConstraints?.maxSize === 'number' ? inputConstraints.maxSize : 50;
+  const maxSize =
+    Number.isSafeInteger(inputConstraints?.maxSize) &&
+    inputConstraints.maxSize >= 0
+      ? inputConstraints.maxSize
+      : 50;
+
+  const maxRows =
+    Number.isSafeInteger(inputConstraints?.maxRows) &&
+    inputConstraints.maxRows > 0
+      ? Math.min(10, inputConstraints.maxRows)
+      : 10;
+
+  const maxCols =
+    Number.isSafeInteger(inputConstraints?.maxCols) &&
+    inputConstraints.maxCols > 0
+      ? Math.min(10, inputConstraints.maxCols)
+      : 10;
 
   const formatMatrixText = (mat) =>
-    Array.isArray(mat) ? mat.map((r) => r.join(', ')).join('\n') : '';
+    Array.isArray(mat)
+      ? mat.map(r =>
+          Array.isArray(r) ? r.join(', ') : ''
+        ).join('\n')
+      : '';
 
   const [arrayText, setArrayText] = useState(() =>
     Array.isArray(currentInput?.array) ? currentInput.array.join(', ') : ''
@@ -46,27 +66,53 @@ export function SearchingInputConfigPanel({
   useEffect(() => {
     if (isMatrix) {
       setMatrixText(formatMatrixText(currentInput?.matrix));
-    } else if (Array.isArray(currentInput?.array)) {
-      setArrayText(currentInput.array.join(', '));
+    } else {
+      setArrayText(
+        Array.isArray(currentInput?.array)
+          ? currentInput.array.join(', ')
+          : ''
+      );
     }
-    if (currentInput?.target !== undefined) {
-      setTargetText(String(currentInput.target));
-    }
-    if (currentInput?.blockSize !== undefined) {
-      setBlockSize(String(currentInput.blockSize));
-    }
-    if (currentInput?.startHint !== undefined) {
-      setStartHint(String(currentInput.startHint));
-    }
+
+    setTargetText(
+      currentInput?.target !== undefined
+        ? String(currentInput.target)
+        : '0'
+    );
+
+    setBlockSize(
+      currentInput?.blockSize !== undefined
+        ? String(currentInput.blockSize)
+        : ''
+    );
+
+    setStartHint(
+      currentInput?.startHint !== undefined
+        ? String(currentInput.startHint)
+        : '0'
+    );
     setErrorMessage(null);
     setRequiresSortedPrompt(false);
   }, [currentInput, isMatrix]);
 
+  const parseInteger = raw => {
+    const value = String(raw ?? '').trim();
+
+    if (!/^[+-]?\d+$/.test(value)) {
+      return NaN;
+    }
+
+    const parsed = Number(value);
+
+    return Number.isSafeInteger(parsed)
+      ? parsed
+      : NaN;
+  };
+
   const parseArrayText = (raw) => {
     const trimmed = String(raw || '').trim();
     if (!trimmed) return [];
-    const parts = trimmed.split(',').map((s) => s.trim()).filter((s) => s !== '');
-    return parts.map(Number);
+    return trimmed.split(',').map(parseInteger);
   };
 
   const parseMatrixText = (raw) => {
@@ -76,7 +122,7 @@ export function SearchingInputConfigPanel({
       .split(/\r?\n|;/)
       .map((line) => line.trim())
       .filter(Boolean)
-      .map((line) => line.split(',').map((s) => Number(s.trim())));
+      .map(line => line.split(',').map(parseInteger));
   };
 
   const buildPayload = (parsedArrayOrMatrix, parsedTarget) => {
@@ -94,6 +140,8 @@ export function SearchingInputConfigPanel({
   };
 
   const submitPayload = (payload) => {
+    if (disabled) return;
+
     setErrorMessage(null);
     setRequiresSortedPrompt(false);
 
@@ -104,21 +152,32 @@ export function SearchingInputConfigPanel({
       return;
     }
 
-    const res = onApplyInput(check.sanitizedInput);
-    if (res && !res.success) {
-      setErrorMessage(res.error || 'Failed to apply input.');
+    try {
+      const res = onApplyInput?.(check.sanitizedInput);
+
+      if (res === false || res?.success === false) {
+        setErrorMessage(
+          res?.error || 'Failed to apply input.'
+        );
+      }
+    } catch {
+      setErrorMessage('Failed to apply input.');
     }
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const trimmedTarget = targetText.trim();
-    if (!trimmedTarget || Number.isNaN(Number(trimmedTarget))) {
+
+    if (disabled) return;
+
+    const parsedTarget = parseInteger(targetText);
+
+    if (!Number.isSafeInteger(parsedTarget)) {
       setErrorMessage('Target must be a finite integer.');
       setRequiresSortedPrompt(false);
       return;
     }
-    const parsedTarget = Number(trimmedTarget);
+
 
     if (isMatrix) {
       const mat = parseMatrixText(matrixText);
@@ -130,6 +189,16 @@ export function SearchingInputConfigPanel({
   };
 
   const handleExplicitSortAscending = () => {
+    if (disabled) return;
+
+    const parsedTarget = parseInteger(targetText);
+
+    if (!Number.isSafeInteger(parsedTarget)) {
+      setErrorMessage('Target must be a finite integer.');
+      setRequiresSortedPrompt(false);
+      return;
+    }
+
     const arr = parseArrayText(arrayText);
     if (arr.some((v) => !Number.isFinite(v) || !Number.isInteger(v))) {
       setErrorMessage('Fix non-integer values before sorting.');
@@ -137,16 +206,40 @@ export function SearchingInputConfigPanel({
     }
     const sorted = [...arr].sort((a, b) => a - b);
     setArrayText(sorted.join(', '));
-    const parsedTarget = Number(targetText.trim());
-    submitPayload(buildPayload(sorted, Number.isInteger(parsedTarget) ? parsedTarget : 0));
+    submitPayload(buildPayload(sorted, parsedTarget));
   };
 
   const handleSeededGenerate = () => {
-    const rng = createSeededGenerator(Number(genSeed) || 42);
+    if (disabled) return;
+
+    const seed = Number(genSeed);
+
+    if (!Number.isSafeInteger(seed)) {
+      setErrorMessage('Seed must be an integer.');
+      setRequiresSortedPrompt(false);
+      return;
+    }
+
+    const rng = createSeededGenerator(seed || 42);
 
     if (isMatrix) {
-      const rCount = Math.max(1, Math.min(10, Number(matrixRows) || 4));
-      const cCount = Math.max(1, Math.min(10, Number(matrixCols) || 4));
+      if (
+        !Number.isSafeInteger(matrixRows) ||
+        !Number.isSafeInteger(matrixCols) ||
+        matrixRows < 1 ||
+        matrixCols < 1 ||
+        matrixRows > maxRows ||
+        matrixCols > maxCols
+      ) {
+        setErrorMessage(
+          `Matrix dimensions must be integers between 1 and ${maxRows} rows, ${maxCols} columns.`
+        );
+        setRequiresSortedPrompt(false);
+        return;
+      }
+
+      const rCount = matrixRows;
+      const cCount = matrixCols;
       const mat = [];
       for (let r = 0; r < rCount; r++) {
         const row = [];
@@ -167,7 +260,19 @@ export function SearchingInputConfigPanel({
       return;
     }
 
-    const size = Math.max(0, Math.min(maxSize, Number(genSize) || 10));
+    if (
+      !Number.isSafeInteger(genSize) ||
+      genSize < 0 ||
+      genSize > maxSize
+    ) {
+      setErrorMessage(
+        `Array size must be an integer between 0 and ${maxSize}.`
+      );
+      setRequiresSortedPrompt(false);
+      return;
+    }
+
+    const size = genSize;
     const raw = Array.from({ length: size }, () => Math.floor(rng() * 90) - 10);
     let generated = raw;
 
@@ -175,7 +280,15 @@ export function SearchingInputConfigPanel({
       generated = [...raw].sort((a, b) => a - b);
     } else if (inputConstraints?.requiresRotatedSorted) {
       const sorted = [...raw].sort((a, b) => a - b);
-      const rot = size > 0 ? ((Number(rotationAmount) || 0) % size + size) % size : 0;
+      if (!Number.isSafeInteger(rotationAmount)) {
+        setErrorMessage('Rotation must be an integer.');
+        setRequiresSortedPrompt(false);
+        return;
+      }
+
+      const rot = size > 0
+        ? (rotationAmount % size + size) % size
+        : 0;
       generated = rot === 0 ? sorted : [...sorted.slice(rot), ...sorted.slice(0, rot)];
     } else if (inputConstraints?.requiresNearlySorted) {
       const sorted = [...raw].sort((a, b) => a - b);
@@ -280,7 +393,7 @@ export function SearchingInputConfigPanel({
                   <input
                     type="number"
                     min={1}
-                    max={10}
+                    max={maxRows}
                     value={matrixRows}
                     onChange={(e) => setMatrixRows(Number(e.target.value))}
                     disabled={disabled}
@@ -292,7 +405,7 @@ export function SearchingInputConfigPanel({
                   <input
                     type="number"
                     min={1}
-                    max={10}
+                    max={maxCols}
                     value={matrixCols}
                     onChange={(e) => setMatrixCols(Number(e.target.value))}
                     disabled={disabled}
@@ -391,6 +504,7 @@ export function SearchingInputConfigPanel({
 
       {errorMessage && (
         <div
+          role="alert"
           data-testid="searching-validation-error"
           className="flex flex-wrap items-center justify-between gap-2 text-rose-400 text-xs bg-rose-500/10 border border-rose-500/20 px-3 py-2 rounded-lg"
         >
@@ -402,6 +516,7 @@ export function SearchingInputConfigPanel({
             <button
               type="button"
               data-testid="explicit-sort-ascending-btn"
+              disabled={disabled}
               onClick={handleExplicitSortAscending}
               className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-mono text-[11px]"
               title="Sorting will reorder array elements and change their indices."

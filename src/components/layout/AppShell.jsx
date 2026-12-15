@@ -4,14 +4,22 @@ import { Header } from './Header.jsx';
 import { Sidebar } from './Sidebar.jsx';
 import { recordRecentWorkspace } from '../../services/storageService.js';
 import { LoadingErrorBoundary } from '../loading/ContextualLoaders.jsx';
+import { RouteTransitionLayer } from '../loading/RouteTransitionLayer.jsx';
+import { useCompanionPreferences } from '../../hooks/useCompanionPreferences.js';
 
 const loadSearchModal = () =>
   import('./SearchModal.jsx').then((m) => ({ default: m.SearchModal }));
 const loadSettingsModal = () =>
   import('./SettingsModal.jsx').then((m) => ({ default: m.SettingsModal }));
+const loadCompanionHost = () =>
+  import('../companions/CompanionHost.jsx').then((m) => ({ default: m.CompanionHost }));
+const loadMascotExitHost = () =>
+  import('../../codestudio/mascot/MascotExitHost.jsx').then((m) => ({ default: m.MascotExitHost }));
 
 const LazySearchModal = lazy(loadSearchModal);
 const LazySettingsModal = lazy(loadSettingsModal);
+const LazyCompanionHost = lazy(loadCompanionHost);
+const LazyMascotExitHost = lazy(loadMascotExitHost);
 
 const WORKSPACE_CATEGORY_LABELS = {
   sorting: 'Sorting',
@@ -62,6 +70,16 @@ export function AppShell() {
   const [retrySeq, setRetrySeq] = useState(0);
   const location = useLocation();
   const isCodeStudio = location.pathname.startsWith('/code-studio');
+  const { spidyEnabled } = useCompanionPreferences();
+
+  // Preload Spidy/WebByte artwork when enabled so Code Studio entrance is lag-free
+  useEffect(() => {
+    if (!spidyEnabled || import.meta.env?.MODE === 'test') return undefined;
+    const id = setTimeout(() => {
+      import('../../codestudio/mascot/MascotStage.jsx').catch(() => {});
+    }, 120);
+    return () => clearTimeout(id);
+  }, [spidyEnabled]);
   const navigationType = useNavigationType();
   const prevFocusRef = useRef(null);
   const mainRef = useRef(null);
@@ -199,7 +217,9 @@ export function AppShell() {
           } focus:outline-none`}
         >
           <LoadingErrorBoundary key={`${location.pathname}:${retrySeq}`} onRetry={() => setRetrySeq((s) => s + 1)}>
-            <Outlet />
+            <RouteTransitionLayer>
+              <Outlet />
+            </RouteTransitionLayer>
           </LoadingErrorBoundary>
         </main>
       </div>
@@ -218,6 +238,10 @@ export function AppShell() {
           <LazySettingsModal isOpen={settingsOpen} onClose={closeSettings} />
         </Suspense>
       )}
+      <Suspense fallback={null}>
+        <LazyCompanionHost global />
+        <LazyMascotExitHost />
+      </Suspense>
     </div>
   );
 }

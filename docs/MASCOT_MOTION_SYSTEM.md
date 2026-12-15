@@ -1,53 +1,33 @@
-# WebByte Mascot & Motion System (P07.1)
+# WebByte and Pixel motion system — v5.0.0 release candidate
 
-**Asset Type:** Custom layered inline SVG + GPU-composited CSS animations (MIT-licensed original AlgoLens artwork, zero external binary/GIF/video assets)
-**Modules:**
-- [mascotStateMachine.js](file:///c:/Users/a2301/Desktop/AlgoLens/src/codestudio/mascot/mascotStateMachine.js)
-- [WebByteMascot.jsx](file:///c:/Users/a2301/Desktop/AlgoLens/src/codestudio/mascot/WebByteMascot.jsx)
-- [WebTransitionOverlay.jsx](file:///c:/Users/a2301/Desktop/AlgoLens/src/codestudio/mascot/WebTransitionOverlay.jsx)
-- [MascotStage.jsx](file:///c:/Users/a2301/Desktop/AlgoLens/src/codestudio/mascot/MascotStage.jsx)
-- [mascotAnimations.css](file:///c:/Users/a2301/Desktop/AlgoLens/src/codestudio/mascot/mascotAnimations.css)
+WebByte now uses an original black, electric-blue and cyan mechanical spider design with digital eyes and a web emitter. Pixel is a selectable cyan-violet digital ghost companion; existing animal choices and stored preferences are retained. Both use inline SVG and CSS, with no new dependency introduced by the redesign.
 
----
+## Architecture
 
-## 1. Visual Identity & Colour Palette
+- [Mascot artwork](../src/codestudio/mascot/WebByteMascot.jsx) retains the existing articulated groups, eye targets, emitter reference and accessible interactive hitbox.
+- [Stage](../src/codestudio/mascot/MascotStage.jsx) hosts the mascot and measures the emitter for the [web overlay](../src/codestudio/mascot/WebTransitionOverlay.jsx).
+- [State machine](../src/codestudio/mascot/mascotStateMachine.js) and [animation CSS](../src/codestudio/mascot/mascotAnimations.css) retain the previous lifecycle.
+- [Companion registry](../src/components/companions/companionRegistry.js) and [artwork](../src/components/companions/CompanionSvgArtwork.jsx) provide selectable companions.
 
-- **Primary Red:** `#C8102E`
-- **Deep Blue:** `#123A70`
-- **Dark Navy:** `#0A1C35`
-- **Black Detailing:** `#080B10`
-- **White Eye Lenses:** `#F1F5F9`
-- **Silver-White Web Strands:** `#DCE5ED`
+## Balanced animation timings
 
-WebByte features an original athletic spider-inspired superhero silhouette with a geometric cyber-arachnid chest emblem and transparent background, anchored at the upper-right edge of the Developer Studio viewport.
+| Sequence | Duration |
+| --- | ---: |
+| Crawling entrance | 4700 ms |
+| Settle | 650 ms |
+| Wink | 380 ms |
+| Click swing | 2100 ms |
+| Upward exit | 2100 ms |
+| Prepare shot | 140 ms |
+| Shoot | 160 ms |
+| Expand web | 300 ms |
+| Reveal | 280 ms |
+| Return to idle | 220 ms |
 
-## 2. Inverted Hanging Pose
+The execution lifecycle also handles waiting, cancellation and errors. Animation speed, intensity, idle preferences, reduced motion and non-blocking overlay behavior remain part of the existing system. Execution must not depend on animation completion.
 
-WebByte is authored directly in an inverted hanging pose (`viewBox="0 0 400 475"`) using smooth curved Bézier paths, gradients, and refined `#080B10` outlines:
-- **Feet & curved boots above head** (`y ≈ 46..96`) tucked near the central web strand (`x = 200`).
-- **Knees bent outward** (`x = 112` and `x = 288`) forming a balanced diamond silhouette.
-- **Torso** (`y = 204..334`) inverted with waist at top and shoulders below.
-- **Head facing downward** (`y = 330..422`) with narrow jaw at top, rounded crown at bottom, and angular white eye lenses facing the viewer.
-- **Independently animatable `<g>` layers**: `web-strand`, `character-root`, `torso-group`, `head-group`, `left-eye`, `right-eye`, `left-upper-arm`, `left-forearm`, `left-hand`, `right-upper-arm`, `right-forearm`, `right-hand` (wrist anchor), `left-leg-boot`, and `right-leg-boot`.
+## Acceptance (2026-12-13)
 
-## 3. Entrance & Web-Shooting Sequences
+The first targeted test run passed 21 of 22 tests. A malformed hitbox test identifier was corrected in the source, without weakening the tests. The subsequent run passed all 22 tests across three suites. The owner generally confirmed manual acceptance; the supplied screenshot shows Cyber Spider in HangingIdle. Pixel-specific visual evidence and individually recorded animation checks were not supplied. The screenshot shows some overlap with the execution-limit label. React act warnings remain. Final full-suite and production build checks after the correction are pending.
 
-### Entrance (Once per `/code-studio` Route Entry)
-1. `Hidden` -> `Descending` (480 ms): Mascot & web strand descend from upper-right edge.
-2. `Settling` (420 ms): Subtle pendulum sway (`webbyte-pendulum`).
-3. `Winking` (360 ms): Right eye (`#right-eye`) compresses naturally into a curved lens (`scaleY(0.15)`) with a slight head tilt while `#left-eye` remains open.
-4. `HangingIdle`: Minimal breathing motion (`4.6s ease-in-out infinite`) paused automatically when `document.hidden` is true.
-
-### Run / Submit Cinematic Web-Shooting
-1. `PreparingShot` (140 ms): Left hand stays gripping the central web; right arm releases and moves into web-shooting pose; head turns slightly toward the editor.
-2. `Shooting` (160 ms): Right wrist (`right-hand-wrist`) fires initial web burst with subtle recoil.
-3. `WebExpanding` (300 ms): `WebTransitionOverlay` draws progressive radial strands and curved catenary web segments originating from the exact screen coordinates (`getBoundingClientRect()`) of `right-hand-wrist`.
-4. `AwaitingResult` (if worker execution is still running): Displays non-blocking pending badge until execution settles.
-5. `RevealingResult` (280 ms) / `Error` / `Cancelled` -> `ReturningToIdle` (220 ms) -> `HangingIdle`.
-
-## 4. Interrupt Safety, Accessibility & Performance
-
-- **Execution Independence**: Code execution never waits on or depends on mascot animations.
-- **Lazy Loading**: `MascotStage` is `React.lazy`-loaded inside `CodeStudioPage` so zero mascot SVG/CSS is bundled into the main application entry chunk.
-- **Non-Blocking Overlay**: `WebTransitionOverlay` uses `pointer-events-none`, `select-none`, and `aria-hidden="true"`, never intercepting pointer or keyboard input.
-- **Motion Preferences**: Respects `prefers-reduced-motion`, `SettingsContext.effectiveReducedMotion`, and the Developer Studio **Mascot Animations: On / Off** switch.
+See [asset review](P09_ASSET_AND_LICENSE_REVIEW.md) for remaining redistribution questions.

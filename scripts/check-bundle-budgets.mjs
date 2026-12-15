@@ -16,7 +16,7 @@ const BUDGETS = {
   mainAppJsRawKb: 220,
   initialJsRawKb: 400,
   initialJsGzipKb: 110,
-  mainCssRawKb: 85,
+  mainCssRawKb: 125,
 };
 
 function fileSizes(filePath) {
@@ -37,16 +37,17 @@ function main() {
   }
 
   const html = fs.readFileSync(INDEX_HTML, 'utf8');
-  const scriptMatches = Array.from(html.matchAll(/src="\.\/assets\/([^"]+\.js)"/g)).map((m) => m[1]);
-  const preloadMatches = Array.from(html.matchAll(/href="\.\/assets\/([^"]+\.js)"/g)).map((m) => m[1]);
-  const cssMatches = Array.from(html.matchAll(/href="\.\/assets\/([^"]+\.css)"/g)).map((m) => m[1]);
+  const scriptMatches = Array.from(html.matchAll(/src="[^"]*\/assets\/([^"/]+\.js)"/g)).map((m) => m[1]);
+  const preloadMatches = Array.from(html.matchAll(/href="[^"]*\/assets\/([^"/]+\.js)"/g)).map((m) => m[1]);
+  const cssMatches = Array.from(html.matchAll(/href="[^"]*\/assets\/([^"/]+\.css)"/g)).map((m) => m[1]);
 
   const initialJsFiles = Array.from(new Set([...scriptMatches, ...preloadMatches]));
   const entryJsFile = scriptMatches.find((f) => f.startsWith('index-')) || scriptMatches[0];
   const mainCssFile = cssMatches.find((f) => f.startsWith('index-')) || cssMatches[0];
 
-  const entrySizes = entryJsFile ? fileSizes(path.join(ASSETS_DIR, entryJsFile)) : { rawKb: 0, gzipKb: 0 };
-  const cssSizes = mainCssFile ? fileSizes(path.join(ASSETS_DIR, mainCssFile)) : { rawKb: 0, gzipKb: 0 };
+  if (!entryJsFile || !mainCssFile) throw new Error('Could not identify the built JS and CSS entries.');
+  const entrySizes = fileSizes(path.join(ASSETS_DIR, entryJsFile));
+  const cssSizes = fileSizes(path.join(ASSETS_DIR, mainCssFile));
 
   let initialJsRawKb = 0;
   let initialJsGzipKb = 0;

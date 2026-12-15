@@ -146,12 +146,17 @@ export function LoginPage() {
   };
 
   const handleResendOtp = async () => {
-    if (!pendingOtp) return;
-    await resendVerificationCode({
-      contact: pendingOtp.contact,
-      type: pendingOtp.type,
-    });
-    setStatusMsg('A fresh verification code has been requested.');
+    if (!pendingOtp || loading) return;
+    setError(null);
+    try {
+      await resendVerificationCode({
+        contact: pendingOtp.contact,
+        type: pendingOtp.type,
+      });
+      setStatusMsg('A fresh verification code has been requested.');
+    } catch (err) {
+      setError(err?.message || 'Unable to resend verification code right now.');
+    }
   };
 
   if (isAuthenticated && !loginSuccess) {
@@ -203,7 +208,7 @@ export function LoginPage() {
               </span>
             ) : (
               <span data-testid="signup-unavailable-notice" className="text-[#8B949E] light:text-slate-600">
-                Create New Account: Currently unavailable (restricted by environment policy).{' '}
+                Registration is currently closed.{' '}
                 <Link
                   to={`/signup${returnTo !== '/dashboard' ? `?returnTo=${encodeURIComponent(returnTo)}` : ''}`}
                   className="text-cyan-400 light:text-cyan-700 hover:underline"

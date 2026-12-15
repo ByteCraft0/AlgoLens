@@ -197,6 +197,10 @@ export function AdvancedInputConfigPanel({
   const handleApplyJson = () => {
     try {
       const parsed = JSON.parse(jsonText);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        setLocalError('Invalid JSON input format.');
+        return;
+      }
       commitDraft(parsed);
     } catch {
       setLocalError('Invalid JSON input format.');

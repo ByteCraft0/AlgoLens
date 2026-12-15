@@ -27,7 +27,7 @@ export function computeFullScreenWebGeometry(origin, viewportW, viewportH) {
   const dTR = Math.hypot(viewportW - ix, iy);
   const dBL = Math.hypot(ix, viewportH - iy);
   const dBR = Math.hypot(viewportW - ix, viewportH - iy);
-  const maxR = Math.ceil(Math.max(dTL, dTR, dBL, dBR) * 1.05);
+  const maxR = Math.ceil(Math.max(dTL, dTR, dBL, dBR) * 1.15);
 
   const spokeCount = 16;
   const radials = [];
@@ -43,7 +43,7 @@ export function computeFullScreenWebGeometry(origin, viewportW, viewportH) {
     });
   }
 
-  const ringFractions = [0.1, 0.22, 0.36, 0.52, 0.7, 0.9];
+  const ringFractions = [0.12, 0.26, 0.42, 0.59, 0.77, 0.96];
   const rings = ringFractions.map((frac, rIdx) => {
     const r = maxR * frac;
     const pts = radials.map((sp) => ({
@@ -129,8 +129,10 @@ export function WebTransitionOverlay({
     >
       {/* Subtle translucent dark backdrop covering the full viewport */}
       <div
-        className="absolute inset-0 bg-[#0A1C35]/45"
+        className="absolute inset-0 bg-[#0A1C35]/50"
         style={{
+          backgroundImage:
+            'radial-gradient(circle at 50% 46%, rgba(200, 16, 46, 0.14), rgba(10, 28, 53, 0.58) 65%)',
           opacity: isRevealing ? 0 : 1,
           transition: 'opacity 260ms ease-out',
         }}
@@ -146,9 +148,9 @@ export function WebTransitionOverlay({
       >
         <defs>
           <linearGradient id={streamGradId} x1="100%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#FFFFFF" />
-            <stop offset="55%" stopColor="#F1F5F9" />
-            <stop offset="100%" stopColor="#DCE5ED" />
+            <stop offset="0%" stopColor="#A5F3FC" />
+            <stop offset="55%" stopColor="#67E8F9" />
+            <stop offset="100%" stopColor="#38BDF8" />
           </linearGradient>
         </defs>
 
@@ -168,7 +170,7 @@ export function WebTransitionOverlay({
           <path
             key={strand.id}
             d={strand.d}
-            stroke="#DCE5ED"
+            stroke="#38BDF8"
             strokeWidth={idx % 2 === 0 ? 1.75 : 1.15}
             strokeLinecap="round"
             className="webbyte-radial-strand"
@@ -184,7 +186,7 @@ export function WebTransitionOverlay({
           <path
             key={ring.id}
             d={ring.d}
-            stroke="#F1F5F9"
+            stroke="#67E8F9"
             strokeWidth={idx < 2 ? 1.5 : 1.15}
             strokeLinecap="round"
             className="webbyte-spiral-ring"
@@ -196,20 +198,20 @@ export function WebTransitionOverlay({
         ))}
 
         {/* Wrist launch & central impact web anchor */}
-        <circle cx={origin.x} cy={origin.y} r="5.5" fill="#F1F5F9" opacity="0.9" />
+        <circle cx={origin.x} cy={origin.y} r="5.5" fill="#67E8F9" opacity="0.9" />
         <circle
           cx={geometry.impactCenter.x}
           cy={geometry.impactCenter.y}
           r={isAwaiting ? 14 : 9}
-          stroke="#FFFFFF"
+          stroke="#A5F3FC"
           strokeWidth="2"
-          fill="#F1F5F9"
+          fill="#67E8F9"
           fillOpacity="0.28"
         />
       </svg>
 
       {isAwaiting && (
-        <div className="absolute bottom-14 right-6 rounded-full border border-[#DCE5ED]/40 bg-[#0A1C35]/90 px-3 py-1 text-[11px] font-mono text-[#F1F5F9]">
+        <div className="absolute bottom-14 right-6 rounded-full border border-[#38BDF8]/40 bg-[#0A1C35]/90 px-3 py-1 text-[11px] font-mono text-[#67E8F9]">
           Executing in isolated sandbox...
         </div>
       )}

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" data-acceptance-status="pending">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AlgoLens Runtime Browser Acceptance</title>
+  </head>
+  <body>
+    <main>
+      <h1>AlgoLens runtime browser acceptance</h1>
+      <p>This local-only harness uses synthetic source fixtures and an isolated browser profile.</p>
+      <pre id="results">Starting…</pre>
+    </main>
+    <script>
+      window.__runtimeHarnessErrors = [];
+      window.addEventListener('error', (event) => window.__runtimeHarnessErrors.push(String(event.message || event.error || 'script error')));
+      window.addEventListener('unhandledrejection', (event) => window.__runtimeHarnessErrors.push(String(event.reason || 'unhandled rejection')));
+    </script>
+    <script type="module" src="/src/tests/browser/runtimeBrowserHarness.js"></script>
+  </body>
+</html>

@@ -20,15 +20,20 @@ export function createCodeStudioWorkerClient(options = {}) {
   let seq = 0;
   let disposed = false;
   let activeJob = null;
+  let terminationBlocked = false;
 
   function terminateWorker() {
-    if (worker) {
-      try {
-        worker.terminate();
-      } catch {
-        // Ignore
-      }
-      worker = null;
+    if (!worker) return !terminationBlocked;
+
+    const previous = worker;
+    worker = null;
+
+    try {
+      previous.terminate();
+      return true;
+    } catch {
+      terminationBlocked = true;
+      return false;
     }
   }
 
@@ -53,17 +58,42 @@ export function createCodeStudioWorkerClient(options = {}) {
       if (!w) return null;
       w.addEventListener('message', (event) => {
         const msg = event?.data;
-        if (!msg || !activeJob || msg.jobId !== activeJob.jobId) return;
+        if (
+          worker !== w ||
+          !msg ||
+          !activeJob ||
+          msg.jobId !== activeJob.jobId
+        ) return;
         if (msg.type === 'error') {
-          settle('reject', new Error(msg.error || 'Execution error.'));
-        } else {
+          settle('reject', new Error(String(msg.error || 'Execution error.').slice(0, 2000)));
+        } else if (msg.type === 'result' && msg.payload && typeof msg.payload === 'object') {
+          if (typeof msg.payload.ok !== 'boolean') {
+            settle(
+              'reject',
+              new Error('Invalid JavaScript worker response.')
+            );
+            return;
+          }
+
           settle('resolve', msg.payload);
         }
       });
-      w.addEventListener('error', (errEvent) => {
+      const onWorkerError = errEvent => {
+        if (worker !== w) return;
+
         terminateWorker();
-        settle('reject', new Error(errEvent?.message || 'Code Studio worker crashed.'));
-      });
+
+        settle(
+          'reject',
+          new Error(
+            errEvent?.message ||
+            'Code Studio worker crashed.'
+          )
+        );
+      };
+
+      w.addEventListener('error', onWorkerError);
+      w.addEventListener('messageerror', onWorkerError);
       worker = w;
       return worker;
     } catch {
@@ -74,10 +104,15 @@ export function createCodeStudioWorkerClient(options = {}) {
   function execute({ source, rawInput = '' }) {
     if (disposed) return Promise.reject(new Error('Code Studio client disposed.'));
     if (activeJob) {
-      terminateWorker();
-      const err = new Error('Superseded by new run.');
-      err.name = 'AbortError';
-      settle('reject', err);
+      cancel();
+    }
+
+    if (terminationBlocked) {
+      return Promise.reject(
+        new Error(
+          'Previous worker termination is unconfirmed. Reinitialize the client.'
+        )
+      );
     }
 
     seq += 1;
@@ -85,7 +120,15 @@ export function createCodeStudioWorkerClient(options = {}) {
     const w = ensureWorker();
 
     if (!w) {
-      return Promise.resolve(executeEducationalProgram({ source, rawInput }));
+      const isControlledTest =
+        options.allowMainThreadFallback === true ||
+        (options.allowMainThreadFallback !== false &&
+          typeof process !== 'undefined' &&
+          process.env?.VITEST === 'true');
+      if (isControlledTest) {
+        return Promise.resolve(executeEducationalProgram({ source, rawInput }));
+      }
+      return Promise.reject(new Error('JavaScript execution requires Web Worker isolation.'));
     }
 
     return new Promise((resolve, reject) => {
@@ -100,24 +143,50 @@ export function createCodeStudioWorkerClient(options = {}) {
 
       job.timeoutId = setTimeout(() => {
         if (activeJob === job && !job.settled) {
-          terminateWorker();
+          const confirmed = terminateWorker();
+
           settle(
             'reject',
-            new Error(`Execution exceeded ${CODE_STUDIO_LIMITS.WALL_CLOCK_TIMEOUT_MS} ms wall-clock limit and was terminated.`)
+            new Error(
+              confirmed
+                ? `Execution exceeded ${CODE_STUDIO_LIMITS.WALL_CLOCK_TIMEOUT_MS} ms wall-clock limit and was terminated.`
+                : 'Execution timed out; worker termination could not be confirmed.'
+            )
           );
         }
       }, CODE_STUDIO_LIMITS.WALL_CLOCK_TIMEOUT_MS);
 
-      w.postMessage({ jobId, source, rawInput });
+      try {
+        w.postMessage({ jobId, source, rawInput });
+      } catch (error) {
+        terminateWorker();
+        settle('reject', error);
+      }
     });
   }
 
   function cancel() {
-    if (!activeJob) return;
-    terminateWorker();
-    const err = new Error('Execution cancelled by user.');
-    err.name = 'AbortError';
-    settle('reject', err);
+    const confirmed = terminateWorker();
+
+    if (activeJob) {
+      const err = new Error(
+        confirmed
+          ? 'Execution cancelled by user.'
+          : 'Execution cancellation could not be confirmed.'
+      );
+
+      err.name = 'AbortError';
+      err.cancellationConfirmed = confirmed;
+
+      settle('reject', err);
+    }
+
+    return {
+      confirmed,
+      mode: confirmed
+        ? 'local_worker_terminated'
+        : 'unconfirmed',
+    };
   }
 
   function dispose() {

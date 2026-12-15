@@ -1,4 +1,10 @@
-import { useMemo, useState } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   FileCode2,
   FolderOpen,
@@ -12,7 +18,10 @@ import {
   Sparkles,
   Check,
   X,
+  PlayCircle,
+  Layers,
 } from 'lucide-react';
+import { isHeaderFilename } from '../../codestudio/projectStorage.js';
 import {
   getCurriculumCatalog,
   getSupportedLanguageOptions,
@@ -30,6 +39,7 @@ export function FileExplorerSidebar({
   onDeleteProject,
   onExportProject,
   onImportProjectJson,
+  onImportError,
   onSelectFile,
   onCreateFile,
   onRenameFile,
@@ -41,6 +51,10 @@ export function FileExplorerSidebar({
   onLoadPracticeChallenges,
   practiceChallenges,
   onImportPracticeChallenge,
+  onPendingRenameChange,
+  entryFileId,
+  onSetEntrypoint,
+  onOpenTemplates,
 }) {
   const [newFileName, setNewFileName] = useState('');
   const [showNewFile, setShowNewFile] = useState(false);
@@ -49,11 +63,60 @@ export function FileExplorerSidebar({
   const [renamingProject, setRenamingProject] = useState(false);
   const [renameProjVal, setRenameProjVal] = useState('');
 
+  useEffect(() => {
+    onPendingRenameChange?.(Boolean(renamingFileId));
+  }, [renamingFileId, onPendingRenameChange]);
+
   const [explorerSection, setExplorerSection] = useState('files'); // 'files' | 'curriculum' | 'challenges'
   const [algoSearch, setAlgoSearch] = useState('');
   const [selectedAlgoId, setSelectedAlgoId] = useState('bubble-sort');
   const [selectedLangId, setSelectedLangId] = useState('javascript');
   const [importingAlgo, setImportingAlgo] = useState(false);
+  const [importError, setImportError] = useState(null);
+
+  const mountedRef = useRef(false);
+  const generationRef = useRef(0);
+  const fileReaderRef = useRef(null);
+  const curriculumOperationRef = useRef(null);
+
+  useLayoutEffect(() => {
+    mountedRef.current = true;
+    generationRef.current += 1;
+
+    setImportingAlgo(false);
+    setImportError(null);
+    setRenamingFileId(null);
+    setRenamingProject(false);
+    setShowNewFile(false);
+    setNewFileName('');
+    setRenameFileVal('');
+    setRenameProjVal('');
+
+    return () => {
+      mountedRef.current = false;
+      generationRef.current += 1;
+
+      curriculumOperationRef.current = null;
+
+      const reader = fileReaderRef.current;
+
+      fileReaderRef.current = null;
+
+      if (reader) {
+        reader.onload = null;
+        reader.onerror = null;
+        reader.onabort = null;
+
+        try {
+          if (reader.readyState === 1) {
+            reader.abort();
+          }
+        } catch {
+          // Obsolete reader is already invalidated.
+        }
+      }
+    };
+  }, [activeProject.id]);
 
   const catalog = useMemo(() => getCurriculumCatalog(), []);
   const languages = useMemo(() => getSupportedLanguageOptions(), []);
@@ -66,25 +129,179 @@ export function FileExplorerSidebar({
       .slice(0, 40);
   }, [catalog, algoSearch]);
 
+  function reportImportError(error) {
+    if (!mountedRef.current) return;
+
+    setImportError(error);
+    onImportError?.(error);
+  }
+
   const handleFileUpload = (e) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
+
+    // Reset immediately so that the same file can be retried.
+    e.target.value = '';
+
+    if (!file || !mountedRef.current) return;
+
+    setImportError(null);
+
+    const previous = fileReaderRef.current;
+
+    fileReaderRef.current = null;
+
+    if (previous) {
+      previous.onload = null;
+      previous.onerror = null;
+      previous.onabort = null;
+
+      try {
+        if (previous.readyState === 1) {
+          previous.abort();
+        }
+      } catch {
+        // Previous operation is already invalidated.
+      }
+    }
+
+    const MAX_UPLOAD_BYTES = 16 * 1024 * 1024;
+
+    if (
+      !Number.isFinite(file.size) ||
+      file.size < 0 ||
+      file.size > MAX_UPLOAD_BYTES
+    ) {
+      reportImportError(
+        'Project import exceeds the 16 MiB upload limit.'
+      );
+      return;
+    }
+
+    const generation = generationRef.current;
+
+    let reader;
+
+    try {
+      reader = new FileReader();
+    } catch {
+      reportImportError('File reading is unavailable.');
+      return;
+    }
+
+    fileReaderRef.current = reader;
+
+    const ownsOperation = () => (
+      mountedRef.current &&
+      generationRef.current === generation &&
+      fileReaderRef.current === reader
+    );
+
     reader.onload = () => {
-      if (typeof reader.result === 'string') {
+      if (!ownsOperation()) return;
+
+      fileReaderRef.current = null;
+
+      if (typeof reader.result !== 'string') {
+        reportImportError(
+          'The selected project file could not be read as text.'
+        );
+        return;
+      }
+
+      try {
         onImportProjectJson(reader.result);
+      } catch (err) {
+        reportImportError(
+          err instanceof Error
+            ? err.message
+            : 'Project import failed.'
+        );
       }
     };
-    reader.readAsText(file);
-    e.target.value = '';
+
+    reader.onerror = () => {
+      if (!ownsOperation()) return;
+
+      fileReaderRef.current = null;
+
+      reportImportError(
+        'Unable to read the selected project file.'
+      );
+    };
+
+    reader.onabort = () => {
+      if (!ownsOperation()) return;
+
+      fileReaderRef.current = null;
+
+      reportImportError('Project file reading was cancelled.');
+    };
+
+    try {
+      reader.readAsText(file);
+    } catch (err) {
+      if (!ownsOperation()) return;
+
+      fileReaderRef.current = null;
+
+      reportImportError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to start reading the project file.'
+      );
+    }
   };
 
   const handleImportAlgoClick = async () => {
+    if (
+      !mountedRef.current ||
+      curriculumOperationRef.current
+    ) return;
+
+    const operation = {
+      generation: generationRef.current,
+    };
+
+    curriculumOperationRef.current = operation;
+
     setImportingAlgo(true);
+    setImportError(null);
+
+    const ownsOperation = () => (
+      mountedRef.current &&
+      generationRef.current === operation.generation &&
+      curriculumOperationRef.current === operation
+    );
+
     try {
-      await onImportCurriculum(selectedAlgoId, selectedLangId);
+      const result = await onImportCurriculum(
+        selectedAlgoId,
+        selectedLangId
+      );
+
+      if (!ownsOperation()) return;
+
+      if (
+        result?.ok === false &&
+        !result.cancelled
+      ) {
+        reportImportError(
+          result.error || 'Curriculum import failed.'
+        );
+      }
+    } catch (err) {
+      if (!ownsOperation()) return;
+
+      reportImportError(
+        err instanceof Error
+          ? err.message
+          : 'Curriculum import failed.'
+      );
     } finally {
-      setImportingAlgo(false);
+      if (ownsOperation()) {
+        curriculumOperationRef.current = null;
+        setImportingAlgo(false);
+      }
     }
   };
 
@@ -93,6 +310,15 @@ export function FileExplorerSidebar({
       aria-label="Project and File Explorer"
       className="h-full flex flex-col bg-[#0D1117] light:bg-slate-50 border-r border-[#30363D] light:border-slate-200 text-xs select-none"
     >
+      {importError && (
+        <div
+          role="alert"
+          className="shrink-0 border-b border-rose-500/40 bg-rose-500/10 px-2 py-2 text-xs text-rose-300 light:text-rose-700"
+        >
+          {importError}
+        </div>
+      )}
+
       {/* Section Switcher */}
       <div className="flex border-b border-[#30363D] light:border-slate-200 bg-[#161B22] light:bg-slate-100">
         <button
@@ -109,6 +335,7 @@ export function FileExplorerSidebar({
         </button>
         <button
           type="button"
+          title="184 Canonical Algorithms × 5 Languages (920 Implementations)"
           onClick={() => setExplorerSection('curriculum')}
           className={`flex-1 py-2 px-2 font-medium flex items-center justify-center gap-1 border-b-2 transition-colors ${
             explorerSection === 'curriculum'
@@ -117,7 +344,7 @@ export function FileExplorerSidebar({
           }`}
         >
           <BookOpen className="w-3.5 h-3.5" />
-          <span>920 Algos</span>
+          <span>184 Algos</span>
         </button>
         <button
           type="button"
@@ -256,15 +483,29 @@ export function FileExplorerSidebar({
             <span className="text-[10px] font-mono uppercase tracking-wider text-[#8B949E]">
               Files ({activeProject.files.length}/20)
             </span>
-            <button
-              type="button"
-              aria-label="New File"
-              onClick={() => setShowNewFile((v) => !v)}
-              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#212830] hover:bg-[#30363D] light:bg-slate-200 text-[11px] font-medium"
-            >
-              <Plus className="w-3 h-3" />
-              <span>File</span>
-            </button>
+            <div className="flex items-center gap-1">
+              {onOpenTemplates && (
+                <button
+                  type="button"
+                  aria-label="Project Templates"
+                  title="New Project from Template"
+                  onClick={onOpenTemplates}
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#212830] hover:bg-[#30363D] light:bg-slate-200 text-[11px] font-medium text-sky-300 light:text-sky-700"
+                >
+                  <Layers className="w-3 h-3" />
+                  <span>Templates</span>
+                </button>
+              )}
+              <button
+                type="button"
+                aria-label="New File"
+                onClick={() => setShowNewFile((v) => !v)}
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#212830] hover:bg-[#30363D] light:bg-slate-200 text-[11px] font-medium"
+              >
+                <Plus className="w-3 h-3" />
+                <span>File</span>
+              </button>
+            </div>
           </div>
 
           {showNewFile && (
@@ -307,6 +548,8 @@ export function FileExplorerSidebar({
             {activeProject.files.map((file) => {
               const isActive = file.id === activeFileId;
               const isDirty = dirtyFileIds.has(file.id);
+              const isEntry = file.id === entryFileId;
+              const isHeader = isHeaderFilename(file.name);
               return (
                 <li
                   key={file.id}
@@ -325,24 +568,33 @@ export function FileExplorerSidebar({
                         onChange={(e) => setRenameFileVal(e.target.value)}
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') {
-                            onRenameFile(file.id, renameFileVal);
-                            setRenamingFileId(null);
+                            const ok = onRenameFile(file.id, renameFileVal);
+                            if (ok !== false) setRenamingFileId(null);
                           } else if (e.key === 'Escape') {
                             setRenamingFileId(null);
                           }
                         }}
-                        className="flex-1 rounded border border-[#30363D] bg-[#0D1117] px-1.5 py-0.5 text-xs"
+                        className="flex-1 rounded border border-[#30363D] bg-[#0D1117] light:bg-white px-1.5 py-0.5 text-xs"
                         autoFocus
                       />
                       <button
                         type="button"
+                        aria-label="Confirm Rename"
                         onClick={() => {
-                          onRenameFile(file.id, renameFileVal);
-                          setRenamingFileId(null);
+                          const ok = onRenameFile(file.id, renameFileVal);
+                          if (ok !== false) setRenamingFileId(null);
                         }}
-                        className="text-emerald-400"
+                        className="text-emerald-400 p-0.5"
                       >
                         <Check className="w-3 h-3" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Cancel Rename"
+                        onClick={() => setRenamingFileId(null)}
+                        className="text-[#8B949E] hover:text-rose-400 p-0.5"
+                      >
+                        <X className="w-3 h-3" />
                       </button>
                     </div>
                   ) : (
@@ -354,6 +606,22 @@ export function FileExplorerSidebar({
                       >
                         <FileCode2 className="w-3.5 h-3.5 shrink-0 text-cyan-400 light:text-cyan-700" />
                         <span className="truncate font-mono text-[11px]">{file.name}</span>
+                        {isEntry && (
+                          <span
+                            title="Project Entrypoint"
+                            className="text-[9px] font-mono px-1 py-0.2 rounded bg-emerald-500/20 text-emerald-300 light:text-emerald-700 shrink-0"
+                          >
+                            ENTRY
+                          </span>
+                        )}
+                        {isHeader && (
+                          <span
+                            title="Header File (non-executable standalone)"
+                            className="text-[9px] font-mono px-1 py-0.2 rounded bg-slate-500/20 text-[#8B949E] shrink-0"
+                          >
+                            HDR
+                          </span>
+                        )}
                         {isDirty && (
                           <span
                             title="Unsaved changes"
@@ -362,6 +630,17 @@ export function FileExplorerSidebar({
                         )}
                       </button>
                       <div className="hidden group-hover:flex items-center gap-0.5 shrink-0">
+                        {onSetEntrypoint && !isHeader && !isEntry && (
+                          <button
+                            type="button"
+                            title="Set as Project Entrypoint"
+                            aria-label={`Set ${file.name} as entrypoint`}
+                            onClick={() => onSetEntrypoint(file.id)}
+                            className="p-0.5 rounded hover:bg-[#30363D] text-emerald-400"
+                          >
+                            <PlayCircle className="w-3 h-3" />
+                          </button>
+                        )}
                         <button
                           type="button"
                           title="Rename File"

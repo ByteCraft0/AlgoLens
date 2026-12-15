@@ -32,6 +32,8 @@ export const DEFAULT_STUDIO_PREFS = Object.freeze({
   explorerWidth: 228,
   inspectorWidth: 276,
   bottomHeight: 190,
+  bottomCollapsed: false,
+  bottomMaximized: false,
 });
 
 const EXTENSION_TO_LANGUAGE = {
@@ -41,14 +43,37 @@ const EXTENSION_TO_LANGUAGE = {
   h: 'c',
   cpp: 'cpp',
   cc: 'cpp',
+  cxx: 'cpp',
   hpp: 'cpp',
+  hh: 'cpp',
+  hxx: 'cpp',
   py: 'python',
   java: 'java',
 };
 
+const HEADER_EXTENSIONS = new Set(['h', 'hpp', 'hh', 'hxx']);
+
+export function getFilenameExtension(filename) {
+  const name = String(filename || '').trim();
+  const dotIdx = name.lastIndexOf('.');
+  if (dotIdx <= 0 || dotIdx === name.length - 1) return '';
+  return name.slice(dotIdx + 1).toLowerCase();
+}
+
+export function isHeaderFilename(filename) {
+  return HEADER_EXTENSIONS.has(getFilenameExtension(filename));
+}
+
+export function hasKnownLanguageExtension(filename) {
+  const ext = getFilenameExtension(filename);
+  return Boolean(ext && Object.prototype.hasOwnProperty.call(EXTENSION_TO_LANGUAGE, ext));
+}
+
 export function inferLanguageFromFilename(filename) {
-  const ext = String(filename || '').split('.').pop()?.toLowerCase();
-  return EXTENSION_TO_LANGUAGE[ext] || 'js-subset';
+  const ext = getFilenameExtension(filename);
+  return Object.hasOwn(EXTENSION_TO_LANGUAGE, ext)
+    ? EXTENSION_TO_LANGUAGE[ext]
+    : 'js-subset';
 }
 
 export function getExtensionForLanguage(language) {
@@ -124,12 +149,39 @@ function sanitizeProject(proj, idx = 0) {
 
   const activeFileId = files.some((f) => f.id === proj.activeFileId) ? proj.activeFileId : files[0].id;
   const openFileIds = Array.isArray(proj.openFileIds)
-    ? proj.openFileIds.filter((id) => files.some((f) => f.id === id))
+    ? [...new Set(
+      proj.openFileIds.filter(id =>
+        files.some(f => f.id === id)
+      )
+    )]
     : [activeFileId];
 
-  if (openFileIds.length === 0) {
+  if (!openFileIds.includes(activeFileId)) {
     openFileIds.push(activeFileId);
   }
+
+  const firstExecutable = files.find((f) => !isHeaderFilename(f.name) && hasKnownLanguageExtension(f.name)) || files.find((f) => !isHeaderFilename(f.name)) || null;
+  const entryFileId =
+    proj.entryFileId && files.some((f) => f.id === proj.entryFileId && !isHeaderFilename(f.name))
+      ? proj.entryFileId
+      : firstExecutable?.id || null;
+
+  const testCases = Array.isArray(proj.testCases)
+    ? proj.testCases
+        .slice(0, 50)
+        .filter((tc) => tc && typeof tc === 'object')
+        .map((tc, tIdx) => ({
+          id: typeof tc.id === 'string' && tc.id ? tc.id : `tc-${Date.now()}-${tIdx}`,
+          name: String(tc.name || `Test ${tIdx + 1}`).slice(0, 80),
+          stdin: String(tc.stdin ?? '').slice(0, PROJECT_LIMITS.MAX_INPUT_SIZE),
+          expectedOutput: String(tc.expectedOutput ?? '').slice(0, PROJECT_LIMITS.MAX_FILE_CONTENT),
+          comparisonMode: ['exact', 'trim-trailing', 'normalize-whitespace', 'numeric-tolerance'].includes(tc.comparisonMode)
+            ? tc.comparisonMode
+            : 'trim-trailing',
+          tolerance: typeof tc.tolerance === 'number' && Number.isFinite(tc.tolerance) ? Math.max(0, tc.tolerance) : 1e-6,
+          selected: tc.selected !== false,
+        }))
+    : [];
 
   return {
     version: PROJECT_VERSION,
@@ -138,7 +190,9 @@ function sanitizeProject(proj, idx = 0) {
     rawInput: String(proj.rawInput ?? '').slice(0, PROJECT_LIMITS.MAX_INPUT_SIZE),
     files,
     activeFileId,
+    entryFileId,
     openFileIds,
+    testCases,
     migratedFromDraft: Boolean(proj.migratedFromDraft),
     localOnly: true,
     updatedAt: typeof proj.updatedAt === 'string' ? proj.updatedAt : new Date().toISOString(),
@@ -201,12 +255,24 @@ function migrateLegacyDrafts() {
 }
 
 function writeProjectsRaw(list) {
-  if (typeof window === 'undefined' || !window.localStorage) return;
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return { ok: false, error: 'Browser storage is unavailable in this environment.' };
+  }
   try {
     const bounded = list.slice(0, PROJECT_LIMITS.MAX_PROJECTS);
     window.localStorage.setItem(getAccountScopedStorageKey(PROJECTS_BASE_KEY), JSON.stringify(bounded));
-  } catch {
-    // Ignore storage quota errors
+    return { ok: true, error: null };
+  } catch (err) {
+    const isQuota =
+      err?.name === 'QuotaExceededError' ||
+      err?.code === 22 ||
+      String(err?.message || '').toLowerCase().includes('quota');
+    return {
+      ok: false,
+      error: isQuota
+        ? 'Browser storage quota exceeded. Export your project to avoid losing changes.'
+        : 'Unable to save project to browser storage.',
+    };
   }
 }
 
@@ -237,26 +303,180 @@ export function listProjects() {
     }
     return cleaned;
   } catch {
+    try {
+      const corrupted = window.localStorage.getItem(key);
+      if (corrupted) {
+        window.localStorage.setItem(`${key}::corrupted_backup`, corrupted.slice(0, 65536));
+      }
+    } catch {
+      // Ignore backup failure
+    }
     const fallback = [buildStarterProject()];
     writeProjectsRaw(fallback);
     return fallback;
   }
 }
 
-export function saveProject(project) {
-  const sanitized = sanitizeProject({ ...project, updatedAt: new Date().toISOString() });
-  if (!sanitized) return listProjects();
-  const existing = listProjects();
-  const next = [sanitized, ...existing.filter((p) => p.id !== sanitized.id)].slice(0, PROJECT_LIMITS.MAX_PROJECTS);
-  writeProjectsRaw(next);
-  return next;
+function validateProjectForSave(project) {
+  if (
+    !project ||
+    typeof project !== 'object' ||
+    Array.isArray(project) ||
+    !Array.isArray(project.files) ||
+    project.files.length === 0
+  ) {
+    return 'Project data is invalid.';
+  }
+
+  if (project.files.length > PROJECT_LIMITS.MAX_FILES_PER_PROJECT) {
+    return 'Project exceeds the file count limit.';
+  }
+
+  if (
+    String(project.rawInput ?? '').length >
+    PROJECT_LIMITS.MAX_INPUT_SIZE
+  ) {
+    return 'Project input exceeds the storage limit. Export your unsaved project before reducing its size.';
+  }
+
+  const fileIds = new Set();
+  const fileNames = new Set();
+
+  for (const file of project.files) {
+    if (
+      !file ||
+      typeof file !== 'object' ||
+      Array.isArray(file) ||
+      typeof file.id !== 'string' ||
+      !file.id ||
+      typeof file.name !== 'string' ||
+      !file.name.trim() ||
+      typeof file.content !== 'string'
+    ) {
+      return 'Project contains an invalid source file.';
+    }
+
+    if (fileIds.has(file.id)) {
+      return 'Project contains duplicate file identifiers.';
+    }
+
+    fileIds.add(file.id);
+
+    const nameKey = sanitizeFileName(file.name).toLowerCase();
+
+    if (fileNames.has(nameKey)) {
+      return 'Project contains duplicate filenames.';
+    }
+
+    fileNames.add(nameKey);
+
+    if (
+      file.content.length > PROJECT_LIMITS.MAX_FILE_CONTENT ||
+      String(file.reference?.originalSource ?? '').length >
+        PROJECT_LIMITS.MAX_FILE_CONTENT
+    ) {
+      return `Source content exceeds the storage limit: ${file.name}. Export your unsaved project before reducing its size.`;
+    }
+  }
+
+  if (
+    project.testCases !== undefined &&
+    !Array.isArray(project.testCases)
+  ) {
+    return 'Project contains an invalid test case inventory.';
+  }
+
+  const tests = project.testCases || [];
+
+  if (tests.length > 50) {
+    return 'Project exceeds the 50-test-case limit.';
+  }
+
+  const testIds = new Set();
+
+  for (const tc of tests) {
+    if (
+      !tc ||
+      typeof tc !== 'object' ||
+      Array.isArray(tc)
+    ) {
+      return 'Project contains an invalid test case.';
+    }
+
+    if (typeof tc.id === 'string' && tc.id) {
+      if (testIds.has(tc.id)) {
+        return 'Project contains duplicate test case identifiers.';
+      }
+
+      testIds.add(tc.id);
+    }
+
+    if (
+      String(tc.stdin ?? '').length >
+        PROJECT_LIMITS.MAX_INPUT_SIZE ||
+      String(tc.expectedOutput ?? '').length >
+        PROJECT_LIMITS.MAX_FILE_CONTENT
+    ) {
+      return 'Test case content exceeds the storage limit.';
+    }
+  }
+
+  return null;
 }
 
-export function createProject({ name = 'New Project', rawInput = '', files = null } = {}) {
+export function saveProjectWithStatus(project) {
+  const validationError = validateProjectForSave(project);
+
+  if (validationError) {
+    return {
+      ok: false,
+      projects: listProjects(),
+      error: validationError,
+    };
+  }
+
+  const sanitized = sanitizeProject({
+    ...project,
+    updatedAt: new Date().toISOString(),
+  });
+  if (!sanitized) {
+    return { ok: false, projects: listProjects(), error: 'Project data is invalid.' };
+  }
+  const existing = listProjects();
+  const alreadyExists = existing.some((p) => p.id === sanitized.id);
+
+  if (!alreadyExists && existing.length >= PROJECT_LIMITS.MAX_PROJECTS) {
+    return {
+      ok: false,
+      projects: existing,
+      error: `Project limit reached (${PROJECT_LIMITS.MAX_PROJECTS}). Export or delete a project before creating another.`,
+    };
+  }
+
+  const next = [sanitized, ...existing.filter((p) => p.id !== sanitized.id)];
+  const writeRes = writeProjectsRaw(next);
+  return {
+    ok: writeRes.ok,
+    projects: next,
+    error: writeRes.error,
+  };
+}
+
+export function saveProject(project) {
+  return saveProjectWithStatus(project).projects;
+}
+
+export function createProject({
+  name = 'New Project',
+  rawInput = '',
+  files = null,
+  testCases = [],
+} = {}) {
   const created = sanitizeProject({
     id: `proj-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     name,
     rawInput,
+    testCases,
     files: files || [
       {
         id: `file-${Date.now()}`,
@@ -266,8 +486,11 @@ export function createProject({ name = 'New Project', rawInput = '', files = nul
       },
     ],
   });
-  const next = saveProject(created);
-  return { project: created, projects: next };
+  const result = saveProjectWithStatus(created);
+  return {
+    ...result,
+    project: result.ok ? created : null,
+  };
 }
 
 export function renameProject(projectId, newName) {
@@ -279,12 +502,53 @@ export function renameProject(projectId, newName) {
   return saveProject({ ...target, name: safeName });
 }
 
-export function deleteProject(projectId) {
+export function deleteProjectWithStatus(projectId) {
   const existing = listProjects();
-  const remaining = existing.filter((p) => p.id !== projectId);
-  const next = remaining.length > 0 ? remaining : [buildStarterProject()];
-  writeProjectsRaw(next);
-  return next;
+
+  if (!existing.some(p => p.id === projectId)) {
+    return {
+      ok: false,
+      projects: existing,
+      error: 'Project not found.',
+    };
+  }
+
+  const remaining = existing.filter(p => p.id !== projectId);
+  const next = remaining.length > 0
+    ? remaining
+    : [buildStarterProject()];
+
+  const result = writeProjectsRaw(next);
+
+  return {
+    ok: result.ok,
+    projects: result.ok ? next : existing,
+    error: result.error,
+  };
+}
+
+export function deleteProject(projectId) {
+  return deleteProjectWithStatus(projectId).projects;
+}
+
+function appendFilenameSuffix(name, suffix) {
+  const dotIdx = name.lastIndexOf('.');
+  const extension = dotIdx > 0 ? name.slice(dotIdx) : '';
+  const stem = dotIdx > 0 ? name.slice(0, dotIdx) : name;
+
+  if (extension.length + suffix.length >= PROJECT_LIMITS.MAX_FILE_NAME) {
+    return `${name.slice(
+      0,
+      PROJECT_LIMITS.MAX_FILE_NAME - suffix.length
+    )}${suffix}`;
+  }
+
+  const available =
+    PROJECT_LIMITS.MAX_FILE_NAME -
+    extension.length -
+    suffix.length;
+
+  return `${stem.slice(0, available)}${suffix}${extension}`;
 }
 
 export function createFileInProject(project, { name, language, content = '', reference = null } = {}) {
@@ -295,18 +559,21 @@ export function createFileInProject(project, { name, language, content = '', ref
   let finalName = baseName;
   let counter = 1;
   while (project.files.some((f) => f.name.toLowerCase() === finalName.toLowerCase())) {
-    const dotIdx = baseName.lastIndexOf('.');
-    finalName =
-      dotIdx > 0
-        ? `${baseName.slice(0, dotIdx)}_${counter}${baseName.slice(dotIdx)}`
-        : `${baseName}_${counter}`;
+    finalName = appendFilenameSuffix(
+      baseName,
+      `_${counter}`
+    );
     counter += 1;
   }
+
+  const resolvedLanguage = hasKnownLanguageExtension(finalName)
+    ? inferLanguageFromFilename(finalName)
+    : language || 'js-subset';
 
   const newFile = sanitizeFile({
     id: `file-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     name: finalName,
-    language: language || inferLanguageFromFilename(finalName),
+    language: resolvedLanguage,
     content,
     reference,
   });
@@ -321,38 +588,77 @@ export function createFileInProject(project, { name, language, content = '', ref
   return { file: newFile, project: updated, error: null };
 }
 
-export function renameFileInProject(project, fileId, nextName) {
-  if (!project) return project;
+export function renameFileInProjectWithStatus(project, fileId, nextName) {
+  if (!project) return { ok: false, project, error: 'No active project.' };
   const safeName = sanitizeFileName(nextName, '');
-  if (!safeName) return project;
-  const duplicate = project.files.some((f) => f.id !== fileId && f.name.toLowerCase() === safeName.toLowerCase());
-  if (duplicate) return project;
+  if (!safeName) {
+    return { ok: false, project, error: 'Filename cannot be empty.' };
+  }
+  const duplicate = project.files.some(
+    (f) => f.id !== fileId && f.name.toLowerCase() === safeName.toLowerCase()
+  );
+  if (duplicate) {
+    return { ok: false, project, error: `A file named "${safeName}" already exists in this project.` };
+  }
 
-  return {
+  let updatedFile = null;
+  const updatedProject = {
     ...project,
-    files: project.files.map((f) =>
-      f.id === fileId
-        ? {
-            ...f,
-            name: safeName,
-            language: inferLanguageFromFilename(safeName),
-            updatedAt: new Date().toISOString(),
-          }
-        : f
-    ),
+    files: project.files.map((f) => {
+      if (f.id !== fileId) return f;
+      const nextLanguage = hasKnownLanguageExtension(safeName)
+        ? inferLanguageFromFilename(safeName)
+        : f.language || 'js-subset';
+      updatedFile = {
+        ...f,
+        name: safeName,
+        language: nextLanguage,
+        updatedAt: new Date().toISOString(),
+      };
+      return updatedFile;
+    }),
     updatedAt: new Date().toISOString(),
   };
+
+  if (!updatedFile) {
+    return {
+      ok: false,
+      project,
+      file: null,
+      error: 'File not found.',
+    };
+  }
+
+  if (
+    updatedProject.entryFileId === fileId &&
+    isHeaderFilename(updatedFile.name)
+  ) {
+    updatedProject.entryFileId =
+      updatedProject.files.find(f =>
+        !isHeaderFilename(f.name)
+      )?.id || null;
+  }
+
+  return {
+    ok: true,
+    project: updatedProject,
+    file: updatedFile,
+    error: null,
+  };
+}
+
+export function renameFileInProject(project, fileId, nextName) {
+  return renameFileInProjectWithStatus(project, fileId, nextName).project;
 }
 
 export function duplicateFileInProject(project, fileId) {
   if (!project) return { error: 'No project selected.', project };
   const sourceFile = project.files.find((f) => f.id === fileId);
   if (!sourceFile) return { error: 'File not found.', project };
-  const dotIdx = sourceFile.name.lastIndexOf('.');
-  const copyName =
-    dotIdx > 0
-      ? `${sourceFile.name.slice(0, dotIdx)}_copy${sourceFile.name.slice(dotIdx)}`
-      : `${sourceFile.name}_copy`;
+  const copyName = appendFilenameSuffix(
+    sourceFile.name,
+    '_copy'
+  );
 
   return createFileInProject(project, {
     name: copyName,
@@ -363,8 +669,13 @@ export function duplicateFileInProject(project, fileId) {
 }
 
 export function deleteFileInProject(project, fileId) {
-  if (!project || project.files.length <= 1) return project;
-  const nextFiles = project.files.filter((f) => f.id !== fileId);
+  if (
+    !project ||
+    project.files.length <= 1 ||
+    !project.files.some(f => f.id === fileId)
+  ) return project;
+
+  const nextFiles = project.files.filter(f => f.id !== fileId);
   const nextOpen = project.openFileIds.filter((id) => id !== fileId);
   const nextActive =
     project.activeFileId === fileId
@@ -377,41 +688,236 @@ export function deleteFileInProject(project, fileId) {
     ...project,
     files: nextFiles,
     activeFileId: nextActive,
-    openFileIds: nextOpen,
+    entryFileId:
+      nextFiles.some(f =>
+        f.id === project.entryFileId &&
+        !isHeaderFilename(f.name)
+      )
+        ? project.entryFileId
+        : nextFiles.find(f => !isHeaderFilename(f.name))?.id || null,
+    openFileIds: [...new Set([...nextOpen, nextActive])],
     updatedAt: new Date().toISOString(),
   };
 }
 
 export function exportProjectBundle(project) {
+  if (!project || !Array.isArray(project.files)) {
+    throw new Error('Cannot export invalid project data.');
+  }
+
+  const exportedProject = {
+    version: PROJECT_VERSION,
+    id: project.id,
+    name: project.name,
+    rawInput: project.rawInput ?? '',
+    activeFileId: project.activeFileId,
+    entryFileId: project.entryFileId ?? null,
+    openFileIds: [...(project.openFileIds || [])],
+    migratedFromDraft: Boolean(project.migratedFromDraft),
+    localOnly: true,
+    updatedAt: project.updatedAt,
+    files: project.files.map(file => ({
+      id: file.id,
+      name: file.name,
+      language: file.language,
+      content: file.content,
+      updatedAt: file.updatedAt,
+      reference: file.reference
+        ? {
+          algorithmId: file.reference.algorithmId,
+          language: file.reference.language,
+          title: file.reference.title,
+          originalSource: file.reference.originalSource,
+          kind: file.reference.kind,
+        }
+        : null,
+    })),
+    testCases: (project.testCases || []).map(tc => ({
+      id: tc.id,
+      name: tc.name,
+      stdin: tc.stdin,
+      expectedOutput: tc.expectedOutput,
+      comparisonMode: tc.comparisonMode,
+      tolerance: tc.tolerance,
+      selected: tc.selected,
+    })),
+  };
+
+  const validationError = validateProjectForSave(project);
+
   return JSON.stringify(
     {
       algolensStudioExport: 1,
       exportedAt: new Date().toISOString(),
-      project: sanitizeProject(project),
+      ...(validationError
+        ? {
+          recoveryExport: true,
+          importWarning:
+            'This export preserves unsaved data that exceeds normal project validation limits. Correct the indicated issue before importing.',
+          validationError,
+        }
+        : {}),
+      project: exportedProject,
     },
     null,
     2
   );
 }
 
+export const MAX_PROJECT_IMPORT_BYTES = 16 * 1024 * 1024;
+
+function validateImportedProject(candidate) {
+  if (
+    !candidate ||
+    typeof candidate !== 'object' ||
+    Array.isArray(candidate) ||
+    !Array.isArray(candidate.files)
+  ) {
+    throw new Error(
+      'Invalid project bundle structure: missing files array.'
+    );
+  }
+
+  if (
+    candidate.files.length === 0 ||
+    candidate.files.length > PROJECT_LIMITS.MAX_FILES_PER_PROJECT
+  ) {
+    throw new Error('Invalid imported project file count.');
+  }
+
+  const names = new Set();
+  const ids = new Set();
+
+  for (const file of candidate.files) {
+    if (
+      !file ||
+      typeof file !== 'object' ||
+      Array.isArray(file) ||
+      typeof file.name !== 'string' ||
+      !file.name.trim() ||
+      typeof file.content !== 'string'
+    ) {
+      throw new Error('Invalid imported source file.');
+    }
+
+    if (
+      file.name.length > PROJECT_LIMITS.MAX_FILE_NAME ||
+      sanitizeFileName(file.name) !== file.name ||
+      [...file.name].some(char => { const code = char.charCodeAt(0); return code <= 31 || code === 127; }) ||
+      file.name === '.' ||
+      file.name === '..'
+    ) {
+      throw new Error(`Invalid imported filename: ${file.name}`);
+    }
+
+    const nameKey = file.name.toLowerCase();
+
+    if (names.has(nameKey)) {
+      throw new Error(`Duplicate imported filename: ${file.name}`);
+    }
+
+    names.add(nameKey);
+
+    if (typeof file.id === 'string' && file.id) {
+      if (ids.has(file.id)) {
+        throw new Error('Duplicate imported file ID.');
+      }
+
+      ids.add(file.id);
+    }
+
+    if (
+      file.content.length > PROJECT_LIMITS.MAX_FILE_CONTENT ||
+      (
+        typeof file.reference?.originalSource === 'string' &&
+        file.reference.originalSource.length >
+          PROJECT_LIMITS.MAX_FILE_CONTENT
+      )
+    ) {
+      throw new Error(
+        `Imported source exceeds the file content limit: ${file.name}`
+      );
+    }
+  }
+
+  if (
+    typeof candidate.rawInput === 'string' &&
+    candidate.rawInput.length > PROJECT_LIMITS.MAX_INPUT_SIZE
+  ) {
+    throw new Error('Imported input exceeds the input limit.');
+  }
+
+  if (
+    candidate.testCases !== undefined &&
+    !Array.isArray(candidate.testCases)
+  ) {
+    throw new Error('Invalid imported test case inventory.');
+  }
+
+  const testCases = candidate.testCases || [];
+
+  if (testCases.length > 50) {
+    throw new Error('Imported project exceeds the 50-test-case limit.');
+  }
+
+  const testIds = new Set();
+
+  for (const tc of testCases) {
+    if (
+      !tc ||
+      typeof tc !== 'object' ||
+      Array.isArray(tc)
+    ) {
+      throw new Error('Invalid imported test case.');
+    }
+
+    if (typeof tc.id === 'string' && tc.id) {
+      if (testIds.has(tc.id)) {
+        throw new Error('Duplicate imported test case ID.');
+      }
+
+      testIds.add(tc.id);
+    }
+
+    if (
+      String(tc.stdin ?? '').length >
+        PROJECT_LIMITS.MAX_INPUT_SIZE ||
+      String(tc.expectedOutput ?? '').length >
+        PROJECT_LIMITS.MAX_FILE_CONTENT
+    ) {
+      throw new Error('Imported test case exceeds content limits.');
+    }
+  }
+}
+
 export function importProjectBundle(rawJson) {
+  const text = String(rawJson || '');
+
+  if (
+    new TextEncoder().encode(text).byteLength >
+      MAX_PROJECT_IMPORT_BYTES
+  ) {
+    throw new Error('Project import exceeds the 16 MiB size limit.');
+  }
+
   let parsed;
   try {
-    parsed = JSON.parse(String(rawJson || ''));
+    parsed = JSON.parse(text);
   } catch {
     throw new Error('Invalid JSON file. Could not parse project bundle.');
   }
   const candidate = parsed?.project && typeof parsed.project === 'object' ? parsed.project : parsed;
-  if (!candidate || typeof candidate !== 'object' || !Array.isArray(candidate.files)) {
-    throw new Error('Invalid project bundle structure: missing files array.');
-  }
+  validateImportedProject(candidate);
   const imported = sanitizeProject({
     ...candidate,
     id: `proj-import-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    name: `${String(candidate.name || 'Imported Project').slice(0, 68)}`,
+    name: String(candidate.name || 'Imported Project'),
   });
-  const projects = saveProject(imported);
-  return { project: imported, projects };
+  const result = saveProjectWithStatus(imported);
+  if (!result.ok) {
+    throw new Error(result.error || 'Unable to save imported project.');
+  }
+  return { project: imported, projects: result.projects };
 }
 
 export function getStudioPrefs() {
@@ -433,7 +939,9 @@ export function getStudioPrefs() {
       mascotAnimations: parsed.mascotAnimations !== false,
       explorerWidth: Math.min(360, Math.max(180, Number(parsed.explorerWidth) || DEFAULT_STUDIO_PREFS.explorerWidth)),
       inspectorWidth: Math.min(380, Math.max(220, Number(parsed.inspectorWidth) || DEFAULT_STUDIO_PREFS.inspectorWidth)),
-      bottomHeight: Math.min(420, Math.max(120, Number(parsed.bottomHeight) || DEFAULT_STUDIO_PREFS.bottomHeight)),
+      bottomHeight: Math.min(560, Math.max(120, Number(parsed.bottomHeight) || DEFAULT_STUDIO_PREFS.bottomHeight)),
+      bottomCollapsed: Boolean(parsed.bottomCollapsed),
+      bottomMaximized: Boolean(parsed.bottomMaximized),
     };
   } catch {
     return { ...DEFAULT_STUDIO_PREFS };
@@ -450,6 +958,51 @@ export function saveStudioPrefs(updates) {
     }
   }
   return next;
+}
+
+export function resolveProjectEntrypoint(project, activeFile = null) {
+  if (!project || !Array.isArray(project.files) || project.files.length === 0) {
+    return { entryFile: null, valid: false, reason: 'Project has no files.' };
+  }
+  const byId = project.entryFileId
+    ? project.files.find((f) => f.id === project.entryFileId)
+    : null;
+  if (byId && !isHeaderFilename(byId.name)) {
+    return { entryFile: byId, valid: true, reason: null };
+  }
+  const matchingActive = activeFile
+    ? project.files.find(f => f.id === activeFile.id)
+    : null;
+
+  if (matchingActive && !isHeaderFilename(matchingActive.name)) {
+    return {
+      entryFile: matchingActive,
+      valid: true,
+      reason: null,
+    };
+  }
+  const fallback = project.files.find((f) => !isHeaderFilename(f.name));
+  if (fallback) {
+    return { entryFile: fallback, valid: true, reason: null };
+  }
+  return {
+    entryFile: null,
+    valid: false,
+    reason: 'No executable source file found. Header files (.h/.hpp) cannot be executed standalone.',
+  };
+}
+
+export function setProjectEntrypoint(project, fileId) {
+  if (!project) return project;
+  const target = project.files?.find((f) => f.id === fileId);
+  if (!target || isHeaderFilename(target.name)) {
+    return project;
+  }
+  return {
+    ...project,
+    entryFileId: target.id,
+    updatedAt: new Date().toISOString(),
+  };
 }
 
 export function clearAllProjects() {

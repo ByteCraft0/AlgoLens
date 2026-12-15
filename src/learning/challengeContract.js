@@ -133,7 +133,7 @@ export function validateChallengeDefinition(challenge) {
     if (answerFormat === ANSWER_FORMATS.SINGLE_CHOICE) {
       if (!Array.isArray(options) || options.length < 2) {
         errors.push('single-choice requires at least 2 options.');
-      } else if (!options.some((o) => o.id === validationRule.correctOptionId)) {
+      } else if (!options.some((o) => o?.id === validationRule.correctOptionId)) {
         errors.push('single-choice correctOptionId must match one of options[].id.');
       }
     } else if (answerFormat === ANSWER_FORMATS.MULTI_SELECT) {
@@ -142,7 +142,9 @@ export function validateChallengeDefinition(challenge) {
       } else if (
         !Array.isArray(validationRule.correctOptionIds) ||
         validationRule.correctOptionIds.length === 0 ||
-        !validationRule.correctOptionIds.every((id) => options.some((o) => o.id === id))
+        new Set(validationRule.correctOptionIds).size !==
+          validationRule.correctOptionIds.length ||
+        !validationRule.correctOptionIds.every((id) => options.some((o) => o?.id === id))
       ) {
         errors.push('multi-select correctOptionIds must be non-empty and match options[].id.');
       }
@@ -151,11 +153,29 @@ export function validateChallengeDefinition(challenge) {
         errors.push('true-false requires boolean validationRule.correctBoolean.');
       }
     } else if (answerFormat === ANSWER_FORMATS.NUMERIC) {
-      if (typeof validationRule.expectedNumber !== 'number' || Number.isNaN(validationRule.expectedNumber)) {
+      if (!Number.isFinite(validationRule.expectedNumber)) {
         errors.push('numeric requires finite validationRule.expectedNumber.');
       }
+
+      if (
+        validationRule.tolerance !== undefined &&
+        (
+          !Number.isFinite(validationRule.tolerance) ||
+          validationRule.tolerance < 0
+        )
+      ) {
+        errors.push('numeric tolerance must be finite and non-negative.');
+      }
     } else if (answerFormat === ANSWER_FORMATS.ORDERING) {
-      if (!Array.isArray(validationRule.correctOrder) || validationRule.correctOrder.length < 2) {
+      if (
+        !Array.isArray(validationRule.correctOrder) ||
+        validationRule.correctOrder.length < 2 ||
+        !validationRule.correctOrder.every(
+          id => typeof id === 'string' && id.trim()
+        ) ||
+        new Set(validationRule.correctOrder).size !==
+          validationRule.correctOrder.length
+      ) {
         errors.push('ordering requires validationRule.correctOrder array of length >= 2.');
       }
     } else if (answerFormat === ANSWER_FORMATS.LINE_SELECT || answerFormat === ANSWER_FORMATS.LINE_AND_FIX) {
@@ -164,7 +184,7 @@ export function validateChallengeDefinition(challenge) {
       }
       if (
         answerFormat === ANSWER_FORMATS.LINE_AND_FIX &&
-        (!Array.isArray(options) || !options.some((o) => o.id === validationRule.correctOptionId))
+        (!Array.isArray(options) || !options.some((o) => o?.id === validationRule.correctOptionId))
       ) {
         errors.push('line-and-fix requires options and matching validationRule.correctOptionId.');
       }

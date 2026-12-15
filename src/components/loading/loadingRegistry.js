@@ -93,6 +93,18 @@ export const LOADING_META = Object.freeze({
     label: 'Learning Resources',
     detail: 'Preparing educational reference...',
   },
+  'developer-studio': {
+    label: 'Developer Studio',
+    detail: 'Preparing code editor and local workspace...',
+  },
+  'race-arena': {
+    label: 'Race Arena',
+    detail: 'Preparing multi-algorithm benchmark...',
+  },
+  'stress-test': {
+    label: 'Stress Testing',
+    detail: 'Preparing deterministic stress-test suite...',
+  },
   content: {
     label: 'Loading Page',
     detail: 'Preparing workspace view...',
@@ -135,6 +147,9 @@ export function resolveLoadingVariant(pathname = '/') {
   if (clean.includes('/advanced') || clean.includes('/recursion') || clean.includes('/backtracking') || clean.includes('/greedy') || clean.includes('/dp')) {
     return 'advanced';
   }
+  if (clean.startsWith('/studio') || clean.startsWith('/code-studio')) return 'developer-studio';
+  if (clean.startsWith('/race')) return 'race-arena';
+  if (clean.startsWith('/stress-test')) return 'stress-test';
   if (clean.startsWith('/resources') || clean === '/roadmap' || clean === '/complexity') {
     return 'resources';
   }

@@ -1,13 +1,19 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, X, ArrowRight, Layers, Sun, Moon, Settings, History, Compass } from 'lucide-react';
+import { Search, X, ArrowRight, Layers, Sun, Moon, Settings, History, Compass, Terminal } from 'lucide-react';
 import { getRecentWorkspaces } from '../../services/storageService.js';
 import { useTheme } from '../../context/ThemeContext.jsx';
+import { getStudioCommands, subscribeStudioCommands } from '../../codestudio/studioCommandRegistry.js';
 
 export function SearchModal({ isOpen, onClose, onOpenSettings }) {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [searchFn, setSearchFn] = useState(null);
+  const [studioCommands, setStudioCommands] = useState(() => getStudioCommands());
+
+  useEffect(() => {
+    return subscribeStudioCommands(setStudioCommands);
+  }, []);
   const inputRef = useRef(null);
   const previousFocusRef = useRef(null);
   const wasOpenRef = useRef(false);
@@ -45,8 +51,13 @@ export function SearchModal({ isOpen, onClose, onOpenSettings }) {
         icon: Settings,
         run: () => onOpenSettings?.(),
       },
+      ...studioCommands.map((cmd) => ({
+        ...cmd,
+        categoryName: cmd.categoryName || 'Developer Studio',
+        icon: cmd.icon || Terminal,
+      })),
     ],
-    [isDark, setTheme, onOpenSettings]
+    [isDark, setTheme, onOpenSettings, studioCommands]
   );
 
   const defaultItems = useMemo(() => {

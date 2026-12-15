@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import './mascotAnimations.css';
 import { WebByteMascot } from './WebByteMascot.jsx';
 import { WebTransitionOverlay } from './WebTransitionOverlay.jsx';
@@ -6,10 +7,19 @@ import { MASCOT_STATES, isWebOverlayVisible } from './mascotStateMachine.js';
 
 /**
  * Lazy-loaded Mascot Stage mounted in Developer Studio.
- * Renders WebByte hanging from the upper-right edge of the viewport and the
- * non-blocking full-screen web-shooting overlay when execution begins.
+ * Portals WebByte to document.body at z-[60] so no RouteTransitionLayer or Monaco Editor
+ * stacking context can trap or intercept its pointer hitbox.
  */
-export function MascotStage({ state, enabled = true, reducedMotion = false }) {
+export const MascotStage = memo(function MascotStage({
+  state,
+  enabled = true,
+  reducedMotion = false,
+  intensity = 'standard',
+  speed = 'balanced',
+  idleEnabled = true,
+  swingSeq = 0,
+  onMascotClick,
+}) {
   const wristRef = useRef(null);
   const [origin, setOrigin] = useState(() => ({
     x: typeof window !== 'undefined' ? window.innerWidth - 76 : 1180,
@@ -43,32 +53,44 @@ export function MascotStage({ state, enabled = true, reducedMotion = false }) {
     }
   }, [state]);
 
-  if (!enabled) {
+  if (!enabled || state === MASCOT_STATES.HIDDEN) {
     return null;
   }
 
+  const anchorNode = (
+    <div
+      data-testid="webbyte-anchor"
+      className="hidden sm:block fixed top-14 right-3 z-[60] pointer-events-none select-none"
+    >
+      <WebByteMascot
+        ref={wristRef}
+        state={state}
+        reducedMotion={reducedMotion}
+        intensity={intensity}
+        speed={speed}
+        idleEnabled={idleEnabled}
+        isTabHidden={isTabHidden}
+        interactive
+        swingSeq={swingSeq}
+        onMascotClick={onMascotClick}
+      />
+    </div>
+  );
+
   return (
     <>
-      <div
-        data-testid="webbyte-anchor"
-        className="hidden sm:block fixed top-14 right-3 z-30 pointer-events-none select-none"
-        aria-hidden="true"
-      >
-        <WebByteMascot
-          ref={wristRef}
-          state={state}
-          reducedMotion={reducedMotion}
-          isTabHidden={isTabHidden}
-        />
-      </div>
+      {typeof document !== 'undefined' && document.body
+        ? createPortal(anchorNode, document.body)
+        : anchorNode}
 
       <WebTransitionOverlay
         state={state}
         origin={origin}
         reducedMotion={reducedMotion}
+        intensity={intensity}
       />
     </>
   );
-}
+});
 
 export default MascotStage;

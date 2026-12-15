@@ -66,8 +66,12 @@ export function SignupPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (loading || !configured || !isChannelAvailable) return;
-
+    if (
+      loading ||
+      !configured ||
+      !isChannelAvailable ||
+      !methodConfig.signupEnabled
+    ) return;
     setError(null);
     setStatusMsg(null);
     updateStaySignedIn(keepSignedIn);
@@ -161,13 +165,18 @@ export function SignupPage() {
   };
 
   const handleResendOtp = async () => {
-    if (!pendingOtp) return;
-    await resendVerificationCode({
-      channel: pendingOtp.channel,
-      contact: pendingOtp.contact,
-      type: pendingOtp.type,
-    });
-    setStatusMsg('A fresh verification code has been requested.');
+    if (!pendingOtp || loading) return;
+    setError(null);
+    try {
+      await resendVerificationCode({
+        channel: pendingOtp.channel,
+        contact: pendingOtp.contact,
+        type: pendingOtp.type,
+      });
+      setStatusMsg('A fresh verification code has been requested.');
+    } catch (err) {
+      setError(err?.message || 'Unable to resend verification code right now.');
+    }
   };
 
   return (
@@ -196,7 +205,7 @@ export function SignupPage() {
         <div className="space-y-4">
           <AuthFeedback
             type="info"
-            message="Public account registration is currently disabled pending final privacy and security acceptance. Existing authorized accounts can sign in directly."
+            message="New account registration is currently closed. Existing authorized accounts can sign in directly."
           />
           <Link
             to={`/login${returnTo !== '/' ? `?returnTo=${encodeURIComponent(returnTo)}` : ''}`}

@@ -39,8 +39,9 @@ export class PointerTracker {
     const existing = this.nodes.get(id);
     if (existing && !existing.released) {
       let updated = false;
-      if (existing.value !== value) {
+      if (!Object.is(existing.value, value)) {
         existing.value = value;
+        this.allocator.writeMemory(`node-${id}`, 0, value, stepIndex);
         updated = true;
       }
       for (const [fieldName, targetId] of Object.entries(fields)) {
@@ -58,7 +59,9 @@ export class PointerTracker {
               address: existing.address,
               blockId: `node-${id}`,
               label: `${label}.${fieldName}`,
-              value: targetId ? this.nodes.get(targetId)?.hexAddress || targetId : 'NULL',
+              value: targetId !== null && targetId !== undefined
+                ? this.nodes.get(targetId)?.hexAddress || targetId
+                : 'NULL',
             })
           );
           updated = true;
@@ -103,13 +106,30 @@ export class PointerTracker {
     node.released = true;
     this.changedNodes.add(id);
     this.allocator.releaseBlock(`node-${id}`, stepIndex);
+
+    for (const [name, pointer] of this.namedPointers) {
+      if (pointer.targetNodeId === id) {
+        this.namedPointers.set(name, {
+          ...pointer,
+          targetAddress: null,
+          hexAddress: 'DANGLING',
+        });
+
+        this.changedPointers.add(name);
+      }
+    }
   }
 
   assignPointer(name, targetNodeId = null, stepIndex = 0) {
-    const target = targetNodeId ? this.nodes.get(targetNodeId) : null;
+    const target = targetNodeId !== null && targetNodeId !== undefined
+      ? this.nodes.get(targetNodeId)
+      : null;
     const targetAddress = target && !target.released ? target.address : DEFAULT_ADDRESS_SPACE.NULL_ADDRESS;
     const prev = this.namedPointers.get(name);
-    const changed = !prev || prev.targetNodeId !== targetNodeId;
+    const changed =
+      !prev ||
+      prev.targetNodeId !== (target && !target.released ? targetNodeId : null) ||
+      prev.targetAddress !== targetAddress;
     const entry = {
       name,
       targetNodeId: target && !target.released ? targetNodeId : null,
@@ -137,7 +157,7 @@ export class PointerTracker {
 
   getSnapshot() {
     const resolveField = (targetId) => {
-      if (!targetId) {
+      if (targetId === null || targetId === undefined) {
         return { targetId: null, address: DEFAULT_ADDRESS_SPACE.NULL_ADDRESS, hexAddress: 'NULL (0x0000)' };
       }
       const target = this.nodes.get(targetId);

@@ -320,10 +320,23 @@ export async function executeWithWasmPilot(algorithmId, input, options = {}) {
     };
   }
 
-  const initRes = await runtime.init({ forceRetry: Boolean(options.forceRetry) });
-  if (!initRes.ok || !initRes.instance) {
+  let initRes;
+  try {
+    initRes = await runtime.init({ forceRetry: Boolean(options.forceRetry) });
+  } catch {
+    initRes = { ok: false, error: 'WebAssembly runtime initialization failed.' };
+  }
+  if (!initRes || typeof initRes !== 'object') {
+    initRes = { ok: false, error: 'Invalid WebAssembly runtime response.' };
+  }
+  if (initRes.ok !== true || !initRes.instance) {
     const { jsResult, jsTimingMs } = runJs();
-    const snapshot = typeof runtime.getSnapshot === 'function' ? runtime.getSnapshot() : null;
+    let snapshot = null;
+    try {
+      snapshot = typeof runtime.getSnapshot === 'function' ? runtime.getSnapshot() : null;
+    } catch {
+      // Optional diagnostics must never prevent a valid JS fallback.
+    }
     const errorMsg = initRes.error || 'WebAssembly runtime unavailable.';
     return {
       algorithmId,

@@ -1,14 +1,17 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   BarChart3,
   BookOpen,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Filter,
   Pause,
   Play,
   RefreshCw,
   RotateCcw,
+  Search,
   Sparkles,
   Target,
 } from 'lucide-react';
@@ -54,7 +57,10 @@ const CATEGORY_LABELS = {
   graphs: 'Graphs',
   advanced: 'Advanced Algorithms',
   systems: 'Real-World Systems Labs',
+  experiments: 'Race & Stress Labs',
 };
+
+const PAGE_SIZE = 25;
 
 const ARENA_TABS = [
   { id: 'browse', label: 'Challenge Browser', icon: BookOpen },
@@ -65,14 +71,18 @@ const ARENA_TABS = [
 
 export default function PracticeArenaPage() {
   const [activeTab, setActiveTab] = useState('browse');
-  const [categoryFilter, setCategoryFilter] = useState('sorting');
+  const [categoryFilter, setCategoryFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
   const [difficultyFilter, setDifficultyFilter] = useState('all');
   const [completionFilter, setCompletionFilter] = useState('all');
   const [algorithmFilter, setAlgorithmFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [page, setPage] = useState(1);
 
   const [challenges, setChallenges] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadedFilterKey, setLoadedFilterKey] = useState(null);
+  const [challengeLoadError, setChallengeLoadError] = useState('');
   const [selectedChallengeId, setSelectedChallengeId] = useState(null);
 
   const [attempts, setAttempts] = useState(getLearningAttempts);
@@ -85,8 +95,84 @@ export default function PracticeArenaPage() {
   const [sessionChallengesMap, setSessionChallengesMap] = useState(new Map());
   const [retryMistakeChallenge, setRetryMistakeChallenge] = useState(null);
 
+  const [operationError, setOperationError] = useState('');
+  const [scopeEpoch, setScopeEpoch] = useState(0);
+
+  const mountedRef = useRef(false);
+  const operationRef = useRef(0);
+  const scopeEpochRef = useRef(0);
+  const activeSessionRef = useRef(null);
+
+  useLayoutEffect(() => {
+    activeSessionRef.current = activeSession;
+  }, [activeSession]);
+
+  function ownsScope() {
+    return (
+      mountedRef.current &&
+      scopeEpoch === scopeEpochRef.current
+    );
+  }
+
+  function ownsSession() {
+    return (
+      ownsScope() &&
+      activeSession !== null &&
+      activeSessionRef.current === activeSession
+    );
+  }
+
+  function beginOperation() {
+    if (!ownsScope()) return null;
+
+    setOperationError('');
+    return ++operationRef.current;
+  }
+
+  function ownsOperation(owner) {
+    return (
+      owner !== null &&
+      ownsScope() &&
+      operationRef.current === owner
+    );
+  }
+
+  function reportOperationError(owner, error) {
+    if (!ownsOperation(owner)) return;
+
+    setOperationError(
+      typeof error?.message === 'string'
+        ? error.message.slice(0, 300)
+        : 'Unable to complete the practice operation.'
+    );
+  }
+
+  useLayoutEffect(() => {
+    mountedRef.current = true;
+
+    return () => {
+      mountedRef.current = false;
+      operationRef.current += 1;
+    };
+  }, []);
+
   useEffect(() => {
-    const refresh = () => {
+    const refresh = event => {
+      if (event?.detail?.area === 'scope') {
+        operationRef.current += 1;
+        scopeEpochRef.current += 1;
+
+        setScopeEpoch(scopeEpochRef.current);
+
+        activeSessionRef.current = null;
+        setActiveSession(null);
+        setSessionChallengesMap(new Map());
+        setRetryMistakeChallenge(null);
+        setSelectedChallengeId(null);
+        setOperationError('');
+        setActiveTab('browse');
+      }
+
       setAttempts(getLearningAttempts());
       setMistakes(getMistakeHistory());
       setSavedSessions(getSavedPracticeSessions());
@@ -95,23 +181,51 @@ export default function PracticeArenaPage() {
     return () => window.removeEventListener('algolens:storage-updated', refresh);
   }, []);
 
+  const currentFilterKey = JSON.stringify([
+    categoryFilter,
+    typeFilter,
+  ]);
+
+  const challengesReady =
+    !loading &&
+    loadedFilterKey === currentFilterKey;
+
   useEffect(() => {
     let active = true;
+
     setLoading(true);
-    loadChallengesForFilter({
-      categoryKey: categoryFilter,
-      challengeType: typeFilter,
-    })
-      .then((loaded) => {
+    setChallengeLoadError('');
+    setChallenges([]);
+    setLoadedFilterKey(null);
+
+    Promise.resolve()
+      .then(() => loadChallengesForFilter({
+        categoryKey: categoryFilter,
+        challengeType: typeFilter,
+      }))
+      .then(loaded => {
         if (!active) return;
+
+        if (!Array.isArray(loaded)) {
+          throw new Error('Invalid challenge collection.');
+        }
+
         setChallenges(loaded);
+        setLoadedFilterKey(
+          JSON.stringify([categoryFilter, typeFilter])
+        );
         setLoading(false);
       })
       .catch(() => {
         if (!active) return;
+
         setChallenges([]);
+        setChallengeLoadError(
+          'Unable to load challenges. Change the filter or reopen Practice Arena to retry.'
+        );
         setLoading(false);
       });
+
     return () => {
       active = false;
     };
@@ -133,6 +247,9 @@ export default function PracticeArenaPage() {
   }, [challenges]);
 
   const filteredChallenges = useMemo(() => {
+    if (!challengesReady) return [];
+
+    const q = searchQuery.trim().toLowerCase();
     return challenges.filter((c) => {
       if (difficultyFilter !== 'all' && c.difficulty !== difficultyFilter) return false;
       if (algorithmFilter !== 'all' && c.algorithmId !== algorithmFilter) return false;
@@ -140,9 +257,24 @@ export default function PracticeArenaPage() {
       if (completionFilter === 'unsolved' && status !== 'unsolved') return false;
       if (completionFilter === 'solved' && status !== 'solved') return false;
       if (completionFilter === 'needs-review' && status !== 'needs-review') return false;
+      if (q) {
+        const hay = `${c.question || ''} ${c.algorithmId || ''} ${c.learningObjective || ''} ${(c.tags || []).join(' ')} ${c.id || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
       return true;
     });
-  }, [challenges, difficultyFilter, algorithmFilter, completionFilter, attemptStatusByChallenge]);
+  }, [challengesReady, challenges, difficultyFilter, algorithmFilter, completionFilter, attemptStatusByChallenge, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredChallenges.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paginatedChallenges = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filteredChallenges.slice(start, start + PAGE_SIZE);
+  }, [filteredChallenges, safePage]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [categoryFilter, typeFilter, difficultyFilter, completionFilter, algorithmFilter, searchQuery]);
 
   const activeBrowserChallenge = useMemo(() => {
     if (filteredChallenges.length === 0) return null;
@@ -160,6 +292,11 @@ export default function PracticeArenaPage() {
   );
 
   const handleRecordAttempt = useCallback(({ challenge, learnerAnswer, evaluation, hintsUsed }) => {
+    if (
+      !mountedRef.current ||
+      scopeEpoch !== scopeEpochRef.current
+    ) return;
+
     const nextAttempts = recordLearningAttempt({
       challengeId: challenge.id,
       algorithmId: challenge.algorithmId,
@@ -189,55 +326,162 @@ export default function PracticeArenaPage() {
       });
       setMistakes(nextMistakes);
     }
-  }, []);
+  }, [scopeEpoch]);
 
   const startGuidedSession = async (scope = 'filtered') => {
-    const pool =
-      scope === 'revision'
-        ? await loadChallengesForFilter({ categoryKey: 'all', challengeType: 'all' })
-        : filteredChallenges;
+    const owner = beginOperation();
 
-    const targetPool =
-      scope === 'revision'
-        ? pool.filter((c) => revisions.some((r) => r.algorithmId === c.algorithmId))
-        : pool;
+    if (owner === null) return;
 
-    const session = createPracticeSession({
-      challenges: targetPool.length > 0 ? targetPool : pool,
-      preset: sessionPreset,
-      scope,
-      categoryKey: categoryFilter,
-      seed: `arena-${categoryFilter}-${sessionPreset}-${Date.now()}`,
-    });
+    try {
+      const pool =
+        scope === 'revision'
+          ? await loadChallengesForFilter({
+              categoryKey: 'all',
+              challengeType: 'all',
+            })
+          : filteredChallenges;
 
-    const map = new Map();
-    for (const c of targetPool.length > 0 ? targetPool : pool) {
-      map.set(c.id, c);
+      if (!ownsOperation(owner)) return;
+
+      if (!Array.isArray(pool)) {
+        throw new Error('Invalid challenge collection.');
+      }
+
+      const targetPool =
+        scope === 'revision'
+          ? pool.filter(c =>
+              revisions.some(
+                r => r.algorithmId === c.algorithmId
+              )
+            )
+          : pool;
+
+      if (targetPool.length === 0) {
+        throw new Error(
+          scope === 'revision'
+            ? 'No matching revision challenges are available.'
+            : 'No challenges match the selected filters.'
+        );
+      }
+
+      const session = createPracticeSession({
+        challenges: targetPool,
+        preset: sessionPreset,
+        scope,
+        categoryKey: categoryFilter,
+        seed: `arena-${categoryFilter}-${sessionPreset}-${Date.now()}`,
+      });
+
+      if (!ownsOperation(owner)) return;
+
+      savePracticeSessionSnapshot(session);
+
+      setSessionChallengesMap(
+        new Map(targetPool.map(c => [c.id, c]))
+      );
+
+      activeSessionRef.current = session;
+      setActiveSession(session);
+      setSavedSessions(getSavedPracticeSessions());
+      setRetryMistakeChallenge(null);
+      setActiveTab('session');
+    } catch (error) {
+      reportOperationError(owner, error);
     }
-    setSessionChallengesMap(map);
-    setActiveSession(session);
-    savePracticeSessionSnapshot(session);
-    setSavedSessions(getSavedPracticeSessions());
-    setActiveTab('session');
   };
 
   const resumeSavedSession = async (snap) => {
-    const all = await loadChallengesForFilter({ categoryKey: 'all', challengeType: 'all' });
-    const map = new Map(all.map((c) => [c.id, c]));
-    setSessionChallengesMap(map);
-    const resumed = resumePracticeSession(snap);
-    setActiveSession(resumed);
-    savePracticeSessionSnapshot(resumed);
-    setActiveTab('session');
+    const owner = beginOperation();
+
+    if (owner === null) return;
+
+    try {
+      if (
+        !snap ||
+        !Array.isArray(snap.challengeIds) ||
+        snap.challengeIds.length === 0
+      ) {
+        throw new Error('Invalid saved practice session.');
+      }
+
+      const all = await loadChallengesForFilter({
+        categoryKey: 'all',
+        challengeType: 'all',
+      });
+
+      if (!ownsOperation(owner)) return;
+
+      if (!Array.isArray(all)) {
+        throw new Error('Invalid challenge collection.');
+      }
+
+      const map = new Map(
+        all.map(c => [c.id, c])
+      );
+
+      if (
+        snap.challengeIds.some(id => !map.has(id))
+      ) {
+        throw new Error(
+          'This saved session contains unavailable challenges.'
+        );
+      }
+
+      const resumed = resumePracticeSession(snap);
+
+      if (!ownsOperation(owner)) return;
+
+      savePracticeSessionSnapshot(resumed);
+
+      setSessionChallengesMap(map);
+      activeSessionRef.current = resumed;
+      setActiveSession(resumed);
+      setSavedSessions(getSavedPracticeSessions());
+      setRetryMistakeChallenge(null);
+      setActiveTab('session');
+    } catch (error) {
+      reportOperationError(owner, error);
+    }
   };
 
   const handleOpenMistakeRetry = async (mistake) => {
-    const items = await loadChallengesForFilter({
-      categoryKey: mistake.categoryKey || 'all',
-      algorithmId: mistake.algorithmId,
-    });
-    const found = items.find((c) => c.id === mistake.challengeId) || items[0] || null;
-    setRetryMistakeChallenge(found);
+    const owner = beginOperation();
+
+    if (owner === null) return;
+
+    setRetryMistakeChallenge(null);
+
+    try {
+      if (!mistake?.challengeId) {
+        throw new Error('Invalid mistake reference.');
+      }
+
+      const items = await loadChallengesForFilter({
+        categoryKey: mistake.categoryKey || 'all',
+        algorithmId: mistake.algorithmId,
+      });
+
+      if (!ownsOperation(owner)) return;
+
+      if (!Array.isArray(items)) {
+        throw new Error('Invalid challenge collection.');
+      }
+
+      const found = items.find(
+        c => c.id === mistake.challengeId
+      );
+
+      if (!found) {
+        throw new Error(
+          'The original challenge is no longer available.'
+        );
+      }
+
+      setRetryMistakeChallenge(found);
+    } catch (error) {
+      reportOperationError(owner, error);
+    }
   };
 
   const currentSessionChallenge = activeSession
@@ -287,7 +531,8 @@ export default function PracticeArenaPage() {
       </div>
 
       {/* Arena Navigation Tabs */}
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Practice Arena Modes">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Practice Arena Modes">
         {ARENA_TABS.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
@@ -297,7 +542,12 @@ export default function PracticeArenaPage() {
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => {
+                operationRef.current += 1;
+                setOperationError('');
+                setRetryMistakeChallenge(null);
+                setActiveTab(tab.id);
+              }}
               className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border text-xs font-semibold transition-colors ${
                 active
                   ? 'border-cyan-400 bg-cyan-500/15 text-cyan-300 light:text-cyan-800'
@@ -309,14 +559,49 @@ export default function PracticeArenaPage() {
             </button>
           );
         })}
+        </div>
       </div>
+
+      {challengeLoadError && (
+        <div
+          role="alert"
+          className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300 light:text-rose-800"
+        >
+          {challengeLoadError}
+        </div>
+      )}
+
+      {operationError && (
+        <div
+          role="alert"
+          className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-300 light:text-rose-800"
+        >
+          {operationError}
+        </div>
+      )}
 
       {/* Filters (shared by Browser & Guided Session launch) */}
       {(activeTab === 'browse' || activeTab === 'session') && (
         <div className="rounded-xl border border-[#30363D] light:border-slate-200 bg-[#161B22] light:bg-white p-4 space-y-3">
-          <div className="flex items-center gap-2 text-xs font-mono text-[#8B949E] light:text-slate-600">
-            <Filter className="w-3.5 h-3.5 text-cyan-400 light:text-cyan-700" />
-            <span>Filter Challenges</span>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2 text-xs font-mono text-[#8B949E] light:text-slate-600">
+              <Filter className="w-3.5 h-3.5 text-cyan-400 light:text-cyan-700" />
+              <span>Filter Challenges</span>
+            </div>
+            <div className="relative w-full sm:w-72">
+              <Search className="w-3.5 h-3.5 text-[#8B949E] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                aria-label="Search challenges"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setSelectedChallengeId(null);
+                }}
+                placeholder="Search question, algorithm, or tag..."
+                className="w-full rounded-lg border border-[#30363D] light:border-slate-300 bg-[#0D1117] light:bg-slate-50 pl-8 pr-3 py-1.5 text-xs text-[#E6EDF3] light:text-slate-900 placeholder:text-[#8B949E]"
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
@@ -337,6 +622,7 @@ export default function PracticeArenaPage() {
                 </option>
               ))}
               <option value="systems">Real-World Systems Labs</option>
+              <option value="experiments">Race &amp; Stress Labs</option>
             </select>
 
             <select
@@ -349,10 +635,10 @@ export default function PracticeArenaPage() {
               className="rounded-lg border border-[#30363D] light:border-slate-300 bg-[#0D1117] light:bg-slate-50 px-2.5 py-2 text-[#E6EDF3] light:text-slate-900"
             >
               <option value="all">All Types</option>
-              <option value="concept">Concept Quiz</option>
+              <option value="concept">Concept &amp; Edge-Case</option>
               <option value="debugging">Find the Bug (C)</option>
-              <option value="prediction">Predict Next Step</option>
-              <option value="complexity">Complexity Challenge</option>
+              <option value="prediction">Output Prediction</option>
+              <option value="complexity">Complexity &amp; Trade-off</option>
             </select>
 
             <select
@@ -362,9 +648,9 @@ export default function PracticeArenaPage() {
               className="rounded-lg border border-[#30363D] light:border-slate-300 bg-[#0D1117] light:bg-slate-50 px-2.5 py-2 text-[#E6EDF3] light:text-slate-900"
             >
               <option value="all">All Difficulties</option>
-              <option value="beginner">Beginner</option>
-              <option value="intermediate">Intermediate</option>
-              <option value="advanced">Advanced</option>
+              <option value="beginner">Easy (Beginner)</option>
+              <option value="intermediate">Medium (Intermediate)</option>
+              <option value="advanced">Hard (Advanced)</option>
             </select>
 
             <select
@@ -399,65 +685,100 @@ export default function PracticeArenaPage() {
       {/* TAB 1: Challenge Browser */}
       {activeTab === 'browse' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-4 rounded-xl border border-[#30363D] light:border-slate-200 bg-[#161B22] light:bg-white p-3 space-y-2 max-h-[640px] overflow-y-auto">
-            <div className="flex items-center justify-between px-1 pb-2 border-b border-[#2B313A] light:border-slate-200 text-xs font-mono text-[#8B949E]">
-              <span>{loading ? 'Loading...' : `${filteredChallenges.length} Challenges`}</span>
+          <div className="lg:col-span-4 rounded-xl border border-[#30363D] light:border-slate-200 bg-[#161B22] light:bg-white p-3 flex flex-col max-h-[680px]">
+            <div className="flex items-center justify-between px-1 pb-2 border-b border-[#2B313A] light:border-slate-200 text-xs font-mono text-[#8B949E] shrink-0">
+              <span>
+                {loading
+                  ? 'Loading...'
+                  : `${filteredChallenges.length} Challenges`}
+              </span>
               <button
                 type="button"
                 onClick={() => startGuidedSession('filtered')}
-                disabled={filteredChallenges.length === 0}
+                disabled={!challengesReady || filteredChallenges.length === 0}
                 className="text-cyan-400 light:text-cyan-700 hover:underline disabled:opacity-40"
               >
                 Start Session →
               </button>
             </div>
 
-            {filteredChallenges.slice(0, 80).map((c) => {
-              const status = attemptStatusByChallenge.get(c.id);
-              const active = activeBrowserChallenge?.id === c.id;
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => setSelectedChallengeId(c.id)}
-                  className={`w-full text-left p-2.5 rounded-lg border text-xs space-y-1 transition-colors ${
-                    active
-                      ? 'border-cyan-400 bg-cyan-500/10'
-                      : 'border-[#2B313A] light:border-slate-200 bg-[#0D1117] light:bg-slate-50 hover:border-[#3D444D]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
-                    <span className="uppercase text-cyan-400 light:text-cyan-700">{c.type}</span>
-                    {status === 'solved' && (
-                      <span className="inline-flex items-center gap-1 text-emerald-400 light:text-emerald-700">
-                        <CheckCircle2 className="w-3 h-3" /> Solved
-                      </span>
-                    )}
-                    {status === 'needs-review' && (
-                      <span className="inline-flex items-center gap-1 text-amber-400 light:text-amber-700">
-                        <AlertCircle className="w-3 h-3" /> Review
-                      </span>
-                    )}
-                  </div>
-                  <div className="font-medium text-[#E6EDF3] light:text-slate-900 line-clamp-2">
-                    {c.question}
-                  </div>
-                  <div className="text-[10px] font-mono text-[#8B949E] light:text-slate-500">
-                    {c.algorithmId} · {c.difficulty}
-                  </div>
-                </button>
-              );
-            })}
-            {filteredChallenges.length > 80 && (
-              <p className="text-[11px] font-mono text-[#8B949E] px-1 pt-1">
-                Showing first 80 of {filteredChallenges.length} matching challenges. Narrow filters to focus.
-              </p>
+            <div className="flex-1 overflow-y-auto space-y-2 py-2 pr-0.5">
+              {paginatedChallenges.map((c) => {
+                const status = attemptStatusByChallenge.get(c.id);
+                const active = activeBrowserChallenge?.id === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => setSelectedChallengeId(c.id)}
+                    className={`w-full text-left p-2.5 rounded-lg border text-xs space-y-1 transition-colors ${
+                      active
+                        ? 'border-cyan-400 bg-cyan-500/10'
+                        : 'border-[#2B313A] light:border-slate-200 bg-[#0D1117] light:bg-slate-50 hover:border-[#3D444D]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
+                      <span className="uppercase text-cyan-400 light:text-cyan-700">{c.type}</span>
+                      {status === 'solved' && (
+                        <span className="inline-flex items-center gap-1 text-emerald-400 light:text-emerald-700">
+                          <CheckCircle2 className="w-3 h-3" /> Solved
+                        </span>
+                      )}
+                      {status === 'needs-review' && (
+                        <span className="inline-flex items-center gap-1 text-amber-400 light:text-amber-700">
+                          <AlertCircle className="w-3 h-3" /> Review
+                        </span>
+                      )}
+                    </div>
+                    <div className="font-medium text-[#E6EDF3] light:text-slate-900 line-clamp-2">
+                      {c.question}
+                    </div>
+                    <div className="text-[10px] font-mono text-[#8B949E] light:text-slate-500">
+                      {c.algorithmId} · {c.difficulty}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {filteredChallenges.length > PAGE_SIZE && (
+              <div className="pt-2 mt-1 border-t border-[#2B313A] light:border-slate-200 flex items-center justify-between gap-2 text-[11px] font-mono text-[#8B949E] shrink-0">
+                <span>
+                  {(safePage - 1) * PAGE_SIZE + 1}–
+                  {Math.min(safePage * PAGE_SIZE, filteredChallenges.length)} of{' '}
+                  {filteredChallenges.length}
+                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    aria-label="Previous challenge page"
+                    disabled={safePage <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="p-1 rounded border border-[#30363D] light:border-slate-300 bg-[#0D1117] light:bg-slate-50 disabled:opacity-40 hover:border-[#484F58]"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <span className="px-1.5 tabular-nums">
+                    {safePage}/{totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Next challenge page"
+                    disabled={safePage >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    className="p-1 rounded border border-[#30363D] light:border-slate-300 bg-[#0D1117] light:bg-slate-50 disabled:opacity-40 hover:border-[#484F58]"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
             )}
           </div>
 
           <div className="lg:col-span-8">
             {activeBrowserChallenge ? (
               <ChallengeCard
+                key={`${scopeEpoch}-${activeBrowserChallenge.id}`}
                 challenge={activeBrowserChallenge}
                 onAttemptRecorded={handleRecordAttempt}
                 showNextButton={filteredChallenges.length > 1}
@@ -507,7 +828,8 @@ export default function PracticeArenaPage() {
               <button
                 type="button"
                 onClick={() => startGuidedSession('filtered')}
-                className="px-3.5 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-[#010409] font-semibold text-xs"
+                disabled={!challengesReady || filteredChallenges.length === 0}
+                className="px-3.5 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-[#010409] font-semibold text-xs disabled:opacity-40"
               >
                 Start Filtered Session
               </button>
@@ -552,6 +874,9 @@ export default function PracticeArenaPage() {
                       <button
                         type="button"
                         onClick={() => {
+                          if (!ownsScope()) return;
+
+                          operationRef.current += 1;
                           deletePracticeSessionSnapshot(s.id);
                           setSavedSessions(getSavedPracticeSessions());
                         }}
@@ -586,7 +911,11 @@ export default function PracticeArenaPage() {
                     <button
                       type="button"
                       onClick={() => {
+                        if (!ownsSession()) return;
+
+                        operationRef.current += 1;
                         const paused = pausePracticeSession(activeSession);
+                        activeSessionRef.current = paused;
                         setActiveSession(paused);
                         savePracticeSessionSnapshot(paused);
                       }}
@@ -599,7 +928,11 @@ export default function PracticeArenaPage() {
                     <button
                       type="button"
                       onClick={() => {
+                        if (!ownsSession()) return;
+
+                        operationRef.current += 1;
                         const resumed = resumePracticeSession(activeSession);
+                        activeSessionRef.current = resumed;
                         setActiveSession(resumed);
                         savePracticeSessionSnapshot(resumed);
                       }}
@@ -610,7 +943,13 @@ export default function PracticeArenaPage() {
                   )}
                   <button
                     type="button"
-                    onClick={() => setActiveSession(null)}
+                    onClick={() => {
+                      if (!ownsSession()) return;
+
+                      operationRef.current += 1;
+                      activeSessionRef.current = null;
+                      setActiveSession(null);
+                    }}
                     className="px-2.5 py-1 rounded border border-[#30363D] light:border-slate-300 text-[#8B949E]"
                   >
                     Exit Session
@@ -684,26 +1023,48 @@ export default function PracticeArenaPage() {
                 </div>
               ) : currentSessionChallenge ? (
                 <ChallengeCard
+                  key={`${scopeEpoch}-${activeSession.id}-${currentSessionChallenge.id}`}
                   challenge={currentSessionChallenge}
                   onAttemptRecorded={(payload) => {
+                    if (
+                      !ownsSession() ||
+                      activeSession.status !== 'active' ||
+                      payload?.challenge?.id !== currentSessionChallenge.id
+                    ) return;
+
                     handleRecordAttempt(payload);
+
+                    if (!ownsSession()) return;
                     const { session: updated } = submitSessionAnswer(
                       activeSession,
                       payload.challenge,
                       payload.learnerAnswer,
                       payload.hintsUsed
                     );
+                    activeSessionRef.current = updated;
                     setActiveSession(updated);
                     savePracticeSessionSnapshot(updated);
                   }}
                   onSkip={() => {
+                    if (
+                      !ownsSession() ||
+                      activeSession.status !== 'active'
+                    ) return;
+
                     const skipped = skipSessionChallenge(activeSession, currentSessionChallenge.id);
+                    activeSessionRef.current = skipped;
                     setActiveSession(skipped);
                     savePracticeSessionSnapshot(skipped);
                   }}
                   showNextButton
                   onNext={() => {
+                    if (
+                      !ownsSession() ||
+                      activeSession.status !== 'active'
+                    ) return;
+
                     const advanced = advanceSessionIndex(activeSession);
+                    activeSessionRef.current = advanced;
                     setActiveSession(advanced);
                     savePracticeSessionSnapshot(advanced);
                   }}
@@ -753,6 +1114,10 @@ export default function PracticeArenaPage() {
                     <button
                       type="button"
                       onClick={() => {
+                        if (!ownsScope()) return;
+
+                        operationRef.current += 1;
+                        setRetryMistakeChallenge(null);
                         setCategoryFilter(rec.categoryKey || 'all');
                         setAlgorithmFilter(rec.algorithmId);
                         setActiveTab('browse');
@@ -774,13 +1139,17 @@ export default function PracticeArenaPage() {
                 <span>Retrying Recorded Mistake</span>
                 <button
                   type="button"
-                  onClick={() => setRetryMistakeChallenge(null)}
+                  onClick={() => {
+                    operationRef.current += 1;
+                    setRetryMistakeChallenge(null);
+                  }}
                   className="text-[#8B949E] hover:text-[#E6EDF3]"
                 >
                   Close Retry
                 </button>
               </div>
               <ChallengeCard
+                key={`${scopeEpoch}-${retryMistakeChallenge.id}`}
                 challenge={retryMistakeChallenge}
                 onAttemptRecorded={handleRecordAttempt}
               />
@@ -849,9 +1218,18 @@ function ComplexityQuizSection({ onAttemptRecorded }) {
 
   useEffect(() => {
     let active = true;
-    loadChallengesForFilter({ categoryKey: 'all', challengeType: 'complexity' }).then((res) => {
-      if (active) setItems(res);
-    });
+    loadChallengesForFilter({
+      categoryKey: 'all',
+      challengeType: 'complexity',
+    })
+      .then(res => {
+        if (active) {
+          setItems(Array.isArray(res) ? res : []);
+        }
+      })
+      .catch(() => {
+        if (active) setItems([]);
+      });
     return () => {
       active = false;
     };

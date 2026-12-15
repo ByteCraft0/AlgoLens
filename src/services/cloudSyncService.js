@@ -36,6 +36,8 @@ const inflightSyncByUser = new Map();
 const pendingPrefTimers = new Map();
 const pendingPrefPayloads = new Map();
 const lastPushedPrefSignature = new Map();
+const preferenceWriteQueues = new Map();
+const preferenceWriteOwners = new Map();
 let prefLifecycleBound = false;
 
 function isTransientSyncError(errOrResult) {
@@ -120,6 +122,8 @@ export function setSyncConsentState(userId, decision) {
     decision, // 'merged' | 'separate' | 'enabled' | 'disabled'
     updatedAt: new Date().toISOString(),
   });
+
+  if (decision === 'disabled') cancelPendingPreferenceSync(userId);
 }
 
 export function isCloudSyncEnabledForUser(userId) {
@@ -284,7 +288,15 @@ export function mergeGuestDataIntoAccount(userId) {
  * Full bidirectional synchronization for an authenticated user.
  * Supports AbortSignal so switching accounts cancels in-flight sync work safely.
  */
+function bindSyncAbortSignal(query, signal) {
+  if (signal && typeof query?.abortSignal === 'function') {
+    return query.abortSignal(signal);
+  }
+  return query;
+}
+
 export async function synchronizeAccountData(userId, { signal, applyRemoteSettings } = {}) {
+  if (signal?.aborted) return { status: 'cancelled' };
   if (!userId) return { status: 'local_only' };
   if (!isCloudSyncEnabledForUser(userId)) {
     return { status: 'local_only' };
@@ -304,21 +316,35 @@ export async function synchronizeAccountData(userId, { signal, applyRemoteSettin
     return inflightSyncByUser.get(userId);
   }
 
+  let syncPromise = null;
+  let settled = false;
   const runSync = async () => {
     try {
       // 1. Pull remote tables in parallel (with 1 bounded transient retry)
       let pullResults;
       for (let attempt = 0; attempt < 2; attempt += 1) {
         pullResults = await Promise.all([
-          client.from('user_algorithm_progress').select('*').eq('user_id', userId),
-          client.from('user_saved_algorithms').select('*').eq('user_id', userId),
-          client.from('user_preferences').select('*').eq('user_id', userId).maybeSingle(),
-          client
-            .from('user_learning_activity')
-            .select('*')
-            .eq('user_id', userId)
-            .order('occurred_at', { ascending: false })
-            .limit(50),
+          bindSyncAbortSignal(
+            client.from('user_algorithm_progress').select('*').eq('user_id', userId),
+            signal
+          ),
+          bindSyncAbortSignal(
+            client.from('user_saved_algorithms').select('*').eq('user_id', userId),
+            signal
+          ),
+          bindSyncAbortSignal(
+            client.from('user_preferences').select('*').eq('user_id', userId).maybeSingle(),
+            signal
+          ),
+          bindSyncAbortSignal(
+            client
+              .from('user_learning_activity')
+              .select('*')
+              .eq('user_id', userId)
+              .order('occurred_at', { ascending: false })
+              .limit(50),
+            signal
+          ),
         ]);
         if (signal?.aborted) return { status: 'cancelled' };
         const firstErr = pullResults.find((r) => r?.error)?.error;
@@ -369,9 +395,11 @@ export async function synchronizeAccountData(userId, { signal, applyRemoteSettin
         }));
 
       if (progressUpserts.length > 0) {
-        await client
-          .from('user_algorithm_progress')
-          .upsert(progressUpserts, { onConflict: 'user_id,algorithm_id' });
+        const result = await bindSyncAbortSignal(
+          client.from('user_algorithm_progress').upsert(progressUpserts, { onConflict: 'user_id,algorithm_id' }),
+          signal
+        );
+        if (result?.error) throw result.error;
       }
 
       if (signal?.aborted) return { status: 'cancelled' };
@@ -398,9 +426,11 @@ export async function synchronizeAccountData(userId, { signal, applyRemoteSettin
         }));
 
       if (bookmarkUpserts.length > 0) {
-        await client
-          .from('user_saved_algorithms')
-          .upsert(bookmarkUpserts, { onConflict: 'user_id,algorithm_id' });
+        const result = await bindSyncAbortSignal(
+          client.from('user_saved_algorithms').upsert(bookmarkUpserts, { onConflict: 'user_id,algorithm_id' }),
+          signal
+        );
+        if (result?.error) throw result.error;
       }
 
       if (signal?.aborted) return { status: 'cancelled' };
@@ -423,12 +453,16 @@ export async function synchronizeAccountData(userId, { signal, applyRemoteSettin
         }));
 
       if (activityInserts.length > 0) {
-        await client
-          .from('user_learning_activity')
-          .upsert(activityInserts, { onConflict: 'user_id,event_id', ignoreDuplicates: true });
+        const result = await bindSyncAbortSignal(
+          client.from('user_learning_activity').upsert(activityInserts, { onConflict: 'user_id,event_id', ignoreDuplicates: true }),
+          signal
+        );
+        if (result?.error) throw result.error;
       }
 
       // 5. Sync selected preferences (never overwrite newer cloud preferences when applyRemoteSettings is omitted)
+      if (signal?.aborted) return { status: 'cancelled' };
+
       const localSettings = getStoredSettings();
       if (remotePrefs && remotePrefs.updated_at) {
         if (applyRemoteSettings) {
@@ -451,9 +485,11 @@ export async function synchronizeAccountData(userId, { signal, applyRemoteSettin
           });
         }
       } else {
-        await client
-          .from('user_preferences')
-          .upsert(buildPreferencesRecord(userId, localSettings), { onConflict: 'user_id' });
+        const result = await bindSyncAbortSignal(
+          client.from('user_preferences').upsert(buildPreferencesRecord(userId, localSettings), { onConflict: 'user_id' }),
+          signal
+        );
+        if (result?.error) throw result.error;
       }
 
       if (signal?.aborted) return { status: 'cancelled' };
@@ -474,97 +510,295 @@ export async function synchronizeAccountData(userId, { signal, applyRemoteSettin
           : 'Cloud sync paused due to a temporary error.',
       };
     } finally {
-      if (inflightSyncByUser.get(userId) === syncPromise) {
+      settled = true;
+      if (syncPromise && inflightSyncByUser.get(userId) === syncPromise) {
         inflightSyncByUser.delete(userId);
       }
     }
   };
 
-  const syncPromise = runSync();
-  if (!signal && !applyRemoteSettings) {
+  syncPromise = runSync();
+  if (!settled && !signal && !applyRemoteSettings) {
     inflightSyncByUser.set(userId, syncPromise);
   }
   return syncPromise;
 }
 
-export async function pushPreferencesToCloud(userId, settings) {
-  if (!userId || !isCloudSyncEnabledForUser(userId) || !isSupabaseConfigured()) return;
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+function getPreferenceWriteOwner(userId) {
+  let owner = preferenceWriteOwners.get(userId);
 
-  const record = buildPreferencesRecord(userId, settings);
-  const signature = JSON.stringify(record);
-  if (lastPushedPrefSignature.get(userId) === signature) {
-    return;
+  if (!owner || owner.signal.aborted) {
+    owner = new AbortController();
+    preferenceWriteOwners.set(userId, owner);
   }
 
-  const client = await getSupabaseClient().catch(() => null);
-  if (!client) return;
+  return owner;
+}
 
-  await client
-    .from('user_preferences')
-    .upsert(record, { onConflict: 'user_id' })
-    .then((res) => {
-      if (!res?.error) {
-        lastPushedPrefSignature.set(userId, signature);
-        if (lastPushedPrefSignature.size > 8) {
-          const oldest = lastPushedPrefSignature.keys().next().value;
-          lastPushedPrefSignature.delete(oldest);
-        }
+function ownsPreferenceWrite(userId, owner) {
+  return (
+    preferenceWriteOwners.get(userId) === owner &&
+    !owner.signal.aborted &&
+    isCloudSyncEnabledForUser(userId) &&
+    isSupabaseConfigured()
+  );
+}
+
+function snapshotPreferenceSettings(settings) {
+  const source =
+    settings && typeof settings === 'object'
+      ? settings
+      : getStoredSettings();
+
+  return {
+    theme: source.theme,
+    motionIntensity: source.motionIntensity,
+    reducedMotion: source.reducedMotion,
+    preferredLanguage: source.preferredLanguage,
+    playbackSpeed: source.playbackSpeed,
+    codeFontSize: source.codeFontSize,
+    showLabels: source.showLabels,
+    showIndices: source.showIndices,
+  };
+}
+
+export async function pushPreferencesToCloud(userId, settings) {
+  if (
+    !userId ||
+    !isCloudSyncEnabledForUser(userId) ||
+    !isSupabaseConfigured()
+  ) return;
+
+  if (
+    typeof navigator !== 'undefined' &&
+    navigator.onLine === false
+  ) return;
+
+  const owner = getPreferenceWriteOwner(userId);
+
+  const record = buildPreferencesRecord(
+    userId,
+    snapshotPreferenceSettings(settings)
+  );
+
+  const signature = JSON.stringify(record);
+
+  const previous =
+    preferenceWriteQueues.get(userId) ||
+    Promise.resolve();
+
+  const operation = previous
+    .catch(() => {})
+    .then(async () => {
+      if (!ownsPreferenceWrite(userId, owner)) return;
+
+      if (
+        typeof navigator !== 'undefined' &&
+        navigator.onLine === false
+      ) return;
+
+      if (
+        lastPushedPrefSignature.get(userId) === signature
+      ) return;
+
+      const client = await getSupabaseClient()
+        .catch(() => null);
+
+      if (
+        !client ||
+        !ownsPreferenceWrite(userId, owner)
+      ) return;
+
+      const response = await bindSyncAbortSignal(
+        client
+          .from('user_preferences')
+          .upsert(record, {
+            onConflict: 'user_id',
+          }),
+        owner.signal
+      );
+
+      if (
+        !ownsPreferenceWrite(userId, owner) ||
+        !response ||
+        response.error
+      ) return;
+
+      lastPushedPrefSignature.set(
+        userId,
+        signature
+      );
+
+      if (lastPushedPrefSignature.size > 8) {
+        const oldest =
+          lastPushedPrefSignature.keys().next().value;
+
+        lastPushedPrefSignature.delete(oldest);
       }
     })
     .catch(() => {});
+
+  preferenceWriteQueues.set(userId, operation);
+
+  try {
+    await operation;
+  } finally {
+    if (
+      preferenceWriteQueues.get(userId) === operation
+    ) {
+      preferenceWriteQueues.delete(userId);
+
+      if (
+        preferenceWriteOwners.get(userId) === owner &&
+        !pendingPrefPayloads.has(userId)
+      ) {
+        preferenceWriteOwners.delete(userId);
+      }
+    }
+  }
 }
 
-export function schedulePreferencesPush(userId, settings, delayMs = 400) {
-  if (!userId || !isCloudSyncEnabledForUser(userId) || !isSupabaseConfigured()) return;
+export function schedulePreferencesPush(
+  userId,
+  settings,
+  delayMs = 400
+) {
+  if (
+    !userId ||
+    !isCloudSyncEnabledForUser(userId) ||
+    !isSupabaseConfigured()
+  ) return;
+
   ensurePreferenceLifecycleFlush();
-  pendingPrefPayloads.set(userId, settings);
+
+  const owner = getPreferenceWriteOwner(userId);
+
+  const payload = snapshotPreferenceSettings(settings);
+
+  pendingPrefPayloads.set(userId, {
+    owner,
+    settings: payload,
+  });
+
   const existingTimer = pendingPrefTimers.get(userId);
-  if (existingTimer) {
+
+  if (existingTimer !== undefined) {
     clearTimeout(existingTimer);
   }
+
+  const delay = Number.isFinite(delayMs)
+    ? Math.max(0, Math.min(60000, delayMs))
+    : 400;
+
   const timer = setTimeout(() => {
+    if (pendingPrefTimers.get(userId) !== timer) return;
+
     pendingPrefTimers.delete(userId);
+
     const latest = pendingPrefPayloads.get(userId);
     pendingPrefPayloads.delete(userId);
-    pushPreferencesToCloud(userId, latest).catch(() => {});
-  }, delayMs);
+
+    if (
+      !latest ||
+      !ownsPreferenceWrite(userId, latest.owner)
+    ) {
+      if (
+        preferenceWriteOwners.get(userId) === owner &&
+        !preferenceWriteQueues.has(userId)
+      ) {
+        preferenceWriteOwners.delete(userId);
+      }
+
+      return;
+    }
+
+    void pushPreferencesToCloud(
+      userId,
+      latest.settings
+    ).catch(() => {});
+  }, delay);
+
   pendingPrefTimers.set(userId, timer);
 }
 
-export async function flushPendingPreferenceSync(targetUserId = null) {
+export async function flushPendingPreferenceSync(
+  targetUserId = null
+) {
   const userIds = targetUserId
     ? [targetUserId]
-    : Array.from(new Set([...pendingPrefTimers.keys(), ...pendingPrefPayloads.keys()]));
+    : Array.from(new Set([
+        ...pendingPrefTimers.keys(),
+        ...pendingPrefPayloads.keys(),
+        ...preferenceWriteQueues.keys(),
+      ]));
 
   await Promise.all(
-    userIds.map(async (uid) => {
+    userIds.map(async uid => {
       const timer = pendingPrefTimers.get(uid);
-      if (timer) {
+
+      if (timer !== undefined) {
         clearTimeout(timer);
         pendingPrefTimers.delete(uid);
       }
-      if (pendingPrefPayloads.has(uid)) {
-        const latest = pendingPrefPayloads.get(uid);
-        pendingPrefPayloads.delete(uid);
-        await pushPreferencesToCloud(uid, latest).catch(() => {});
+
+      const latest = pendingPrefPayloads.get(uid);
+      pendingPrefPayloads.delete(uid);
+
+      if (
+        latest &&
+        ownsPreferenceWrite(uid, latest.owner)
+      ) {
+        await pushPreferencesToCloud(
+          uid,
+          latest.settings
+        );
+      } else {
+        await preferenceWriteQueues.get(uid);
+      }
+
+      if (
+        !pendingPrefPayloads.has(uid) &&
+        !preferenceWriteQueues.has(uid)
+      ) {
+        preferenceWriteOwners.delete(uid);
       }
     })
   );
 }
 
-export function cancelPendingPreferenceSync(userId = null) {
-  const keys = userId ? [userId] : Array.from(pendingPrefTimers.keys());
+export function cancelPendingPreferenceSync(
+  userId = null
+) {
+  const keys = userId
+    ? [userId]
+    : Array.from(new Set([
+        ...pendingPrefTimers.keys(),
+        ...pendingPrefPayloads.keys(),
+        ...preferenceWriteOwners.keys(),
+        ...preferenceWriteQueues.keys(),
+      ]));
+
   for (const uid of keys) {
-    const t = pendingPrefTimers.get(uid);
-    if (t) clearTimeout(t);
+    const timer = pendingPrefTimers.get(uid);
+
+    if (timer !== undefined) {
+      clearTimeout(timer);
+    }
+
     pendingPrefTimers.delete(uid);
     pendingPrefPayloads.delete(uid);
+
+    preferenceWriteOwners.get(uid)?.abort();
+    preferenceWriteOwners.delete(uid);
+
+    lastPushedPrefSignature.delete(uid);
+
+    // Preserve the queue until the previous request settles.
+    // A newer write must not overtake an older dispatched write.
   }
+
   if (!userId) {
     lastPushedPrefSignature.clear();
-  } else {
-    lastPushedPrefSignature.delete(userId);
   }
 }
 

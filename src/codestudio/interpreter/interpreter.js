@@ -22,7 +22,7 @@ class ReturnSignal {
 class BreakSignal {}
 class ContinueSignal {}
 
-function sanitizeValue(val, depth = 0) {
+function sanitizeValue(val, depth = 0, seen = new Set()) {
   if (depth > 4) return '[MaxDepth]';
   if (val === null || val === undefined) return val;
   if (typeof val === 'number' || typeof val === 'boolean') return val;
@@ -32,7 +32,13 @@ function sanitizeValue(val, depth = 0) {
       : val;
   }
   if (Array.isArray(val)) {
-    return val.slice(0, CODE_STUDIO_LIMITS.MAX_ARRAY_SIZE).map((item) => sanitizeValue(item, depth + 1));
+    if (seen.has(val)) return '[Circular]';
+    seen.add(val);
+    try {
+      return val.slice(0, CODE_STUDIO_LIMITS.MAX_ARRAY_SIZE).map((item) => sanitizeValue(item, depth + 1, seen));
+    } finally {
+      seen.delete(val);
+    }
   }
   if (typeof val === 'function' || val?.__userFn) {
     return `[Function: ${val.name || 'anonymous'}]`;
@@ -40,13 +46,27 @@ function sanitizeValue(val, depth = 0) {
   return String(val);
 }
 
-function formatOutputArg(val) {
+function formatOutputArg(val, depth = 0, seen = new Set()) {
+  if (depth > 6) return '[...]';
   if (Array.isArray(val)) {
-    return `[${val.map((v) => formatOutputArg(v)).join(', ')}]`;
+    if (seen.has(val)) return '[Circular]';
+    seen.add(val);
+    try {
+      const items = val.slice(0, CODE_STUDIO_LIMITS.MAX_ARRAY_SIZE).map((v) => formatOutputArg(v, depth + 1, seen));
+      const joined = `[${items.join(', ')}]`;
+      return joined.length > CODE_STUDIO_LIMITS.MAX_STRING_SIZE
+        ? `${joined.slice(0, CODE_STUDIO_LIMITS.MAX_STRING_SIZE)}...`
+        : joined;
+    } finally {
+      seen.delete(val);
+    }
   }
   if (val === null) return 'null';
   if (val === undefined) return 'undefined';
-  return String(val);
+  const s = String(val);
+  return s.length > CODE_STUDIO_LIMITS.MAX_STRING_SIZE
+    ? `${s.slice(0, CODE_STUDIO_LIMITS.MAX_STRING_SIZE)}...`
+    : s;
 }
 
 function createScope(id, parent = null, fnName = '<global>') {
@@ -433,13 +453,13 @@ export function executeEducationalProgram({ source, rawInput = '' } = {}) {
             if (output.length >= CODE_STUDIO_LIMITS.MAX_OUTPUT_LINES) {
               throw new Error(`Output limit exceeded (${CODE_STUDIO_LIMITS.MAX_OUTPUT_LINES} lines).`);
             }
-            const lineText = args.map(formatOutputArg).join(' ');
+            const lineText = args.map((v) => formatOutputArg(v)).join(' ');
             output.push(lineText.slice(0, CODE_STUDIO_LIMITS.MAX_STRING_SIZE));
             recordEvent({
               line: node.line,
               eventType: 'output',
               scope,
-              instruction: `console.log(${args.map(formatOutputArg).join(', ')})`,
+              instruction: `console.log(${args.map((v) => formatOutputArg(v)).join(', ')})`,
             });
             return undefined;
           }
@@ -483,7 +503,7 @@ export function executeEducationalProgram({ source, rawInput = '' } = {}) {
             line: node.line,
             eventType: 'call',
             scope: fnScope,
-            instruction: `call ${callee.name}(${args.map(formatOutputArg).join(', ')})`,
+            instruction: `call ${callee.name}(${args.map((v) => formatOutputArg(v)).join(', ')})`,
           });
 
           let returnValue = undefined;

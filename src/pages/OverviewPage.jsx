@@ -169,7 +169,7 @@ export function OverviewPage() {
 
       {/* Section B: Daily Progress */}
       <section aria-label="Daily learning progress" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="rounded-xl border border-[#30363D] light:border-slate-200 bg-[#161B22] light:bg-white p-3.5 flex items-center justify-between gap-3">
+        <div className="rounded-xl border border-[#30363D] light:border-slate-200 bg-[#161B22] light:bg-white hover:border-cyan-500/40 transition-colors p-3.5 flex items-center justify-between gap-3">
           <div>
             <div className="text-[11px] text-[#8B949E] light:text-slate-600">Activity Today</div>
             <div className="text-lg font-bold font-mono tabular-nums text-[#E6EDF3] light:text-slate-900 mt-0.5">
@@ -179,7 +179,7 @@ export function OverviewPage() {
           <Activity className="w-4 h-4 text-cyan-400 light:text-cyan-700 shrink-0" />
         </div>
 
-        <div className="rounded-xl border border-[#30363D] light:border-slate-200 bg-[#161B22] light:bg-white p-3.5 flex items-center justify-between gap-3">
+        <div className="rounded-xl border border-[#30363D] light:border-slate-200 bg-[#161B22] light:bg-white hover:border-sky-500/40 transition-colors p-3.5 flex items-center justify-between gap-3">
           <div>
             <div className="text-[11px] text-[#8B949E] light:text-slate-600">Explored Today</div>
             <div className="text-lg font-bold font-mono tabular-nums text-[#E6EDF3] light:text-slate-900 mt-0.5">
@@ -189,7 +189,7 @@ export function OverviewPage() {
           <Compass className="w-4 h-4 text-sky-400 light:text-sky-700 shrink-0" />
         </div>
 
-        <div className="rounded-xl border border-[#30363D] light:border-slate-200 bg-[#161B22] light:bg-white p-3.5 flex items-center justify-between gap-3">
+        <div className="rounded-xl border border-[#30363D] light:border-slate-200 bg-[#161B22] light:bg-white hover:border-amber-500/40 transition-colors p-3.5 flex items-center justify-between gap-3">
           <div>
             <div className="text-[11px] text-[#8B949E] light:text-slate-600">Learning Streak</div>
             <div className="text-lg font-bold font-mono tabular-nums text-[#E6EDF3] light:text-slate-900 mt-0.5">
@@ -199,7 +199,7 @@ export function OverviewPage() {
           <Flame className="w-4 h-4 text-amber-400 light:text-amber-700 shrink-0" />
         </div>
 
-        <div className="rounded-xl border border-[#30363D] light:border-slate-200 bg-[#161B22] light:bg-white p-3.5 flex items-center justify-between gap-3">
+        <div className="rounded-xl border border-[#30363D] light:border-slate-200 bg-[#161B22] light:bg-white hover:border-emerald-500/40 transition-colors p-3.5 flex items-center justify-between gap-3">
           <div>
             <div className="text-[11px] text-[#8B949E] light:text-slate-600">Completed</div>
             <div className="text-lg font-bold font-mono tabular-nums text-[#E6EDF3] light:text-slate-900 mt-0.5">

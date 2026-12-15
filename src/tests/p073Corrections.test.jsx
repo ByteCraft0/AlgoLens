@@ -51,13 +51,16 @@ describe('P07.3 Auth, Sidebar, Python Sandbox & Full-Screen Web Corrections', ()
     vi.stubEnv('VITE_SUPABASE_URL', 'https://testproject.supabase.co');
     vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test_key');
 
-    // Disabled by default
+    // Disabled by default (independent of developer .env.local)
+    vi.stubEnv('VITE_PRIVACY_CONTACT', 'contact@fixture.test');
+    vi.stubEnv('VITE_AUTH_SIGNUP_ENABLED', '');
     const { unmount } = renderWithAuth(<LoginPage />);
     expect(screen.getByTestId('signup-unavailable-notice')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Registration details/i })).toHaveAttribute('href', '/signup');
     unmount();
 
     // Enabled when VITE_AUTH_SIGNUP_ENABLED=true
+    vi.stubEnv('VITE_PRIVACY_CONTACT', 'contact@fixture.test');
     vi.stubEnv('VITE_AUTH_SIGNUP_ENABLED', 'true');
     renderWithAuth(<LoginPage />);
     const createLink = screen.getByRole('link', { name: /Create New Account/i });
@@ -76,9 +79,8 @@ describe('P07.3 Auth, Sidebar, Python Sandbox & Full-Screen Web Corrections', ()
   it('does not eagerly load Python sandbox when Developer Studio opens', () => {
     renderWithAuth(<CodeStudioPage />, ['/code-studio']);
     expect(screen.queryByTestId('python-sandbox-iframe')).not.toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText(/Execution Language Mode/i), {
-      target: { value: 'python' },
-    });
+    fireEvent.click(screen.getByRole('combobox', { name: /Execution Language Mode/i }));
+    fireEvent.click(screen.getByRole('option', { name: /Python/i }));
     expect(screen.getByTestId('python-runtime-banner')).toBeInTheDocument();
     expect(screen.queryByTestId('python-sandbox-iframe')).not.toBeInTheDocument();
   });

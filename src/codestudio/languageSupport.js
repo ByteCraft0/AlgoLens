@@ -7,59 +7,32 @@
 import { tokenize } from './interpreter/tokenizer.js';
 import { parseTokens } from './interpreter/parser.js';
 import { CODE_STUDIO_LIMITS } from './interpreter/limits.js';
+import {
+  getLanguageCapabilities,
+  getLanguageCapability,
+  diagnoseJavaClassMismatch,
+  diagnoseFileLanguageMismatch,
+} from '../execution/languageCapabilities.js';
 
-export const STUDIO_LANGUAGES = Object.freeze({
-  'js-subset': {
-    id: 'js-subset',
-    monacoId: 'javascript',
-    label: 'Educational JavaScript — Executable',
-    executable: true,
-    supportsTimeTravel: true,
-    note: 'Executable in the isolated AST interpreter with full time-travel debugging.',
-  },
-  python: {
-    id: 'python',
-    monacoId: 'python',
-    label: 'Python — Executable',
-    executable: true,
-    supportsTimeTravel: false,
-    note: 'Python execution is available through the isolated browser runtime (Pyodide WASM sandbox).',
-  },
-  c: {
-    id: 'c',
-    monacoId: 'c',
-    label: 'C99 — Editing Only',
-    executable: false,
-    supportsTimeTravel: false,
-    note: 'Edit and export your source code. In-browser execution is not currently available.',
-  },
-  cpp: {
-    id: 'cpp',
-    monacoId: 'cpp',
-    label: 'C++17 — Editing Only',
-    executable: false,
-    supportsTimeTravel: false,
-    note: 'Edit and export your source code. In-browser execution is not currently available.',
-  },
-  java: {
-    id: 'java',
-    monacoId: 'java',
-    label: 'Java 17 — Editing Only',
-    executable: false,
-    supportsTimeTravel: false,
-    note: 'Edit and export your source code. In-browser execution is not currently available.',
-  },
-});
+export const STUDIO_LANGUAGES = Object.freeze(getLanguageCapabilities());
 
-export function getStudioLanguageMeta(lang) {
-  return STUDIO_LANGUAGES[lang] || STUDIO_LANGUAGES['js-subset'];
+export function getStudioLanguageMeta(lang, overrides = {}) {
+  return getLanguageCapability(lang, overrides);
 }
 
 /**
  * Computes genuine syntax/constraint diagnostics for Educational JS Subset source code
- * using the real tokenizer and parser. Returns an array of problem items.
+ * using the real tokenizer and parser, plus file-extension/language mismatch checks.
  */
-export function analyzeSourceDiagnostics(source, language) {
+export function analyzeSourceDiagnostics(source, language, filename = '') {
+  const mismatch = diagnoseFileLanguageMismatch(filename, language);
+  if (mismatch) {
+    return [mismatch];
+  }
+  if (language === 'java') {
+    const diag = diagnoseJavaClassMismatch(source, filename || 'Main.java');
+    return diag ? [diag] : [];
+  }
   if (language !== 'js-subset') {
     return [];
   }

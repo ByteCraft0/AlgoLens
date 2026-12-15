@@ -53,7 +53,8 @@ export function enableMockAuthSession(overrides = {}) {
   vi.stubEnv('VITE_SUPABASE_URL', 'https://testproject.supabase.co');
   vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test_key');
   vi.stubEnv('VITE_AUTH_EMAIL_ENABLED', 'true');
-  vi.stubEnv('VITE_AUTH_SIGNUP_ENABLED', overrides.signupEnabled ? 'true' : 'false');
+  vi.stubEnv('VITE_PRIVACY_CONTACT', 'contact@fixture.test');
+    vi.stubEnv('VITE_AUTH_SIGNUP_ENABLED', overrides.signupEnabled ? 'true' : 'false');
 
   const session = createMockAuthSession(overrides);
   localStorage.setItem('algolens-sb-testproject-auth-token', JSON.stringify(session));
@@ -72,7 +73,8 @@ export function enableMockUnauthenticatedAuth(options = {}) {
   vi.stubEnv('VITE_SUPABASE_URL', 'https://testproject.supabase.co');
   vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test_key');
   vi.stubEnv('VITE_AUTH_EMAIL_ENABLED', options.emailEnabled === false ? 'false' : 'true');
-  vi.stubEnv('VITE_AUTH_SIGNUP_ENABLED', options.signupEnabled ? 'true' : 'false');
+  vi.stubEnv('VITE_PRIVACY_CONTACT', 'contact@fixture.test');
+    vi.stubEnv('VITE_AUTH_SIGNUP_ENABLED', options.signupEnabled ? 'true' : 'false');
 
   const mockClient = createBaseMockClient(options.authOverrides);
   setSupabaseClientForTests(mockClient);

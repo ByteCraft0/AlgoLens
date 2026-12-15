@@ -10,6 +10,8 @@ export default [
       '**/dist/**',
       '**/node_modules/**',
       '**/coverage/**',
+      // Generated Emscripten glue is pinned/verified as a build artifact, not app source.
+      'public/wasm/**/*.js',
       '.eslintrc.cjs',
       '.agent/skills/**',
       '.agents/skills/**',

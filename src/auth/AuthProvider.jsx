@@ -49,16 +49,24 @@ export function AuthProvider({ children }) {
   const [migrationPromptNeeded, setMigrationPromptNeeded] = useState(false);
 
   const activeRequestAbortRef = useRef(null);
+  const activeSyncRef = useRef(null);
   const activeUserIdRef = useRef(null);
   const hydratedSessionKeyRef = useRef(null);
   const listenerBoundRef = useRef(false);
   const authSubscriptionRef = useRef(null);
+  const mountedRef = useRef(true);
+  const lifecycleRef = useRef(0);
+  const authGenerationRef = useRef(0);
+  const profileRequestRef = useRef(0);
 
   const cancelPendingAccountWork = useCallback(() => {
+    authGenerationRef.current += 1;
+    profileRequestRef.current += 1;
     if (activeRequestAbortRef.current) {
       activeRequestAbortRef.current.abort();
       activeRequestAbortRef.current = null;
     }
+    activeSyncRef.current = null;
   }, []);
 
   const clearAccountRuntimeState = useCallback(
@@ -77,6 +85,7 @@ export function AuthProvider({ children }) {
       setMigrationPromptNeeded(false);
       setSyncStatus('local_only');
       setSyncError(null);
+      setLastSyncedAt(null);
       import('../services/profileService.js')
         .then((m) => m.clearProfileCaches())
         .catch(() => {});
@@ -87,13 +96,109 @@ export function AuthProvider({ children }) {
     [cancelPendingAccountWork]
   );
 
+  const triggerSync = useCallback(async () => {
+    const uid = activeUserIdRef.current;
+    const controller = activeRequestAbortRef.current;
+
+    if (!uid) return { status: 'local_only' };
+    if (!controller || controller.signal.aborted) {
+      return { status: 'cancelled' };
+    }
+
+    const isCurrent = () =>
+      activeUserIdRef.current === uid &&
+      activeRequestAbortRef.current === controller &&
+      !controller.signal.aborted;
+
+    const existing = activeSyncRef.current;
+    if (existing?.controller === controller) {
+      return existing.promise;
+    }
+
+    const operation = { controller, promise: null };
+
+    operation.promise = Promise.resolve().then(async () => {
+      try {
+        if (!isCurrent()) return { status: 'cancelled' };
+
+        const syncMod = await import('../services/cloudSyncService.js');
+
+        if (!isCurrent()) return { status: 'cancelled' };
+
+        const consent = syncMod.getSyncConsentState(uid);
+
+        if (
+          consent === 'disabled' ||
+          (consent === 'pending' && hasGuestLearningData())
+        ) {
+          setSyncStatus('local_only');
+          setSyncError(null);
+          return { status: 'local_only' };
+        }
+
+        setSyncStatus('syncing');
+        setSyncError(null);
+
+        const result = await syncMod.synchronizeAccountData(uid, {
+          signal: controller.signal,
+        });
+
+        if (!isCurrent()) return { status: 'cancelled' };
+
+        if (result.status !== 'cancelled') {
+          setSyncStatus(result.status);
+          setSyncError(result.error || null);
+
+          if (result.lastSyncedAt) {
+            setLastSyncedAt(result.lastSyncedAt);
+          }
+        }
+
+        return result;
+      } catch {
+        if (!isCurrent()) return { status: 'cancelled' };
+
+        const result = {
+          status: 'error',
+          error: 'Cloud synchronization could not be completed.',
+        };
+
+        setSyncStatus(result.status);
+        setSyncError(result.error);
+
+        return result;
+      } finally {
+        if (activeSyncRef.current === operation) {
+          activeSyncRef.current = null;
+        }
+      }
+    });
+
+    activeSyncRef.current = operation;
+    return operation.promise;
+  }, []);
+
   const hydrateAuthenticatedUser = useCallback(
     async (nextSession) => {
+      if (!mountedRef.current) return;
+
       const nextUser = nextSession?.user || null;
       if (!nextUser) {
         const prevId = activeUserIdRef.current;
-        await clearAccountRuntimeState({ clearCacheForUserId: prevId });
-        setAuthStatus('guest');
+        const lifetime = lifecycleRef.current;
+
+        await clearAccountRuntimeState({
+          clearCacheForUserId: prevId,
+        });
+
+        if (
+          mountedRef.current &&
+          lifecycleRef.current === lifetime &&
+          activeUserIdRef.current === null
+        ) {
+          setAuthStatus('unauthenticated');
+        }
+
         return;
       }
 
@@ -110,6 +215,12 @@ export function AuthProvider({ children }) {
       const prevUserId = activeUserIdRef.current;
       if (prevUserId && prevUserId !== nextUser.id) {
         clearAccountScopedStorage(prevUserId);
+        setProfile(null);
+        setAvatarUrl(null);
+        setMigrationPromptNeeded(false);
+        setSyncStatus('local_only');
+        setSyncError(null);
+        setLastSyncedAt(null);
       }
 
       activeUserIdRef.current = nextUser.id;
@@ -150,37 +261,45 @@ export function AuthProvider({ children }) {
           setAvatarUrl(null);
         }
 
-        if (consent !== 'disabled' && !(consent === 'pending' && guestHasData)) {
-          setSyncStatus('syncing');
-          const syncRes = await syncMod.synchronizeAccountData(nextUser.id, {
-            signal: controller.signal,
-          });
-          if (controller.signal.aborted || activeUserIdRef.current !== nextUser.id) return;
-          if (syncRes.status !== 'cancelled') {
-            setSyncStatus(syncRes.status);
-            setSyncError(syncRes.error || null);
-            if (syncRes.lastSyncedAt) setLastSyncedAt(syncRes.lastSyncedAt);
-          }
-        } else if (consent === 'disabled') {
-          setSyncStatus('local_only');
-        }
+        if (
+          controller.signal.aborted ||
+          activeRequestAbortRef.current !== controller ||
+          activeUserIdRef.current !== nextUser.id
+        ) return;
+
+        await triggerSync();
       } catch (err) {
         if (controller.signal.aborted) return;
         setSyncStatus('error');
         setSyncError(err?.message || 'Unable to load account details.');
       }
     },
-    [cancelPendingAccountWork, clearAccountRuntimeState]
+    [cancelPendingAccountWork, clearAccountRuntimeState, triggerSync]
   );
 
   const ensureClientAndListener = useCallback(async () => {
-    if (!configured) return null;
+    if (!configured || !mountedRef.current) return null;
+
+    const lifetime = lifecycleRef.current;
     const client = await getSupabaseClient();
-    if (!client) return null;
+
+    if (
+      !client ||
+      !mountedRef.current ||
+      lifecycleRef.current !== lifetime
+    ) {
+      return null;
+    }
 
     if (!listenerBoundRef.current) {
       listenerBoundRef.current = true;
       const { data } = client.auth.onAuthStateChange((event, nextSession) => {
+        if (
+          !mountedRef.current ||
+          lifecycleRef.current !== lifetime
+        ) {
+          return;
+        }
         if (event === 'SIGNED_OUT') {
           const prevId = activeUserIdRef.current;
           clearAccountRuntimeState({ clearCacheForUserId: prevId });
@@ -208,6 +327,23 @@ export function AuthProvider({ children }) {
     return client;
   }, [configured, clearAccountRuntimeState, hydrateAuthenticatedUser]);
 
+  useEffect(() => {
+    mountedRef.current = true;
+
+    return () => {
+      mountedRef.current = false;
+      lifecycleRef.current += 1;
+
+      cancelPendingAccountWork();
+
+      authSubscriptionRef.current?.unsubscribe?.();
+
+      authSubscriptionRef.current = null;
+      listenerBoundRef.current = false;
+      hydratedSessionKeyRef.current = null;
+    };
+  }, [cancelPendingAccountWork]);
+
   // Bootstrap existing session or URL callback on mount
   useEffect(() => {
     if (!configured) {
@@ -223,18 +359,32 @@ export function AuthProvider({ children }) {
     }
 
     let cancelled = false;
+
+    const lifetime = lifecycleRef.current;
+    const generation = authGenerationRef.current;
+
+    const ownsBootstrap = () =>
+      !cancelled &&
+      mountedRef.current &&
+      lifecycleRef.current === lifetime &&
+      authGenerationRef.current === generation;
+
     (async () => {
       try {
         const client = await ensureClientAndListener();
-        if (cancelled || !client) {
-          if (!cancelled) setAuthStatus('unavailable');
+        if (!ownsBootstrap() || !client) {
+          if (ownsBootstrap()) setAuthStatus('unavailable');
           return;
         }
 
         if (hasCallback) {
           const { processAuthCallback } = await import('./authService.js');
+
+          if (!ownsBootstrap()) return;
+
           const res = await processAuthCallback();
-          if (cancelled) return;
+
+          if (!ownsBootstrap()) return;
           if (res.error) {
             setAuthError(res.error);
             setAuthStatus('unauthenticated');
@@ -249,8 +399,11 @@ export function AuthProvider({ children }) {
           }
         }
 
+        if (!ownsBootstrap()) return;
+
         const { data, error } = await client.auth.getSession();
-        if (cancelled) return;
+
+        if (!ownsBootstrap()) return;
         if (error) {
           setAuthError('Your previous session could not be restored.');
           setAuthStatus('session_expired');
@@ -262,7 +415,7 @@ export function AuthProvider({ children }) {
           setAuthStatus('unauthenticated');
         }
       } catch {
-        if (!cancelled) {
+        if (ownsBootstrap()) {
           setAuthError('Unable to reach the authentication service.');
           setAuthStatus('unavailable');
         }
@@ -274,16 +427,7 @@ export function AuthProvider({ children }) {
     };
   }, [configured, ensureClientAndListener, hydrateAuthenticatedUser, initRetrySeq]);
 
-  useEffect(() => {
-    return () => {
-      cancelPendingAccountWork();
-      if (authSubscriptionRef.current?.unsubscribe) {
-        authSubscriptionRef.current.unsubscribe();
-      }
-      authSubscriptionRef.current = null;
-      listenerBoundRef.current = false;
-    };
-  }, [cancelPendingAccountWork]);
+
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -292,18 +436,8 @@ export function AuthProvider({ children }) {
         setSyncStatus('offline');
       }
     };
-    const handleOnline = async () => {
-      const uid = activeUserIdRef.current;
-      if (!uid) return;
-      const syncMod = await import('../services/cloudSyncService.js');
-      if (syncMod.getSyncConsentState(uid) === 'disabled') return;
-      setSyncStatus('syncing');
-      const res = await syncMod.synchronizeAccountData(uid);
-      if (activeUserIdRef.current === uid && res.status !== 'cancelled') {
-        setSyncStatus(res.status);
-        setSyncError(res.error || null);
-        if (res.lastSyncedAt) setLastSyncedAt(res.lastSyncedAt);
-      }
+    const handleOnline = () => {
+      void triggerSync();
     };
     window.addEventListener('offline', handleOffline);
     window.addEventListener('online', handleOnline);
@@ -311,7 +445,7 @@ export function AuthProvider({ children }) {
       window.removeEventListener('offline', handleOffline);
       window.removeEventListener('online', handleOnline);
     };
-  }, []);
+  }, [triggerSync]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -324,15 +458,45 @@ export function AuthProvider({ children }) {
       if (e.key && e.key.startsWith('algolens-sb-') && e.key.endsWith('-auth-token')) {
         if (!e.newValue && activeUserIdRef.current && getPersistenceMode() === 'local') {
           const prevId = activeUserIdRef.current;
-          await clearAccountRuntimeState({ clearCacheForUserId: prevId });
-          setAuthStatus('guest');
+          const lifetime = lifecycleRef.current;
+
+          await clearAccountRuntimeState({
+            clearCacheForUserId: prevId,
+          });
+
+          if (
+            mountedRef.current &&
+            lifecycleRef.current === lifetime &&
+            activeUserIdRef.current === null
+          ) {
+            setAuthStatus('unauthenticated');
+          }
+
           return;
         }
         if (e.newValue && configured) {
+          const lifetime = lifecycleRef.current;
+          const generation = authGenerationRef.current;
+
+          const isCurrent = () =>
+            mountedRef.current &&
+            lifecycleRef.current === lifetime &&
+            authGenerationRef.current === generation;
+
           try {
             const client = await ensureClientAndListener();
-            const { data } = (await client?.auth?.getSession?.()) || {};
-            if (data?.session?.user && data.session.user.id !== activeUserIdRef.current) {
+
+            if (!isCurrent() || !client) return;
+
+            const { data } =
+              (await client.auth?.getSession?.()) || {};
+
+            if (!isCurrent()) return;
+
+            if (
+              data?.session?.user &&
+              data.session.user.id !== activeUserIdRef.current
+            ) {
               await hydrateAuthenticatedUser(data.session);
             }
           } catch {
@@ -354,12 +518,44 @@ export function AuthProvider({ children }) {
   }, []);
 
   const refreshProfile = useCallback(async () => {
-    if (!user?.id) return null;
+    const uid = user?.id;
+    const controller = activeRequestAbortRef.current;
+
+    if (
+      !mountedRef.current ||
+      !uid ||
+      activeUserIdRef.current !== uid ||
+      !controller ||
+      controller.signal.aborted
+    ) {
+      return null;
+    }
+
+    const sessionKey = hydratedSessionKeyRef.current;
+    const request = ++profileRequestRef.current;
+    const lifetime = lifecycleRef.current;
+
+    const isCurrent = () =>
+      mountedRef.current &&
+      lifecycleRef.current === lifetime &&
+      profileRequestRef.current === request &&
+      activeRequestAbortRef.current === controller &&
+      !controller.signal.aborted &&
+      activeUserIdRef.current === uid &&
+      hydratedSessionKeyRef.current === sessionKey;
+
     const profileMod = await import('../services/profileService.js');
-    const loaded = await profileMod.fetchOrCreateProfile(user);
+    if (!isCurrent()) return null;
+
+    const loaded = await profileMod.fetchOrCreateProfile(user, {
+      signal: controller.signal,
+    });
+    if (!isCurrent()) return null;
+
     setProfile(loaded);
     if (loaded?.avatar_path) {
-      const url = await profileMod.getAvatarSignedUrl(loaded.avatar_path, user.id);
+      const url = await profileMod.getAvatarSignedUrl(loaded.avatar_path, uid);
+      if (!isCurrent()) return null;
       setAvatarUrl(url);
     } else {
       setAvatarUrl(null);
@@ -367,25 +563,22 @@ export function AuthProvider({ children }) {
     return loaded;
   }, [user]);
 
-  const triggerSync = useCallback(async () => {
-    const uid = activeUserIdRef.current;
-    if (!uid) return { status: 'local_only' };
-    setSyncStatus('syncing');
-    const syncMod = await import('../services/cloudSyncService.js');
-    const res = await syncMod.synchronizeAccountData(uid);
-    if (activeUserIdRef.current === uid && res.status !== 'cancelled') {
-      setSyncStatus(res.status);
-      setSyncError(res.error || null);
-      if (res.lastSyncedAt) setLastSyncedAt(res.lastSyncedAt);
-    }
-    return res;
-  }, []);
 
   const resolveGuestMigration = useCallback(
     async (choice) => {
       const uid = activeUserIdRef.current;
-      if (!uid) return;
+      const controller = activeRequestAbortRef.current;
+
+      if (!uid || !controller || controller.signal.aborted) return;
+
       const syncMod = await import('../services/cloudSyncService.js');
+
+      if (
+        controller.signal.aborted ||
+        activeRequestAbortRef.current !== controller ||
+        activeUserIdRef.current !== uid
+      ) return;
+
       if (choice === 'merge') {
         syncMod.mergeGuestDataIntoAccount(uid);
       } else {
@@ -400,23 +593,42 @@ export function AuthProvider({ children }) {
   const signOut = useCallback(
     async ({ scope = 'local' } = {}) => {
       const prevId = activeUserIdRef.current;
+      const previousSessionKey = hydratedSessionKeyRef.current;
+
+      const stillSigningOutCurrentSession = () =>
+        activeUserIdRef.current === prevId &&
+        hydratedSessionKeyRef.current === previousSessionKey &&
+        activeRequestAbortRef.current === null;
+
+      if (scope !== 'others') {
+        cancelPendingAccountWork();
+      }
+
       if (scope !== 'others' && prevId) {
         try {
           const syncMod = await import('../services/cloudSyncService.js');
-          await syncMod.flushPendingPreferenceSync(prevId);
+          if (stillSigningOutCurrentSession()) {
+            await syncMod.flushPendingPreferenceSync(prevId);
+          }
         } catch {
           // Non-fatal: still proceed with sign-out
         }
       }
       const { signOutUser } = await import('./authService.js');
+
+      if (scope !== 'others' && !stillSigningOutCurrentSession()) {
+        return { cancelled: true };
+      }
+
       const result = await signOutUser({ scope });
-      if (scope !== 'others') {
+
+      if (scope !== 'others' && stillSigningOutCurrentSession()) {
         await clearAccountRuntimeState({ clearCacheForUserId: prevId });
         setAuthStatus('unauthenticated');
       }
       return result;
     },
-    [clearAccountRuntimeState]
+    [clearAccountRuntimeState, cancelPendingAccountWork]
   );
 
   const displayName = useMemo(() => {

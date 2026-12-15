@@ -5,10 +5,16 @@
  */
 
 import { executeEducationalProgram } from './interpreter/interpreter.js';
+import { CODE_STUDIO_LIMITS } from './interpreter/limits.js';
 
 self.addEventListener('message', (event) => {
   const msg = event?.data;
-  if (!msg || typeof msg !== 'object' || !msg.jobId) return;
+  if (!msg || typeof msg !== 'object' || typeof msg.jobId !== 'string' || !/^[-\w]{1,128}$/.test(msg.jobId)) return;
+  if (typeof msg.source !== 'string' || msg.source.length > CODE_STUDIO_LIMITS.MAX_SOURCE_LENGTH ||
+      typeof msg.rawInput !== 'string' || msg.rawInput.length > CODE_STUDIO_LIMITS.MAX_INPUT_SIZE) {
+    self.postMessage({ jobId: msg.jobId, type: 'error', error: 'Invalid or oversized JavaScript subset request.' });
+    return;
+  }
 
   try {
     const result = executeEducationalProgram({

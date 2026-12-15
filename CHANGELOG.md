@@ -1,25 +1,25 @@
 # Changelog
 
-All notable changes to **AlgoLens** are documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-
----
-
-## [5.0.0] - Final Production Cycle (P06–P10) - 2026-12-11 (Release Candidate)
+## [Unreleased] — v5.0.0 candidate
 
 ### Added
-- **P06 Race & Stress-Test Arena (`/race`, `/stress-test`):** Simultaneous 2–6 algorithm race across Visual, Operation-Count, and Median/IQR Benchmark modes; 32 deterministic seeded input generators; challenging-input intelligence; independent correctness oracles; worker cancellation; sanitized JSON/CSV exports; and 6 Practice Arena challenges (`p06-race-1`..`p06-race-6`).
-- **P07 / P07.1 Developer Studio (`/code-studio`):** Upgraded into a VS Code-inspired multi-file IDE with Monaco Editor & Diff Editor, file explorer (create/rename/duplicate/delete/download), project import/export, account-scoped autosave with v1 draft migration, 920 importable curriculum implementations, Practice Arena starter challenges, Submit test-suite evaluation, and the lazy-loaded **WebByte** inverted hanging mascot with one-eye wink entrance and full-screen web-shooting transition.
-- **P09 & P10 Release Preparation:** Manual `workflow_dispatch` GitHub Pages deployment workflow (`.github/workflows/deploy-pages.yml`), community governance files (`CODE_OF_CONDUCT.md`, `SECURITY.md`, PR/Issue templates), and full v5.0.0 documentation suite.
+- 184 algorithms, 185 workspaces, 920 sources/APIs, five libraries, 10 WASM pilots, 18 labs and 1,004 unique challenges.
+- Memory simulation, practice/revision, systems labs, race/stress testing and local multi-language Developer Studio.
+- Local analytics, offline shell, code intelligence and benchmark lab.
 
-### Fixed
-- Resolved `navigation.test.jsx` lazy-loaded `insertion-temp-storage` timing race.
-- Resolved `p04P05UiAndRoutes.test.jsx` async `act(...)` warnings in `ComplexityQuizSection` / `ChallengeCard`.
-- Exported `getAccountScopedStorageKey` from `src/services/storageService.js`.
+### Changed / Security
+- Email-only protected experience; public registration closed.
+- Local runtimes replace required remote compilation; Java execution restricted to local development.
+- Isolated hosted backend verification, production least-privilege migration and deletion function deployment completed.
+- Proposed header-capable root host with scoped security headers; legacy GitHub Pages production deployment disabled.
 
----
+### Verification
+- See [release candidate evidence](docs/FINAL_RELEASE_CANDIDATE_EVIDENCE.md) for the 4,089-test local candidate and accepted limitations.
+
+### Pending
+- Final CI, production-host acceptance, privacy/registration approval and third-party asset/license review.
+
+See [release candidate notes](docs/releases/v5.0.0.md). Earlier entries below are historical.
 
 ## [1.5.0] - Phase 02.5 WebAssembly Execution Architecture & Phase 02.QA - 2026-12-07
 
@@ -37,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.4.0] - Phase 02.4 Complete String Algorithms Curriculum - 2026-12-07
 
 ### Added
-- **15 Complete String Algorithms:** Naive Pattern Matching, Knuth–Morris–Pratt, Rabin–Karp, Z Algorithm, Boyer–Moore (bad-character + good-suffix), Horspool, Finite Automaton Pattern Matching, Manacher's Algorithm, Longest Common Prefix, Longest Palindromic Substring (Expand Around Center), String Rotation, String Periodicity, Run-Length Encoding, String Anagram Checking, and Isomorphic Strings.
+- **15 Complete String Algorithms:** Naive Pattern Matching, Knuthâ€“Morrisâ€“Pratt, Rabinâ€“Karp, Z Algorithm, Boyerâ€“Moore (bad-character + good-suffix), Horspool, Finite Automaton Pattern Matching, Manacher's Algorithm, Longest Common Prefix, Longest Palindromic Substring (Expand Around Center), String Rotation, String Periodicity, Run-Length Encoding, String Anagram Checking, and Isomorphic Strings.
 - **75 Native Educational Sources & 75 Public Library APIs:** Extended C99 (`algolens/strings.h`), C++17 (`algolens::strings`), Python 3 (`algolens.strings`), Java 17 (`org.algolens.strings.StringAlgorithms`), and JavaScript ESM (`@algolens/native-js/strings`) to 89 algorithms and 445 source files.
 - **Specialized String Visualizer, Explorer & Laboratory:** Added `src/algorithms/strings/`, `StringVisualizer`, `StringExplorerPage`, `StringWorkspacePage`, `StringLaboratoryPage`, and `docs/STRING_ALGORITHMS_ARCHITECTURE.md`.
 
@@ -71,7 +71,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Identity-aware stability tracking (`originIndices`, `elementTags`, and `sortWithIdentityTags` helper) verifying `[4A, 2A, 4B, 1, 2B] -> [1, 2A, 2B, 4A, 4B]`.
   - Support for ascending and descending order, empty arrays, single-element arrays, duplicates, negative values, and custom inputs up to 50 elements (`[-999, 999]`).
 - **Visualization & Workspace Enhancements:**
-  - Updated `ArrayVisualizer.jsx` with a compact Temporary Storage (`key`) indicator bar, dashed Logical Hole (`◌ HOLE`) slot rendering (avoiding duplicate bars during shifting), sorted-prefix boundary line, smooth rightward shift / key insertion animations (respecting `reducedMotion`), and duplicate identity tags.
+  - Updated `ArrayVisualizer.jsx` with a compact Temporary Storage (`key`) indicator bar, dashed Logical Hole (`â—Œ HOLE`) slot rendering (avoiding duplicate bars during shifting), sorted-prefix boundary line, smooth rightward shift / key insertion animations (respecting `reducedMotion`), and duplicate identity tags.
   - Updated `ExecutionStatsPanel.jsx` to render Element Shifts and Key Insertions counters.
   - Added Insertion Sort tab and `/workspace/sorting/insertion-sort` route in `App.jsx`, `AlgorithmWorkspace.jsx`, `registry.js`, `OverviewPage.jsx`, `RoadmapPage.jsx`, `AboutPage.jsx`, `ComplexityPage.jsx`, `Header.jsx`, and `Sidebar.jsx`.
   - Enhanced `SourceCodePanel.jsx` with guarded Monaco Editor active-line decoration highlighting.
@@ -92,7 +92,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Selection Sort Visualization Adapter (`src/algorithms/sorting/selectionSortAdapter.js`):**
   - Full adherence to the AlgoLens `AlgorithmAdapter` and `ExecutionFrame` contracts.
   - Deterministic step-by-step frame generation (`INIT`, `COMPARE`, `HIGHLIGHT` candidate updates, `SWAP`, `FINALIZE`, `COMPLETE`).
-  - Real-time candidate minimum/maximum tracking (`candidateIds`) with distinct cyan bar styling (`#22D3EE`) and star badge (`★`).
+  - Real-time candidate minimum/maximum tracking (`candidateIds`) with distinct cyan bar styling (`#22D3EE`) and star badge (`â˜…`).
   - Self-swap avoidance: no memory write or swap increment when `min_idx == i`.
   - Strict input immutability: original input arrays remain untouched.
   - Input validation supporting array of numbers, comma-separated numeric strings, or configuration objects up to 50 elements with values in range `[-999, 999]`.
@@ -176,10 +176,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Custom React lifecycle hook (`useVisualizationEngine`) with keyboard shortcuts (Space, ArrowLeft, ArrowRight, R).
   - Versioned local storage management (`src/services/storageService.js`) with automated JSON corruption recovery.
 
-- **Design System — Developer Dark:**
+- **Design System â€” Developer Dark:**
   - Developer Dark theme tokens and Clean Light alternative mode.
   - Interface typography (Inter) and code typography (JetBrains Mono) with local fallbacks.
-  - Accessible non-color state differentiation (geometric indicator glyphs: ●, ?, ⇄, ✓).
+  - Accessible non-color state differentiation (geometric indicator glyphs: â—, ?, â‡„, âœ“).
   - Reduced-motion support responding to OS preference and user setting.
 
 - **Visualization Engine & Canvas:**

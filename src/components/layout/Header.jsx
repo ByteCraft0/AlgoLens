@@ -5,6 +5,7 @@ import { useTheme } from '../../context/ThemeContext.jsx';
 import { AnimatedIcon, AnimatedLogo } from '../ui/MotionPrimitives.jsx';
 import { AccountMenu } from '../auth/AccountMenu.jsx';
 import { NavigationProgress } from '../loading/ContextualLoaders.jsx';
+import { ConnectivityStatusBar } from '../offline/ConnectivityStatusBar.jsx';
 
 const ROUTE_LABELS = {
   dashboard: 'Dashboard',
@@ -200,6 +201,7 @@ export function Header({
 
       {/* Right Controls */}
       <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <ConnectivityStatusBar />
         <button
           type="button"
           onClick={onOpenSearch}

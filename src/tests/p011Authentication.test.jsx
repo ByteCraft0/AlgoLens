@@ -12,7 +12,7 @@ import {
   validateDisplayName,
   validateEmail,
 } from '../auth/authValidation.js';
-import { buildHashAuthRedirect, getAuthMethodConfig } from '../auth/authConfig.js';
+import { buildHashAuthRedirect, getAuthMethodConfig, getPrivacyContact } from '../auth/authConfig.js';
 import {
   normalizeAuthError,
   parseAuthCallbackFromUrl,
@@ -32,6 +32,7 @@ import { SignupPage } from '../pages/SignupPage.jsx';
 import { ForgotPasswordPage } from '../pages/ForgotPasswordPage.jsx';
 import { AccountSettingsPage } from '../pages/AccountSettingsPage.jsx';
 import { ResetPasswordPage } from '../pages/ResetPasswordPage.jsx';
+import { PrivacyPage } from '../pages/PrivacyPage.jsx';
 import { AuthProvider } from '../auth/AuthProvider.jsx';
 import { ThemeProvider } from '../context/ThemeContext.jsx';
 import { SettingsProvider } from '../context/SettingsContext.jsx';
@@ -137,6 +138,8 @@ describe('P01.1 Auth Service Integration (Mocked Supabase Client)', () => {
     vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test_key');
     vi.stubEnv('VITE_AUTH_EMAIL_ENABLED', 'true');
 
+    vi.stubEnv('VITE_PRIVACY_CONTACT', 'contact@fixture.test');
+    vi.stubEnv('VITE_AUTH_SIGNUP_ENABLED', 'true');
     mockAuth = {
       signUp: vi.fn(),
       signInWithPassword: vi.fn(),
@@ -372,9 +375,18 @@ describe('P01.1 Auth UI Components & Pages', () => {
     expect(screen.queryByRole('link', { name: /Continue as guest/i })).not.toBeInTheDocument();
   });
 
+  it('does not present a placeholder privacy email as an owner contact', () => {
+    vi.stubEnv('VITE_PRIVACY_CONTACT', '');
+    expect(getPrivacyContact()).toBe('');
+    renderWithProviders(<PrivacyPage />, ['/privacy']);
+    expect(screen.getByText(/privacy contact has not been configured/i)).toBeInTheDocument();
+    expect(screen.queryByText(/privacy@example\.invalid/i)).not.toBeInTheDocument();
+  });
+
   it('renders email-exclusive authentication UI without phone, country-code, or SMS controls', () => {
     vi.stubEnv('VITE_SUPABASE_URL', 'https://testproject.supabase.co');
     vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test_key');
+    vi.stubEnv('VITE_PRIVACY_CONTACT', 'contact@fixture.test');
     vi.stubEnv('VITE_AUTH_SIGNUP_ENABLED', 'true');
 
     expect(getAuthMethodConfig()).toEqual({
@@ -411,11 +423,14 @@ describe('P01.1 Auth UI Components & Pages', () => {
   it('restricts public registration on SignupPage by default and validates password mismatch when enabled', () => {
     vi.stubEnv('VITE_SUPABASE_URL', 'https://testproject.supabase.co');
     vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test_key');
+    vi.stubEnv('VITE_PRIVACY_CONTACT', 'contact@fixture.test');
+    vi.stubEnv('VITE_AUTH_SIGNUP_ENABLED', '');
 
     const { unmount } = renderWithProviders(<SignupPage />);
-    expect(screen.getByText(/Public account registration is currently disabled/i)).toBeInTheDocument();
+    expect(screen.getByText(/New account registration is currently closed/i)).toBeInTheDocument();
     unmount();
 
+    vi.stubEnv('VITE_PRIVACY_CONTACT', 'contact@fixture.test');
     vi.stubEnv('VITE_AUTH_SIGNUP_ENABLED', 'true');
     renderWithProviders(<SignupPage />);
     fireEvent.change(screen.getByLabelText('Create password'), {

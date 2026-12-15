@@ -29,7 +29,7 @@ export function PrivacyPage() {
         <header className="rounded-xl border border-[#30363D] light:border-slate-200 bg-[#161B22] light:bg-white p-6 space-y-2">
           <h1 className="text-xl font-bold tracking-tight">Privacy, Security &amp; Support</h1>
           <p className="text-xs sm:text-sm text-[#8B949E] light:text-slate-600 leading-relaxed">
-            AlgoLens is an educational data structures and algorithms platform with account-scoped progress storage and optional encrypted cloud synchronization.
+            AlgoLens is an educational data structures and algorithms platform that stores learning data in your browser and synchronizes supported account records with Supabase when cloud sync is active.
           </p>
         </header>
 
@@ -50,10 +50,20 @@ export function PrivacyPage() {
               <span>Account-Scoped Data &amp; Telemetry</span>
             </div>
             <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
-              Learning progress, bookmarks, and preferences are stored under account-scoped browser keys and synchronized only when enabled. AlgoLens includes zero third-party behavioral analytics or ad trackers.
+              Learning progress, bookmarks, and preferences are stored under account-scoped browser keys and synchronized only when enabled. AlgoLens is designed without third-party behavioral advertising trackers. Hosting, authentication and runtime providers may process ordinary request metadata.
             </p>
           </section>
         </div>
+
+        <section className="rounded-xl border border-[#30363D] light:border-slate-200 bg-[#161B22] light:bg-white p-5 space-y-2">
+          <div className="flex items-center gap-2 text-xs font-semibold text-amber-400 light:text-amber-700">
+            <ShieldCheck className="w-4 h-4" />
+            <span>Developer Studio &amp; Browser-Native Code Execution</span>
+          </div>
+          <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
+            Developer Studio stores projects on this device. The local JavaScript, C99, C++17 and Python runtimes process source and input in your browser. Java workspaces remain available for editing, with execution restricted to controlled local development. Installing a compiler or interpreter downloads integrity-checked assets from the configured runtime host and caches them in IndexedDB. The host receives the network request. Removing a runtime keeps your projects. Local browser data can persist until cleared; deleting hosted account data does not necessarily remove local copies or backups.
+          </p>
+        </section>
 
         <section className="rounded-xl border border-[#30363D] light:border-slate-200 bg-[#161B22] light:bg-white p-5 space-y-2">
           <div className="flex items-center gap-2 text-xs font-semibold text-[#E6EDF3] light:text-slate-900">
@@ -61,8 +71,14 @@ export function PrivacyPage() {
             <span>Support &amp; Privacy Contact</span>
           </div>
           <p className="text-xs text-[#8B949E] light:text-slate-600">
-            For account support, data export inquiries, or privacy questions, contact{' '}
-            <span className="font-mono text-[#E6EDF3] light:text-slate-900">{privacyContact}</span>.
+            {privacyContact ? (
+              <>
+                For account support, data export inquiries, or privacy questions, contact{' '}
+                <span className="font-mono text-[#E6EDF3] light:text-slate-900">{privacyContact}</span>.
+              </>
+            ) : (
+              'A privacy contact has not been configured for this deployment.'
+            )}
           </p>
         </section>
       </div>

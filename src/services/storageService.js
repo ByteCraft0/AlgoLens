@@ -45,13 +45,14 @@ export function getAccountScopedStorageKey(baseKey) {
 }
 
 export function clearAccountScopedStorage(userId) {
-  if (!userId || typeof window === 'undefined' || !window.localStorage) return;
+  if (!userId || typeof window === 'undefined') return;
   const suffix = `::acct:${userId}`;
   try {
+    if (!window.localStorage) return;
     const keysToRemove = [];
     for (let i = 0; i < window.localStorage.length; i += 1) {
       const k = window.localStorage.key(i);
-      if (k && (k.includes(suffix) || k.startsWith(`algolens_account_${userId}_`))) {
+      if (k && (k.endsWith(suffix) || k.startsWith(`algolens_account_${userId}_`))) {
         keysToRemove.push(k);
       }
     }
@@ -75,6 +76,42 @@ const DEFAULT_SETTINGS = {
   executionMode: 'auto', // 'auto' | 'javascript' | 'wasm'
   showLabels: true,
   showIndices: true,
+  // P07.12 / P07.12.1 Experience & Personalization Preferences
+  routeTransitionsEnabled: true,
+  routeTransitionStyle: 'fade-slide', // 'fade' | 'fade-slide' | 'soft-reveal'
+  routeTransitionSpeed: 'balanced', // 'fast' | 'balanced' | 'cinematic'
+
+  companionEnabled: false,
+  companionType: 'cat', // 'dog' | 'cat' | 'elephant' | 'tiger' | 'owl' | 'panda' | 'fox' | 'rabbit'
+  companionIntensity: 'normal', // 'off' | 'minimal' | 'normal' | 'expressive'
+  companionPlacement: 'dashboard', // 'dashboard' | 'learning' | 'all'
+  companionIdleEnabled: true,
+  companionWalkingEnabled: true,
+  companionSleepingEnabled: true,
+  companionCursorTrackingEnabled: true,
+  companionHoverReactionsEnabled: true,
+  companionClickReactionsEnabled: true,
+  companionNavigationReactionsEnabled: true,
+  companionExecutionReactionsEnabled: true,
+  companionAchievementReactionsEnabled: true,
+
+  spidyEnabled: false,
+  spidyEntranceEnabled: true,
+  spidyExitEnabled: true,
+  spidyClickSwingEnabled: true,
+  spidyIdleEnabled: true,
+  spidyExecutionWebEnabled: true,
+  spidyIntensity: 'standard', // 'minimal' | 'standard' | 'expressive'
+  spidySpeed: 'balanced', // 'fast' | 'balanced' | 'cinematic'
+
+  successCelebrationEnabled: true,
+  celebrationRunEnabled: true,
+  celebrationTestsPassedEnabled: true,
+  celebrationErrorRecoveryEnabled: true,
+  celebrationCompanionReactionsEnabled: true,
+  celebrationWebByteReactionsEnabled: true,
+  celebrationSoundEnabled: false,
+  celebrationIntensity: 'balanced', // 'minimal' | 'balanced' | 'expressive'
 };
 
 const DEFAULT_PROGRESS = {
@@ -105,6 +142,13 @@ function setReadCache(key, raw, parsed) {
     storageReadCache.delete(oldest);
   }
   storageReadCache.set(key, { raw, parsed });
+}
+
+function copyCachedJson(raw, parsed) {
+  // Never expose the cache's mutable object graph to callers.
+  return typeof globalThis.structuredClone === 'function'
+    ? globalThis.structuredClone(parsed)
+    : JSON.parse(raw);
 }
 
 function resolveAreaFromStorageKey(key) {
@@ -156,7 +200,7 @@ export function safeGetItem(key, fallback) {
 
     const cached = storageReadCache.get(key);
     if (cached && cached.raw === item) {
-      return cached.parsed;
+      return copyCachedJson(cached.raw, cached.parsed);
     }
 
     const parsed = JSON.parse(item);
@@ -166,7 +210,7 @@ export function safeGetItem(key, fallback) {
       return fallback;
     }
     setReadCache(key, item, parsed);
-    return parsed;
+    return copyCachedJson(item, parsed);
   } catch (err) {
     console.warn(`[AlgoLens Storage] Parse error for key: ${key}. Recovered using fallback.`, err);
     storageReadCache.delete(key);
@@ -186,9 +230,11 @@ export function safeSetItem(key, value) {
       return false;
     }
     const serialized = JSON.stringify(value);
+    if (typeof serialized !== 'string') return false;
+    const parsed = JSON.parse(serialized);
     window.localStorage.setItem(key, serialized);
-    if (value && typeof value === 'object') {
-      setReadCache(key, serialized, value);
+    if (parsed && typeof parsed === 'object') {
+      setReadCache(key, serialized, parsed);
     } else {
       storageReadCache.delete(key);
     }
@@ -247,7 +293,7 @@ export function saveStoredSettings(settings) {
  */
 export function resetStoredSettings() {
   safeSetItem(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS);
-  return DEFAULT_SETTINGS;
+  return { ...DEFAULT_SETTINGS };
 }
 
 /**
@@ -255,9 +301,12 @@ export function resetStoredSettings() {
  * @returns {typeof DEFAULT_PROGRESS}
  */
 export function getStoredProgress(accountId = activeAccountScopeId) {
-  const data = safeGetItem(scopedKey(STORAGE_KEYS.PROGRESS, accountId), DEFAULT_PROGRESS);
-  if (!data || data.version !== 1 || typeof data.topics !== 'object') {
-    return DEFAULT_PROGRESS;
+  const data = safeGetItem(scopedKey(STORAGE_KEYS.PROGRESS, accountId), { ...DEFAULT_PROGRESS, topics: {} });
+  if (
+    !data || data.version !== 1 || !data.topics ||
+    typeof data.topics !== 'object' || Array.isArray(data.topics)
+  ) {
+    return { ...DEFAULT_PROGRESS, topics: {} };
   }
   return data;
 }
@@ -271,7 +320,9 @@ export function saveStoredProgress(progress, accountId = activeAccountScopeId) {
     version: 1,
     lastUpdated: new Date().toISOString(),
     resetAt: progress?.resetAt || null,
-    topics: progress?.topics || {},
+    topics: progress?.topics && typeof progress.topics === 'object' && !Array.isArray(progress.topics)
+      ? progress.topics
+      : {},
   };
   safeSetItem(scopedKey(STORAGE_KEYS.PROGRESS, accountId), sanitized);
   emitStorageUpdated('progress');
@@ -310,6 +361,7 @@ export function updateTopicProgress(topicId, status) {
 export function resetStoredProgress(accountId = activeAccountScopeId) {
   const resetPayload = {
     ...DEFAULT_PROGRESS,
+    topics: {},
     resetAt: new Date().toISOString(),
     lastUpdated: new Date().toISOString(),
   };
@@ -502,7 +554,7 @@ export function getStoredBookmarkMap(accountId = activeAccountScopeId) {
     version: 1,
     items: {},
   });
-  if (!data || typeof data !== 'object' || typeof data.items !== 'object' || Array.isArray(data.items)) {
+  if (!data || typeof data !== 'object' || !data.items || typeof data.items !== 'object' || Array.isArray(data.items)) {
     return { version: 1, items: {} };
   }
   return { version: 1, items: data.items };
@@ -511,7 +563,9 @@ export function getStoredBookmarkMap(accountId = activeAccountScopeId) {
 export function saveStoredBookmarkMap(bookmarkStore, accountId = activeAccountScopeId) {
   const sanitized = {
     version: 1,
-    items: bookmarkStore?.items && typeof bookmarkStore.items === 'object' ? bookmarkStore.items : {},
+    items: bookmarkStore?.items && typeof bookmarkStore.items === 'object' && !Array.isArray(bookmarkStore.items)
+      ? bookmarkStore.items
+      : {},
   };
   safeSetItem(scopedKey(STORAGE_KEYS.SAVED_ALGORITHMS, accountId), sanitized);
   emitStorageUpdated('bookmarks');

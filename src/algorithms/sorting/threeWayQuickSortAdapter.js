@@ -277,7 +277,7 @@ export const threeWayQuickSortAdapter = {
             opType: OperationType.COMPARE,
             comparisonIds: [i],
             candidateIds: [lt],
-            explanation: `arr[${i}] (${val}) goes left (< pivot ${pivot}): swap arr[${lt}] & arr[${i}], lt++, i++.`,
+            explanation: `arr[${i}] (${val}) goes left (${isDesc ? ">" : "<"} pivot ${pivot}): swap arr[${lt}] & arr[${i}], lt++, i++.`,
             codeLines: CODE_LINES.compareLt,
             partition: { low, high, lt, i, gt, pivotValue: pivot, stage: 'compare' },
             regions: makeRegions(),
@@ -294,7 +294,7 @@ export const threeWayQuickSortAdapter = {
           pushFrame({
             opType: OperationType.SWAP,
             modifiedIds: [prevLt, prevI],
-            explanation: `Swapped into < pivot region; now lt=${lt}, i=${i}.`,
+            explanation: `Swapped into ${isDesc ? ">" : "<"} pivot region; now lt=${lt}, i=${i}.`,
             codeLines: CODE_LINES.swapLt,
             partition: { low, high, lt, i, gt, pivotValue: pivot, stage: 'swap' },
             pointers: [{ name: 'lt', index: lt }, { name: 'i', index: Math.min(i, high) }, { name: 'gt', index: gt }],
@@ -306,7 +306,7 @@ export const threeWayQuickSortAdapter = {
             opType: OperationType.COMPARE,
             comparisonIds: [i],
             candidateIds: [gt],
-            explanation: `arr[${i}] (${val}) goes right (> pivot ${pivot}): swap arr[${i}] & arr[${gt}], gt--.`,
+            explanation: `arr[${i}] (${val}) goes right (${isDesc ? "<" : ">"} pivot ${pivot}): swap arr[${i}] & arr[${gt}], gt--.`,
             codeLines: CODE_LINES.compareGt,
             partition: { low, high, lt, i, gt, pivotValue: pivot, stage: 'compare' },
             regions: makeRegions(),
@@ -321,7 +321,7 @@ export const threeWayQuickSortAdapter = {
           pushFrame({
             opType: OperationType.SWAP,
             modifiedIds: [i, prevGt],
-            explanation: `Swapped into > pivot region; now gt=${gt}, re-inspect arr[${i}].`,
+            explanation: `Swapped into ${isDesc ? "<" : ">"} pivot region; now gt=${gt}, re-inspect arr[${i}].`,
             codeLines: CODE_LINES.swapGt,
             partition: { low, high, lt, i, gt, pivotValue: pivot, stage: 'swap' },
             pointers: [{ name: 'lt', index: lt }, { name: 'i', index: i }, { name: 'gt', index: Math.max(gt, low) }],
@@ -383,7 +383,7 @@ export const threeWayQuickSortAdapter = {
   educationalDetails: {
     definition: 'Dijkstra Dutch National Flag 3-way partition grouping keys into < pivot, == pivot, and > pivot regions.',
     howItWorks: [
-      'Maintain indices lt (end of < pivot), i (current scanner), gt (start of > pivot).',
+      'Maintain lt (start of equal region), i (current scanner), and gt (last unprocessed index).',
       'Skip recursion entirely over the finalized middle equal-to-pivot band [lt..gt].',
     ],
     invariant: 'arr[low..lt-1] < pivot, arr[lt..i-1] == pivot, arr[gt+1..high] > pivot, arr[i..gt] unknown.',

@@ -115,19 +115,7 @@ In **Authentication → Rate Limits** and **Attack Protection**:
 ### Isolated Development / Test Project Instructions
 `scripts/verify-supabase-rls.mjs` creates and deletes disposable users, writes rows across all five application tables, uploads/downloads/removes PNG fixtures in `avatars`, backdates deletion challenges, and permanently deletes a test account. **Never run it against a production database.**
 
-1. Create a **separate isolated Supabase development/test project** (distinct from any production project).
-2. Apply all three SQL migrations (`000001`, `000002`, `000003`) and deploy `delete-account` to that test project.
-3. Supply the **test project** credentials in your local shell environment only (never in `.env.local` `VITE_*` variables and never printed to logs; `SUPABASE_TEST_PROJECT_REF` is mandatory and must match `<test-project-ref>.supabase.co` exactly):
-   - `SUPABASE_URL=https://<test-project-ref>.supabase.co`
-   - `SUPABASE_ANON_KEY=<test-project-publishable-or-anon-key>`
-   - `SUPABASE_SERVICE_ROLE_KEY=<test-project-service-role-key>`
-   - `SUPABASE_TEST_PROJECT_REF=<test-project-ref>`
-   - `ALGOLENS_ALLOW_DESTRUCTIVE_RLS_TEST=true`
-4. Run the verifier with explicit confirmation:
-
-```bash
-node scripts/verify-supabase-rls.mjs --require-live --confirm-isolated-test-project
-```
+The P08.20 verifier is pinned to `algolens-security-test`. Follow the [P08.20 isolated acceptance runbook](P08_20_ISOLATED_SUPABASE_ACCEPTANCE_PREPARATION.md) for the grant review, deployment, test-only environment variables, command and cleanup.
 
 ### Age, Consent & Privacy Review Requirements
 Public registration remains disabled for production deployment until all security, isolated-project, and legal privacy acceptance gates pass:

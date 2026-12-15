@@ -399,7 +399,9 @@ describe('P02.1 Mandatory Authentication, Dashboard, Navigation & Contextual Loa
     const rA = render(<App />);
     expect((await screen.findAllByText(/UserA/i)).length).toBeGreaterThan(0);
 
-    recordDailyActivity('2026-12-10', 'acct-switch-a');
+    await act(async () => {
+      recordDailyActivity('2026-12-10', 'acct-switch-a');
+    });
     expect(getDailyActivityMap('acct-switch-a')['2026-12-10']).toBe(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));

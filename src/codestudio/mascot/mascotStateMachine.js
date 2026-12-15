@@ -1,7 +1,8 @@
 /**
  * @file mascotStateMachine.js
- * Centralized, interrupt-safe animation state machine for WebByte (P07.1 Developer Studio).
- * Connects route entry and real code execution lifecycle without ever blocking or delaying execution.
+ * Centralized, interrupt-safe animation state machine for WebByte (Developer Studio).
+ * Connects route entry, route exit, click pendulum, and real code execution lifecycle
+ * without ever blocking or delaying navigation or execution.
  */
 
 export const MASCOT_STATES = Object.freeze({
@@ -10,6 +11,8 @@ export const MASCOT_STATES = Object.freeze({
   SETTLING: 'Settling',
   WINKING: 'Winking',
   HANGING_IDLE: 'HangingIdle',
+  CLICK_SWING: 'ClickSwing',
+  EXITING: 'Exiting',
   PREPARING_SHOT: 'PreparingShot',
   SHOOTING: 'Shooting',
   WEB_EXPANDING: 'WebExpanding',
@@ -21,9 +24,11 @@ export const MASCOT_STATES = Object.freeze({
 });
 
 export const MASCOT_TIMINGS = Object.freeze({
-  DESCENDING_MS: 480,
-  SETTLING_MS: 420,
-  WINKING_MS: 360,
+  DESCENDING_MS: 4700,
+  SETTLING_MS: 650,
+  WINKING_MS: 380,
+  EXITING_MS: 2100,
+  CLICK_SWING_MS: 2100,
   PREPARING_SHOT_MS: 140,
   SHOOTING_MS: 160,
   WEB_EXPANDING_MS: 300,
@@ -32,6 +37,27 @@ export const MASCOT_TIMINGS = Object.freeze({
   CANCELLED_HOLD_MS: 240,
   ERROR_HOLD_MS: 320,
 });
+
+const SPEED_MULTIPLIERS = {
+  fast: 0.65,
+  balanced: 1,
+  cinematic: 1.28,
+};
+
+export function getScaledMascotDuration(baseMs, speed = 'balanced') {
+  const factor =
+    Object.hasOwn(SPEED_MULTIPLIERS, speed)
+      ? SPEED_MULTIPLIERS[speed]
+      : 1;
+
+  const duration =
+    typeof baseMs === 'number' &&
+    Number.isFinite(baseMs)
+      ? Math.max(0, baseMs)
+      : 0;
+
+  return Math.round(duration * factor);
+}
 
 export function isWebOverlayVisible(state) {
   return (
@@ -45,9 +71,22 @@ export function isWebOverlayVisible(state) {
 /**
  * Creates an interrupt-safe controller managing WebByte's lifecycle.
  */
-export function createMascotController({ onStateChange, reducedMotion = false, enabled = true } = {}) {
+export function createMascotController({
+  onStateChange,
+  onSwingBoost,
+  reducedMotion = false,
+  enabled = false,
+  entranceEnabled = true,
+  exitEnabled = true,
+  clickSwingEnabled = true,
+  idleEnabled = true,
+  executionWebEnabled = true,
+  intensity = 'standard',
+  speed = 'balanced',
+} = {}) {
   let state = MASCOT_STATES.HIDDEN;
   let seqId = 0;
+  let swingCount = 0;
   let activeRunId = null;
   let executionSettled = false;
   let executionOutcome = null; // 'success' | 'error' | 'cancelled'
@@ -55,6 +94,13 @@ export function createMascotController({ onStateChange, reducedMotion = false, e
   let disposed = false;
   let isReducedMotion = Boolean(reducedMotion);
   let isEnabled = Boolean(enabled);
+  let isEntranceEnabled = Boolean(entranceEnabled);
+  let isExitEnabled = Boolean(exitEnabled);
+  let isClickSwingEnabled = Boolean(clickSwingEnabled);
+  let isIdleEnabled = Boolean(idleEnabled);
+  let isExecutionWebEnabled = Boolean(executionWebEnabled);
+  let currentIntensity = intensity || 'standard';
+  let currentSpeed = speed || 'balanced';
   const timers = new Set();
 
   function clearTimers() {
@@ -71,6 +117,11 @@ export function createMascotController({ onStateChange, reducedMotion = false, e
   }
 
   function schedule(fn, delayMs, expectedSeq) {
+    if (
+      disposed ||
+      seqId !== expectedSeq
+    ) return null;
+
     const id = setTimeout(() => {
       timers.delete(id);
       if (disposed || seqId !== expectedSeq) return;
@@ -78,6 +129,10 @@ export function createMascotController({ onStateChange, reducedMotion = false, e
     }, delayMs);
     timers.add(id);
     return id;
+  }
+
+  function scaled(ms) {
+    return getScaledMascotDuration(ms, currentSpeed);
   }
 
   function startEntrance() {
@@ -94,7 +149,7 @@ export function createMascotController({ onStateChange, reducedMotion = false, e
     seqId += 1;
     const mySeq = seqId;
 
-    if (isReducedMotion) {
+    if (isReducedMotion || !isEntranceEnabled) {
       setState(MASCOT_STATES.HANGING_IDLE);
       return;
     }
@@ -108,7 +163,31 @@ export function createMascotController({ onStateChange, reducedMotion = false, e
           setState(MASCOT_STATES.HANGING_IDLE);
         }, MASCOT_TIMINGS.WINKING_MS, mySeq);
       }, MASCOT_TIMINGS.SETTLING_MS, mySeq);
-    }, MASCOT_TIMINGS.DESCENDING_MS, mySeq);
+    }, scaled(MASCOT_TIMINGS.DESCENDING_MS), mySeq);
+  }
+
+  function startExit() {
+    if (disposed) return 0;
+
+    activeRunId = null;
+    executionSettled = true;
+    executionOutcome = null;
+
+    clearTimers();
+    seqId += 1;
+    const mySeq = seqId;
+
+    if (!isEnabled || !isExitEnabled || isReducedMotion || state === MASCOT_STATES.HIDDEN) {
+      setState(MASCOT_STATES.HIDDEN);
+      return 0;
+    }
+
+    const duration = scaled(MASCOT_TIMINGS.EXITING_MS);
+    setState(MASCOT_STATES.EXITING);
+    schedule(() => {
+      setState(MASCOT_STATES.HIDDEN);
+    }, duration, mySeq);
+    return duration;
   }
 
   function finishReveal(mySeq, outcome) {
@@ -133,13 +212,27 @@ export function createMascotController({ onStateChange, reducedMotion = false, e
   }
 
   function startExecution(runId) {
-    if (disposed) return;
+    if (
+      disposed ||
+      runId == null ||
+      state === MASCOT_STATES.EXITING
+    ) return;
+
+    if (
+      activeRunId === runId &&
+      !executionSettled
+    ) return;
+
     activeRunId = runId;
     executionSettled = false;
     executionOutcome = null;
 
     if (!isEnabled) {
       setState(MASCOT_STATES.HIDDEN);
+      return;
+    }
+
+    if (!isExecutionWebEnabled) {
       return;
     }
 
@@ -170,11 +263,17 @@ export function createMascotController({ onStateChange, reducedMotion = false, e
   }
 
   function completeExecution(runId, { ok = true } = {}) {
-    if (disposed || runId !== activeRunId) return;
+    if (
+      disposed ||
+      activeRunId === null ||
+      runId !== activeRunId ||
+      executionSettled ||
+      state === MASCOT_STATES.EXITING
+    ) return;
     executionSettled = true;
     executionOutcome = ok ? 'success' : 'error';
 
-    if (!isEnabled) return;
+    if (!isEnabled || !isExecutionWebEnabled) return;
 
     if (isReducedMotion) {
       setState(MASCOT_STATES.HANGING_IDLE);
@@ -189,12 +288,21 @@ export function createMascotController({ onStateChange, reducedMotion = false, e
   }
 
   function cancelExecution(runId) {
-    if (disposed) return;
-    if (runId && activeRunId && runId !== activeRunId) return;
+    if (
+      disposed ||
+      activeRunId === null ||
+      executionSettled ||
+      state === MASCOT_STATES.EXITING
+    ) return;
+
+    if (
+      runId != null &&
+      runId !== activeRunId
+    ) return;
     executionSettled = true;
     executionOutcome = 'cancelled';
 
-    if (!isEnabled) return;
+    if (!isEnabled || !isExecutionWebEnabled) return;
 
     clearTimers();
     seqId += 1;
@@ -214,14 +322,119 @@ export function createMascotController({ onStateChange, reducedMotion = false, e
     }, MASCOT_TIMINGS.CANCELLED_HOLD_MS, mySeq);
   }
 
-  function updatePreferences({ reducedMotion: nextReduced, enabled: nextEnabled }) {
+  function triggerClickSwing() {
+    if (disposed || !isEnabled || !isClickSwingEnabled) return false;
+    if (
+      state !== MASCOT_STATES.HANGING_IDLE &&
+      state !== MASCOT_STATES.WINKING &&
+      state !== MASCOT_STATES.SETTLING &&
+      state !== MASCOT_STATES.CLICK_SWING &&
+      state !== MASCOT_STATES.RETURNING_TO_IDLE
+    ) {
+      return false;
+    }
+    if (isReducedMotion || currentIntensity === 'minimal') return false;
+
+    clearTimers();
+    seqId += 1;
+    swingCount += 1;
+    const mySeq = seqId;
+    if (state === MASCOT_STATES.CLICK_SWING) {
+      onSwingBoost?.(swingCount);
+    } else {
+      setState(MASCOT_STATES.CLICK_SWING);
+      onSwingBoost?.(swingCount);
+    }
+    schedule(() => {
+      setState(MASCOT_STATES.HANGING_IDLE);
+    }, scaled(MASCOT_TIMINGS.CLICK_SWING_MS), mySeq);
+    return true;
+  }
+
+  function updatePreferences({
+    reducedMotion: nextReduced,
+    enabled: nextEnabled,
+    entranceEnabled: nextEntrance,
+    exitEnabled: nextExit,
+    clickSwingEnabled: nextClickSwing,
+    idleEnabled: nextIdle,
+    executionWebEnabled: nextExecWeb,
+    intensity: nextIntensity,
+    speed: nextSpeed,
+  } = {}) {
+    if (disposed) return;
     if (typeof nextReduced === 'boolean') isReducedMotion = nextReduced;
     if (typeof nextEnabled === 'boolean') isEnabled = nextEnabled;
+    if (typeof nextEntrance === 'boolean') isEntranceEnabled = nextEntrance;
+    if (typeof nextExit === 'boolean') isExitEnabled = nextExit;
+    if (typeof nextClickSwing === 'boolean') isClickSwingEnabled = nextClickSwing;
+    if (typeof nextIdle === 'boolean') isIdleEnabled = nextIdle;
+    if (typeof nextExecWeb === 'boolean') isExecutionWebEnabled = nextExecWeb;
+    if (typeof nextIntensity === 'string') currentIntensity = nextIntensity;
+    if (typeof nextSpeed === 'string') currentSpeed = nextSpeed;
 
     if (!isEnabled) {
       clearTimers();
       seqId += 1;
       setState(MASCOT_STATES.HIDDEN);
+      return;
+    }
+
+    const entranceActive =
+      state === MASCOT_STATES.DESCENDING ||
+      state === MASCOT_STATES.SETTLING ||
+      state === MASCOT_STATES.WINKING;
+
+    const executionAnimationActive =
+      state === MASCOT_STATES.PREPARING_SHOT ||
+      state === MASCOT_STATES.SHOOTING ||
+      state === MASCOT_STATES.WEB_EXPANDING ||
+      state === MASCOT_STATES.AWAITING_RESULT ||
+      state === MASCOT_STATES.REVEALING_RESULT ||
+      state === MASCOT_STATES.RETURNING_TO_IDLE ||
+      state === MASCOT_STATES.ERROR ||
+      state === MASCOT_STATES.CANCELLED;
+
+    if (
+      state === MASCOT_STATES.EXITING &&
+      (isReducedMotion || !isExitEnabled)
+    ) {
+      clearTimers();
+      seqId += 1;
+      setState(MASCOT_STATES.HIDDEN);
+      return;
+    }
+
+    if (
+      isReducedMotion ||
+      (entranceActive && !isEntranceEnabled) ||
+      (
+        state === MASCOT_STATES.CLICK_SWING &&
+        (
+          !isClickSwingEnabled ||
+          currentIntensity === 'minimal'
+        )
+      ) ||
+      (
+        executionAnimationActive &&
+        !isExecutionWebEnabled
+      )
+    ) {
+      clearTimers();
+      seqId += 1;
+      entrancePlayed = true;
+
+      const awaiting =
+        isExecutionWebEnabled &&
+        activeRunId !== null &&
+        !executionSettled;
+
+      setState(
+        awaiting
+          ? MASCOT_STATES.AWAITING_RESULT
+          : MASCOT_STATES.HANGING_IDLE
+      );
+
       return;
     }
 
@@ -241,7 +454,10 @@ export function createMascotController({ onStateChange, reducedMotion = false, e
 
   return {
     getState: () => state,
+    isIdleEnabled: () => isIdleEnabled,
     startEntrance,
+    startExit,
+    triggerClickSwing,
     startExecution,
     completeExecution,
     cancelExecution,
