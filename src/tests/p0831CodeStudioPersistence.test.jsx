@@ -45,6 +45,54 @@ import {
   clearAllRecoverySnapshots,
 } from '../offline/projectRecovery.js';
 
+// Use a stable editor presentation boundary, not the transient Suspense fallback.
+// The real Studio page, persistence and autosave logic remain under test.
+vi.mock('@monaco-editor/react', () => ({
+  default: function TestEditor({ value, onChange }) {
+    return (
+      <textarea
+        aria-label="Studio Persistence Editor"
+        value={value ?? ''}
+        onChange={event => onChange?.(event.target.value)}
+      />
+    );
+  },
+  DiffEditor: function TestDiffEditor({ original, modified }) {
+    return (
+      <div>
+        <pre>{original}</pre>
+        <pre>{modified}</pre>
+      </div>
+    );
+  },
+  loader: {
+    config: vi.fn(),
+  },
+}));
+
+vi.mock('monaco-editor/esm/vs/editor/editor.api', () => ({
+  MarkerSeverity: {
+    Warning: 4,
+    Info: 2,
+    Error: 8,
+  },
+  editor: {
+    defineTheme: vi.fn(),
+    setModelMarkers: vi.fn(),
+  },
+  languages: {
+    registerCompletionItemProvider: vi.fn(),
+    CompletionItemKind: {
+      Function: 1,
+      Keyword: 17,
+      Snippet: 27,
+    },
+    CompletionItemInsertTextRule: {
+      InsertAsSnippet: 4,
+    },
+  },
+}));
+
 const ACCOUNT = 'p0831-page-persistence';
 
 async function renderStudio() {
@@ -58,13 +106,14 @@ async function renderStudio() {
     </MemoryRouter>
   );
 
-  await screen.findByLabelText('Code Editor Fallback');
+  await screen.findByLabelText('Studio Persistence Editor', {}, { timeout: 5000 });
+  await act(async () => { await vi.dynamicImportSettled(); });
 
   return view;
 }
 
 function editor() {
-  return screen.getByLabelText('Code Editor Fallback');
+  return screen.getByLabelText('Studio Persistence Editor');
 }
 
 function edit(source) {

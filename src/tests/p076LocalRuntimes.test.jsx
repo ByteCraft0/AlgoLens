@@ -57,6 +57,15 @@ describe('P07.6 Local Runtime Manager, Integrity, WASI Host & Adapters', () => {
     const payload = new TextEncoder().encode('hello-wasm-runtime');
     const hash = await computeSha256Hex(payload);
     expect(hash).toHaveLength(64);
+    expect(hash).toBe('2b44c77819129d0fe91b87165a0e5f1eb947ffc6483e626700b868de1a01f515');
+
+    // A non-zero-offset view must hash only its selected bytes.
+    const slice = new Uint8Array([0, 97, 98, 99, 0]).subarray(1, 4);
+    const abcHash = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
+    expect(await computeSha256Hex(slice)).toBe(abcHash);
+    expect((await verifyAssetIntegrity(slice, abcHash, 3)).ok).toBe(true);
+    const directDigest = await globalThis.crypto.subtle.digest('SHA-256', slice);
+    expect(Array.from(new Uint8Array(directDigest), byte => byte.toString(16).padStart(2, '0')).join('')).toBe(abcHash);
 
     const okRes = await verifyAssetIntegrity(payload, hash, payload.byteLength);
     expect(okRes.ok).toBe(true);
