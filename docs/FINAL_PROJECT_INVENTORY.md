@@ -1,6 +1,6 @@
 # Final project inventory
 
-Development version 5.0.0 — release candidate, 2026-12-13. No official release or public deployment is claimed. Public registration remains closed. Java execution is restricted to controlled local development. The P08.21 gate matrix and this release documentation supersede conflicting historical reports.
+Development version 5.0.0 — release candidate, 2026-12-13. Initial Cloudflare deployment confirmed December 15, 2026. Official GitHub release remains unpublished. Public registration remains closed. Java execution is restricted to controlled local development. The P08.21 gate matrix and this release documentation supersede conflicting historical reports.
 
 | Inventory | Count |
 |---|---:|

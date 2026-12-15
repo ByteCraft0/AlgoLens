@@ -37,7 +37,7 @@ The project emphasizes understanding over memorization. Visualizations and compl
 | 920 educational implementations | 36 hardware-instrumented algorithms |
 | 5 standalone language libraries | 10 WebAssembly pilots |
 
-Version 5.0.0 is under release preparation. A public hosted deployment and official release have not yet been completed.
+Version 5.0.0 is deployed at [AlgoLens](https://algolens-ezc.pages.dev) for existing authorized accounts. Official GitHub release preparation is in progress. Public registration remains closed.
 
 ## Screenshots
 
@@ -231,7 +231,7 @@ Verified locally on `feature/production-final-p06-p10`, working tree based on `8
 
 Coverage targets (90% statements, 85% branches, 85% functions, 90% lines) remain maintenance objectives; owner accepted the shortfall. The old 85 KiB CSS aspiration is not an enforced release budget. Runtime Manager React test warnings remain. The local performance harness uses mocked authentication, not field performance or live backend security evidence.
 
-Public signup is closed. Java execution remains local-development only; C/C++ compiler host memory and peak runtime download memory are documented limitations. No production deployment, hosted CI, or official release is claimed. Historical isolated backend deletion and RLS verification passed; deployed function bytes, actual production response headers, public email capacity, privacy/eligibility and third-party redistribution obligations remain unverified or pending. Do not run destructive tests against existing user accounts.
+Public signup is closed. Java execution remains local-development only; C/C++ compiler host memory and peak runtime download memory are documented limitations. These local results predate the successful hosted CI and initial Cloudflare deployment. Official GitHub release publication remains pending. Historical isolated backend deletion and RLS verification passed; deployed function bytes, actual production response headers, public email capacity, privacy/eligibility and third-party redistribution obligations remain unverified or pending. Do not run destructive tests against existing user accounts.
 
 ## Documentation
 
@@ -257,7 +257,7 @@ Historical phase reports remain in `docs/`; current release gates take precedenc
 
 AlgoLens uses email authentication, account-scoped data and server-side ownership policies. Supported runtime assets are integrity checked, and code execution is designed to take place on the user's device. Runtime downloads and cloud synchronization involve external services.
 
-Public signup remains closed pending privacy, eligibility and email-delivery review. Production hosting, deployed header checks, final CI and release acceptance are still pending. Enforced bundle budgets passed; the original CSS aspiration and coverage targets remain maintenance objectives.
+Public signup remains closed pending privacy, eligibility and email-delivery review. Initial hosting, deployed document headers, hosted CI and owner-reported functional acceptance passed. Official release publication remains pending. Enforced bundle budgets passed; the original CSS aspiration and coverage targets remain maintenance objectives.
 
 For security reporting, see [SECURITY.md](SECURITY.md). For privacy or account support, contact [algolens.5.0@gmail.com](mailto:algolens.5.0@gmail.com). Do not include passwords, tokens or private user data in reports.
 

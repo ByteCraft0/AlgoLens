@@ -1,3 +1,30 @@
+# Current production evidence
+
+Initial production deployment: December 15, 2026.
+
+- Website: https://algolens-ezc.pages.dev
+- Host: Cloudflare Pages
+- Source: main, commit 09d070e25ad4b8bd0304ed187818e2c1925779f1
+- PR #22 merged; six hosted CI checks passed.
+- Post-merge CI workflow #59 passed.
+- Previous local baseline: 4,089 tests across 197 suites.
+- CI correction verification: 105/105 tests.
+- Native verification: 5,481 cases.
+- Production HTTP header checks: 5/5 passed.
+- Edge Function CORS checks: 3/3 passed.
+- Live functional acceptance: 21/21 owner-confirmed.
+- Automatic production and preview deployments disabled, owner-confirmed.
+- Public registration and phone authentication remain disabled.
+- Hosted Java execution remains restricted.
+
+Final hosted coverage, backend source equivalence, public email capacity, explicit final Site URL confirmation and independent privacy/licensing verification remain outstanding. Rollback and backup restoration have not been rehearsed.
+
+No official GitHub v5.0.0 release or tag has been published.
+
+---
+
+## Historical record (superseded where inconsistent)
+
 ## Current release-candidate evidence (2026-12-15)
 
 Verified locally on `feature/production-final-p06-p10`, working tree based on `893a068575e9cf0c11f993006a0b17c8824c9900`. These are pre-publication results, not hosted CI or production certification.

@@ -11,13 +11,13 @@
 - Email-only protected experience; public registration closed.
 - Local runtimes replace required remote compilation; Java execution restricted to local development.
 - Isolated hosted backend verification, production least-privilege migration and deletion function deployment completed.
-- Proposed header-capable root host with scoped security headers; legacy GitHub Pages production deployment disabled.
+- Initial Cloudflare Pages deployment completed on December 15, 2026 from main 09d070e. Legacy GitHub Pages deployment remains disabled.
 
 ### Verification
 - See [release candidate evidence](docs/FINAL_RELEASE_CANDIDATE_EVIDENCE.md) for the 4,089-test local candidate and accepted limitations.
 
 ### Pending
-- Final CI, production-host acceptance, privacy/registration approval and third-party asset/license review.
+- Official release publication, final Site URL confirmation and remaining privacy, registration and licensing requirements.
 
 See [release candidate notes](docs/releases/v5.0.0.md). Earlier entries below are historical.
 
