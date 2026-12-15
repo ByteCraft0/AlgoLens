@@ -18,6 +18,16 @@ Understanding an algorithm takes more than reading its implementation. AlgoLens 
 
 Follow an algorithm as it runs, inspect its state, compare approaches, and experiment with your own programs.
 
+## Learning Beyond Visualization
+
+AlgoLens encourages a deeper understanding of data structures and algorithms through three complementary approaches:
+
+- **Visualize:** Observe algorithm behavior through step-by-step execution.
+- **Understand:** Explore complexity, structural patterns, and the reasoning behind each operation.
+- **Implement:** Study native implementations across C, C++, Python, Java, and JavaScript.
+
+The project emphasizes understanding over memorization. Visualizations and complexity estimates support learning but do not replace formal correctness proofs or independent testing.
+
 ## At a glance
 
 | Curriculum | Learning and engineering |

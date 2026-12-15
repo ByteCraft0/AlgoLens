@@ -1,4 +1,4 @@
-﻿import { describe, it, expect } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { bubbleSortAdapter } from '../algorithms/sorting/bubbleSortAdapter.js';
 import { insertionSortAdapter } from '../algorithms/sorting/insertionSortAdapter.js';
 import { mergeSortAdapter } from '../algorithms/sorting/mergeSortAdapter.js';
