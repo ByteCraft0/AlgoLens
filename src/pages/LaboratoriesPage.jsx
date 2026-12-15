@@ -73,6 +73,24 @@ const SYSTEMS_LABS = [
       'Step through O(1) application-level LRU get/put operations, recency promotion, and capacity eviction vs FIFO.',
     icon: Layers,
   },
+  {
+    id: 'sys-custom-visualizer',
+    title: 'Custom Source-to-Visualization Lab',
+    path: '/labs/custom-visualizer',
+    badge: 'AST Trace Visualization',
+    description:
+      'Convert Educational JavaScript execution traces into interactive array and variable frame-by-frame visualizations.',
+    icon: Cpu,
+  },
+  {
+    id: 'sys-cross-language-benchmark',
+    title: 'Cross-Language Benchmark Lab',
+    path: '/labs/cross-language-benchmark',
+    badge: 'C99 / C++17 / Java / Python / JS',
+    description:
+      'Measure compilation and execution durations sequentially across local browser runtimes on identical seeded datasets.',
+    icon: GitCompare,
+  },
 ];
 
 export function LaboratoriesPage() {

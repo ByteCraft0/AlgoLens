@@ -9,6 +9,7 @@
 import { getSupabaseClient } from './supabaseClient.js';
 import {
   buildHashAuthRedirect,
+  getAuthMethodConfig,
   isSupabaseConfigured,
   parseAuthCallbackFromUrl,
 } from './authConfig.js';
@@ -19,21 +20,33 @@ export { parseAuthCallbackFromUrl };
 
 export function normalizeAuthError(err) {
   if (!err) return 'An authentication error occurred. Please try again.';
-  const rawMessage = typeof err === 'string' ? err : err.message || '';
-  const msg = rawMessage.toLowerCase();
-  const status = typeof err === 'object' ? err.status : undefined;
+  const rawMessage = typeof err === 'string'
+    ? err
+    : typeof err.message === 'string'
+      ? err.message
+      : '';
+
+  const msg = rawMessage.trim().toLowerCase();
+
+  const status = typeof err === 'object'
+    ? err.status
+    : undefined;
+
+  const code = typeof err.code === 'string'
+    ? err.code.trim().toLowerCase()
+    : '';
 
   if (status === 429 || msg.includes('rate limit') || msg.includes('too many requests')) {
     return 'Too many verification attempts. Please wait a moment before trying again.';
   }
   if (msg.includes('invalid login credentials') || msg.includes('invalid credentials')) {
-    return 'Incorrect email/mobile number or password. Please check your details and try again.';
+    return 'Incorrect email address or password. Please check your details and try again.';
   }
   if (msg.includes('email not confirmed')) {
     return 'Your email address is not verified yet. Enter the verification code sent to your inbox.';
   }
   if (msg.includes('phone not confirmed')) {
-    return 'Your mobile number is not verified yet. Enter the SMS verification code to continue.';
+    return 'This authentication method is not supported. Please sign in using email.';
   }
   if (msg.includes('token has expired') || msg.includes('expired')) {
     return 'This verification code or link has expired. Request a new one to continue.';
@@ -41,13 +54,26 @@ export function normalizeAuthError(err) {
   if (msg.includes('invalid token') || msg.includes('otp') && msg.includes('invalid')) {
     return 'The verification code is incorrect. Check the code and try again.';
   }
-  if (msg.includes('signups not allowed') || msg.includes('user not found')) {
-    return 'No account matches those details, or sign-in via this method is unavailable.';
+  if (
+    msg.includes('signups not allowed') ||
+    msg.includes('signup is disabled') ||
+    msg.includes('signups are disabled')
+  ) {
+      return 'New account registration is currently closed.';
+  }
+
+  if (msg.includes('user not found')) {
+    return 'Sign-in failed. Check your details and try again.';
   }
   if (msg.includes('already registered') || msg.includes('already exists')) {
-    return 'An account with this contact already exists. Try signing in or resetting your password.';
+    return 'An account with this email address already exists. Try signing in or resetting your password.';
   }
-  if (msg.includes('password') && msg.includes('weak')) {
+  if (
+    code === 'weak_password' ||
+    (msg.includes('password') && msg.includes('weak')) ||
+    /^password (?:should|must) be at least \d+ characters?\.?$/.test(msg) ||
+    /^password is too short\.?$/.test(msg)
+  ) {
     return 'Please choose a stronger password (at least 8 characters; avoid common passwords).';
   }
   if (msg.includes('same password') || msg.includes('different from the old')) {
@@ -60,11 +86,11 @@ export function normalizeAuthError(err) {
     return 'Unable to reach the authentication service. Check your connection — local learning remains available.';
   }
   if (msg.includes('sms') || msg.includes('twilio') || msg.includes('phone provider')) {
-    return 'SMS delivery is currently unavailable or not configured on this project.';
+    return 'This authentication method is unavailable. Please use email authentication.';
   }
 
-  // Return safe single-line message capped in length
-  return rawMessage.replace(/\s+/g, ' ').trim().slice(0, 220) || 'Authentication request failed.';
+  // Never expose unrecognized backend diagnostics to the UI.
+  return 'Authentication request failed. Please try again.';
 }
 
 async function requireClient() {
@@ -78,12 +104,17 @@ async function requireClient() {
   return client;
 }
 
+function requireRegistration() {
+  if (!getAuthMethodConfig().signupEnabled) throw new Error('New account registration is currently closed.');
+}
+
 export async function signUpWithEmailPassword({
   email,
   password,
   displayName = '',
   staySignedIn = false,
 }) {
+  requireRegistration();
   setPersistenceMode(staySignedIn ? 'local' : 'session');
   const client = await requireClient();
   const cleanEmail = normalizeEmail(email);
@@ -113,6 +144,7 @@ export async function signUpWithEmailPassword({
 }
 
 export async function signUpWithEmailOtp({ email, displayName = '', staySignedIn = false }) {
+  requireRegistration();
   setPersistenceMode(staySignedIn ? 'local' : 'session');
   const client = await requireClient();
   const cleanEmail = normalizeEmail(email);
@@ -171,6 +203,7 @@ export async function signInWithEmailPassword({ email, password, staySignedIn = 
 }
 
 export async function requestEmailOtp({ email, shouldCreateUser = false, staySignedIn = false }) {
+  if (shouldCreateUser) requireRegistration();
   setPersistenceMode(staySignedIn ? 'local' : 'session');
   const client = await requireClient();
   const cleanEmail = normalizeEmail(email);

@@ -19,7 +19,7 @@
  *
  * Usage:
  *   node scripts/verify-supabase-rls.mjs
- *   ALGOLENS_ALLOW_DESTRUCTIVE_RLS_TEST=true SUPABASE_TEST_PROJECT_REF=<ref> node scripts/verify-supabase-rls.mjs --require-live --confirm-isolated-test-project
+ *   ALGOLENS_ALLOW_DESTRUCTIVE_RLS_TEST=true SUPABASE_TEST_PROJECT_REF=mtvefrxhwlmtowrhqsuh node scripts/verify-supabase-rls.mjs --require-live --confirm-isolated-test-project
  */
 
 import assert from 'node:assert/strict';
@@ -29,9 +29,11 @@ import {
   assertAuthOrRlsRejection,
   assertRlsFilteredEmpty,
   assertStorageDeniedOrEmpty,
+  assertStorageRejected,
   assertStorageObjectAbsent,
   assertUserDeleted,
   createDisposableFixtures,
+  expireIssuedChallenge,
   validateLiveVerifierEnvironment,
   verifyUserIntact,
 } from './rlsVerifierHelpers.mjs';
@@ -42,6 +44,11 @@ const VALID_PNG_BYTES = Uint8Array.from(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
     'base64'
   )
+);
+// An opaque blue pixel makes successful overwrites observable in a subsequent read.
+const UPDATED_PNG_BYTES = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYPj/HwADAgH/5ncLrgAAAABJRU5ErkJggg==',
+  'base64'
 );
 
 const envCheck = validateLiveVerifierEnvironment();
@@ -65,20 +72,19 @@ if (envCheck.status === 'abort') {
 
 const { supabaseUrl, anonKey, serviceRoleKey } = envCheck;
 
-const admin = createClient(supabaseUrl, serviceRoleKey, {
-  auth: { persistSession: false, autoRefreshToken: false },
-});
-const anon = createClient(supabaseUrl, anonKey, {
-  auth: { persistSession: false, autoRefreshToken: false },
-});
+const options = {
+  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  global: { fetch: (url, init) => fetch(url, { ...init, redirect: 'error' }) },
+};
+const admin = createClient(supabaseUrl, serviceRoleKey, options);
+const anon = createClient(supabaseUrl, anonKey, options);
 
-async function signInTestUser(email, password) {
-  const client = createClient(supabaseUrl, anonKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+async function signInTestUser(email, password, expectedId) {
+  const client = createClient(supabaseUrl, anonKey, options);
   const { data, error } = await client.auth.signInWithPassword({ email, password });
   assert.equal(error, null, `Sign-in failed for ${email}: ${error?.message}`);
   assert.ok(data?.session?.access_token, `Missing session access token for ${email}`);
+  assert.equal(data.user.id, expectedId);
   return { client, accessToken: data.session.access_token };
 }
 
@@ -92,6 +98,7 @@ async function callDeleteFunction(accessToken, body) {
   }
   const resp = await fetch(`${supabaseUrl}/functions/v1/delete-account`, {
     method: 'POST',
+    redirect: 'error',
     headers,
     body: JSON.stringify(body),
   });
@@ -105,6 +112,7 @@ async function callDeleteFunction(accessToken, body) {
 }
 
 const fixtures = createDisposableFixtures();
+console.log(`[RLS Integration] Disposable run ID ${fixtures.runNonce}`);
 const trackedUsers = new Map();
 const trackedStoragePaths = new Set();
 
@@ -147,13 +155,15 @@ try {
 
   const { client: clientA, accessToken: tokenA } = await signInTestUser(
     fixtures.emailA,
-    fixtures.passwordA
+    fixtures.passwordA,
+    userAId
   );
   const { client: clientA2, accessToken: tokenA2 } = await signInTestUser(
     fixtures.emailA,
-    fixtures.passwordA
+    fixtures.passwordA,
+    userAId
   );
-  const { client: clientB } = await signInTestUser(fixtures.emailB, fixtures.passwordB);
+  const { client: clientB, accessToken: tokenB } = await signInTestUser(fixtures.emailB, fixtures.passwordB, userBId);
 
   // 2. Anonymous SELECT, INSERT, UPDATE, and DELETE rejection using narrowly scoped, schema-valid fixtures
   const anonTableChecks = [
@@ -771,15 +781,32 @@ try {
   const dlBytes = new Uint8Array(await dlA.data.arrayBuffer());
   assert.equal(Buffer.compare(Buffer.from(dlBytes), Buffer.from(VALID_PNG_BYTES)), 0);
 
+  const ownerList = await clientA.storage.from('avatars').list(userAId);
+  assert.equal(ownerList.error, null);
+  assert.ok(ownerList.data.some(item => item.name === avatarA.split('/').pop()));
+  const ownUpdate = await clientA.storage.from('avatars')
+    .update(avatarATemp, UPDATED_PNG_BYTES, { contentType: 'image/png' });
+  assert.equal(ownUpdate.error, null);
+  const updatedAvatar = await clientA.storage.from('avatars').download(avatarATemp);
+  assert.equal(updatedAvatar.error, null);
+  assert.deepEqual(Buffer.from(await updatedAvatar.data.arrayBuffer()), UPDATED_PNG_BYTES);
+
   const rmTemp = await clientA.storage.from('avatars').remove([avatarATemp]);
   assert.equal(rmTemp.error, null, `User A authorized avatar remove failed: ${rmTemp.error?.message}`);
 
+  assertStorageObjectAbsent({
+    downloadResult: await admin.storage.from('avatars').download(avatarATemp),
+    listResult: await admin.storage.from('avatars').list(userAId),
+    objectPath: avatarATemp,
+    label: 'Owner avatar removal',
+  });
+
   // Anonymous & cross-account storage rejections (accounting for legitimate empty responses on list/remove)
-  assertAuthOrRlsRejection(
+  assertStorageRejected(
     await anon.storage.from('avatars').download(avatarA),
-    'Anon storage download'
+    'Anon storage download', { knownObject: true }
   );
-  assertAuthOrRlsRejection(
+  assertStorageRejected(
     await anon.storage
       .from('avatars')
       .upload(anonUploadPathA, VALID_PNG_BYTES, { contentType: 'image/png' }),
@@ -789,21 +816,21 @@ try {
     await anon.storage.from('avatars').list(userAId),
     'Anon storage list'
   );
-  assertAuthOrRlsRejection(
+  assertStorageRejected(
     await clientB.storage
       .from('avatars')
       .upload(hijackPathBtoA, VALID_PNG_BYTES, { contentType: 'image/png' }),
     'User B upload into User A folder'
   );
-  assertAuthOrRlsRejection(
+  assertStorageRejected(
     await clientB.storage.from('avatars').download(avatarA),
-    'User B download User A avatar'
+    'User B download User A avatar', { knownObject: true }
   );
-  assertAuthOrRlsRejection(
+  assertStorageRejected(
     await clientB.storage
       .from('avatars')
-      .update(avatarA, VALID_PNG_BYTES, { contentType: 'image/png' }),
-    'User B overwrite User A avatar'
+      .update(avatarA, UPDATED_PNG_BYTES, { contentType: 'image/png' }),
+    'User B overwrite User A avatar', { knownObject: true }
   );
   assertStorageDeniedOrEmpty(
     await clientB.storage.from('avatars').list(userAId),
@@ -868,14 +895,16 @@ try {
   });
   assert.equal(crossSessResp.status, 403);
   assert.equal(crossSessResp.body.code, 'invalid_challenge');
+  const crossAccountResp = await callDeleteFunction(tokenB, {
+    action: 'confirm_delete',
+    confirm: 'DELETE_MY_ACCOUNT',
+    challengeToken: issuedCrossSess.body.challengeToken,
+  });
+  assert.equal(crossAccountResp.status, 403);
+  assert.equal(crossAccountResp.body.code, 'invalid_challenge');
 
   // 5f. Expired deletion authorization (scoped strictly to User A) -> 403
-  const { error: expireErr } = await admin
-    .from('account_deletion_challenges')
-    .update({ expires_at: new Date(Date.now() - 60_000).toISOString() })
-    .eq('user_id', userAId)
-    .is('consumed_at', null);
-  assert.equal(expireErr, null, `Failed expiring test challenge: ${expireErr?.message}`);
+  await expireIssuedChallenge(admin, userAId, issuedCrossSess.body.challengeToken);
 
   const expiredDelResp = await callDeleteFunction(tokenA, {
     action: 'confirm_delete',
@@ -895,11 +924,31 @@ try {
   assert.equal(revokedSessResp.status, 401);
 
   // 5h. Concurrent valid deletion race + arbitrary userId disregard (User B must remain untouched)
+  const superseded = await callDeleteFunction(tokenA, {
+    action: 'issue_challenge',
+    confirm: 'DELETE_MY_ACCOUNT',
+  });
+  assert.equal(superseded.status, 200);
+  assert.match(superseded.body.challengeToken, /^[0-9a-f]{64}$/);
   const issuedValid = await callDeleteFunction(tokenA, {
     action: 'issue_challenge',
     confirm: 'DELETE_MY_ACCOUNT',
   });
   assert.equal(issuedValid.status, 200);
+  assert.match(issuedValid.body.challengeToken, /^[0-9a-f]{64}$/);
+  const replay = await callDeleteFunction(tokenA, {
+    action: 'confirm_delete',
+    confirm: 'DELETE_MY_ACCOUNT',
+    challengeToken: superseded.body.challengeToken,
+  });
+  assert.equal(replay.status, 403);
+  assert.equal(replay.body.code, 'invalid_challenge');
+
+  for (const [table, col] of Object.entries(TABLE_OWNERSHIP_COLUMNS)) {
+    const baseline = await admin.from(table).select(col).eq(col, userAId).limit(1).single();
+    assert.equal(baseline.error, null, `Missing pre-deletion fixture in ${table}`);
+    assert.equal(baseline.data[col], userAId);
+  }
 
   const [delAttempt1, delAttempt2] = await Promise.all([
     callDeleteFunction(tokenA, {
@@ -924,6 +973,9 @@ try {
     [401, 403, 409].includes(statuses[1]),
     `Expected second concurrent request to be rejected (401/403/409), got ${statuses[1]}`
   );
+  const rejected = delAttempt1.status === 200 ? delAttempt2 : delAttempt1;
+  if (rejected.status === 403) assert.equal(rejected.body.code, 'invalid_challenge');
+  if (rejected.status === 409) assert.equal(rejected.body.code, 'deletion_in_progress');
   const okBody = delAttempt1.status === 200 ? delAttempt1.body : delAttempt2.body;
   assert.equal(okBody.deleted, true);
 
@@ -938,16 +990,14 @@ try {
   assertUserDeleted(await admin.auth.admin.getUserById(userAId), userAId, 'User A post-delete');
 
   for (const [table, col] of Object.entries(TABLE_OWNERSHIP_COLUMNS)) {
-    const { data: leftover, error: leftoverErr } = await admin
-      .from(table)
-      .select('*')
-      .eq(col, userAId);
-    assert.equal(leftoverErr, null, `Post-delete query error on ${table}: ${leftoverErr?.message}`);
-    assert.equal((leftover || []).length, 0, `User A records remain in ${table}`);
+    assertRlsFilteredEmpty(await admin.from(table).select(col).eq(col, userAId),
+      `Post-delete rows in ${table}`);
   }
 
   const rootListA = await admin.storage.from('avatars').list(userAId, { limit: 100 });
   const nestedListA = await admin.storage.from('avatars').list(`${userAId}/nested`, { limit: 100 });
+  assertRlsFilteredEmpty(rootListA, 'Post-deletion root avatar prefix');
+  assertRlsFilteredEmpty(nestedListA, 'Post-deletion nested avatar prefix');
   assertStorageObjectAbsent({
     downloadResult: await admin.storage.from('avatars').download(avatarA),
     listResult: rootListA,
@@ -993,20 +1043,23 @@ try {
   // Clean up all tracked storage paths (including any unexpected unauthorized uploads)
   const pathsToRemove = Array.from(trackedStoragePaths);
   if (pathsToRemove.length > 0) {
-    const { error: rmErr } = await admin.storage.from('avatars').remove(pathsToRemove);
-    if (rmErr) {
-      cleanupErrors.push(`Storage remove failed: ${rmErr.message}`);
+    try {
+      const { error } = await admin.storage.from('avatars').remove(pathsToRemove);
+      assert.equal(error, null);
+    } catch {
+      cleanupErrors.push('Storage removal failed for tracked paths');
     }
   }
 
   // Delete any remaining tracked disposable users
   for (const [label, entry] of trackedUsers.entries()) {
     if (!entry.deleted && entry.userId) {
-      const { error: delErr } = await admin.auth.admin.deleteUser(entry.userId);
-      if (delErr) {
-        cleanupErrors.push(`Delete User ${label} (${entry.userId}): ${delErr.message}`);
-      } else {
+      try {
+        const { error } = await admin.auth.admin.deleteUser(entry.userId);
+        assert.equal(error, null);
         entry.deleted = true;
+      } catch {
+        cleanupErrors.push(`Delete User ${label} (${entry.userId}) failed`);
       }
     }
   }
@@ -1021,22 +1074,13 @@ try {
         `Cleanup verify User ${label}`
       );
       for (const [table, col] of Object.entries(TABLE_OWNERSHIP_COLUMNS)) {
-        const { data: leftover, error: leftoverErr } = await admin
-          .from(table)
-          .select('*')
-          .eq(col, entry.userId);
-        assert.equal(leftoverErr, null, `Cleanup check ${table}: ${leftoverErr?.message}`);
-        assert.equal((leftover || []).length, 0, `Cleanup leftover rows in ${table} for ${label}`);
+        assertRlsFilteredEmpty(await admin.from(table).select(col).eq(col, entry.userId),
+          `Cleanup rows in ${table}`);
       }
       const rootPrefixList = await admin.storage.from('avatars').list(entry.userId, { limit: 100 });
-      assert.equal(rootPrefixList.error, null, `Cleanup storage list ${label}: ${rootPrefixList.error?.message}`);
-      assert.equal(
-        (rootPrefixList.data || []).length,
-        0,
-        `Cleanup leftover storage objects under ${entry.userId}`
-      );
-    } catch (verifyErr) {
-      cleanupErrors.push(`Cleanup verification for User ${label}: ${verifyErr.message}`);
+      assertRlsFilteredEmpty(rootPrefixList, `Cleanup storage prefix for ${label}`);
+    } catch {
+      cleanupErrors.push(`Cleanup verification failed for User ${label} (${entry.userId})`);
     }
   }
 
@@ -1053,6 +1097,9 @@ try {
   }
 
   if (testFailure) {
-    throw testFailure;
+    // Library error bodies and assertion diffs may contain credentials. Log only the call site.
+    const line = /verify-supabase-rls\.mjs:(\d+):\d+\)?$/m.exec(testFailure.stack)?.[1];
+    console.error(`[RLS Integration] FAIL - verify-supabase-rls.mjs line ${line || 'unknown'}`);
+    process.exitCode = 1;
   }
 }

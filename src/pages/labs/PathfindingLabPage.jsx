@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Compass } from 'lucide-react';
 import {
   ROUTE_PRESETS,
@@ -30,6 +30,13 @@ export default function PathfindingLabPage() {
   const [roadEdges, setRoadEdges] = useState(roadDefault.edges);
 
   const [stepIndex, setStepIndex] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [speed, setSpeed] = useState(1);
+
+  const resetPlayback = () => {
+    setIsPlaying(false);
+    setStepIndex(0);
+  };
 
   const graph = useMemo(() => {
     if (mode === 'grid') {
@@ -50,7 +57,52 @@ export default function PathfindingLabPage() {
 
   const activeResult = primaryAlgo === 'astar' ? astarResult : dijkstraResult;
   const steps = activeResult.steps || [];
-  const clampedStep = steps.length > 0 ? Math.min(stepIndex, steps.length - 1) : 0;
+  const clampedStep = steps.length > 0
+    ? Math.max(0, Math.min(stepIndex, steps.length - 1))
+    : 0;
+
+  useEffect(() => {
+    if (!isPlaying) return undefined;
+
+    if (clampedStep >= steps.length - 1) {
+      setIsPlaying(false);
+      return undefined;
+    }
+
+    const timer = setTimeout(() => {
+      setStepIndex(previous =>
+        Math.min(previous + 1, steps.length - 1)
+      );
+    }, Math.round(600 / speed));
+
+    return () => clearTimeout(timer);
+  }, [isPlaying, clampedStep, activeResult, steps.length, speed]);
+
+  const togglePlayback = () => {
+    if (steps.length <= 1) return;
+
+    if (isPlaying) {
+      setIsPlaying(false);
+      return;
+    }
+
+    if (clampedStep >= steps.length - 1) {
+      setStepIndex(0);
+    }
+
+    setIsPlaying(true);
+  };
+
+  const seekPlayback = (step) => {
+    if (!Number.isFinite(step)) return;
+
+    setIsPlaying(false);
+    setStepIndex(
+      Math.max(0, Math.min(
+        Math.trunc(step), steps.length - 1
+      ))
+    );
+  };
   const activeStep = steps[clampedStep] || null;
 
   const exploredSet = new Set(activeStep?.explored || []);
@@ -64,7 +116,7 @@ export default function PathfindingLabPage() {
     setMode(preset.mode);
     setStartId(preset.start);
     setGoalId(preset.goal);
-    setStepIndex(0);
+    resetPlayback();
     if (preset.mode === 'grid') {
       setRows(preset.rows);
       setCols(preset.cols);
@@ -83,21 +135,21 @@ export default function PathfindingLabPage() {
       else next.add(cellId);
       return next;
     });
-    setStepIndex(0);
+    resetPlayback();
   };
 
   const updateEdgeWeight = (edgeId, newWeight) => {
     setRoadEdges((prev) =>
       prev.map((e) => (e.id === edgeId ? { ...e, weight: Number(newWeight) } : e))
     );
-    setStepIndex(0);
+    resetPlayback();
   };
 
   const toggleEdgeBlocked = (edgeId) => {
     setRoadEdges((prev) =>
       prev.map((e) => (e.id === edgeId ? { ...e, blocked: !e.blocked } : e))
     );
-    setStepIndex(0);
+    resetPlayback();
   };
 
   const telemetry = [
@@ -149,7 +201,7 @@ export default function PathfindingLabPage() {
               type="button"
               onClick={() => {
                 setPrimaryAlgo(a.id);
-                setStepIndex(0);
+                resetPlayback();
               }}
               className={`px-3 py-1.5 rounded-lg border font-semibold ${
                 primaryAlgo === a.id
@@ -168,7 +220,7 @@ export default function PathfindingLabPage() {
                 checked={allowDiagonal}
                 onChange={(e) => {
                   setAllowDiagonal(e.target.checked);
-                  setStepIndex(0);
+                  resetPlayback();
                 }}
                 className="accent-cyan-400"
               />
@@ -181,7 +233,7 @@ export default function PathfindingLabPage() {
                 checked={directed}
                 onChange={(e) => {
                   setDirected(e.target.checked);
-                  setStepIndex(0);
+                  resetPlayback();
                 }}
                 className="accent-cyan-400"
               />
@@ -339,18 +391,24 @@ export default function PathfindingLabPage() {
 
           {steps.length > 0 && (
             <PlaybackControls
-              isPlaying={false}
+              isPlaying={isPlaying}
               isCompleted={clampedStep >= steps.length - 1}
-              status={clampedStep >= steps.length - 1 ? 'completed' : 'paused'}
+              status={clampedStep >= steps.length - 1
+                ? 'completed'
+                : isPlaying ? 'playing' : 'paused'}
               currentStep={clampedStep}
               totalSteps={steps.length}
-              speed={1}
-              onTogglePlay={() => setStepIndex((s) => (s + 1) % steps.length)}
-              onRestart={() => setStepIndex(0)}
-              onPrevStep={() => setStepIndex((s) => Math.max(0, s - 1))}
-              onNextStep={() => setStepIndex((s) => Math.min(steps.length - 1, s + 1))}
-              onGoToStep={(s) => setStepIndex(s)}
-              onSpeedChange={() => {}}
+              speed={speed}
+              onTogglePlay={togglePlayback}
+              onRestart={resetPlayback}
+              onPrevStep={() => seekPlayback(clampedStep - 1)}
+              onNextStep={() => seekPlayback(clampedStep + 1)}
+              onGoToStep={seekPlayback}
+              onSpeedChange={(value) => {
+                if ([0.25, 0.5, 1, 1.5, 2, 4].includes(value)) {
+                  setSpeed(value);
+                }
+              }}
             />
           )}
         </div>

@@ -1,0 +1,412 @@
+/* WebByte Mascot & Web Transition CSS — GPU-composited transforms & opacity only */
+
+/* 1. Gentle idle pendulum */
+@keyframes webbyte-pendulum {
+  0%, 100% {
+    transform: rotate(-3.2deg);
+  }
+  50% {
+    transform: rotate(3.2deg);
+  }
+}
+
+/* 2. Idle subtle blinking, head tilt, and grip/leg micro-adjustments */
+@keyframes webbyte-idle-blink {
+  0%, 91%, 100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes webbyte-idle-head {
+  0%, 100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  32% {
+    transform: rotate(-3.5deg) translate3d(-1px, 0, 0);
+  }
+  68% {
+    transform: rotate(3deg) translate3d(1px, 0, 0);
+  }
+}
+
+@keyframes webbyte-idle-grip {
+  0%, 80%, 100% {
+    transform: rotate(0deg);
+  }
+  88% {
+    transform: rotate(-4deg);
+  }
+  94% {
+    transform: rotate(2deg);
+  }
+}
+
+/* 3. Articulated Crawling Entrance (Stage 1 -> Stage 2 -> Stage 3) */
+@keyframes webbyte-crawl-descent-root {
+  0% {
+    transform: translate3d(0, -240px, 0) rotate(-3deg);
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  18% {
+    transform: translate3d(-3px, -195px, 0) rotate(3.2deg);
+  }
+  34% {
+    transform: translate3d(3.5px, -142px, 0) rotate(-3.4deg);
+  }
+  50% {
+    transform: translate3d(-3.5px, -95px, 0) rotate(3.1deg);
+  }
+  66% {
+    transform: translate3d(3px, -52px, 0) rotate(-2.6deg);
+  }
+  82% {
+    transform: translate3d(-2px, -18px, 0) rotate(1.8deg);
+  }
+  94% {
+    transform: translate3d(1px, -3px, 0) rotate(-1deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes webbyte-crawl-arm-left {
+  0%, 100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  25% {
+    transform: rotate(-22deg) translate3d(-3px, -8px, 0);
+  }
+  50% {
+    transform: rotate(10deg) translate3d(2px, 6px, 0);
+  }
+  75% {
+    transform: rotate(-18deg) translate3d(-2px, -5px, 0);
+  }
+}
+
+@keyframes webbyte-crawl-arm-right {
+  0%, 100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  25% {
+    transform: rotate(12deg) translate3d(-2px, 6px, 0);
+  }
+  50% {
+    transform: rotate(24deg) translate3d(3px, -8px, 0);
+  }
+  75% {
+    transform: rotate(-10deg) translate3d(1px, 5px, 0);
+  }
+}
+
+@keyframes webbyte-crawl-forearm {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  35% {
+    transform: rotate(-18deg);
+  }
+  70% {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes webbyte-crawl-leg-left {
+  0%, 100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  25% {
+    transform: rotate(14deg) translate3d(2px, -6px, 0);
+  }
+  55% {
+    transform: rotate(-12deg) translate3d(-2px, 5px, 0);
+  }
+  80% {
+    transform: rotate(8deg) translate3d(1px, -3px, 0);
+  }
+}
+
+@keyframes webbyte-crawl-leg-right {
+  0%, 100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  25% {
+    transform: rotate(-12deg) translate3d(-2px, 5px, 0);
+  }
+  55% {
+    transform: rotate(15deg) translate3d(2px, -6px, 0);
+  }
+  80% {
+    transform: rotate(-8deg) translate3d(-1px, 3px, 0);
+  }
+}
+
+/* 4. Articulated Upward Crawling Exit */
+@keyframes webbyte-crawl-exit-root {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  22% {
+    transform: translate3d(3px, -42px, 0) rotate(-3deg);
+    opacity: 1;
+  }
+  48% {
+    transform: translate3d(-3px, -102px, 0) rotate(3.2deg);
+    opacity: 1;
+  }
+  74% {
+    transform: translate3d(2.5px, -168px, 0) rotate(-2.5deg);
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(0, -245px, 0) rotate(0deg);
+    opacity: 0;
+  }
+}
+
+@keyframes webbyte-web-retract {
+  0% {
+    opacity: 0.92;
+    transform: scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(0.25);
+  }
+}
+
+/* 5. Natural Damped Pendulum Click Swing (1.8-2.5s around top web anchor) */
+@keyframes webbyte-click-swing {
+  0% {
+    transform: rotate(0deg);
+  }
+  16% {
+    transform: rotate(-15.5deg);
+  }
+  34% {
+    transform: rotate(11.5deg);
+  }
+  52% {
+    transform: rotate(-7.5deg);
+  }
+  68% {
+    transform: rotate(4.2deg);
+  }
+  84% {
+    transform: rotate(-1.8deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes webbyte-settle {
+  0% {
+    transform: rotate(-5.5deg);
+  }
+  42% {
+    transform: rotate(4deg);
+  }
+  74% {
+    transform: rotate(-1.8deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes webbyte-recoil {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  30% {
+    transform: translate3d(5px, -3px, 0) rotate(3.5deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+@keyframes webbyte-stream-draw {
+  from {
+    stroke-dashoffset: var(--stream-len, 900);
+    opacity: 0.4;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0.96;
+  }
+}
+
+@keyframes webbyte-strand-draw {
+  from {
+    stroke-dashoffset: var(--web-len, 1200);
+    opacity: 0.15;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0.88;
+  }
+}
+
+@keyframes webbyte-ring-draw {
+  from {
+    stroke-dashoffset: var(--ring-len, 900);
+    opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0.68;
+  }
+}
+
+.webbyte-root {
+  transform-origin: 200px -60px;
+  will-change: transform, opacity;
+  contain: layout style paint;
+  backface-visibility: hidden;
+}
+
+.webbyte-paused * {
+  animation-play-state: paused !important;
+}
+
+/* Descending Articulated Crawl */
+.webbyte-state-Descending {
+  animation: webbyte-crawl-descent-root var(--webbyte-descend-ms, 4700ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.webbyte-state-Descending #left-upper-arm {
+  will-change: transform;
+  animation: webbyte-crawl-arm-left 920ms ease-in-out 5;
+}
+
+.webbyte-state-Descending #right-upper-arm {
+  will-change: transform;
+  animation: webbyte-crawl-arm-right 920ms ease-in-out 5;
+}
+
+.webbyte-state-Descending #left-leg-boot {
+  will-change: transform;
+  animation: webbyte-crawl-leg-left 920ms ease-in-out 5;
+}
+
+.webbyte-state-Descending #right-leg-boot {
+  will-change: transform;
+  animation: webbyte-crawl-leg-right 920ms ease-in-out 5;
+}
+
+/* Exiting Upward Articulated Crawl */
+.webbyte-state-Exiting {
+  animation: webbyte-crawl-exit-root var(--webbyte-exit-ms, 2100ms) cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.webbyte-state-Exiting #left-upper-arm {
+  animation: webbyte-crawl-arm-right 680ms ease-in-out 3;
+}
+
+.webbyte-state-Exiting #right-upper-arm {
+  animation: webbyte-crawl-arm-left 680ms ease-in-out 3;
+}
+
+.webbyte-state-Exiting #left-leg-boot {
+  animation: webbyte-crawl-leg-right 680ms ease-in-out 3;
+}
+
+.webbyte-state-Exiting #right-leg-boot {
+  animation: webbyte-crawl-leg-left 680ms ease-in-out 3;
+}
+
+.webbyte-state-Exiting #web-strand {
+  transform-origin: 200px -220px;
+  animation: webbyte-web-retract var(--webbyte-exit-ms, 2100ms) ease-in forwards;
+}
+
+/* Settling & Idle */
+.webbyte-state-Settling .webbyte-body-swing {
+  transform-origin: 200px -60px;
+  animation: webbyte-settle 650ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+.webbyte-state-HangingIdle .webbyte-body-swing {
+  transform-origin: 200px -60px;
+  animation: webbyte-pendulum 4.6s ease-in-out infinite;
+}
+
+.webbyte-state-HangingIdle #left-eye,
+.webbyte-state-HangingIdle #right-eye {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: webbyte-idle-blink 5.4s ease-in-out infinite;
+}
+
+.webbyte-state-HangingIdle #head-group {
+  animation: webbyte-idle-head 6.8s ease-in-out infinite;
+}
+
+.webbyte-state-HangingIdle #left-hand,
+.webbyte-state-HangingIdle #left-leg-boot {
+  animation: webbyte-idle-grip 7.2s ease-in-out infinite;
+}
+
+.webbyte-idle-off.webbyte-state-HangingIdle .webbyte-body-swing,
+.webbyte-idle-off.webbyte-state-HangingIdle #left-eye,
+.webbyte-idle-off.webbyte-state-HangingIdle #right-eye,
+.webbyte-idle-off.webbyte-state-HangingIdle #head-group,
+.webbyte-idle-off.webbyte-state-HangingIdle #left-hand,
+.webbyte-idle-off.webbyte-state-HangingIdle #left-leg-boot {
+  animation: none !important;
+}
+
+/* Click Pendulum Swing */
+.webbyte-state-ClickSwing .webbyte-body-swing {
+  transform-origin: 200px -60px;
+  animation: webbyte-click-swing var(--webbyte-swing-ms, 2100ms) cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+.webbyte-intensity-minimal.webbyte-state-HangingIdle .webbyte-body-swing {
+  animation-duration: 6.4s;
+}
+
+.webbyte-intensity-expressive.webbyte-state-HangingIdle .webbyte-body-swing {
+  animation-duration: 3.2s;
+}
+
+.webbyte-state-Shooting .webbyte-body-swing,
+.webbyte-state-WebExpanding .webbyte-body-swing {
+  transform-origin: 200px -60px;
+  animation: webbyte-recoil 260ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+.webbyte-reduced,
+.webbyte-reduced *,
+.webbyte-reduced .webbyte-body-swing {
+  animation: none !important;
+}
+
+.webbyte-primary-stream {
+  stroke-dasharray: var(--stream-len, 900);
+  stroke-dashoffset: var(--stream-len, 900);
+  animation: webbyte-stream-draw 150ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.webbyte-radial-strand {
+  stroke-dasharray: var(--web-len, 1200);
+  stroke-dashoffset: var(--web-len, 1200);
+  animation: webbyte-strand-draw 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.webbyte-spiral-ring {
+  stroke-dasharray: var(--ring-len, 900);
+  stroke-dashoffset: var(--ring-len, 900);
+  animation: webbyte-ring-draw 280ms cubic-bezier(0.16, 1, 0.3, 1) 85ms forwards;
+}

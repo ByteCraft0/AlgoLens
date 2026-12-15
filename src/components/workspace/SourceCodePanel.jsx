@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
-import { Download, AlertCircle, Minus, Plus } from 'lucide-react';
+import { Link, useInRouterContext } from 'react-router-dom';
+import { Download, AlertCircle, Minus, Plus, Code2 } from 'lucide-react';
 import { useOptionalSettings } from '../../context/SettingsContext.jsx';
 import { useOptionalTheme } from '../../context/ThemeContext.jsx';
 import {
@@ -35,6 +36,7 @@ export function SourceCodePanel({
 }) {
   const settingsCtx = useOptionalSettings();
   const themeCtx = useOptionalTheme();
+  const inRouter = useInRouterContext();
   const settings = settingsCtx?.settings || { preferredLanguage: 'javascript', codeFontSize: 14 };
   const updateSettings = settingsCtx?.updateSettings;
   const isDark = themeCtx ? themeCtx.isDark : true;
@@ -392,6 +394,19 @@ export function SourceCodePanel({
           >
             <Download className="w-4 h-4" />
           </button>
+
+          {/* Open in Developer Studio */}
+          {algorithmId && inRouter && (
+            <Link
+              to={`/code-studio?algorithm=${encodeURIComponent(algorithmId)}&lang=${encodeURIComponent(selectedLanguage)}`}
+              title="Open personal editable copy in Developer Studio"
+              aria-label="Open in Developer Studio"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#2B313A] light:border-slate-300 text-[11px] font-medium text-[#E6EDF3] light:text-slate-700 hover:bg-[#1C2128] light:hover:bg-slate-200 mr-1"
+            >
+              <Code2 className="w-3.5 h-3.5 text-[#C8102E]" />
+              <span className="hidden md:inline">Developer Studio</span>
+            </Link>
+          )}
 
           {!editorActivated && (
             <button

@@ -17,6 +17,7 @@ import { useTheme } from '../context/ThemeContext.jsx';
 import { useSettings } from '../context/SettingsContext.jsx';
 import { BentoCard } from '../components/ui/SurfacePrimitives.jsx';
 import { AuthFeedback } from '../components/auth/AuthFeedback.jsx';
+import { CompanionSettingsSection } from '../components/settings/CompanionSettingsSection.jsx';
 import { updateAccountEmail } from '../auth/authService.js';
 import { buildAccountExportPayload, mergeGuestDataIntoAccount } from '../services/cloudSyncService.js';
 import { maskEmail, validateEmail } from '../auth/authValidation.js';
@@ -203,6 +204,11 @@ export function AccountSettingsPage() {
             );
           })}
         </div>
+      </BentoCard>
+
+      {/* 1b. Companion & Studio Delight (Testing / Experimental) */}
+      <BentoCard className="p-5">
+        <CompanionSettingsSection />
       </BentoCard>
 
       {/* 2. Cloud Synchronization */}

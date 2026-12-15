@@ -125,8 +125,8 @@ async function main() {
 
   const browserBin = findBrowser();
   if (!browserBin) {
-    console.warn('[perf-audit] SKIPPED_UNAVAILABLE: No local Chrome/Chromium/Edge binary found.');
-    process.exit(0);
+    console.error('[perf-audit] FAILED: No local Chrome/Chromium/Edge binary found.');
+    process.exit(1);
   }
 
   const previewPort = 4181;
@@ -502,7 +502,10 @@ async function main() {
       cold.hasDashboardCard ||
       cold.hasGuestLink ||
       deferredOnUnauthStartup.length > 0 ||
-      viewportResults.some((v) => v.overflow)
+      viewportResults.some((v) => v.overflow) ||
+      authenticatedAudit.status === 'AUTH_REDIRECT_FAILED' ||
+      authenticatedAudit.anyRouteOverflow ||
+      authenticatedAudit.allRoutesHaveHeading === false
     ) {
       process.exitCode = 1;
     }

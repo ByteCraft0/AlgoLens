@@ -61,11 +61,14 @@ export const PREDICTION_SUPPORTED_ALGORITHMS = Object.freeze({
 });
 
 export function isPredictionSupported(algorithmId) {
-  return Boolean(algorithmId && PREDICTION_SUPPORTED_ALGORITHMS[algorithmId]);
+  return typeof algorithmId === 'string' &&
+    Object.hasOwn(PREDICTION_SUPPORTED_ALGORITHMS, algorithmId);
 }
 
 export function getPredictionCapability(algorithmId) {
-  const meta = PREDICTION_SUPPORTED_ALGORITHMS[algorithmId];
+  const meta = isPredictionSupported(algorithmId)
+    ? PREDICTION_SUPPORTED_ALGORITHMS[algorithmId]
+    : null;
   if (!meta) {
     return {
       supported: false,
@@ -91,7 +94,40 @@ function extractArrayState(frame) {
   if (Array.isArray(frame.array)) return frame.array;
   if (Array.isArray(frame.items)) return frame.items;
   if (Array.isArray(frame.values)) return frame.values;
+  if (Array.isArray(frame.state)) return frame.state;
   return null;
+}
+
+function readOperationType(frame) {
+  const raw =
+    frame?.opType ||
+    frame?.operationType ||
+    frame?.operation ||
+    frame?.type;
+
+  return typeof raw === 'string'
+    ? raw.trim().toLowerCase()
+    : '';
+}
+
+function readHighlightedIndices(frame) {
+  for (const key of [
+    'indices',
+    'comparing',
+    'comparisonIds',
+    'activeIndices',
+    'activeIds',
+    'swapping',
+    'modifiedIds',
+  ]) {
+    if (Array.isArray(frame?.[key])) {
+      const valid = frame[key].filter(Number.isInteger);
+      if (valid.length > 0) {
+        return [...new Set(valid)];
+      }
+    }
+  }
+  return [];
 }
 
 function describeIndices(indices) {
@@ -114,7 +150,12 @@ export function buildPredictionFromExecutionFrames({
   if (!cap.supported) {
     return { supported: false, reason: cap.reason, challenge: null };
   }
-  if (!Array.isArray(frames) || currentStepIndex < 0 || currentStepIndex >= frames.length - 1) {
+  if (
+    !Array.isArray(frames) ||
+    !Number.isInteger(currentStepIndex) ||
+    currentStepIndex < 0 ||
+    currentStepIndex >= frames.length - 1
+  ) {
     return {
       supported: false,
       reason: 'Advance or reset to a step before the final frame to predict the next operation.',
@@ -124,11 +165,14 @@ export function buildPredictionFromExecutionFrames({
 
   const current = frames[currentStepIndex];
   const next = frames[currentStepIndex + 1];
-  if (!current || !next) {
+  if (
+    !current || typeof current !== 'object' || Array.isArray(current) ||
+    !next || typeof next !== 'object' || Array.isArray(next)
+  ) {
     return { supported: false, reason: 'Missing execution frame data.', challenge: null };
   }
 
-  const nextOp = String(next.opType || next.operation || next.type || '').toLowerCase();
+  const nextOp = readOperationType(next);
   if (!nextOp || ANIMATION_ONLY_OPS.has(nextOp)) {
     return {
       supported: false,
@@ -144,10 +188,19 @@ export function buildPredictionFromExecutionFrames({
   if (cap.mode === 'swap-or-compare') {
     const arr = extractArrayState(current);
     const isSwap = nextOp === 'swap' || nextOp === 'exchange' || nextOp === 'shift';
-    const activeIdx = Array.isArray(next.indices) ? next.indices : Array.isArray(current.indices) ? current.indices : [];
+    const currentIdx = readHighlightedIndices(current);
+    const nextIdx = readHighlightedIndices(next);
+    const activeIdx = nextIdx.length ? nextIdx : currentIdx;
+
     const previewVals =
-      arr && activeIdx.length >= 2 && arr[activeIdx[0]] !== undefined && arr[activeIdx[1]] !== undefined
-        ? ` (elements ${arr[activeIdx[0]]} and ${arr[activeIdx[1]]} at indices ${activeIdx[0]}, ${activeIdx[1]})`
+      arr &&
+      currentIdx.length >= 2 &&
+      currentIdx.slice(0, 2).every(
+        index => index >= 0 && index < arr.length
+      ) &&
+      arr[currentIdx[0]] !== undefined &&
+      arr[currentIdx[1]] !== undefined
+        ? ` (elements ${arr[currentIdx[0]]} and ${arr[currentIdx[1]]} at indices ${currentIdx[0]}, ${currentIdx[1]})`
         : '';
 
     return {
@@ -261,8 +314,12 @@ export function buildPredictionFromExecutionFrames({
           : ['A', 'B', 'C'];
       const correctStr = String(activeNode);
       const uniqueChoices = Array.from(new Set([correctStr, ...candidates])).slice(0, 4);
+      let fallbackIndex = 1;
       while (uniqueChoices.length < 2) {
-        uniqueChoices.push(`Node-${uniqueChoices.length + 1}`);
+        const fallback = `Node-${fallbackIndex++}`;
+        if (!uniqueChoices.includes(fallback)) {
+          uniqueChoices.push(fallback);
+        }
       }
       const options = deterministicShuffle(uniqueChoices, `${seed}:${id}`).map((v) => ({
         id: v,
@@ -318,7 +375,7 @@ export function buildPredictionFromExecutionFrames({
       validationRule: { correctOptionId: nextOp },
       hints: [
         'Look at the current state and active pointers/indices.',
-        `Consider what ${cap.label} must do immediately after "${current.opType || 'current step'}".`,
+        `Consider what ${cap.label} must do immediately after "${readOperationType(current) || 'current step'}".`,
         'Distinguish between inspection/comparison and state mutation.',
         `The next operation type is "${nextOp}".`,
       ],

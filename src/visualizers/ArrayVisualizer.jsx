@@ -211,18 +211,48 @@ export const ArrayVisualizer = memo(function ArrayVisualizer({
   }, [itemIdentityKeys, viewMode, reducedMotion, array.length, plotWidth]);
 
   // Determine scaling bounds
-  const { minVal, maxVal, maxAbs, zeroRatio } = useMemo(() => {
+  const { minVal, maxVal, zeroRatio } = useMemo(() => {
     if (array.length === 0) {
       return { minVal: 0, maxVal: 0, maxAbs: 1, zeroRatio: 0.5 };
     }
-    const keyNum =
-      insertion && typeof insertion.keyValue === 'number' ? [insertion.keyValue] : [];
-    const min = Math.min(0, ...array, ...keyNum);
-    const max = Math.max(0, ...array, ...keyNum);
-    const abs = Math.max(1, Math.abs(min), Math.abs(max));
-    const range = max - min || 1;
-    const zeroYRatio = max / range; // 0 position relative to top (1.0 = at bottom, 0.5 = middle)
-    return { minVal: min, maxVal: max, maxAbs: abs, zeroRatio: zeroYRatio };
+    let min = 0;
+    let max = 0;
+
+    for (const value of array) {
+      if (!Number.isFinite(value)) continue;
+
+      min = Math.min(min, value);
+      max = Math.max(max, value);
+    }
+
+    if (Number.isFinite(insertion?.keyValue)) {
+      min = Math.min(min, insertion.keyValue);
+      max = Math.max(max, insertion.keyValue);
+    }
+
+    const abs = Math.max(
+      1,
+      Math.abs(min),
+      Math.abs(max)
+    );
+
+    const normalizedMin = min / abs;
+    const normalizedMax = max / abs;
+
+    const normalizedRange =
+      normalizedMax - normalizedMin;
+
+    const zeroYRatio =
+      normalizedRange > 0
+        ? normalizedMax / normalizedRange
+        : 0.5;
+
+    return {
+      minVal: min,
+      maxVal: max,
+      maxAbs: abs,
+      zeroRatio: zeroYRatio,
+    };
   }, [array, insertion]);
 
   // Zero-line Y coordinate
@@ -246,7 +276,10 @@ export const ArrayVisualizer = memo(function ArrayVisualizer({
   // Calculate bar geometry
   const n = array.length;
   const availableWidthPerBar = plotWidth / n;
-  const barWidth = Math.max(14, Math.min(60, availableWidthPerBar * 0.75));
+  const barWidth = Math.max(
+    1,
+    Math.min(60, availableWidthPerBar * 0.75)
+  );
   const barGap = availableWidthPerBar - barWidth;
 
   const hasActiveKey =
@@ -257,18 +290,52 @@ export const ArrayVisualizer = memo(function ArrayVisualizer({
     insertion.phase !== 'complete';
 
   const computeBarBox = (val, minHeight = 3) => {
+    const value = Number.isFinite(val) ? val : 0;
+
     let barH = 0;
     let barY = zeroY;
-    if (val > 0) {
-      barH = Math.max(minHeight, (val / maxAbs) * (zeroY - paddingTop));
+
+    if (value > 0 && maxVal > 0) {
+      const available = Math.max(
+        0,
+        zeroY - paddingTop
+      );
+
+      barH = Math.min(
+        available,
+        Math.max(
+          minHeight,
+          (value / maxVal) * available
+        )
+      );
+
       barY = zeroY - barH;
-    } else if (val < 0) {
-      barH = Math.max(minHeight, (Math.abs(val) / maxAbs) * (paddingTop + plotHeight - zeroY));
+    } else if (value < 0 && minVal < 0) {
+      const available = Math.max(
+        0,
+        paddingTop + plotHeight - zeroY
+      );
+
+      barH = Math.min(
+        available,
+        Math.max(
+          minHeight,
+          (value / minVal) * available
+        )
+      );
+
       barY = zeroY;
     } else {
       barH = minHeight;
-      barY = zeroY - minHeight / 2;
+      barY = Math.max(
+        paddingTop,
+        Math.min(
+          paddingTop + plotHeight - barH,
+          zeroY - minHeight / 2
+        )
+      );
     }
+
     return { barH, barY };
   };
 

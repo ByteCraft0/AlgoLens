@@ -302,12 +302,16 @@ export class SimulatedMemoryAllocator {
     }
     const addr = Number(idOrAddress);
     if (!Number.isFinite(addr)) return null;
+    let releasedMatch = null;
+
     for (const block of this.blocks.values()) {
       if (addr >= block.address && addr < block.endAddress) {
-        return block;
+        if (!block.released) return block;
+        releasedMatch = block;
       }
     }
-    return null;
+
+    return releasedMatch;
   }
 
   _locateCell(blockIdOrAddr, index = null) {
@@ -324,7 +328,11 @@ export class SimulatedMemoryAllocator {
     }
     let cell = null;
     if (index !== null && index !== undefined) {
-      if (index < 0 || index >= block.cells.length) {
+      if (
+        !Number.isInteger(index) ||
+        index < 0 ||
+        index >= block.cells.length
+      ) {
         return {
           errorKind: 'OUT_OF_BOUNDS',
           error: `Index ${index} out of bounds for "${block.label}" [0..${block.cells.length - 1}].`,

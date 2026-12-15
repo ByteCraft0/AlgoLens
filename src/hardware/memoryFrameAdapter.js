@@ -12,7 +12,11 @@ import { PointerTracker } from './pointerTracker.js';
 import { CallStackTracker } from './callStackTracker.js';
 import { CacheSimulator } from './cacheSimulator.js';
 import { ExecutionProfiler } from './executionProfiler.js';
-import { MEMORY_REGIONS, SUPPORTED_DATA_TYPES } from './memoryEvents.js';
+import {
+  DEFAULT_ADDRESS_SPACE,
+  MEMORY_REGIONS,
+  SUPPORTED_DATA_TYPES,
+} from './memoryEvents.js';
 import { getInstrumentationCapability } from './instrumentationRegistry.js';
 
 function readIndicesFromFrame(frame) {
@@ -122,8 +126,23 @@ export function simulateHardwareStateAtStep({
     };
   }
 
-  const clampedStep = Math.max(0, Math.min(stepIndex, frames.length - 1));
-  const dataType = SUPPORTED_DATA_TYPES[dataTypeId] || SUPPORTED_DATA_TYPES.int32;
+  const normalizedStep = Number.isFinite(stepIndex)
+    ? Math.trunc(stepIndex)
+    : 0;
+
+  const clampedStep = Math.max(
+    0,
+    Math.min(normalizedStep, frames.length - 1)
+  );
+
+  const dataType = Object.hasOwn(SUPPORTED_DATA_TYPES, dataTypeId)
+    ? SUPPORTED_DATA_TYPES[dataTypeId]
+    : SUPPORTED_DATA_TYPES.int32;
+
+  const maxStackDepth = Math.floor(
+    (DEFAULT_ADDRESS_SPACE.STACK_LIMIT -
+      DEFAULT_ADDRESS_SPACE.STACK_BASE) / 32
+  );
 
   const allocator = new SimulatedMemoryAllocator();
   const pointerTracker = capability.pointers ? new PointerTracker(allocator) : null;
@@ -132,7 +151,7 @@ export function simulateHardwareStateAtStep({
   const profiler = capability.profiling ? new ExecutionProfiler() : null;
 
   const entryFnName = capability.name.replace(/[^a-zA-Z0-9]+/g, '_');
-  if (profiler) {
+  if (profiler && !callStackTracker) {
     profiler.enter(entryFnName);
   }
   if (callStackTracker && !capability.layoutModel.includes('recursive')) {
@@ -141,6 +160,7 @@ export function simulateHardwareStateAtStep({
       args: { n: getArrayPayload(frames[0])?.length ?? 0 },
       stepIndex: 0,
     });
+    profiler?.enter(entryFnName);
   }
 
   let primaryBlock = null;
@@ -148,17 +168,36 @@ export function simulateHardwareStateAtStep({
   let prevDepth = 0;
 
   for (let s = 0; s <= clampedStep; s += 1) {
-    const frame = frames[s] || {};
+    const candidate = frames[s];
+    const frame =
+      candidate && typeof candidate === 'object' &&
+      !Array.isArray(candidate)
+        ? candidate
+        : {};
     allocator.clearStepHighlights();
     pointerTracker?.clearStepHighlights();
     callStackTracker?.clearStepHighlights();
 
     // 1. Contiguous array / table state
     const arr = getArrayPayload(frame);
+    if (arr && arr.length === 0 && primaryBlock) {
+      allocator.releaseBlock(primaryBlock.id, s);
+      primaryBlock = null;
+    }
+
     if (arr && arr.length > 0) {
-      if (!primaryBlock) {
+      if (
+        !primaryBlock ||
+        primaryBlock.elementCount !== arr.length
+      ) {
+        if (primaryBlock && !primaryBlock.released) {
+          allocator.releaseBlock(primaryBlock.id, s);
+        }
+
         primaryBlock = allocator.allocateBlock({
-          id: 'primary-array',
+          id: allocator.blocks.has('primary-array')
+            ? `primary-array-${s}`
+            : 'primary-array',
           label: 'arr',
           region: MEMORY_REGIONS.HEAP,
           elementSize: dataType.sizeBytes,
@@ -191,13 +230,18 @@ export function simulateHardwareStateAtStep({
         if (primaryBlock.cells[idx].value !== arr[idx]) {
           const w = allocator.writeMemory(primaryBlock.id, idx, arr[idx], s);
           if (w.ok && cache) cache.access(w.address, 'write', s);
+          if (w.ok) profiler?.recordCost(1);
         }
       }
 
       // Auxiliary array (e.g. Merge Sort)
       const auxPayload = getAuxiliaryArrayPayload(frame);
       if (auxPayload && auxPayload.length > 0) {
-        if (!auxBlock || auxBlock.elementCount !== auxPayload.length) {
+        if (
+          !auxBlock ||
+          auxBlock.released ||
+          auxBlock.elementCount !== auxPayload.length
+        ) {
           if (auxBlock && !auxBlock.released) {
             allocator.releaseBlock(auxBlock.id, s);
           }
@@ -217,16 +261,28 @@ export function simulateHardwareStateAtStep({
             if (auxBlock.cells[i].value !== auxPayload[i]) {
               const w = allocator.writeMemory(auxBlock.id, i, auxPayload[i], s);
               if (w.ok && cache) cache.access(w.address, 'write', s);
+              if (w.ok) profiler?.recordCost(1);
             }
           }
         }
-      } else if (auxBlock && !auxBlock.released && frame.operationType === 'complete') {
-        allocator.releaseBlock(auxBlock.id, s);
       }
+    }
+
+    if (
+      auxBlock &&
+      !auxBlock.released &&
+      frame.operationType === 'complete'
+    ) {
+      allocator.releaseBlock(auxBlock.id, s);
+      auxBlock = null;
     }
 
     // 2. Pointer & Linked / Tree nodes
     if (pointerTracker) {
+      const hasNodeSnapshot =
+        Array.isArray(frame.nodes) ||
+        Array.isArray(frame.tree?.nodes);
+
       const nodeList = Array.isArray(frame.nodes)
         ? frame.nodes
         : Array.isArray(frame.tree?.nodes)
@@ -253,9 +309,11 @@ export function simulateHardwareStateAtStep({
           profiler?.recordCost(1);
         }
       }
-      for (const tracked of pointerTracker.nodes.values()) {
-        if (!tracked.released && !activeIds.has(tracked.id)) {
-          pointerTracker.releaseNode(tracked.id, s);
+      if (hasNodeSnapshot) {
+        for (const tracked of pointerTracker.nodes.values()) {
+          if (!tracked.released && !activeIds.has(tracked.id)) {
+            pointerTracker.releaseNode(tracked.id, s);
+          }
         }
       }
       if (frame.pointers && typeof frame.pointers === 'object') {
@@ -278,14 +336,48 @@ export function simulateHardwareStateAtStep({
           : Array.isArray(frame.metadata?.recursion?.callStack)
             ? frame.metadata.recursion.callStack
             : null;
-      if (frameCallStack && frameCallStack.length > 0) {
-        const targetFrames = frameCallStack;
-        while (callStackTracker.frames.length > targetFrames.length) {
+      if (frameCallStack !== null) {
+        if (frameCallStack.length > maxStackDepth) {
+          allocator._recordDiagnostic(
+            'STACK_DEPTH_TRUNCATED',
+            `Requested ${frameCallStack.length} frames; simulated capacity is ${maxStackDepth}.`,
+            s
+          );
+        }
+
+        const targetFrames = frameCallStack.slice(0, maxStackDepth);
+
+        let sharedPrefix = 0;
+
+        while (
+          sharedPrefix < callStackTracker.frames.length &&
+          sharedPrefix < targetFrames.length
+        ) {
+          const target = targetFrames[sharedPrefix] || {};
+          const current = callStackTracker.frames[sharedPrefix];
+
+          const targetName =
+            target.fn || target.functionName || entryFnName;
+
+          if (current.functionName !== targetName) break;
+
+          if (target.args) {
+            current.args = { ...target.args };
+          }
+
+          if (target.locals) {
+            current.locals = { ...target.locals };
+          }
+
+          sharedPrefix += 1;
+        }
+
+        while (callStackTracker.frames.length > sharedPrefix) {
           callStackTracker.exitFrame({ returnValue: frame.returnValue, stepIndex: s });
           profiler?.exit();
         }
         for (let i = callStackTracker.frames.length; i < targetFrames.length; i += 1) {
-          const tf = targetFrames[i];
+          const tf = targetFrames[i] || {};
           const fnName = tf.fn || tf.functionName || entryFnName;
           const args = tf.args || (tf.label ? { state: tf.label } : {});
           callStackTracker.enterFrame({
@@ -297,11 +389,40 @@ export function simulateHardwareStateAtStep({
           profiler?.enter(fnName);
         }
         profiler?.recordCost(1);
+        prevDepth = targetFrames.length;
       } else if (frame.recursion || capability.callStack) {
-        const targetDepth = Math.max(
-          s === clampedStep && frame.operationType === 'complete' ? 0 : 1,
-          Number(frame.recursion?.depth ?? frame.depth ?? (frame.operationType === 'call' ? prevDepth + 1 : prevDepth || 1))
-        );
+        const rawDepth = frame.recursion?.depth ??
+          frame.depth ??
+          (
+            frame.operationType === 'complete'
+              ? 0
+              : frame.operationType === 'call'
+                ? prevDepth + 1
+                : prevDepth || 1
+          );
+
+        const numericDepth = Number(rawDepth);
+
+        if (!Number.isFinite(numericDepth) || numericDepth < 0) {
+          allocator._recordDiagnostic(
+            'INVALID_STACK_DEPTH',
+            'Invalid recursion depth metadata; using a safe empty stack.',
+            s
+          );
+        } else if (numericDepth > maxStackDepth) {
+          allocator._recordDiagnostic(
+            'STACK_DEPTH_TRUNCATED',
+            `Requested ${numericDepth} frames; simulated capacity is ${maxStackDepth}.`,
+            s
+          );
+        }
+
+        const targetDepth = Number.isFinite(numericDepth)
+          ? Math.max(
+              0,
+              Math.min(Math.trunc(numericDepth), maxStackDepth)
+            )
+          : 0;
         while (callStackTracker.frames.length > targetDepth) {
           callStackTracker.exitFrame({ returnValue: frame.returnValue, stepIndex: s });
           profiler?.exit();

@@ -1,0 +1,30 @@
+{
+  "version": "1.5.0",
+  "abiVersion": "0x010500",
+  "mode": "release",
+  "emccVersion": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 7.0.5 (8a4769663e53a3b44b1da03809cb079b45e032a4)",
+  "builtAt": "2026-12-13T18:49:14.488Z",
+  "wasmFile": "algolens_wasm.wasm",
+  "jsFile": "algolens_wasm.js",
+  "wasmSizeBytes": 12520,
+  "jsSizeBytes": 8196,
+  "wasmSha256": "2abb907ced238c261f12561db2c0fb69462a46b5dc6a8ff7283e6bf61d8cb8b9",
+  "jsSha256": "e19ec10e867fb228f275e6c61fbe83d261d7d9539913c7e23e3eb7e3557fa284",
+  "exports": [
+    "_algolens_wasm_api_version",
+    "_algolens_wasm_alloc",
+    "_algolens_wasm_free",
+    "_algolens_wasm_bubble_sort",
+    "_algolens_wasm_merge_sort",
+    "_algolens_wasm_linear_search",
+    "_algolens_wasm_binary_search_iterative",
+    "_algolens_wasm_move_zeroes",
+    "_algolens_wasm_pair_with_target_sum",
+    "_algolens_wasm_maximum_sum_subarray_k",
+    "_algolens_wasm_sliding_window_maximum",
+    "_algolens_wasm_knuth_morris_pratt",
+    "_algolens_wasm_manachers_algorithm",
+    "_malloc",
+    "_free"
+  ]
+}

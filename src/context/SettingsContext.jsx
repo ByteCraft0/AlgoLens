@@ -37,6 +37,18 @@ export function SettingsProvider({ children }) {
     return undefined;
   }, []);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const onStorageUpdated = (e) => {
+      const area = e?.detail?.area;
+      if (area === 'scope' || area === 'settings') {
+        setSettings(getStoredSettings());
+      }
+    };
+    window.addEventListener('algolens:storage-updated', onStorageUpdated);
+    return () => window.removeEventListener('algolens:storage-updated', onStorageUpdated);
+  }, []);
+
   const updateSettings = (updates) => {
     const updated = saveStoredSettings(updates);
     setSettings(updated);

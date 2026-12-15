@@ -3,6 +3,7 @@ import { X, RotateCcw, Moon, Sun, Monitor, Sparkles, Sliders, Cpu } from 'lucide
 import { useSettings } from '../../context/SettingsContext.jsx';
 import { useTheme } from '../../context/ThemeContext.jsx';
 import { ALLOWED_SPEEDS } from '../../engine/constants.js';
+import { CompanionSettingsSection } from '../settings/CompanionSettingsSection.jsx';
 
 export function SettingsModal({ isOpen, onClose }) {
   const { settings, osReducedMotion, updateSettings, resetSettings } = useSettings();
@@ -340,6 +341,11 @@ export function SettingsModal({ isOpen, onClose }) {
                 </button>
               ))}
             </div>
+          </section>
+
+          {/* 7. Companion, Delight & WebByte (Testing) */}
+          <section className="border-t border-[#30363D] light:border-slate-200 pt-4">
+            <CompanionSettingsSection />
           </section>
         </div>
 

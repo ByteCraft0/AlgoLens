@@ -680,10 +680,10 @@ describe('P01.1 Security Hardening Regression Suite (Deterministic Local Mocks â
 
   it('validates test-project reference, exact hostname, and non-network error gates in RLS verifier helpers', async () => {
     const baseEnv = {
-      SUPABASE_URL: 'https://projref123.supabase.co',
-      SUPABASE_ANON_KEY: 'anon-key',
-      SUPABASE_SERVICE_ROLE_KEY: 'service-role-key',
-      SUPABASE_TEST_PROJECT_REF: 'projref123',
+      SUPABASE_TEST_URL: 'https://mtvefrxhwlmtowrhqsuh.supabase.co',
+      SUPABASE_TEST_ANON_KEY: 'anon-key',
+      SUPABASE_TEST_SERVICE_ROLE_KEY: 'service-role-key',
+      SUPABASE_TEST_PROJECT_REF: 'mtvefrxhwlmtowrhqsuh',
       ALGOLENS_ALLOW_DESTRUCTIVE_RLS_TEST: 'true',
       ALGOLENS_TEST_ENV: 'isolated',
     };
@@ -702,7 +702,7 @@ describe('P01.1 Security Hardening Regression Suite (Deterministic Local Mocks â
     // Mismatched / lookalike hostname -> ABORT before any network request
     expect(
       validateLiveVerifierEnvironment({
-        env: { ...baseEnv, SUPABASE_URL: 'https://projref123.evil.example' },
+        env: { ...baseEnv, SUPABASE_TEST_URL: 'https://mtvefrxhwlmtowrhqsuh.evil.example' },
         argv: [],
       })
     ).toEqual(
@@ -710,7 +710,7 @@ describe('P01.1 Security Hardening Regression Suite (Deterministic Local Mocks â
     );
     expect(
       validateLiveVerifierEnvironment({
-        env: { ...baseEnv, SUPABASE_URL: 'https://otherref.supabase.co' },
+        env: { ...baseEnv, SUPABASE_TEST_URL: 'https://otherref.supabase.co' },
         argv: [],
       })
     ).toEqual(
@@ -822,5 +822,141 @@ describe('P01.1 Security Hardening Regression Suite (Deterministic Local Mocks â
     expect(setupGuide).toContain('http://localhost:5174/#/auth/callback');
     expect(setupGuide).toContain('http://localhost:5174/#/reset-password');
     expect(setupGuide).toContain('VITE_AUTH_PHONE_ENABLED=false');
+  });
+
+  it('releases expired interrupted deletion locks without permitting replay of consumed challenges', async () => {
+    const harness = createMockSupabaseHarness();
+    const initialNow = Date.UTC(2026, 11, 9, 12, 0, 0);
+    const jwt = makeFakeJwt({
+      sub: 'user-a',
+      session_id: 'sess-a1',
+      exp: Math.floor(initialNow / 1000) + 3600,
+      amr: [{ method: 'password', timestamp: Math.floor(initialNow / 1000) - 30 }],
+    });
+
+    const firstRes = await harness.invoke(jwt, { action: 'issue_challenge', confirm: 'DELETE_MY_ACCOUNT' });
+    expect(firstRes.status).toBe(200);
+    const { challengeToken: staleToken } = firstRes.body;
+
+    // Simulate an interrupted Edge Function crash leaving deletion_started_at set
+    harness.challenges[0].consumed_at = new Date(initialNow + 10_000).toISOString();
+    harness.challenges[0].deletion_started_at = new Date(initialNow + 10_000).toISOString();
+
+    // While within TTL (+60s), concurrent issue_challenge is still blocked (409)
+    harness.advanceTimeMs(60_000);
+    const lockedRes = await harness.invoke(jwt, { action: 'issue_challenge', confirm: 'DELETE_MY_ACCOUNT' });
+    expect(lockedRes.status).toBe(409);
+
+    // Once past the 5-minute TTL (+6m total), stale lock is cleared and a new challenge can be issued
+    harness.advanceTimeMs(5 * 60_000);
+    const recoveredRes = await harness.invoke(jwt, { action: 'issue_challenge', confirm: 'DELETE_MY_ACCOUNT' });
+    expect(recoveredRes.status).toBe(200);
+    expect(recoveredRes.body.challengeToken).not.toBe(staleToken);
+    expect(harness.challenges).toHaveLength(1);
+    expect(harness.challenges[0].deletion_started_at).toBeNull();
+
+    // Stale/consumed challenge token remains rejected
+    const replayRes = await harness.invoke(jwt, {
+      action: 'confirm_delete',
+      confirm: 'DELETE_MY_ACCOUNT',
+      challengeToken: staleToken,
+    });
+    expect(replayRes.status).toBe(403);
+  });
+
+  it('protects an active deletion lock within the 60s operation lease even if challenge expires', async () => {
+    const harness = createMockSupabaseHarness();
+    const initialNow = Date.UTC(2026, 11, 9, 12, 0, 0);
+    const jwt = makeFakeJwt({
+      sub: 'user-a',
+      session_id: 'sess-a1',
+      exp: Math.floor(initialNow / 1000) + 3600,
+      amr: [{ method: 'password', timestamp: Math.floor(initialNow / 1000) - 30 }],
+    });
+
+    const firstRes = await harness.invoke(jwt, { action: 'issue_challenge', confirm: 'DELETE_MY_ACCOUNT' });
+    expect(firstRes.status).toBe(200);
+
+    // Claimed at t = 4m55s (5s before 5m challenge expiry)
+    const claimMs = initialNow + 4 * 60_000 + 55_000;
+    harness.challenges[0].consumed_at = new Date(claimMs).toISOString();
+    harness.challenges[0].deletion_started_at = new Date(claimMs).toISOString();
+
+    // At t = 5m10s, challenge is past expires_at, but operation lease is only 15s old (< 60s)
+    harness.advanceTimeMs(5 * 60_000 + 10_000);
+    const blockedRes = await harness.invoke(jwt, { action: 'issue_challenge', confirm: 'DELETE_MY_ACCOUNT' });
+    expect(blockedRes.status).toBe(409);
+    expect(harness.challenges[0].deletion_started_at).not.toBeNull();
+
+    // At t = 6m05s, both challenge TTL and 60s operation lease have expired -> safely released
+    harness.advanceTimeMs(55_000);
+    const releasedRes = await harness.invoke(jwt, { action: 'issue_challenge', confirm: 'DELETE_MY_ACCOUNT' });
+    expect(releasedRes.status).toBe(200);
+    expect(harness.challenges[0].deletion_started_at).toBeNull();
+  });
+
+  it('rejects a stale earlier deletion operation if its 60s lease expires while another operation acquires the lock', async () => {
+    const harness = createMockSupabaseHarness();
+    const initialNow = Date.UTC(2026, 11, 9, 12, 0, 0);
+    const jwt = makeFakeJwt({
+      sub: 'user-a',
+      session_id: 'sess-a1',
+      exp: Math.floor(initialNow / 1000) + 3600,
+      amr: [{ method: 'password', timestamp: Math.floor(initialNow / 1000) - 30 }],
+    });
+
+    const issueA = await harness.invoke(jwt, { action: 'issue_challenge', confirm: 'DELETE_MY_ACCOUNT' });
+    expect(issueA.status).toBe(200);
+
+    // Simulate Operation A stalling during storage list (>60s), during which Operation B claims a new lock
+    let triggeredB = false;
+    harness.faults.preStorageDelayMs = 40;
+    const origList = harness.callLog.storageList;
+    const origAdvance = harness.advanceTimeMs;
+    const opAPromise = (async () => {
+      // Advance clock past 60s right after Operation A starts storage cleanup
+      setTimeout(() => {
+        if (!triggeredB) {
+          triggeredB = true;
+          origAdvance(65_000);
+        }
+      }, 10);
+      return harness.invoke(jwt, {
+        action: 'confirm_delete',
+        confirm: 'DELETE_MY_ACCOUNT',
+        challengeToken: issueA.body.challengeToken,
+      });
+    })();
+
+    const opARes = await opAPromise;
+    expect(origList.length).toBeGreaterThan(0);
+    expect(opARes.status).toBe(409);
+    expect(opARes.body.code).toBe('deletion_lease_lost');
+    // Operation A MUST NOT call auth.admin.deleteUser after losing its lease
+    expect(harness.callLog.deleteUser).toHaveLength(0);
+  });
+
+  it('handles auth.admin.deleteUser 404 User not found idempotently while holding a valid lease', async () => {
+    const harness = createMockSupabaseHarness();
+    const initialNow = Date.UTC(2026, 11, 9, 12, 0, 0);
+    const jwt = makeFakeJwt({
+      sub: 'user-a',
+      session_id: 'sess-a1',
+      exp: Math.floor(initialNow / 1000) + 3600,
+      amr: [{ method: 'password', timestamp: Math.floor(initialNow / 1000) - 30 }],
+    });
+
+    const issueRes = await harness.invoke(jwt, { action: 'issue_challenge', confirm: 'DELETE_MY_ACCOUNT' });
+    expect(issueRes.status).toBe(200);
+
+    harness.faults.deleteUserError = { status: 404, message: 'User not found' };
+    const confirmRes = await harness.invoke(jwt, {
+      action: 'confirm_delete',
+      confirm: 'DELETE_MY_ACCOUNT',
+      challengeToken: issueRes.body.challengeToken,
+    });
+    expect(confirmRes.status).toBe(200);
+    expect(confirmRes.body.deleted).toBe(true);
+    expect(confirmRes.body.alreadyDeleted).toBe(true);
   });
 });

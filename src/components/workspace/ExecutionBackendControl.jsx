@@ -57,7 +57,7 @@ export function computePilotJsReference(algorithmId, input) {
     case 'maximum-sum-subarray-k': {
       const arr = Array.isArray(input?.array) ? input.array : [];
       const k = Number(input?.k ?? 0);
-      if (k < 1 || k > arr.length) return { found: false, start: 0, end: 0, sum: 0 };
+      if (!Number.isInteger(k) || k < 1 || k > arr.length) return { found: false, start: 0, end: 0, sum: 0 };
       let windowSum = 0;
       for (let i = 0; i < k; i += 1) windowSum += arr[i];
       let bestSum = windowSum;
@@ -74,7 +74,7 @@ export function computePilotJsReference(algorithmId, input) {
     case 'sliding-window-maximum': {
       const arr = Array.isArray(input?.array) ? input.array : [];
       const k = Number(input?.k ?? 0);
-      if (k < 1 || k > arr.length) return { found: false, items: [] };
+      if (!Number.isInteger(k) || k < 1 || k > arr.length) return { found: false, items: [] };
       const items = [];
       const deque = [];
       for (let i = 0; i < arr.length; i += 1) {
@@ -196,7 +196,13 @@ export const ExecutionBackendControl = memo(function ExecutionBackendControl({ a
 
   const supported = isWasmPilotAlgorithm(algorithmId);
   const serializedInput = useMemo(() => JSON.stringify(input ?? null), [input]);
-  const [statusState, setStatusState] = useState(() => ({
+  const request = useMemo(
+    () => ({ algorithmId, serializedInput, executionMode, supported }),
+    [algorithmId, serializedInput, executionMode, supported]
+  );
+
+  const [storedStatus, setStatusState] = useState(() => ({
+    request: null,
     loading: false,
     backendUsed: 'javascript',
     fallbackUsed: false,
@@ -205,6 +211,20 @@ export const ExecutionBackendControl = memo(function ExecutionBackendControl({ a
     timing: null,
     error: null,
   }));
+
+  const statusState = storedStatus.request === request
+    ? storedStatus
+    : {
+        loading: supported,
+        backendUsed: null,
+        fallbackUsed: false,
+        statusLabel: supported
+          ? 'Preparing execution'
+          : 'Executed using JavaScript',
+        nativeResult: null,
+        timing: null,
+        error: null,
+      };
 
   useEffect(() => {
     if (!supported) {
@@ -222,23 +242,33 @@ export const ExecutionBackendControl = memo(function ExecutionBackendControl({ a
 
     let cancelled = false;
     const parsedInput = JSON.parse(serializedInput);
-    setStatusState((prev) => ({
-      ...prev,
-      loading: executionMode !== 'javascript',
-      statusLabel: executionMode === 'javascript' ? 'Executed using JavaScript' : 'Loading WebAssembly',
-    }));
+    setStatusState({
+      request,
+      loading: true,
+      backendUsed: null,
+      fallbackUsed: false,
+      statusLabel: executionMode === 'javascript'
+        ? 'Executing JavaScript'
+        : 'Loading WebAssembly',
+      nativeResult: null,
+      timing: null,
+      error: null,
+    });
 
     import('../../algorithms/wasm/executionBridge.js')
-      .then(({ executeWithWasmPilot }) =>
-        executeWithWasmPilot(algorithmId, parsedInput, {
+      .then(({ executeWithWasmPilot }) => {
+        if (cancelled) return null;
+
+        return executeWithWasmPilot(algorithmId, parsedInput, {
           mode: executionMode,
           jsExecute: (inp) => computePilotJsReference(algorithmId, inp),
-        })
-      )
+        });
+      })
       .then((res) => {
         if (cancelled) return;
         setStatusState({
           loading: false,
+          request,
           backendUsed: res.backendUsed,
           fallbackUsed: res.fallbackUsed,
           statusLabel: res.statusLabel,
@@ -252,8 +282,11 @@ export const ExecutionBackendControl = memo(function ExecutionBackendControl({ a
         setStatusState({
           loading: false,
           backendUsed: 'javascript',
+          request,
           fallbackUsed: true,
-          statusLabel: 'JavaScript fallback',
+          statusLabel: executionMode === 'wasm'
+            ? 'WebAssembly unavailable — JavaScript fallback'
+            : 'JavaScript fallback',
           nativeResult: computePilotJsReference(algorithmId, parsedInput),
           timing: null,
           error: err?.message || 'WebAssembly bridge error.',
@@ -263,7 +296,7 @@ export const ExecutionBackendControl = memo(function ExecutionBackendControl({ a
     return () => {
       cancelled = true;
     };
-  }, [algorithmId, serializedInput, executionMode, supported]);
+  }, [algorithmId, serializedInput, executionMode, supported, request]);
 
   if (!supported) {
     return (

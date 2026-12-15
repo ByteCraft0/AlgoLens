@@ -18,7 +18,8 @@ This document outlines the phased milestone roadmap for AlgoLens from foundation
 | **P02.1** | **Authenticated Experience & Interface Refinement** | Mandatory Auth Guards, Email-Only Login, Restricted Public Signup, Fixed Shell & `#0D1117`/`#010409`/`#161B22` Tokens, 6-Section Dashboard, Dedicated Pages & Option F Contextual Loaders (`v5.0.0`) | **IMPLEMENTATION COMPLETE** (Awaiting Owner Review) |
 | **P03** | **Memory & Hardware Intelligence** | Virtual Memory Inspector, Simulated Allocator, Pointer & Heap Explorer, Call Stack Visualizer, CPU Cache Simulator, Operation-Count Profiler, 36-Algorithm Capability Matrix & 3 Hardware Labs (`v5.0.0`) | **IMPLEMENTATION COMPLETE** (Awaiting Owner Review) |
 | **P04** | **Interactive Learning Intelligence** | Practice Arena (`/practice`), Workspace Practice Tabs, Predict-the-Next-Step (28 algos), C Debugging (42), Concept Quizzes (552 across 184 algos), Complexity Engine, 4-Level Hints, Guided Sessions & Mastery/Revision (`v5.0.0`) | **IMPLEMENTATION COMPLETE** (Awaiting Owner Review) |
-| **P05** | **Real-World Systems Laboratory** | 4 Systems Labs (Trie Autocomplete, Dijkstra & A* Route Planner, Consistent Hashing Ring, LRU Cache vs FIFO — 16 Total Labs) + 20 Integrated Systems Challenges (`v5.0.0`) | **IMPLEMENTATION COMPLETE** (Awaiting Owner Review) |
+| **P05** | **Real-World Systems Laboratory** | 4 Systems Labs (Trie Autocomplete, Dijkstra & A* Route Planner, Consistent Hashing Ring, LRU Cache vs FIFO — 16 Total Labs) + 20 Integrated Systems Challenges (`v5.0.0`) | **MERGED** |
+| **P06–P10 (incl. P07.1)** | **Race & Stress-Test Arena, Developer Studio & WebByte Mascot, Production Audit, Deployment & Release Prep** | `/race`, `/stress-test`, `/code-studio` multi-file IDE, 920 curriculum imports, WebByte inverted mascot & web-shooting transition, P08 audit fixes, GitHub Pages `workflow_dispatch` & v5.0.0 release prep | **IMPLEMENTATION COMPLETE (Gate A Ready)** |
 
 ---
 

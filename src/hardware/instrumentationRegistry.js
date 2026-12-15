@@ -131,7 +131,11 @@ export const INSTRUMENTATION_CAPABILITY_MANIFEST = Object.freeze({
 });
 
 export function getInstrumentationCapability(algorithmId) {
-  const entry = INSTRUMENTATION_CAPABILITY_MANIFEST[algorithmId];
+  const entry =
+    typeof algorithmId === 'string' &&
+    Object.hasOwn(INSTRUMENTATION_CAPABILITY_MANIFEST, algorithmId)
+      ? INSTRUMENTATION_CAPABILITY_MANIFEST[algorithmId]
+      : null;
   if (!entry) {
     return {
       supported: false,

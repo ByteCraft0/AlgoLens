@@ -11,8 +11,8 @@
   --color-surface: #212830;
   --color-border-subtle: #30363D;
   --color-border: #3D444D;
-  --color-primary-accent: #818CF8;
-  --color-primary-accent-hover: #6366F1;
+  --color-primary-accent: #58A6FF;
+  --color-primary-accent-hover: #388BFD;
   --color-secondary-accent: #22D3EE;
   --color-text: #E6EDF3;
   --color-text-muted: #8B949E;
@@ -423,6 +423,61 @@ html.light .algolens-dot-grid {
   transform-box: fill-box;
   transform-origin: center;
   animation: previewHashCollisionFlash 620ms var(--ease-instrument) 1 forwards;
+}
+
+@keyframes algolensRouteFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes algolensRouteFadeSlide {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes algolensRouteSoftReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.algolens-route-fade {
+  animation: algolensRouteFade var(--route-transition-ms, 340ms) cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+.algolens-route-fade-slide {
+  animation: algolensRouteFadeSlide var(--route-transition-ms, 340ms) cubic-bezier(0.05, 0.7, 0.1, 1) forwards;
+}
+
+.algolens-route-soft-reveal {
+  animation: algolensRouteSoftReveal var(--route-transition-ms, 340ms) cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+.algolens-route-reduced {
+  animation: algolensRouteFade 110ms ease-out forwards;
+}
+
+.reduced-motion .algolens-route-fade,
+.reduced-motion .algolens-route-fade-slide,
+.reduced-motion .algolens-route-soft-reveal {
+  animation: algolensRouteFade 110ms ease-out forwards !important;
+  transform: none !important;
+  clip-path: none !important;
 }
 
 @keyframes algolensModeMorph {

@@ -47,13 +47,14 @@ describe('P04 + P05 UI & Integration', () => {
       expect(screen.getByRole('button', { name: /Check Answer/i })).toBeInTheDocument();
     });
 
-    const hintBtn = screen.getByRole('button', { name: /Hint \(0\/4\)/i });
+    const hintBtn = await screen.findByRole('button', { name: /Hint \(0\/4\)/i });
     fireEvent.click(hintBtn);
-    expect(screen.getByText(/Hint 1/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Hint 1/i)).toBeInTheDocument();
 
     // Switch to Complexity Lab tab
     fireEvent.click(screen.getByRole('tab', { name: /Complexity Lab/i }));
     expect(screen.getByText(/Input-Size Scaling Explorer/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Complexity Challenges \(1\//i)).toBeInTheDocument();
   });
 
   it('renders WorkspacePracticeTab with mastery status and live prediction', async () => {

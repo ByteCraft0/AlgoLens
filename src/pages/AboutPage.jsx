@@ -1,10 +1,42 @@
-import { useMemo } from 'react';
-import { Info, Code2, CheckCircle2, Github, Scale, Cpu, Layers } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Info, Code2, CheckCircle2, Github, Scale, Cpu, Layers, BookOpen } from 'lucide-react';
 import { getCurriculumSummary } from '../data/curriculumSummary.js';
 import { AnimatedLogo } from '../components/ui/MotionPrimitives.jsx';
+import { getAccountScopedStorageKey } from '../services/storageService.js';
+
+const ONBOARDING_KEY = 'algolens_onboarding_dismissed_v1';
+
+const ONBOARDING_TOPICS = [
+  ['Explore Algorithms', 'Browse 184 canonical algorithms across 10 hubs under Explore Algorithms or press Ctrl/Cmd+K.'],
+  ['Deterministic Playback', 'Use Play, Pause, Step Forward/Backward, Restart, and timeline scrubbing without altering algorithm outputs.'],
+  ['Memory & Hardware', 'Inspect educational stack frames, heap blocks, and CPU cache simulation in workspaces and Hardware Labs.'],
+  ['Practice Arena', 'Test understanding with concept checks, C debugging exercises, complexity scaling, and next-step predictions.'],
+  ['Systems Laboratories', 'Experiment with Trie Autocomplete, Dijkstra/A*, Consistent Hashing, and LRU/FIFO Cache in /labs.'],
+  ['Compare & Race', 'Use Comparison Arena for category labs or Race Arena (/race) to race 2–6 compatible algorithms side by side.'],
+  ['Stress Testing', 'Use Stress-Test Arena (/stress-test) to sweep input sizes with independent correctness oracles and JSON/CSV export.'],
+  ['Code Studio', 'Write and time-travel debug in /code-studio using the isolated Educational JS Subset interpreter with breakpoints.'],
+  ['Execution Limits', 'Code Studio enforces 5,000 instructions, 48 stack frames, 256-item arrays, and a 3,000 ms worker timeout.'],
+  ['Local vs Synced Data', 'Code Studio drafts and experiment histories stay local-only in your browser; progress and bookmarks sync when signed in.'],
+];
 
 export function AboutPage() {
   const summary = useMemo(() => getCurriculumSummary(), []);
+  const [onboardingDismissed, setOnboardingDismissed] = useState(() => {
+    try {
+      return window.localStorage.getItem(getAccountScopedStorageKey(ONBOARDING_KEY)) === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const setDismissed = (val) => {
+    setOnboardingDismissed(val);
+    try {
+      window.localStorage.setItem(getAccountScopedStorageKey(ONBOARDING_KEY), String(val));
+    } catch {
+      // Ignore
+    }
+  };
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-8">
@@ -44,6 +76,33 @@ export function AboutPage() {
             <div className="text-[10px] text-[#8B949E] light:text-slate-600">{label}</div>
           </div>
         ))}
+      </div>
+
+      {/* Contextual Help & Onboarding Guide (dismissible & reopenable) */}
+      <div className="p-6 rounded-2xl bg-[#161B22] light:bg-white border border-[#30363D] light:border-slate-200 shadow-xs space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-base font-bold text-[#E6EDF3] light:text-slate-900 flex items-center space-x-2">
+            <BookOpen className="w-4 h-4 text-cyan-400 light:text-cyan-700" />
+            <span>Quick-Start Guide &amp; Platform Help</span>
+          </h2>
+          <button
+            type="button"
+            onClick={() => setDismissed(!onboardingDismissed)}
+            className="text-xs font-mono text-cyan-400 light:text-cyan-700 hover:underline"
+          >
+            {onboardingDismissed ? 'Reopen Guide' : 'Dismiss Guide'}
+          </button>
+        </div>
+        {!onboardingDismissed && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-[#8B949E] light:text-slate-600">
+            {ONBOARDING_TOPICS.map(([title, desc]) => (
+              <div key={title} className="rounded-lg border border-[#30363D] light:border-slate-200 bg-[#0D1117] light:bg-slate-50 p-3 space-y-1">
+                <div className="font-semibold text-[#E6EDF3] light:text-slate-900">{title}</div>
+                <p className="leading-relaxed">{desc}</p>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Keyboard & Workspace Help */}

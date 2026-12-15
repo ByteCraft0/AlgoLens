@@ -1,11 +1,11 @@
 /**
- * Pure, deterministic helpers for `scripts/verify-supabase-rls.mjs`.
+ * Fixture and assertion helpers for `scripts/verify-supabase-rls.mjs`.
  * Exported separately so automated tests can verify safety gates, hostname validation,
  * error classification, and false-positive prevention without network calls.
  */
 
 import assert from 'node:assert/strict';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 
 export const TABLE_OWNERSHIP_COLUMNS = Object.freeze({
   profiles: 'id',
@@ -20,23 +20,39 @@ export function validateLiveVerifierEnvironment({ env = process.env, argv = proc
   const requireLive = argv.includes('--require-live');
   const confirmedIsolatedCli = argv.includes('--confirm-isolated-test-project');
 
-  const supabaseUrl = String(env.SUPABASE_URL || env.VITE_SUPABASE_URL || '')
-    .trim()
-    .replace(/\/+$/, '');
-  const anonKey = String(
-    env.SUPABASE_ANON_KEY ||
-      env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-      env.VITE_SUPABASE_ANON_KEY ||
-      ''
-  ).trim();
-  const serviceRoleKey = String(env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
-  const expectedTestRef = String(env.SUPABASE_TEST_PROJECT_REF || '').trim();
+  const supabaseUrl = env.SUPABASE_TEST_URL || '';
+  const anonKey = String(env.SUPABASE_TEST_ANON_KEY || '').trim();
+  const serviceRoleKey = String(env.SUPABASE_TEST_SERVICE_ROLE_KEY || '').trim();
+  const expectedTestRef = env.SUPABASE_TEST_PROJECT_REF;
+  const isProductionEnv = [env.NODE_ENV, env.ALGOLENS_ENV].some(
+    value => String(value).trim().toLowerCase() === 'production'
+  );
+  if (isProductionEnv) {
+    return {
+      status: 'abort',
+      exitCode: 1,
+      reason: 'production_env',
+      message: 'ABORTED — Refusing to run destructive test script in production mode.',
+    };
+  }
+
+  if (
+    expectedTestRef === 'qzbgpjqaervfmhuvgdgc' ||
+    /^https:\/\/qzbgpjqaervfmhuvgdgc\.supabase\.co(?:[/:?#]|$)/i.test(supabaseUrl)
+  ) {
+    return {
+      status: 'abort',
+      exitCode: 1,
+      reason: 'protected_project',
+      message: 'ABORTED - algolens-dev is protected.',
+    };
+  }
 
   if (!supabaseUrl || !anonKey || !serviceRoleKey) {
     const missing = [
-      !supabaseUrl && 'SUPABASE_URL / VITE_SUPABASE_URL',
-      !anonKey && 'SUPABASE_ANON_KEY / VITE_SUPABASE_PUBLISHABLE_KEY',
-      !serviceRoleKey && 'SUPABASE_SERVICE_ROLE_KEY',
+      !supabaseUrl && 'SUPABASE_TEST_URL',
+      !anonKey && 'SUPABASE_TEST_ANON_KEY',
+      !serviceRoleKey && 'SUPABASE_TEST_SERVICE_ROLE_KEY',
     ].filter(Boolean);
 
     return {
@@ -44,16 +60,6 @@ export function validateLiveVerifierEnvironment({ env = process.env, argv = proc
       exitCode: requireLive ? 1 : 0,
       missing,
       message: `Live Supabase test project credentials are not configured (${missing.join(', ')}).`,
-    };
-  }
-
-  const isProductionEnv = env.NODE_ENV === 'production' || env.ALGOLENS_ENV === 'production';
-  if (isProductionEnv) {
-    return {
-      status: 'abort',
-      exitCode: 1,
-      reason: 'production_env',
-      message: 'ABORTED — Refusing to run destructive test script in production mode.',
     };
   }
 
@@ -79,41 +85,31 @@ export function validateLiveVerifierEnvironment({ env = process.env, argv = proc
     };
   }
 
-  let parsedUrl;
-  try {
-    parsedUrl = new URL(supabaseUrl);
-  } catch {
+  if (expectedTestRef !== 'mtvefrxhwlmtowrhqsuh') {
     return {
       status: 'abort',
       exitCode: 1,
-      reason: 'invalid_supabase_url',
-      message: 'ABORTED — Target Supabase URL is not a valid URL.',
+      reason: 'unauthorized_project',
+      message: 'ABORTED - Only algolens-security-test is authorized.',
     };
   }
 
-  const expectedHostname = `${expectedTestRef.toLowerCase()}.supabase.co`;
-  const actualHostname = parsedUrl.hostname.toLowerCase();
-  const cleanPathname = parsedUrl.pathname.replace(/\/+$/, '');
-
-  if (
-    parsedUrl.protocol !== 'https:' ||
-    actualHostname !== expectedHostname ||
-    cleanPathname !== '' ||
-    parsedUrl.search !== '' ||
-    parsedUrl.hash !== ''
-  ) {
+  const expectedHostname = `${expectedTestRef}.supabase.co`;
+  const origin = `https://${expectedHostname}`;
+  // Compare the literal input before URL normalization can hide ports, dot segments or userinfo.
+  if (supabaseUrl !== origin && supabaseUrl !== origin + '/') {
     return {
       status: 'abort',
       exitCode: 1,
       reason: 'mismatched_project_hostname',
-      message: `ABORTED — Target URL hostname (${actualHostname}) does not match exact expected isolated project hostname (${expectedHostname}).`,
+      message: 'ABORTED - Expected the exact HTTPS origin of algolens-security-test.',
     };
   }
 
   return {
     status: 'ready',
     exitCode: 0,
-    supabaseUrl,
+    supabaseUrl: origin,
     anonKey,
     serviceRoleKey,
     expectedTestRef,
@@ -140,6 +136,23 @@ export function createDisposableFixtures() {
     anonProbeSessionId: `sess-anon-${runNonce}`,
     anonProbeTokenHash: randomBytes(32).toString('hex'),
   };
+}
+
+export async function expireIssuedChallenge(admin, userId, challengeToken, now = Date.now()) {
+  assert.match(challengeToken, /^[0-9a-f]{64}$/, 'Malformed issued challenge');
+  const hash = createHash('sha256').update(challengeToken).digest('hex');
+  const result = await admin.from('account_deletion_challenges')
+    .update({
+      created_at: new Date(now - 120_000).toISOString(),
+      expires_at: new Date(now - 60_000).toISOString(),
+    })
+    .eq('user_id', userId)
+    .eq('token_hash', hash)
+    .is('consumed_at', null)
+    .select('id')
+    .single();
+  assert.equal(result.error, null, 'Failed to expire exactly one issued challenge');
+  assert.ok(result.data?.id, 'Expected one updated challenge');
 }
 
 export function isNetworkOrServerError(err) {
@@ -173,32 +186,32 @@ export function assertAuthOrRlsRejection(result, label) {
     `${label}: failed due to network/server error instead of authorization rejection (${err.message})`
   );
 
-  const msg = String(err.message || err.error || '').toLowerCase();
-  const code = String(err.code || '').toLowerCase();
-  const status = Number(err.status || err.statusCode || 0);
+  // PostgREST puts HTTP status on the response and SQLSTATE on the error.
+  assert.ok([401, 403].includes(result.status) && err.code === '42501',
+    `${label}: expected PostgreSQL insufficient_privilege`);
+}
 
-  const isAuthOrRlsError =
-    status === 401 ||
-    status === 403 ||
-    code === '42501' ||
-    code.startsWith('pgrst3') ||
-    msg.includes('row-level security') ||
-    msg.includes('permission denied') ||
-    msg.includes('not authorized') ||
-    msg.includes('unauthorized') ||
-    msg.includes('jwt') ||
-    msg.includes('policy');
+function storageObjectMissing(error) {
+  if (!error || isNetworkOrServerError(error) || ![400, 404].includes(Number(error.status))) return false;
+  if (error.code === 'NoSuchKey') return true;
+  const objectMessage = /^(?:object not found|the resource was not found)\.?$/i.test(error.message);
+  return (!error.code || error.code === 'not_found') && objectMessage;
+}
 
-  assert.ok(
-    isAuthOrRlsError,
-    `${label}: failed with unexpected non-auth/RLS error (status=${status}, code=${code}, msg=${err.message})`
-  );
+export function assertStorageRejected(result, label, { knownObject = false } = {}) {
+  const err = result?.error;
+  assert.ok(err && !isNetworkOrServerError(err), `${label}: expected Storage authorization error`);
+  const legacyNotFound = Number(err.status) === 404 && err.code === 'not_found';
+  if (knownObject && (storageObjectMissing(err) || legacyNotFound)) return;
+  const denied = err.code === 'AccessDenied' || err.code === 'unauthorized' ||
+    (!err.code && /^new row violates row-level security policy(?: for table "objects")?$/i.test(err.message));
+  assert.ok([400, 403].includes(Number(err.status)) && denied, `${label}: unexpected Storage error`);
 }
 
 export function assertRlsFilteredEmpty(result, label) {
   assert.ok(result && typeof result === 'object', `${label}: invalid response object`);
   assert.equal(
-    result.error || null,
+    result.error,
     null,
     `${label}: unexpected error instead of RLS-filtered empty result (${result.error?.message})`
   );
@@ -209,9 +222,10 @@ export function assertRlsFilteredEmpty(result, label) {
 export function assertStorageDeniedOrEmpty(result, label) {
   assert.ok(result && typeof result === 'object', `${label}: invalid storage response object`);
   if (result.error) {
-    assertAuthOrRlsRejection(result, label);
+    assertStorageRejected(result, label);
     return;
   }
+  assert.equal(result.error, null, `${label}: incomplete Storage response`);
   assert.ok(
     Array.isArray(result.data),
     `${label}: storage returned neither error nor array data`
@@ -224,42 +238,22 @@ export function assertStorageDeniedOrEmpty(result, label) {
 }
 
 export function assertUserDeleted(result, userId, label = 'Auth user deletion check') {
-  assert.ok(result && typeof result === 'object', `${label}: invalid response object`);
-  if (result.error) {
-    assert.equal(
-      isNetworkOrServerError(result.error),
-      false,
-      `${label}: network/server error prevented verifying user deletion (${result.error.message})`
-    );
-    const status = Number(result.error.status || result.error.statusCode || 0);
-    const code = String(result.error.code || '').toLowerCase();
-    const msg = String(result.error.message || '').toLowerCase();
-    const isNotFound =
-      status === 404 || code === 'user_not_found' || msg.includes('user not found');
-    assert.ok(
-      isNotFound,
-      `${label}: unexpected auth error (status=${status}, code=${code}, msg=${result.error.message})`
-    );
-  }
-  assert.equal(
-    result.data?.user || null,
-    null,
-    `${label}: user ${userId} still exists in auth.users`
-  );
+  const err = result?.error;
+  assert.ok(err, `${label}: expected a user-not-found error for ${userId}`);
+  assert.equal(isNetworkOrServerError(err), false, `${label}: network/server error`);
+  const isUserMissing = err.code === 'user_not_found' ||
+    (!err.code && /^user not found$/i.test(err.message));
+  assert.ok(Number(err.status) === 404 && isUserMissing, `${label}: unexpected Auth error`);
+  assert.equal(result.data?.user, null, `${label}: unexpected Auth user`);
 }
 
 export function assertStorageObjectAbsent({ downloadResult, listResult, objectPath, label }) {
-  if (listResult) {
-    assert.equal(
-      listResult.error || null,
-      null,
-      `${label}: failed listing storage prefix (${listResult.error?.message})`
-    );
-    assert.ok(Array.isArray(listResult.data), `${label}: storage list returned non-array`);
-    const fileName = objectPath.split('/').pop();
-    const stillListed = listResult.data.some((item) => item?.name === fileName);
-    assert.equal(stillListed, false, `${label}: storage object ${objectPath} still listed`);
-  }
+  assert.ok(listResult, `${label}: missing Storage list response`);
+  assert.equal(listResult.error, null, `${label}: failed listing storage prefix`);
+  assert.ok(Array.isArray(listResult.data), `${label}: storage list returned non-array`);
+  const fileName = objectPath.split('/').pop();
+  const stillListed = listResult.data.some((item) => item?.name === fileName);
+  assert.equal(stillListed, false, `${label}: storage object ${objectPath} still listed`);
 
   assert.ok(downloadResult?.error, `${label}: storage object ${objectPath} is still downloadable`);
   assert.equal(
@@ -267,18 +261,7 @@ export function assertStorageObjectAbsent({ downloadResult, listResult, objectPa
     false,
     `${label}: network/server error prevented confirming absence of ${objectPath} (${downloadResult.error.message})`
   );
-  const status = Number(downloadResult.error.status || downloadResult.error.statusCode || 0);
-  const msg = String(downloadResult.error.message || '').toLowerCase();
-  const isNotFound =
-    status === 404 ||
-    status === 400 ||
-    msg.includes('not found') ||
-    msg.includes('no such') ||
-    msg.includes('object not found');
-  assert.ok(
-    isNotFound,
-    `${label}: unexpected storage download error (status=${status}, msg=${downloadResult.error.message})`
-  );
+  assert.ok(storageObjectMissing(downloadResult.error), `${label}: expected Storage object-not-found error`);
 }
 
 export async function verifyUserIntact({ admin, userId, expected, validPngBytes }) {

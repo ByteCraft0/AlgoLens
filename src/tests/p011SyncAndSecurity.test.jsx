@@ -314,10 +314,14 @@ describe('P01.1 Session Persistence, Isolation, Cloud Sync & RLS Contracts', () 
     expect(challengeSql).toContain('grant select, insert, update, delete on public.account_deletion_challenges to service_role');
     expect(challengeSql).toContain('algolens_verify_active_session');
     expect(challengeSql).toContain('algolens_avatar_write_allowed');
+    expect(challengeSql).toContain('create unique index if not exists uq_account_deletion_one_active_claim');
+    expect(challengeSql).toContain('where deletion_started_at is not null');
     expect(deleteFn).toContain('@supabase/supabase-js@2.120.0');
     expect(deleteHandler).toContain('userClient.auth.getUser(jwt)');
     expect(deleteHandler).toContain("payload?.confirm !== 'DELETE_MY_ACCOUNT'");
     expect(deleteHandler).toContain('algolens_verify_active_session');
+    expect(deleteHandler).toContain("claimErr.code === '23505'");
+    expect(deleteHandler).toContain("code: 'deletion_in_progress'");
   });
 
   it('enforces fail-closed session-bound recent authentication, CORS allowlist, and paginated avatar cleanup in Edge security helpers', async () => {

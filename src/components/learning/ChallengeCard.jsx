@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -36,8 +36,11 @@ export function ChallengeCard({
   const [selectedFix, setSelectedFix] = useState('');
   const [hintsRevealed, setHintsRevealed] = useState(0);
   const [evaluation, setEvaluation] = useState(null);
+  const submittedRef = useRef(false);
+  const answerLocked = Boolean(evaluation?.validSubmission);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    submittedRef.current = false;
     setSingleChoice('');
     setMultiChoice([]);
     setBoolChoice(null);
@@ -63,10 +66,18 @@ export function ChallengeCard({
   const revealedHints = getRevealedHints(challenge, hintsRevealed);
 
   const toggleMulti = (id) => {
+    if (submittedRef.current) return;
     setMultiChoice((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
   const moveOrderItem = (idx, dir) => {
+    if (submittedRef.current) return;
+
+    if (
+      !Number.isInteger(idx) ||
+      idx < 0 ||
+      idx >= orderingItems.length
+    ) return;
     const target = idx + dir;
     if (target < 0 || target >= orderingItems.length) return;
     setOrderingItems((prev) => {
@@ -99,10 +110,15 @@ export function ChallengeCard({
 
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    if (submittedRef.current) return;
+
     const answer = buildCurrentAnswer();
     const res = evaluateChallengeAnswer(challenge, answer);
     setEvaluation(res);
     if (res.validSubmission) {
+      submittedRef.current = true;
+
       onAttemptRecorded?.({
         challenge,
         learnerAnswer: answer,
@@ -113,6 +129,7 @@ export function ChallengeCard({
   };
 
   const handleRetry = () => {
+    submittedRef.current = false;
     setEvaluation(null);
   };
 
@@ -131,7 +148,9 @@ export function ChallengeCard({
           </span>
           <span
             className={`px-2 py-0.5 rounded border capitalize ${
-              DIFFICULTY_BADGE[challenge.difficulty] || DIFFICULTY_BADGE.beginner
+              Object.hasOwn(DIFFICULTY_BADGE, challenge.difficulty)
+                ? DIFFICULTY_BADGE[challenge.difficulty]
+                : DIFFICULTY_BADGE.beginner
             }`}
           >
             {challenge.difficulty}
@@ -173,7 +192,12 @@ export function ChallengeCard({
                   type="button"
                   role="radio"
                   aria-checked={isSelected}
-                  onClick={() => setSelectedLine(lineNum)}
+                  disabled={answerLocked}
+                  onClick={() => {
+                    if (!submittedRef.current) {
+                      setSelectedLine(lineNum);
+                    }
+                  }}
                   className={`w-full text-left flex items-start gap-3 px-3 py-1.5 font-mono text-xs transition-colors ${
                     isBuggyRevealed
                       ? 'bg-emerald-500/15 text-emerald-200 light:text-emerald-900'
@@ -212,7 +236,12 @@ export function ChallengeCard({
                   name={`choice-${challenge.id}`}
                   value={opt.id}
                   checked={active}
-                  onChange={() => setSingleChoice(opt.id)}
+                  disabled={answerLocked}
+                  onChange={() => {
+                    if (!submittedRef.current) {
+                      setSingleChoice(opt.id);
+                    }
+                  }}
                   className="mt-0.5 accent-cyan-400"
                 />
                 <span>{opt.label}</span>
@@ -243,7 +272,12 @@ export function ChallengeCard({
                   name={`fix-${challenge.id}`}
                   value={opt.id}
                   checked={active}
-                  onChange={() => setSelectedFix(opt.id)}
+                  disabled={answerLocked}
+                  onChange={() => {
+                    if (!submittedRef.current) {
+                      setSelectedFix(opt.id);
+                    }
+                  }}
                   className="mt-0.5 accent-cyan-400"
                 />
                 <span>{opt.label}</span>
@@ -269,6 +303,7 @@ export function ChallengeCard({
                 <input
                   type="checkbox"
                   checked={checked}
+                  disabled={answerLocked}
                   onChange={() => toggleMulti(opt.id)}
                   className="mt-0.5 accent-cyan-400"
                 />
@@ -292,7 +327,12 @@ export function ChallengeCard({
                 type="button"
                 role="radio"
                 aria-checked={active}
-                onClick={() => setBoolChoice(item.val)}
+                disabled={answerLocked}
+                onClick={() => {
+                  if (!submittedRef.current) {
+                    setBoolChoice(item.val);
+                  }
+                }}
                 className={`px-4 py-2 rounded-lg border text-xs font-semibold transition-colors ${
                   active
                     ? 'border-cyan-400 bg-cyan-500/15 text-cyan-300 light:text-cyan-800'
@@ -316,7 +356,12 @@ export function ChallengeCard({
             type="number"
             step="any"
             value={numericInput}
-            onChange={(e) => setNumericInput(e.target.value)}
+            disabled={answerLocked}
+            onChange={(e) => {
+              if (!submittedRef.current) {
+                setNumericInput(e.target.value);
+              }
+            }}
             placeholder="Enter number..."
             className="w-full sm:w-56 px-3 py-2 rounded-lg border border-[#30363D] light:border-slate-300 bg-[#0D1117] light:bg-white text-sm font-mono text-[#E6EDF3] light:text-slate-900 focus:outline-none focus:border-cyan-400"
           />
@@ -339,7 +384,7 @@ export function ChallengeCard({
                   <button
                     type="button"
                     aria-label={`Move ${opt?.label || id} up`}
-                    disabled={idx === 0}
+                    disabled={answerLocked || idx === 0}
                     onClick={() => moveOrderItem(idx, -1)}
                     className="p-1 rounded border border-[#30363D] light:border-slate-300 text-[#8B949E] disabled:opacity-30 hover:text-cyan-400"
                   >
@@ -348,7 +393,7 @@ export function ChallengeCard({
                   <button
                     type="button"
                     aria-label={`Move ${opt?.label || id} down`}
-                    disabled={idx === orderingItems.length - 1}
+                    disabled={answerLocked || idx === orderingItems.length - 1}
                     onClick={() => moveOrderItem(idx, 1)}
                     className="p-1 rounded border border-[#30363D] light:border-slate-300 text-[#8B949E] disabled:opacity-30 hover:text-cyan-400"
                   >
@@ -380,6 +425,7 @@ export function ChallengeCard({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="submit"
+            disabled={answerLocked}
             className="px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-[#010409] font-semibold text-xs transition-colors"
           >
             Check Answer
@@ -388,7 +434,14 @@ export function ChallengeCard({
           {hintsRevealed < MAX_HINT_LEVEL && (
             <button
               type="button"
-              onClick={() => setHintsRevealed((c) => revealNextHintCount(c, challenge))}
+              disabled={answerLocked}
+              onClick={() => {
+                if (!submittedRef.current) {
+                  setHintsRevealed(
+                    c => revealNextHintCount(c, challenge)
+                  );
+                }
+              }}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#30363D] light:border-slate-300 bg-[#212830] light:bg-slate-100 text-xs font-medium text-amber-300 light:text-amber-800 hover:border-amber-400/50 transition-colors"
             >
               <Lightbulb className="w-3.5 h-3.5" />

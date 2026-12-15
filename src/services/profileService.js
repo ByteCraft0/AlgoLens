@@ -16,8 +16,11 @@ export const ALLOWED_AVATAR_MIME_TYPES = new Set(['image/png', 'image/jpeg', 'im
 export const MAX_AVATAR_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
 
 const signedAvatarUrlCache = new Map();
+let avatarCacheGeneration = 0;
+const MAX_SIGNED_AVATAR_URLS = 64;
 
 export function clearProfileCaches() {
+  avatarCacheGeneration += 1;
   signedAvatarUrlCache.clear();
 }
 
@@ -32,7 +35,7 @@ export function validateAvatarFile(file) {
       error: 'Only PNG, JPEG, or WebP images are permitted. SVG and HTML files are blocked for security.',
     };
   }
-  if (typeof file.size !== 'number' || file.size <= 0) {
+  if (!Number.isFinite(file.size) || file.size <= 0) {
     return { valid: false, error: 'The selected image file is empty.' };
   }
   if (file.size > MAX_AVATAR_SIZE_BYTES) {
@@ -173,7 +176,8 @@ export async function updateOwnProfile(userId, updates) {
 }
 
 export async function getAvatarSignedUrl(avatarPath, userId) {
-  if (!avatarPath || !isSupabaseConfigured()) return null;
+  if (typeof avatarPath !== 'string' || !avatarPath || !isSupabaseConfigured()) return null;
+  const generation = avatarCacheGeneration;
   // Ensure avatarPath stays scoped under this user's own folder
   if (userId && !avatarPath.startsWith(`${userId}/`)) {
     return null;
@@ -185,10 +189,15 @@ export async function getAvatarSignedUrl(avatarPath, userId) {
   }
 
   const client = await getSupabaseClient();
-  if (!client) return null;
+  if (!client || generation !== avatarCacheGeneration) return null;
 
   const { data, error } = await client.storage.from('avatars').createSignedUrl(avatarPath, 3600);
-  if (error || !data?.signedUrl) return null;
+  if (generation !== avatarCacheGeneration || error || typeof data?.signedUrl !== 'string' || !data.signedUrl) return null;
+
+  signedAvatarUrlCache.delete(avatarPath);
+  if (signedAvatarUrlCache.size >= MAX_SIGNED_AVATAR_URLS) {
+    signedAvatarUrlCache.delete(signedAvatarUrlCache.keys().next().value);
+  }
 
   signedAvatarUrlCache.set(avatarPath, {
     url: data.signedUrl,

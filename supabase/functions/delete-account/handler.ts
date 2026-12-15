@@ -16,6 +16,8 @@ import {
   type StorageBucketApi,
 } from './security.ts';
 
+const DELETION_LOCK_LEASE_MS = 60_000;
+
 export interface DeleteAccountUserClient {
   auth: {
     getUser(jwt?: string): Promise<{
@@ -192,7 +194,29 @@ export function createDeleteAccountHandler(deps: DeleteAccountHandlerDeps) {
     const nowIso = new Date(currentNowMs).toISOString();
 
     // 4A. Issue short-lived, single-use, session-bound deletion challenge (bounded)
+    const releaseExpiredDeletionLocks = async (referenceMs: number) => {
+      const staleLeaseIso = new Date(referenceMs - DELETION_LOCK_LEASE_MS).toISOString();
+      const { error } = await adminClient
+        .from('account_deletion_challenges')
+        .update({ deletion_started_at: null })
+        .eq('user_id', user.id)
+        .not('deletion_started_at', 'is', null)
+        .lte('deletion_started_at', staleLeaseIso);
+      return error;
+    };
+
     if (action === 'issue_challenge') {
+      const issueNowMs = getNowMs();
+      const nowIso = new Date(issueNowMs).toISOString();
+      const staleLockErr = await releaseExpiredDeletionLocks(issueNowMs);
+      if (staleLockErr) {
+        return jsonResponse(
+          { error: 'Unable to verify deletion state. Ensure deletion migrations are applied.' },
+          500,
+          corsHeaders
+        );
+      }
+
       const { data: inFlightRow, error: inFlightErr } = await adminClient
         .from('account_deletion_challenges')
         .select('id')
@@ -321,6 +345,16 @@ export function createDeleteAccountHandler(deps: DeleteAccountHandlerDeps) {
     }
 
     const providedHash = await sha256Hex(payload.challengeToken.toLowerCase());
+    const claimIso = new Date(currentNowMs).toISOString();
+
+    const staleConfirmLockErr = await releaseExpiredDeletionLocks(currentNowMs);
+    if (staleConfirmLockErr) {
+      return jsonResponse(
+        { error: 'Unable to verify deletion authorization state.' },
+        500,
+        corsHeaders
+      );
+    }
 
     // Prevent concurrent deletion flows across different challenges for the same user
     const { data: activeDeletionRow, error: activeDeletionErr } = await adminClient
@@ -351,7 +385,6 @@ export function createDeleteAccountHandler(deps: DeleteAccountHandlerDeps) {
     }
 
     // 5. Atomically claim and lock the challenge BEFORE any destructive storage operations begin
-    const claimIso = new Date(currentNowMs).toISOString();
     const { data: claimedRow, error: claimErr } = await adminClient
       .from('account_deletion_challenges')
       .update({
@@ -369,6 +402,16 @@ export function createDeleteAccountHandler(deps: DeleteAccountHandlerDeps) {
       .maybeSingle();
 
     if (claimErr) {
+      if (claimErr.code === '23505') {
+        return jsonResponse(
+          {
+            error: 'Account deletion is already in progress for this account.',
+            code: 'deletion_in_progress',
+          },
+          409,
+          corsHeaders
+        );
+      }
       return jsonResponse(
         { error: 'Unable to verify deletion authorization.' },
         500,
@@ -420,13 +463,45 @@ export function createDeleteAccountHandler(deps: DeleteAccountHandlerDeps) {
       );
     }
 
+    let currentLeaseIso = claimIso;
+    let currentLeaseMs = Date.parse(claimIso);
+
+    const verifyAndRenewLease = async () => {
+      const nowMs = getNowMs();
+      if (!Number.isFinite(currentLeaseMs) || nowMs - currentLeaseMs >= DELETION_LOCK_LEASE_MS) {
+        return { ok: false, lostOwnership: true, error: null };
+      }
+      const renewIso = new Date(nowMs).toISOString();
+      const staleCutoffIso = new Date(nowMs - DELETION_LOCK_LEASE_MS).toISOString();
+      const { data: renewedRow, error: renewErr } = await adminClient
+        .from('account_deletion_challenges')
+        .update({ deletion_started_at: renewIso })
+        .eq('id', claimedRow.id)
+        .eq('user_id', user.id)
+        .eq('consumed_at', claimIso)
+        .eq('deletion_started_at', currentLeaseIso)
+        .gt('deletion_started_at', staleCutoffIso)
+        .select('id, deletion_started_at')
+        .maybeSingle();
+
+      if (renewErr) {
+        return { ok: false, lostOwnership: false, error: renewErr };
+      }
+      if (!renewedRow) {
+        return { ok: false, lostOwnership: true, error: null };
+      }
+      currentLeaseIso = String(renewedRow.deletion_started_at || renewIso);
+      currentLeaseMs = Date.parse(currentLeaseIso);
+      return { ok: true, lostOwnership: false, error: null };
+    };
+
     const releaseClaimIfRecoverable = async () => {
       const nextAttempts = Number(claimedRow.attempt_count ?? 0) + 1;
       const expiresMs = Date.parse(claimedRow.expires_at);
       const stillValid = Number.isFinite(expiresMs) && expiresMs > getNowMs();
 
       if (nextAttempts < MAX_CHALLENGE_RECOVERY_ATTEMPTS && stillValid) {
-        const { error: rollbackErr } = await adminClient
+        const { data: rolledBackRow, error: rollbackErr } = await adminClient
           .from('account_deletion_challenges')
           .update({
             consumed_at: null,
@@ -434,23 +509,51 @@ export function createDeleteAccountHandler(deps: DeleteAccountHandlerDeps) {
             attempt_count: nextAttempts,
           })
           .eq('id', claimedRow.id)
-          .eq('consumed_at', claimIso);
+          .eq('consumed_at', claimIso)
+          .eq('deletion_started_at', currentLeaseIso)
+          .select('id')
+          .maybeSingle();
 
-        return { rolledBack: !rollbackErr, error: rollbackErr || null };
+        return {
+          rolledBack: !rollbackErr && Boolean(rolledBackRow),
+          lostOwnership: !rollbackErr && !rolledBackRow,
+          error: rollbackErr || null,
+        };
       }
 
       // Recovery budget exhausted or challenge expired: release deletion lock while keeping consumed_at set
-      const { error: lockClearErr } = await adminClient
+      const { data: clearedRow, error: lockClearErr } = await adminClient
         .from('account_deletion_challenges')
         .update({
           deletion_started_at: null,
           attempt_count: nextAttempts,
         })
         .eq('id', claimedRow.id)
-        .eq('consumed_at', claimIso);
+        .eq('consumed_at', claimIso)
+        .eq('deletion_started_at', currentLeaseIso)
+        .select('id')
+        .maybeSingle();
 
-      return { rolledBack: false, error: lockClearErr || null };
+      return {
+        rolledBack: false,
+        lostOwnership: !lockClearErr && !clearedRow,
+        error: lockClearErr || null,
+      };
     };
+
+    const preCleanupLease = await verifyAndRenewLease();
+    if (!preCleanupLease.ok) {
+      return jsonResponse(
+        preCleanupLease.lostOwnership
+          ? {
+              error: 'Account deletion operation lease expired or was superseded.',
+              code: 'deletion_lease_lost',
+            }
+          : { error: 'Unable to verify deletion operation lease.' },
+        preCleanupLease.lostOwnership ? 409 : 500,
+        corsHeaders
+      );
+    }
 
     // 6. Clean up ALL stored avatar objects (paginated & folder-aware) before deleting user
     const avatarBucket = adminClient.storage.from('avatars');
@@ -467,6 +570,16 @@ export function createDeleteAccountHandler(deps: DeleteAccountHandlerDeps) {
           corsHeaders
         );
       }
+      if (recovery.lostOwnership) {
+        return jsonResponse(
+          {
+            error: 'Account deletion operation lease expired or was superseded during storage cleanup.',
+            code: 'deletion_lease_lost',
+          },
+          409,
+          corsHeaders
+        );
+      }
       return jsonResponse(
         {
           error: avatarCleanup.error || 'Unable to remove stored avatar files.',
@@ -477,9 +590,28 @@ export function createDeleteAccountHandler(deps: DeleteAccountHandlerDeps) {
       );
     }
 
+    // Renew and verify operation lease ownership immediately before irreversible auth user deletion
+    const preDeleteLease = await verifyAndRenewLease();
+    if (!preDeleteLease.ok) {
+      return jsonResponse(
+        preDeleteLease.lostOwnership
+          ? {
+              error: 'Account deletion operation lease expired or was superseded before account deletion.',
+              code: 'deletion_lease_lost',
+            }
+          : { error: 'Unable to verify deletion operation lease before account deletion.' },
+        preDeleteLease.lostOwnership ? 409 : 500,
+        corsHeaders
+      );
+    }
+
     // 7. Delete auth user (ON DELETE CASCADE removes profiles, preferences, progress, bookmarks, activity, challenges)
     const { error: deleteError } = await adminClient.auth.admin.deleteUser(user.id);
-    if (deleteError) {
+    const alreadyDeleted =
+      Boolean(deleteError) &&
+      ((deleteError as { status?: number })?.status === 404 ||
+        /user\s+not\s+found/i.test(String(deleteError?.message || '')));
+    if (deleteError && !alreadyDeleted) {
       const recovery = await releaseClaimIfRecoverable();
       if (recovery.error) {
         return jsonResponse(
@@ -488,6 +620,16 @@ export function createDeleteAccountHandler(deps: DeleteAccountHandlerDeps) {
             code: 'auth_delete_recovery_failed',
           },
           500,
+          corsHeaders
+        );
+      }
+      if (recovery.lostOwnership) {
+        return jsonResponse(
+          {
+            error: 'Account deletion operation lease expired or was superseded during account deletion.',
+            code: 'deletion_lease_lost',
+          },
+          409,
           corsHeaders
         );
       }
@@ -515,7 +657,11 @@ export function createDeleteAccountHandler(deps: DeleteAccountHandlerDeps) {
     }
 
     return jsonResponse(
-      { deleted: true, removedAvatarCount: avatarCleanup.removedCount + postSweep.removedCount },
+      {
+        deleted: true,
+        ...(alreadyDeleted ? { alreadyDeleted: true } : {}),
+        removedAvatarCount: avatarCleanup.removedCount + postSweep.removedCount,
+      },
       200,
       corsHeaders
     );

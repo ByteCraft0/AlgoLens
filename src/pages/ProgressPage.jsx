@@ -128,7 +128,7 @@ export function ProgressPage() {
         </div>
 
         {/* Reset actions */}
-        <div>
+        <div className="flex flex-wrap items-center gap-3">
           {confirmReset ? (
             <div className="flex items-center space-x-2 bg-red-500/10 border border-red-500/20 px-3 py-1.5 rounded-lg">
               <span className="text-xs text-red-400 light:text-red-700">Reset all progress?</span>

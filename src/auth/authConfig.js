@@ -23,7 +23,9 @@ export function isSupabaseConfigured() {
   if (!url || !key) return false;
   try {
     const parsed = new URL(url);
-    return parsed.protocol === 'https:' || (parsed.protocol === 'http:' && parsed.hostname === 'localhost');
+    return !parsed.username && !parsed.password && !parsed.search && !parsed.hash &&
+      parsed.pathname === '/' && (parsed.protocol === 'https:' ||
+        (import.meta.env?.DEV && parsed.protocol === 'http:' && parsed.hostname === 'localhost'));
   } catch {
     return false;
   }
@@ -34,17 +36,20 @@ export function getAuthMethodConfig() {
   const emailFlag = import.meta.env?.VITE_AUTH_EMAIL_ENABLED;
   const signupFlag = import.meta.env?.VITE_AUTH_SIGNUP_ENABLED;
 
+  const emailEnabled = configured && (emailFlag === undefined || emailFlag === 'true');
   return {
     configured,
-    emailEnabled: configured && emailFlag !== 'false',
+    emailEnabled,
     // Public registration remains restricted until owner security & privacy acceptance.
-    signupEnabled: configured && signupFlag === 'true',
+    signupEnabled: emailEnabled && signupFlag === 'true' && Boolean(getPrivacyContact()),
   };
 }
 
 export function getPrivacyContact() {
-  const raw = import.meta.env?.VITE_PRIVACY_CONTACT;
-  return typeof raw === 'string' && raw.trim() ? raw.trim() : 'privacy@example.invalid';
+  const email = import.meta.env?.VITE_PRIVACY_CONTACT?.trim() || '';
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ||
+      /(?:\.invalid|@example\.(?:com|org|net))$/i.test(email)) return '';
+  return email;
 }
 
 export function getRedirectBaseUrl() {

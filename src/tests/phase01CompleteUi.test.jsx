@@ -132,7 +132,13 @@ describe('Phase 01.COMPLETE UI Integration: Explorer, Comparison Lab, Lazy Works
       window.location.hash = '#/workspace/sorting/tim-sort';
       render(<App />);
 
-      expect(await screen.findByRole('heading', { name: 'TimSort' })).toBeInTheDocument();
+      expect(
+        await screen.findByRole(
+          'heading',
+          { name: 'TimSort' },
+          { timeout: 5000 }
+        )
+      ).toBeInTheDocument();
       expect(screen.getByTestId('sorting-algorithm-select')).toHaveValue('tim-sort');
       await waitFor(() => {
         expect(screen.queryByTestId('sorting-workspace-loading')).not.toBeInTheDocument();

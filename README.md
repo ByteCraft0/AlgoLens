@@ -1,200 +1,22 @@
-# AlgoLens
-
 <div align="center">
+  <img src="public/algolens-icon.svg" alt="AlgoLens logo" width="96" />
+  <h1>AlgoLens</h1>
+  <p><strong>Visualize. Understand. Implement.</strong></p>
+  <p>An open-source computer science learning platform for exploring algorithms, writing code, and experimenting with real-world systems.</p>
 
-**Visualize. Understand. Implement.**
+  ![Version](https://img.shields.io/badge/version-5.0.0-blue)
+  [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+  ![Local tests](https://img.shields.io/badge/local%20tests-4089%20passed-brightgreen)
+  ![Release status](https://img.shields.io/badge/release-in%20preparation-orange)
 
-An interactive educational platform designed to help computer science students understand data structures and algorithms through deterministic step-by-step visualizations, readable multi-language source code, and rigorous complexity analysis.
-
-
-[![CI](https://github.com/ByteCraft0/AlgoLens/actions/workflows/ci.yml/badge.svg)](https://github.com/ByteCraft0/AlgoLens/actions)
-[![License: MIT](https://img.shields.io/badge/License-MIT-indigo.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-5.0.0-indigo.svg)](ROADMAP.md)
-[![Tests](https://img.shields.io/badge/Tests-936%20passed-emerald.svg)](docs/P02_1_INTERFACE_REFINEMENT_REPORT.md)
-[![Vite](https://img.shields.io/badge/Vite-6.4-purple.svg)](https://vitejs.dev)
-[![React](https://img.shields.io/badge/React-18.3-blue.svg)](https://react.dev)
-
+  [Screenshots](#screenshots) · [Features](#features) · [Getting started](#getting-started) · [Architecture](#architecture) · [Documentation](#documentation) · [Contributing](#contributing)
 </div>
 
----
+## Why AlgoLens?
 
-## Overview
+Understanding an algorithm takes more than reading its implementation. AlgoLens brings together step-by-step visualization, executable examples, guided practice, memory simulation and reusable native libraries in one educational environment.
 
-AlgoLens is built from first principles to be more than a simple sorting visualizer. It aims to provide a comprehensive computer science learning environment covering the undergraduate DSA curriculum through an incremental, phase-based development roadmap:
-
-- **25 Complete Sorting Visualizers:** Full Phase 01 sorting curriculum spanning comparison, non-comparison, distribution, sorting network, tree-based, and hybrid paradigms (`Bubble`, `Selection`, `Insertion`, `Merge`, `Quick Lomuto`, `Quick Hoare`, `Heap`, `Shell`, `Counting`, `Radix`, `Bucket`, `Cocktail Shaker`, `Comb`, `Gnome`, `Cycle`, `Pigeonhole`, `TimSort`, `IntroSort`, `Three-Way Quick`, `Randomized Quick`, `Bitonic`, `Odd-Even`, `Pancake`, `Strand`, and `Tree Sort`).
-- **20 Complete Searching Visualizers:** Full Phase 02.1 searching curriculum spanning sequential (`Linear`, `Sentinel Linear`), logarithmic/interval (`Iterative Binary`, `Recursive Binary`, `Jump`, `Interpolation`, `Exponential`, `Fibonacci`, `Ternary`), specialized (`Uniform Binary`, `Meta Binary`, `Galloping`, `Indexed Sequential Block`), boundary (`First Occurrence`, `Last Occurrence`, `Lower Bound`, `Upper Bound`), and modified/2D (`Rotated Sorted Array`, `Nearly Sorted Array`, `Sorted 2D Matrix`).
-- **14 Complete Two-Pointer Visualizers:** Full Phase 02.2 curriculum across Opposite-Direction (`Pair with Target Sum`, `Container With Most Water`, `Trapping Rain Water`, `Reverse Array`, `Squares of a Sorted Array`), Slow/Fast & Read/Write (`Remove Duplicates`, `Remove Element`, `Move Zeroes`), Parallel (`Merge Two Sorted Arrays`, `Intersection of Sorted Arrays`), Multi-Pointer (`Three Sum`, `Four Sum`), and Partitioning (`Dutch National Flag / Sort Colors`, `Partition Array`).
-- **Explorers & Comparison Labs:** Browse Sorting (`/workspace/sorting/explorer`), Searching (`/workspace/searching/explorer`), and Two-Pointers (`/workspace/two-pointers/explorer`), or launch `/workspace/sorting/compare`, `/workspace/searching/compare`, and `/workspace/two-pointers/compare`.
-- **Deterministic Visualization Engine:** Algorithmic execution is completely decoupled from rendering. Immutable historical execution frames guarantee seamless forward and backward timeline scrubbing.
-- **Developer Dark Design System:** IDE-inspired aesthetic with accessible high-contrast color tokens, dual-encoding geometric symbols (for color-blind accessibility), and reduced-motion support.
-- **25 Complete Data Structures Visualizers (Phase 03 — v2.0.0):** Singly Linked Lists (6), Doubly Linked Lists (4), Circular Linked Lists (3), Stacks & Expressions (4), Queues (4), Deques (2), Floyd's Cycle Detection, and Singly Linked List Reversal — backed by a shared node-and-pointer visualization engine, interactive operation workbench, and simulated memory inspector (`/workspace/data-structures/explorer` & `/workspace/data-structures/compare`).
-- **25 Complete Trees & Hashing Visualizers (Phase 04 — v3.0.0):** Binary Trees (6), Binary Search Trees (4), AVL Trees (2), Red-Black Tree Insertion, Heaps & Priority Queue (3), Tries (3), Segment Tree, Fenwick Tree, and Hashing (Separate Chaining, Linear Probing, Quadratic Probing, Double Hashing) — featuring the Unified Interactive Tree Studio with same-tree traversal switching (`/workspace/trees/explorer`, `/workspace/hashing`, `/workspace/trees/laboratory`).
-- **20 Complete Graph Algorithm Visualizers (Phase 05 — v4.0.0):** BFS, DFS, Connected Components, Bipartite Checking, Undirected & Directed Cycle Detection, Topological Sort (Kahn & DFS), Unweighted Shortest Path, Dijkstra, Bellman-Ford, Floyd-Warshall, DAG Shortest Path, Prim's MST, Kruskal's MST, Kosaraju & Tarjan SCC, Bridges, Articulation Points, and Disjoint Set Union — featuring the Unified Interactive Graph Studio, Explorer, and Comparison Lab (`/workspace/graphs/explorer`, `/workspace/graphs/compare`).
-- **25 Complete Advanced Algorithm Visualizers (Phase 06 — v5.0.0):** Recursion (3: Fibonacci, Tower of Hanoi, Subsets), Backtracking (6: N-Queens, Sudoku Solver, Rat in a Maze, Permutations, Combination Sum, Word Search), Greedy (6: Activity Selection, Fractional Knapsack, Job Sequencing, Huffman Coding, Jump Game, Minimum Platforms), and Dynamic Programming (10: Fibonacci DP, 0/1 Knapsack, LCS, LIS, Edit Distance, Coin Change Min, Coin Change Ways, Matrix Chain Multiplication, Rod Cutting, Subset Sum) — featuring the Unified Interactive Advanced Algorithms Studio, Explorer, and Comparison Lab (`/workspace/advanced/explorer`, `/workspace/advanced/compare`).
-- **Multi-Language Source Code:** Inspect implementations across **C, C++, JavaScript, Python, and Java** (920 implementations across 184 curriculum entries, 920 public curriculum APIs across 5 standalone libraries) with locally bundled Monaco Editor presentation.
-- **WebAssembly Execution Pilot (v1.5.0):** 10 pilot algorithms compile from C99 (`libraries/wasm/`) to WebAssembly via Emscripten (`npm run build:wasm`, `npm run test:wasm`, `npm run benchmark:wasm`) with automatic JavaScript fallback when compiled artifacts are absent, while JavaScript continues generating deterministic visualization frames. See [WASM_EXECUTION_ARCHITECTURE.md](docs/WASM_EXECUTION_ARCHITECTURE.md).
-- **Theoretical vs. Measured Complexity:** Clearly distinguishes measured machine operations (comparisons, memory swaps, reads, writes) from theoretical Big O asymptotic bounds.
-- **Authenticated Platform & Account-Scoped Sync (P02.1):** Mandatory authenticated entry (`VITE_SUPABASE_URL` & `VITE_SUPABASE_PUBLISHABLE_KEY` required at build/runtime; public signup remains restricted by default unless `VITE_AUTH_SIGNUP_ENABLED=true`) with email-only login, route guards, fixed Instrument Bench shell, 6-section personal dashboard, monthly activity calendar, and server-side Supabase RLS isolation (see [AUTHENTICATION_ARCHITECTURE.md](docs/AUTHENTICATION_ARCHITECTURE.md), [APPLICATION_ROUTING_ARCHITECTURE.md](docs/APPLICATION_ROUTING_ARCHITECTURE.md), and [SUPABASE_SETUP_GUIDE.md](docs/SUPABASE_SETUP_GUIDE.md)).
-- **Memory & Hardware Intelligence (P03):** Lazy-loaded educational simulation of contiguous & heap memory (`DATA`/`HEAP`/`STACK`), C-like pointers, recursive call stacks, configurable CPU caches (Direct-Mapped, Set-Associative, Fully Associative LRU/FIFO), and operation-count flame graphs across 36 instrumented algorithms plus 3 dedicated hardware laboratories (`/labs/memory-layout`, `/labs/stack-heap`, `/labs/cpu-cache`). See [P03_MEMORY_HARDWARE_REPORT.md](docs/P03_MEMORY_HARDWARE_REPORT.md) and [INSTRUMENTATION_CAPABILITY_MATRIX.md](docs/INSTRUMENTATION_CAPABILITY_MATRIX.md).
-- **Interactive Learning Intelligence (P04):** Modular challenge architecture with 552 concept quiz questions (`184 × 3`, category-split lazy banks), 42 C debugging exercises across all 10 categories, 28 live execution-frame prediction algorithms, interactive Complexity Challenge Engine, 4-level progressive hints, guided practice sessions (`/practice`), Workspace Practice tabs, evidence-based mastery & revision scheduling, and account-scoped mistake review. See [P04_INTERACTIVE_LEARNING_REPORT.md](docs/P04_INTERACTIVE_LEARNING_REPORT.md).
-- **Real-World Systems Laboratory (P05):** Four deterministic interactive systems labs (`/labs/autocomplete`, `/labs/pathfinding`, `/labs/consistent-hashing`, `/labs/lru-cache`) bringing total laboratories to 16, each with comparison baselines, step playback, telemetry, experiment presets, and 20 integrated systems-learning challenges. See [P05_REAL_WORLD_SYSTEMS_REPORT.md](docs/P05_REAL_WORLD_SYSTEMS_REPORT.md).
-
----
-
-## Current Development Milestone
-
-**Phase 06 — Advanced Algorithmic Paradigms & Unified Visualization Studio** (Version 5.0.0)
-
-AlgoLens pairs the interactive browser visualization platform with standalone reusable algorithm libraries under `libraries/` covering all **184 implemented curriculum entries** across **C99**, **C++17**, **Python 3**, **Java 17**, and **JavaScript ESM**, while preserving all **920 standalone native files** under `implementations/`:
-- **Independent Native Consumption:** Build `libalgolens.a` (C99) or `libalgolens_cpp.a` (C++17) via CMake, import `algolens` in Python 3, build `org.algolens` JAR with JDK 17, or import `@algolens/native-js` in Node.js—with zero dependency on React, Vite, Monaco, or the visualization engine.
-- **Cross-Language Contracts & Verification:** `libraries/contracts/algorithms.json` and `fixtures.json` define uniform semantics across all 184 entries, verified via `npm run test:libraries` and `npm run verify:native`.
-- **Preserved Browser Visualization:** All 184 curriculum visualizers across Sorting, Searching, Two-Pointers, Sliding Window, Strings, Data Structures, Trees & Hashing, Graphs, Recursion, Backtracking, Greedy, and Dynamic Programming—alongside Explorers and Comparison Labs—run on the deterministic JavaScript visualization frame engine without eager native library bundling.
-- **Hybrid Human + AI Authorship:** Foundational C references and architectural direction are human-authored, with AI-assisted curriculum expansion, multi-language native implementations, studio visualizers, and automated verification suites reviewed and verified locally.
-
----
-
-## Quick Start
-
-### Prerequisites
-- Node.js `v18+` or `v20+` (Tested on Node `v24.20.0`)
-- npm `v9+` or `v10+`
-
-### Installation
-```bash
-# Clone the repository
-git clone https://github.com/ByteCraft0/AlgoLens.git
-cd AlgoLens
-
-# Install dependencies
-npm install
-
-# Start development server
-npm run dev
-```
-
-### Running Automated Tests
-```bash
-# Run unit and integration tests (Vitest)
-npm run test
-
-# Check linting standards (ESLint)
-npm run lint
-
-# Build production bundle (Vite) & check budgets / CDP perf
-npm run build
-npm run check:budgets
-npm run audit:perf
-```
-
----
-
-## Architecture & Technology Stack
-
-| Layer | Technologies |
-|---|---|
-| **Core Framework** | React 18, Vite, ES Modules |
-| **Routing** | React Router (HashRouter for GitHub Pages static compatibility) |
-| **Styling** | Tailwind CSS, PostCSS, Custom Developer Dark CSS Variables |
-| **Visualization Canvas** | Responsive SVG, Geometric Accessible Symbols |
-| **Code Presentation** | Lazy-loaded Monaco Editor with accessible `<pre><code>` fallback |
-| **State Management** | Pure JS Engine Event Emitter + Versioned LocalStorage + Optional Supabase Sync |
-| **Automated Testing** | Vitest, React Testing Library, jsdom |
-| **Icons & Motion** | Lucide React, CSS Motion Primitives |
-
-For in-depth architectural details, see [ARCHITECTURE.md](docs/ARCHITECTURE.md) and [VISUALIZATION_ENGINE.md](docs/VISUALIZATION_ENGINE.md).
-
----
-
-## Curriculum Roadmap
-
-1. **Fundamentals:** Arrays, Strings, Searching, Sorting.
-2. **Linear Data Structures:** Linked Lists, Stacks, Queues.
-3. **Non-Linear Data Structures:** Trees, Graphs, Hashing.
-4. **Advanced Algorithms:** Recursion, Backtracking, Greedy, Dynamic Programming.
-
-See the complete roadmap in [ROADMAP.md](ROADMAP.md).
-
----
-
-
-## Contributing
-
-AlgoLens welcomes meaningful contributions from students,
-developers, and open-source enthusiasts.
-
-The project follows a **hybrid development model**:
-application infrastructure is AI-assisted, while data
-structures and algorithmic implementations are human-led.
-
-### Ways to Contribute
-
-- Report bugs and unexpected visualization behavior.
-- Suggest new algorithms and educational features.
-- Improve documentation and accessibility.
-- Add deterministic regression tests.
-- Improve algorithm explanations and complexity analysis.
-
-### Contribution Workflow
-
-1. Fork or clone the repository.
-2. Create a dedicated feature or fix branch.
-3. Implement and document your changes.
-4. Run the required quality checks.
-5. Submit a pull request with a clear description.
-
-### Quality Checks
-
-Before submitting a pull request, run:
-
-```bash
-npm run lint
-npm run test
-npm run build
-```
-
-Algorithm implementations must remain readable,
-deterministic, educational, and mathematically accurate.
-
-### Developer Resources
-
-- [Contribution Guidelines](CONTRIBUTING.md)
-- [Algorithm Integration Guide](docs/ALGORITHM_INTEGRATION_GUIDE.md)
-- [Architecture Documentation](docs/ARCHITECTURE.md)
-- [Searching Architecture](docs/SEARCHING_ARCHITECTURE.md)
-- [Two-Pointer Architecture](docs/TWO_POINTER_ARCHITECTURE.md)
-- [Native Multilingual Architecture](docs/NATIVE_MULTILINGUAL_ARCHITECTURE.md)
-- [Native Library Architecture](docs/NATIVE_LIBRARY_ARCHITECTURE.md)
-- [Native Library API Reference](docs/NATIVE_LIBRARY_API_REFERENCE.md)
-- [Phase 02.1 Complete Searching Report](docs/PHASE_02_1_COMPLETE_SEARCHING_REPORT.md)
-- [Phase 02.2 Complete Two-Pointers Report](docs/PHASE_02_2_COMPLETE_TWO_POINTERS_REPORT.md)
-- [Phase 02.2.1 Native Multilingual Architecture Report](docs/PHASE_02_2_1_NATIVE_MULTILINGUAL_ARCHITECTURE_REPORT.md)
-- [Phase 02.2.2 Native Libraries Report](docs/PHASE_02_2_2_NATIVE_LIBRARIES_REPORT.md)
-- [Visualization Engine](docs/VISUALIZATION_ENGINE.md)
-- [Architecture Boundaries](docs/ARCHITECTURE_BOUNDARIES.md)
-- [Performance Budgets](docs/PERFORMANCE_BUDGETS.md)
-- [Execution & Worker Architecture](docs/EXECUTION_AND_WORKER_ARCHITECTURE.md)
-- [Performance Benchmark Guide](docs/PERFORMANCE_BENCHMARK_GUIDE.md)
-- [P02 Architecture & Performance Report](docs/P02_ARCHITECTURE_PERFORMANCE_REPORT.md)
-- [P02 Architecture & Performance Checkpoint](docs/P02_ARCHITECTURE_PERFORMANCE_CHECKPOINT.md)
-- [P02.1 Authenticated Experience Checkpoint](docs/P02_1_AUTHENTICATED_EXPERIENCE_CHECKPOINT.md)
-- [P02.1 Interface Refinement Report](docs/P02_1_INTERFACE_REFINEMENT_REPORT.md)
-- [Application Routing Architecture](docs/APPLICATION_ROUTING_ARCHITECTURE.md)
-- [Contextual Loading System](docs/CONTEXTUAL_LOADING_SYSTEM.md)
-- [Dashboard & Application Shell](docs/DASHBOARD_AND_APPLICATION_SHELL.md)
-- [Project Roadmap](ROADMAP.md)
-- [Report an Issue](https://github.com/ByteCraft0/AlgoLens/issues)
-
-
-
-## License
-
-AlgoLens is open-source software distributed under the
-[MIT License](LICENSE).
-
-## Phase 02.3 sliding windows
-
-Browse the 15 [sliding-window algorithms](docs/SLIDING_WINDOW_ARCHITECTURE.md) from the Sliding Window Explorer. The technique laboratory synchronizes up to three traces.
+Follow an algorithm as it runs, inspect its state, compare approaches, and experiment with your own programs.
 
 ## Learning Beyond Visualization
 
@@ -205,3 +27,250 @@ AlgoLens encourages a deeper understanding of data structures and algorithms thr
 - **Implement:** Study native implementations across C, C++, Python, Java, and JavaScript.
 
 The project emphasizes understanding over memorization. Visualizations and complexity estimates support learning but do not replace formal correctness proofs or independent testing.
+
+## At a glance
+
+| Curriculum | Learning and engineering |
+| --- | --- |
+| 184 canonical algorithms | 1,004 unique learning challenges |
+| 185 algorithm workspaces | 18 interactive laboratories |
+| 920 educational implementations | 36 hardware-instrumented algorithms |
+| 5 standalone language libraries | 10 WebAssembly pilots |
+
+Version 5.0.0 is under release preparation. A public hosted deployment and official release have not yet been completed.
+
+## Screenshots
+
+Actual development-build captures of AlgoLens v5.0.0. Account identifiers have been redacted.
+
+<p align="center">
+  <img src="docs/screenshots/dashboard.png" alt="AlgoLens dashboard with learning overview and calendar" width="100%" />
+</p>
+
+<p align="center"><strong>Personal learning dashboard</strong></p>
+
+| Algorithm visualization | Developer Studio |
+| :---: | :---: |
+| [![Binary search during a comparison step](docs/screenshots/algorithm-visualizer.png)](docs/screenshots/algorithm-visualizer.png) | [![Multi-file JavaScript editor and output panel](docs/screenshots/developer-studio.png)](docs/screenshots/developer-studio.png) |
+| **Memory and hardware simulation** | **Practice Arena** |
+| [![Simulated memory telemetry and playback](docs/screenshots/memory-lab.png)](docs/screenshots/memory-lab.png) | [![Practice Arena challenge browser](docs/screenshots/practice-arena.png)](docs/screenshots/practice-arena.png) |
+
+<p align="center">
+  <img src="docs/screenshots/algorithm-race.png" alt="Algorithm Race Arena participant selection and benchmark configuration" width="100%" />
+</p>
+
+<p align="center"><strong>Algorithm Race Arena</strong></p>
+
+## Features
+
+| Area | Capabilities |
+| --- | --- |
+| Algorithm visualization | Deterministic step-by-step playback, source inspection and complexity analysis |
+| Learning intelligence | Practice Arena, progressive hints, mastery tracking and revision scheduling |
+| Memory and hardware | Simulated stack, heap, pointers and CPU caches |
+| Systems laboratories | Autocomplete, route planning, consistent hashing and cache management |
+| Experimentation | Algorithm races, size-scaling stress tests, operation counts and benchmark comparisons |
+| Developer Studio | Multi-file projects, Monaco Editor, test cases, snippets, formatting, version history and diffs |
+| Algorithm intelligence | Local complexity estimates, educational diagnostics, test generation and differential testing |
+| Personal analytics | Account-scoped local activity metrics and export controls |
+| Offline support | Installable PWA, selective caching and project recovery snapshots |
+| Native libraries | Reusable implementations in C, C++, Python, Java and JavaScript |
+
+## Algorithm catalog
+
+| Category | Algorithms |
+| --- | ---: |
+| Sorting | 25 |
+| Searching | 20 |
+| Two pointers | 14 |
+| Sliding window | 15 |
+| Strings | 15 |
+| Linked structures | 25 |
+| Trees | 21 |
+| Hashing | 4 |
+| Graphs | 20 |
+| Advanced algorithms | 25 |
+| **Total** | **184** |
+
+## Developer Studio
+
+Write and organize programs in the browser without a remote compiler API. Supported runtimes load on demand, verify pinned assets and cache them locally.
+
+| Language | Source and library support | Local development execution | Intended public execution |
+| --- | --- | --- | --- |
+| C99 | Yes | Yes | Yes |
+| C++17 | Yes | Yes | Yes |
+| Python 3 | Yes | Yes | Yes |
+| JavaScript | Yes | Yes | Educational subset |
+| Java | Yes | Yes | Disabled |
+
+JavaScript uses a bounded educational AST interpreter with Run & Trace support, not a complete general-purpose JavaScript environment. C/C++ use a WebAssembly compiler and restricted WASI execution; Python uses Pyodide in an isolated sandbox. Java execution is limited to controlled local development because the WasmGC object heap does not have an enforceable browser byte ceiling.
+
+Language and library availability does not imply complete standard-library or package compatibility. Browser execution consumes local device resources and is not an absolute resource-isolation guarantee.
+
+## Interactive laboratories
+
+- Nine algorithm comparison laboratories.
+- Memory Layout, Stack & Heap, and CPU Cache laboratories.
+- Trie Autocomplete Engine, Dijkstra & A* Route Planner, Consistent Hashing Ring, and LRU Cache & Memory Management.
+- Custom Source-to-Visualization and Cross-Language Benchmark laboratories.
+
+The separate Race and Stress-Test arenas provide compatible algorithm comparisons, bounded scaling experiments and exportable measurements. Browser timings are environment-dependent and should not be treated as universal performance rankings.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    UI[React application] --> Core[Application shell and routing]
+    Core --> Learn[Visualization and learning]
+    Core --> Studio[Developer Studio]
+    Core --> Account[Authentication and cloud sync]
+    Learn --> Algorithms[Algorithm modules and simulation]
+    Learn --> Workers[Workers and WASM pilots]
+    Studio --> Runtime[Runtime manager and isolated execution]
+    Runtime --> Cache[Verified runtime assets and local cache]
+    Account --> Supabase[Supabase Auth, PostgreSQL and Storage]
+    Learn --> Local[Account-scoped browser storage]
+    Studio --> Local
+    Sources[Educational native sources] --- Libraries[Five standalone libraries]
+```
+
+The diagram is a conceptual overview. See the [architecture documentation](docs/ARCHITECTURE.md) and [runtime security architecture](docs/P08_RUNTIME_SECURITY_ARCHITECTURE.md) for implementation details.
+
+### Technology stack
+
+| Layer | Technologies |
+| --- | --- |
+| Interface | React 18, Vite 6, Tailwind CSS, React Router, Lucide |
+| Editor | Monaco Editor |
+| Execution | Web Workers, WebAssembly, YoWASP, Pyodide, TeaVM (local Java only) |
+| Backend | Supabase Auth, PostgreSQL, Row Level Security, Storage, Edge Functions |
+| Quality | Vitest, Testing Library, ESLint, native verification and bundle budgets |
+
+## Getting started
+
+Use a supported Node.js version compatible with the project's dependencies (Node.js 22 LTS or a compatible newer version) and npm. Native library verification additionally requires the relevant language toolchains.
+
+```bash
+git clone https://github.com/ByteCraft0/AlgoLens.git
+cd AlgoLens
+npm ci
+```
+
+Create a local configuration file:
+
+```powershell
+# Windows PowerShell
+Copy-Item .env.example .env.local
+```
+
+```bash
+# Linux / macOS
+cp .env.example .env.local
+```
+
+Configure your own Supabase project using [the setup guide](docs/SUPABASE_SETUP_GUIDE.md) and current [security review](docs/P08_SUPABASE_SECURITY_REVIEW.md). The application requires authentication for protected workspaces. Use your own authorized test account; public registration is closed for the initial release preparation.
+
+Only public client configuration belongs in Vite environment variables. Never place service-role keys, database passwords or other server credentials in `VITE_*` variables or commit `.env.local`.
+
+```bash
+npm run dev
+```
+
+Open the local URL shown by Vite (normally `http://localhost:5173`). For production builds:
+
+```bash
+npm run build
+npm run preview
+```
+
+A local preview is not a substitute for the required production HTTP security headers. See [hosting configuration](docs/P08_21_HOSTING_CONFIGURATION.md) before deploying.
+
+## Standalone libraries
+
+| Language | Directory | Library identity |
+| --- | --- | --- |
+| C99 | [`libraries/c`](libraries/c) | `libalgolens.a` |
+| C++17 | [`libraries/cpp`](libraries/cpp) | `libalgolens_cpp.a` |
+| Python | [`libraries/python`](libraries/python) | `algolens` |
+| Java 17 | [`libraries/java`](libraries/java) | `org.algolens` |
+| JavaScript ESM | [`libraries/javascript`](libraries/javascript) | `@algolens/native-js` |
+
+These are repository library identities, not a claim of publication to external package registries. See the [native library API reference](docs/NATIVE_LIBRARY_API_REFERENCE.md) and [architecture](docs/NATIVE_LIBRARY_ARCHITECTURE.md) for usage and build guidance.
+
+## Verification
+
+```bash
+npm run lint
+npm test
+npm run test:coverage
+npm run build
+npm run check:budgets
+npm run test:wasm
+npm run verify:native
+```
+
+Strict compiled WASM verification (`npm run test:wasm:strict`) requires Emscripten. Native verification requires the appropriate compilers, interpreters and build tools.
+
+### Current release-candidate evidence (2026-12-15)
+
+Verified locally on `feature/production-final-p06-p10`, working tree based on `893a068575e9cf0c11f993006a0b17c8824c9900`. These are pre-publication results, not hosted CI or production certification.
+
+| Verification | Recorded result |
+|---|---|
+| Automated regression | 4,089/4,089 tests, 197/197 suites |
+| Coverage | Statements 87.80%; branches 80.09%; functions 84.79%; lines 89.23% |
+| Native education | 5,481/5,481 cases; 920 implementations; 184 canonical C hashes |
+| Standalone libraries | Five passed; C/C++ Debug and Release; Python wheel and JS tarball isolated consumers passed |
+| Browser runtimes | Chrome and Edge 23/23 each, isolated local profiles |
+| Local performance | Cold FCP 80 ms, LCP 124 ms, CLS 0; no recorded console/page errors; five viewports without overflow |
+| Bundle budgets | Main JS 135.82 KiB; core JS 316.54 KiB raw / 95.68 KiB gzip; CSS 116.27 KiB raw; enforced budgets passed |
+| Dependency audits | Zero findings at Batch 4 audit; lint and build passed |
+| Credential screening | 2,233 text files, zero candidates; six PNGs and one WASM binary excluded |
+| Owner acceptance | General local functionality and live login, OTP, recovery, account isolation and cloud sync reported working; mascot preference restored |
+
+Coverage targets (90% statements, 85% branches, 85% functions, 90% lines) remain maintenance objectives; owner accepted the shortfall. The old 85 KiB CSS aspiration is not an enforced release budget. Runtime Manager React test warnings remain. The local performance harness uses mocked authentication, not field performance or live backend security evidence.
+
+Public signup is closed. Java execution remains local-development only; C/C++ compiler host memory and peak runtime download memory are documented limitations. No production deployment, hosted CI, or official release is claimed. Historical isolated backend deletion and RLS verification passed; deployed function bytes, actual production response headers, public email capacity, privacy/eligibility and third-party redistribution obligations remain unverified or pending. Do not run destructive tests against existing user accounts.
+
+## Documentation
+
+| Topic | Reference |
+| --- | --- |
+| Application architecture | [Architecture overview](docs/ARCHITECTURE.md) |
+| Algorithm contributions | [Integration guide](docs/ALGORITHM_INTEGRATION_GUIDE.md) |
+| Visualization | [Visualization engine](docs/VISUALIZATION_ENGINE.md) |
+| Developer Studio | [Studio architecture](docs/DEVELOPER_STUDIO_ARCHITECTURE.md) |
+| Local execution | [Execution architecture](docs/LOCAL_EXECUTION_ARCHITECTURE.md) |
+| Learning | [Challenge architecture](docs/LEARNING_CHALLENGE_ARCHITECTURE.md) |
+| Benchmarking | [Benchmark methodology](docs/BENCHMARK_METHODOLOGY.md) |
+| Native libraries | [API reference](docs/NATIVE_LIBRARY_API_REFERENCE.md) |
+| Backend setup | [Supabase setup](docs/SUPABASE_SETUP_GUIDE.md) |
+| Security | [Runtime security](docs/P08_RUNTIME_SECURITY_ARCHITECTURE.md) |
+| Release configuration | [Final configuration report](docs/P08_21_FINAL_RELEASE_CONFIGURATION_REPORT.md) |
+| Hosting | [Hosting configuration](docs/P08_21_HOSTING_CONFIGURATION.md) |
+| Release history | [Changelog](CHANGELOG.md) · [v5.0.0 draft notes](docs/releases/v5.0.0.md) |
+
+Historical phase reports remain in `docs/`; current release gates take precedence where older reports differ.
+
+## Security and privacy
+
+AlgoLens uses email authentication, account-scoped data and server-side ownership policies. Supported runtime assets are integrity checked, and code execution is designed to take place on the user's device. Runtime downloads and cloud synchronization involve external services.
+
+Public signup remains closed pending privacy, eligibility and email-delivery review. Production hosting, deployed header checks, final CI and release acceptance are still pending. Enforced bundle budgets passed; the original CSS aspiration and coverage targets remain maintenance objectives.
+
+For security reporting, see [SECURITY.md](SECURITY.md). For privacy or account support, contact [algolens.5.0@gmail.com](mailto:algolens.5.0@gmail.com). Do not include passwords, tokens or private user data in reports.
+
+## Contributing
+
+Contributions to algorithm correctness, educational explanations, accessibility, testing and documentation are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md) before submitting changes.
+
+Preserve deterministic algorithm behavior, add regression tests, and avoid changing canonical implementations without appropriate review.
+
+## License
+
+AlgoLens is licensed under the [MIT License](LICENSE). Third-party components and runtime distributions retain their respective licenses; see [third-party notices](THIRD_PARTY_NOTICES.md) and [runtime licenses](docs/RUNTIME_LICENSES.md).
+
+<div align="center">
+  <strong>AlgoLens — Visualize. Understand. Implement.</strong>
+</div>

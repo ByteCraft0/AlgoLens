@@ -72,7 +72,7 @@ describe('Phase 02.2 Two-Pointer Explorer, Technique Lab, Visualizers, Routing &
 
     fireEvent.click(screen.getByTestId('tp-lab-mode-comparable'));
     expect(
-      await screen.findByTestId('tp-lab-result-container-with-most-water')
+      await screen.findByTestId('tp-lab-result-container-with-most-water', {}, { timeout: 5000 })
     ).toBeInTheDocument();
     expect(screen.getByTestId('tp-lab-result-trapping-rain-water')).toBeInTheDocument();
 

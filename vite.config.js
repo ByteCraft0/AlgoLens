@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import fs from 'node:fs';
+import { validatePublicBuildConfig } from './scripts/public-build-config.mjs';
 
 /**
  * Strips missing upstream sourcemap reference from Monaco Editor's vendored marked.js.
@@ -38,7 +39,11 @@ function monacoSourceMapPlugin() {
 }
 
 export default defineConfig({
-  plugins: [monacoSourceMapPlugin(), react()],
+  plugins: [monacoSourceMapPlugin(), react(), {
+    name: 'validate-public-build-config',
+    apply: 'build',
+    configResolved(config) { validatePublicBuildConfig(config.env); },
+  }],
   base: process.env.VITE_BASE_PATH || './',
   server: {
     host: 'localhost',

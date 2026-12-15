@@ -35,6 +35,63 @@ function setsEqual(a, b) {
  *   error?: string
  * }}
  */
+function invalidDefinition() {
+  return {
+    validSubmission: false,
+    isCorrect: false,
+    feedback: 'Challenge definition is invalid.',
+    correctSummary: '',
+    error: 'Invalid validationRule',
+  };
+}
+
+function isIdentifier(value) {
+  return typeof value === 'string' &&
+    value.trim().length > 0;
+}
+
+function isIdentifierList(values) {
+  return Array.isArray(values) &&
+    values.length > 0 &&
+    values.every(isIdentifier) &&
+    new Set(values).size === values.length;
+}
+
+function parseNumericAnswer(value) {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : NaN;
+  }
+
+  if (typeof value !== 'string') return NaN;
+
+  const text = value.trim();
+
+  if (!text) return NaN;
+
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text)) {
+    return NaN;
+  }
+
+  const parsed = Number(text);
+
+  return Number.isFinite(parsed)
+    ? parsed
+    : NaN;
+}
+
+function parseLineNumber(value) {
+  if (typeof value === 'string') {
+    if (!/^\d+$/.test(value.trim())) {
+      return NaN;
+    }
+    value = Number(value);
+  }
+
+  return Number.isSafeInteger(value) && value >= 1
+    ? value
+    : NaN;
+}
+
 export function evaluateChallengeAnswer(challenge, learnerAnswer) {
   if (!challenge || !challenge.validationRule) {
     return {
@@ -48,7 +105,17 @@ export function evaluateChallengeAnswer(challenge, learnerAnswer) {
 
   const { answerFormat, validationRule } = challenge;
 
+  if (
+    typeof validationRule !== 'object' ||
+    Array.isArray(validationRule)
+  ) {
+    return invalidDefinition();
+  }
+
   if (answerFormat === ANSWER_FORMATS.SINGLE_CHOICE) {
+    if (!isIdentifier(validationRule.correctOptionId)) {
+      return invalidDefinition();
+    }
     if (typeof learnerAnswer !== 'string' || !learnerAnswer.trim()) {
       return {
         validSubmission: false,
@@ -67,7 +134,11 @@ export function evaluateChallengeAnswer(challenge, learnerAnswer) {
   }
 
   if (answerFormat === ANSWER_FORMATS.MULTI_SELECT) {
-    if (!Array.isArray(learnerAnswer) || learnerAnswer.length === 0) {
+    if (!isIdentifierList(validationRule.correctOptionIds)) {
+      return invalidDefinition();
+    }
+
+    if (!isIdentifierList(learnerAnswer)) {
       return {
         validSubmission: false,
         isCorrect: false,
@@ -87,6 +158,10 @@ export function evaluateChallengeAnswer(challenge, learnerAnswer) {
   }
 
   if (answerFormat === ANSWER_FORMATS.TRUE_FALSE) {
+    if (typeof validationRule.correctBoolean !== 'boolean') {
+      return invalidDefinition();
+    }
+
     if (typeof learnerAnswer !== 'boolean') {
       return {
         validSubmission: false,
@@ -105,10 +180,23 @@ export function evaluateChallengeAnswer(challenge, learnerAnswer) {
   }
 
   if (answerFormat === ANSWER_FORMATS.NUMERIC) {
-    const parsed = typeof learnerAnswer === 'number'
-      ? learnerAnswer
-      : Number(String(learnerAnswer ?? '').trim());
-    if (learnerAnswer === '' || learnerAnswer === null || learnerAnswer === undefined || !Number.isFinite(parsed)) {
+    if (!Number.isFinite(validationRule.expectedNumber)) {
+      return invalidDefinition();
+    }
+
+    if (
+      validationRule.tolerance !== undefined &&
+      (
+        !Number.isFinite(validationRule.tolerance) ||
+        validationRule.tolerance < 0
+      )
+    ) {
+      return invalidDefinition();
+    }
+
+    const parsed = parseNumericAnswer(learnerAnswer);
+
+    if (!Number.isFinite(parsed)) {
       return {
         validSubmission: false,
         isCorrect: false,
@@ -127,7 +215,20 @@ export function evaluateChallengeAnswer(challenge, learnerAnswer) {
   }
 
   if (answerFormat === ANSWER_FORMATS.ORDERING) {
-    if (!Array.isArray(learnerAnswer) || learnerAnswer.length !== validationRule.correctOrder.length) {
+    if (
+      !isIdentifierList(validationRule.correctOrder) ||
+      validationRule.correctOrder.length < 2
+    ) {
+      return invalidDefinition();
+    }
+
+    if (
+      !isIdentifierList(learnerAnswer) ||
+      learnerAnswer.length !== validationRule.correctOrder.length ||
+      !learnerAnswer.every(
+        id => validationRule.correctOrder.includes(id)
+      )
+    ) {
       return {
         validSubmission: false,
         isCorrect: false,
@@ -145,8 +246,16 @@ export function evaluateChallengeAnswer(challenge, learnerAnswer) {
   }
 
   if (answerFormat === ANSWER_FORMATS.LINE_SELECT) {
-    const lineNum = Number(learnerAnswer);
-    if (!Number.isInteger(lineNum) || lineNum < 1) {
+    if (
+      !Number.isSafeInteger(validationRule.buggyLine) ||
+      validationRule.buggyLine < 1
+    ) {
+      return invalidDefinition();
+    }
+
+    const lineNum = parseLineNumber(learnerAnswer);
+
+    if (!Number.isSafeInteger(lineNum)) {
       return {
         validSubmission: false,
         isCorrect: false,
@@ -166,9 +275,21 @@ export function evaluateChallengeAnswer(challenge, learnerAnswer) {
   }
 
   if (answerFormat === ANSWER_FORMATS.LINE_AND_FIX) {
-    const selectedLine = Number(learnerAnswer?.line);
+    if (
+      !Number.isSafeInteger(validationRule.buggyLine) ||
+      validationRule.buggyLine < 1 ||
+      !isIdentifier(validationRule.correctOptionId)
+    ) {
+      return invalidDefinition();
+    }
+
+    const selectedLine = parseLineNumber(learnerAnswer?.line);
     const selectedFix = learnerAnswer?.fixOptionId;
-    if (!Number.isInteger(selectedLine) || selectedLine < 1 || typeof selectedFix !== 'string' || !selectedFix) {
+
+    if (
+      !Number.isSafeInteger(selectedLine) ||
+      !isIdentifier(selectedFix)
+    ) {
       return {
         validSubmission: false,
         isCorrect: false,
@@ -210,20 +331,31 @@ export function evaluateChallengeAnswer(challenge, learnerAnswer) {
  */
 export function formatCorrectAnswer(challenge) {
   if (!challenge?.validationRule) return '';
-  const { answerFormat, validationRule, options = [] } = challenge;
-  const optText = (id) => options.find((o) => o.id === id)?.label || id;
+  const { answerFormat, validationRule } = challenge;
+
+  const options = Array.isArray(challenge.options)
+    ? challenge.options
+    : [];
+
+  const optText = id =>
+    options.find(option => option?.id === id)?.label ||
+    String(id ?? '');
 
   switch (answerFormat) {
     case ANSWER_FORMATS.SINGLE_CHOICE:
       return optText(validationRule.correctOptionId);
     case ANSWER_FORMATS.MULTI_SELECT:
-      return (validationRule.correctOptionIds || []).map(optText).join('; ');
+      return Array.isArray(validationRule.correctOptionIds)
+        ? validationRule.correctOptionIds.map(optText).join('; ')
+        : '';
     case ANSWER_FORMATS.TRUE_FALSE:
       return validationRule.correctBoolean ? 'True' : 'False';
     case ANSWER_FORMATS.NUMERIC:
       return String(validationRule.expectedNumber);
     case ANSWER_FORMATS.ORDERING:
-      return (validationRule.correctOrder || []).map(optText).join(' -> ');
+      return Array.isArray(validationRule.correctOrder)
+        ? validationRule.correctOrder.map(optText).join(' -> ')
+        : '';
     case ANSWER_FORMATS.LINE_SELECT:
       return `Line ${validationRule.buggyLine}`;
     case ANSWER_FORMATS.LINE_AND_FIX:

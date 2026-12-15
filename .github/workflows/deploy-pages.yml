@@ -1,0 +1,14 @@
+name: Legacy GitHub Pages deployment (disabled)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deployment-disabled:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refuse legacy deployment
+        run: |
+          echo "Production requires a host that supports scoped HTTP response headers."
+          echo "See docs/PRODUCTION_DEPLOYMENT_GUIDE.md. No deployment performed."
+          exit 1

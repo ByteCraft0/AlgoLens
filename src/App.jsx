@@ -15,6 +15,8 @@ import {
   ContextualRouteLoader,
   NavigationLoadingProvider,
 } from './components/loading/ContextualLoaders.jsx';
+import { AdaptiveLoadingProvider } from './loading/AdaptiveLoadingContext.jsx';
+import { scheduleRoutePreload } from './loading/routePreloader.js';
 
 // Lazy Authenticated Platform Pages (protected behind ProtectedRoute)
 const OverviewPage = lazy(() =>
@@ -47,6 +49,15 @@ const ResourceDetailPage = lazy(() =>
 const ComparisonArenaPage = lazy(() =>
   import('./pages/ComparisonArenaPage.jsx').then((m) => ({ default: m.ComparisonArenaPage }))
 );
+const RaceArenaPage = lazy(() =>
+  import('./pages/RaceArenaPage.jsx').then((m) => ({ default: m.RaceArenaPage }))
+);
+const StressTestPage = lazy(() =>
+  import('./pages/StressTestPage.jsx').then((m) => ({ default: m.StressTestPage }))
+);
+const CodeStudioPage = lazy(() =>
+  import('./pages/CodeStudioPage.jsx').then((m) => ({ default: m.CodeStudioPage }))
+);
 const LaboratoriesPage = lazy(() =>
   import('./pages/LaboratoriesPage.jsx').then((m) => ({ default: m.LaboratoriesPage }))
 );
@@ -58,6 +69,9 @@ const AutocompleteLabPage = lazy(() => import('./pages/labs/AutocompleteLabPage.
 const PathfindingLabPage = lazy(() => import('./pages/labs/PathfindingLabPage.jsx'));
 const ConsistentHashingLabPage = lazy(() => import('./pages/labs/ConsistentHashingLabPage.jsx'));
 const LruCacheLabPage = lazy(() => import('./pages/labs/LruCacheLabPage.jsx'));
+const CustomVisualizerPage = lazy(() => import('./pages/labs/CustomVisualizerPage.jsx'));
+const CrossLanguageBenchmarkPage = lazy(() => import('./pages/labs/CrossLanguageBenchmarkPage.jsx'));
+const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage.jsx'));
 const LazyArrayDemoWorkspace = lazy(() =>
   Promise.all([
     import('./components/workspace/AlgorithmWorkspace.jsx'),
@@ -220,8 +234,15 @@ function RouteSuspense({ variant = null, children }) {
 
 function AuthRouteCoordinator({ children }) {
   const navigate = useNavigate();
-  const { isInitializing, callbackOutcome, clearCallbackOutcome } = useOptionalAuth();
+  const { isInitializing, isAuthenticated, callbackOutcome, clearCallbackOutcome } = useOptionalAuth();
   const pendingUrlCallback = parseAuthCallbackFromUrl().hasCallback;
+
+  useEffect(() => {
+    if (!isInitializing && isAuthenticated && import.meta.env?.MODE !== 'test') {
+      scheduleRoutePreload('/algorithms');
+      scheduleRoutePreload('/practice');
+    }
+  }, [isInitializing, isAuthenticated]);
 
   useEffect(() => {
     if (!isInitializing && callbackOutcome?.nextRoute) {
@@ -252,8 +273,9 @@ export function App() {
             <GraphStudioProvider>
               <AdvancedStudioProvider>
                 <HashRouter>
-                  <NavigationLoadingProvider>
-                    <AuthRouteCoordinator>
+                  <AdaptiveLoadingProvider>
+                    <NavigationLoadingProvider>
+                      <AuthRouteCoordinator>
                       <Routes>
                         {/* Public Authentication & Support Routes (never mount AppShell or curriculum) */}
                         <Route
@@ -457,6 +479,30 @@ export function App() {
                             }
                           />
                           <Route
+                            path="/race"
+                            element={
+                              <RouteSuspense variant="labs">
+                                <RaceArenaPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/stress-test"
+                            element={
+                              <RouteSuspense variant="labs">
+                                <StressTestPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/code-studio"
+                            element={
+                              <RouteSuspense variant="content">
+                                <CodeStudioPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
                             path="/saved"
                             element={
                               <RouteSuspense variant="content">
@@ -549,6 +595,30 @@ export function App() {
                             element={
                               <RouteSuspense variant="systems-lru">
                                 <LruCacheLabPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/labs/custom-visualizer"
+                            element={
+                              <RouteSuspense variant="studio">
+                                <CustomVisualizerPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/labs/cross-language-benchmark"
+                            element={
+                              <RouteSuspense variant="studio">
+                                <CrossLanguageBenchmarkPage />
+                              </RouteSuspense>
+                            }
+                          />
+                          <Route
+                            path="/analytics"
+                            element={
+                              <RouteSuspense variant="overview">
+                                <AnalyticsPage />
                               </RouteSuspense>
                             }
                           />
@@ -990,7 +1060,8 @@ export function App() {
                       </Routes>
                     </AuthRouteCoordinator>
                   </NavigationLoadingProvider>
-                </HashRouter>
+                </AdaptiveLoadingProvider>
+              </HashRouter>
               </AdvancedStudioProvider>
             </GraphStudioProvider>
           </TreeStudioProvider>

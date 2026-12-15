@@ -35,3 +35,7 @@ AlgoLens follows a **hybrid development model**:
    npm run build
    ```
 7. **Submit Pull Request:** Detail the algorithm, complexity breakdown, and verification outputs.
+
+## Development and review
+
+See [getting started](docs/GETTING_STARTED.md). Use small focused branches, preserve canonical C references unless a reviewed correction is intended, and test invalid inputs and deterministic replay. For native changes run `npm run verify:native`; for runtime changes review the isolation model and run relevant strict/browser checks. Do not commit local env files, credentials, database dumps, logs or private screenshots. Never run destructive tests on production. Include third-party asset provenance and licenses. Documentation-only changes should validate links and whitespace. Historical warning-free goals are not a claim that the current test output has no warnings.
