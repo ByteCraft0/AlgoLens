@@ -1,13 +1,25 @@
 # Rollback and Recovery Guide
 
-## 1. Frontend Rollback (GitHub Pages)
+## Cloudflare Pages
 
-- **Last Known-Good Baseline Commit**: `f3b4477` (P04/P05 merged `main`).
-- **Procedure**: Re-run `.github/workflows/deploy-pages.yml` from the last known-good tag/commit, or revert the offending PR on `main` and re-trigger `workflow_dispatch`.
-- **Note**: Frontend rollback does **not** reverse Supabase database migrations.
+The first accepted production deployment uses main commit 09d070e.
 
-## 2. Backend Migration & Data Safety
+For future regressions:
 
-- Never execute destructive `DROP TABLE` or `supabase db reset` on production.
-- Before applying new migrations, take a Supabase point-in-time or logical backup.
-- All user-owned tables (`profiles`, `user_progress`, `saved_algorithms`, `account_deletion_challenges`) preserve user data across frontend rollbacks.
+1. Stop automatic deployments.
+2. Identify an earlier accepted deployment in Cloudflare deployment history.
+3. Use the rollback action if available, following owner approval.
+4. Otherwise rebuild and manually deploy the exact approved commit.
+5. Recheck security headers, authentication, CORS, runtime functionality and registration closure.
+
+Rollback has not been rehearsed. Initially only one production deployment is established.
+
+Legacy GitHub Pages deployment is disabled.
+
+## Backend recovery
+
+Frontend rollback does not reverse database migrations.
+
+Preserve existing user data. Never reset the production database or perform destructive verification against existing accounts.
+
+Confirm backup availability and obtain separate authorization before backend recovery. Keep public registration disabled.

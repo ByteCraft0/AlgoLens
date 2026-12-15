@@ -1,3 +1,25 @@
+# Current hosting configuration
+
+Cloudflare Pages hosts the deployed production application.
+
+- Repository: ByteCraft0/AlgoLens
+- Production branch: main
+- Initial deployed commit: 09d070e
+- Node.js: 22
+- Build: npm run build
+- Output: dist
+- Root base path: /
+- Public registration: disabled
+- Automatic deployments: disabled, owner-confirmed
+
+Use public frontend configuration only. Never expose privileged credentials.
+
+Future deployments require approval and renewed verification of headers, authentication, CORS, supported runtimes and registration restrictions.
+
+---
+
+## Historical record (superseded where inconsistent)
+
 # AlgoLens P08.21 Hosting Configuration
 
 Status: PROPOSED, NOT DEPLOYED. Cloudflare Pages is the preferred static host, subject to current free-plan limits and eligibility. No paid service or custom domain is assumed.
