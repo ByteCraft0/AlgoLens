@@ -316,7 +316,7 @@ export function AccountSettingsPage() {
           Privacy &amp; Data Export
         </h2>
         <p className="text-[#8B949E] light:text-slate-600 leading-relaxed">
-          AlgoLens stores only minimal profile metadata, learning progress, saved algorithms, activity timestamps, and preferences. No advertising trackers or behavioral telemetry are used.{' '}
+          AlgoLens stores only minimal profile metadata, learning progress, saved algorithms, activity timestamps, and preferences. JSON export includes your masked account contact summary, profile metadata, learning progress, saved algorithms, recent/daily activity, recent workspaces, and workspace preferences—never passwords, OTPs, or session tokens.{' '}
           {getPrivacyContact() ? (
             <>
               Privacy &amp; support contact:{' '}
@@ -327,6 +327,10 @@ export function AccountSettingsPage() {
           )}
           <Link to="/privacy" className="text-cyan-400 light:text-cyan-700 hover:underline">
             Review full Privacy &amp; Data Notice
+          </Link>
+          {' · '}
+          <Link to="/terms" className="text-cyan-400 light:text-cyan-700 hover:underline">
+            Terms of Use
           </Link>
           .
         </p>

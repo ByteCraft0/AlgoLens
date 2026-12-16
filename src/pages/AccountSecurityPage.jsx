@@ -382,7 +382,7 @@ export function AccountSecurityPage() {
         </div>
 
         <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
-          Deleting your account executes a protected server-side Edge Function (<code className="font-mono">delete-account</code>) that requires session-bound recent authentication (within 15 minutes) and a short-lived single-use server authorization token. It removes your profile, synchronized preferences, algorithm progress, saved bookmarks, learning activity, avatar files, and authentication record. Encrypted database backups expire according to your Supabase project&apos;s backup retention schedule rather than instantaneously.
+          Deleting your account executes a protected server-side Edge Function (<code className="font-mono">delete-account</code>) that requires an active session, session-bound recent authentication (within 15 minutes), typing <code className="font-mono">DELETE_MY_ACCOUNT</code>, and a short-lived single-use server authorization token. It removes your profile, synchronized preferences, algorithm progress, saved bookmarks, learning activity, avatar files, and authentication record, and clears this browser&apos;s session and account-scoped cache. Encrypted database backups expire according to your Supabase project&apos;s backup retention schedule rather than instantaneously, provider/SMTP logs follow provider policies, and local storage on other devices is not remotely erased.
         </p>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">

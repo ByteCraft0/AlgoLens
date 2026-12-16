@@ -263,14 +263,32 @@ export function AuthLayout({
               </div>
             )}
 
-            <div className="pt-2 text-[11px] text-[#8B949E] light:text-slate-600 flex flex-wrap items-center justify-between gap-2">
-              <span>
-                AlgoLens collects only essential account data.{' '}
-                <Link to="/privacy" className="text-cyan-400 light:text-cyan-700 hover:underline">
+            <nav
+              aria-label="Legal and support links"
+              className="pt-2 text-[11px] text-[#8B949E] light:text-slate-600 flex flex-wrap items-center justify-between gap-2"
+            >
+              <span>AlgoLens collects only essential account data.</span>
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  to="/privacy"
+                  className="text-cyan-400 light:text-cyan-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded"
+                >
                   Privacy &amp; Data Notice
                 </Link>
-              </span>
-            </div>
+                <Link
+                  to="/terms"
+                  className="text-cyan-400 light:text-cyan-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded"
+                >
+                  Terms of Use
+                </Link>
+                <Link
+                  to="/support"
+                  className="text-cyan-400 light:text-cyan-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded"
+                >
+                  Support
+                </Link>
+              </div>
+            </nav>
           </section>
         </div>
       </div>

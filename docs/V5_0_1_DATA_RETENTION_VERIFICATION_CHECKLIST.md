@@ -1,0 +1,15 @@
+# AlgoLens v5.0.1 — Data Retention Verification Checklist
+
+**Purpose:** Verify actual retention behaviors, backup windows, log lifecycles, and deletion completeness across AlgoLens and its infrastructure providers before opening public registration. Do **not** invent retention periods; record only verified provider settings observed in dashboards/policies.
+
+| # | Area | Verification Action | Observed Value / Evidence | Verified? |
+|---|---|---|---|---|
+| 1 | **Supabase Free DB Backups** | Check **Supabase Dashboard → Project Settings → Database → Backups** to confirm exact backup availability/retention window on the Free plan (or whether automated point-in-time/daily backups are inactive or fixed-window). | *Pending dashboard inspection* | [ ] |
+| 2 | **Supabase Auth & Edge Function Logs** | Check **Supabase Dashboard → Logs** (Auth logs, Postgres logs, Edge Function logs) for actual Free-tier log retention duration and verify no passwords, OTPs, or Turnstile tokens are logged by app code. | App code verified not to log secrets; *Supabase log retention window pending dashboard check* | [ ] |
+| 3 | **Supabase Auth Session Lifetime** | Check **Supabase Dashboard → Authentication → Sessions** for JWT expiry, refresh-token rotation/reuse interval, and inactivity timeouts. | *Pending dashboard inspection* | [ ] |
+| 4 | **`account_deletion_challenges` Pruning** | Verify deployed `delete-account` Edge Function prunes expired non-active rows (`expires_at <= now`) on `issue_challenge` and cascades on `auth.users` deletion. | Verified in repo `handler.ts` & migration `20261209000003`; *deployed function equivalence pending* | [ ] |
+| 5 | **`avatars` Storage Cleanup** | Verify in isolated test environment that deleting a disposable account removes all nested objects under `avatars/<userId>/` and that signed URLs expire/fail after deletion. | Verified in unit/handler tests & prior isolated run; *live v5.0.1 check pending* | [ ] |
+| 6 | **Gmail Custom SMTP Logs** | Inspect sender Gmail account (`Sent`, `All Mail`, bounce notifications) and Google Workspace/Gmail retention settings; document how long recipient addresses remain in Sent/bounce mail and whether periodic cleanup is needed. | *Pending owner Gmail inspection* | [ ] |
+| 7 | **Cloudflare Pages & Turnstile Analytics** | Check **Cloudflare Dashboard** for Pages request/access log retention and Turnstile analytics/token metrics retention on the Free plan. | *Pending dashboard inspection* | [ ] |
+| 8 | **Privacy Mailbox (`algolens.5.0@gmail.com`)** | Confirm retention and handling rules for user support, export, and deletion inquiry emails received at `VITE_PRIVACY_CONTACT`. | *Pending owner operational setup* | [ ] |
+| 9 | **Browser Storage Multi-Device Limitation** | Verify user-facing notices in `/privacy` and `/account/security` accurately state that deleting hosted data does not remotely clear `localStorage`/`IndexedDB` on other devices. | Verified in `PrivacyPage.jsx` & `AccountSecurityPage.jsx` | [x] |

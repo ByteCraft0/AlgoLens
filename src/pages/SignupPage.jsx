@@ -23,6 +23,7 @@ import {
   validateDisplayName,
   validateEmail,
 } from '../auth/authValidation.js';
+import { setSyncConsentState } from '../services/cloudSyncService.js';
 
 export function SignupPage() {
   const navigate = useNavigate();
@@ -49,6 +50,8 @@ export function SignupPage() {
   const [error, setError] = useState(null);
   const [statusMsg, setStatusMsg] = useState(null);
   const [pendingOtp, setPendingOtp] = useState(null);
+  const [policyAccepted, setPolicyAccepted] = useState(false);
+  const [optionalCloudSync, setOptionalCloudSync] = useState(false);
   const [captchaToken, setCaptchaToken] = useState(null);
   const [captchaResetKey, setCaptchaResetKey] = useState(0);
   const submittingRef = useRef(false);
@@ -118,6 +121,13 @@ export function SignupPage() {
       }
     }
 
+    if (!policyAccepted) {
+      setError(
+        'Please accept the Terms of Use and acknowledge the Privacy Notice before creating an account.'
+      );
+      return;
+    }
+
     if (captchaConfig.enabled && !captchaToken) {
       setError('Complete the security verification check before creating your account.');
       return;
@@ -145,6 +155,10 @@ export function SignupPage() {
 
       setPassword('');
       setConfirmPassword('');
+
+      if (res.user?.id) {
+        setSyncConsentState(res.user.id, optionalCloudSync ? 'enabled' : 'disabled');
+      }
 
       if (res.session && !res.needsVerification) {
         markFreshLogin();
@@ -235,13 +249,27 @@ export function SignupPage() {
             type="info"
             message="New account registration is currently closed. Existing authorized accounts can sign in directly."
           />
-          <Link
-            to={`/login${returnTo !== '/' ? `?returnTo=${encodeURIComponent(returnTo)}` : ''}`}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-[#0D1117] text-xs font-bold transition-colors algolens-press"
-          >
-            <ArrowRight className="w-3.5 h-3.5" />
-            <span>Go to Sign in</span>
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              to={`/login${returnTo !== '/' ? `?returnTo=${encodeURIComponent(returnTo)}` : ''}`}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-[#0D1117] text-xs font-bold transition-colors algolens-press"
+            >
+              <ArrowRight className="w-3.5 h-3.5" />
+              <span>Go to Sign in</span>
+            </Link>
+            <Link
+              to="/terms"
+              className="text-xs text-cyan-400 light:text-cyan-700 hover:underline"
+            >
+              Terms of Use
+            </Link>
+            <Link
+              to="/privacy"
+              className="text-xs text-cyan-400 light:text-cyan-700 hover:underline"
+            >
+              Privacy Notice
+            </Link>
+          </div>
         </div>
       ) : pendingOtp ? (
         <OTPInput
@@ -369,13 +397,61 @@ export function SignupPage() {
               />
             ))}
 
-          <p className="text-[11px] text-[#8B949E] light:text-slate-600 leading-relaxed">
-            Creating an account requires email verification. Review the{' '}
-            <Link to="/privacy" className="text-cyan-400 light:text-cyan-700 hover:underline">
-              Privacy Notice, data handling &amp; eligibility information
-            </Link>
-            .
-          </p>
+          <fieldset className="space-y-2.5 rounded-lg border border-[#2B313A] light:border-slate-200 bg-[#0D1117] light:bg-slate-50 p-3">
+            <legend className="px-1 text-[11px] font-semibold text-[#E6EDF3] light:text-slate-800">
+              Policy Acknowledgment &amp; Optional Sync
+            </legend>
+
+            <label
+              htmlFor="signup-policy-accepted"
+              className="flex items-start gap-2.5 text-[11px] text-[#E6EDF3] light:text-slate-800 cursor-pointer leading-relaxed"
+            >
+              <input
+                id="signup-policy-accepted"
+                type="checkbox"
+                checked={policyAccepted}
+                onChange={(e) => setPolicyAccepted(e.target.checked)}
+                disabled={!configured || loading}
+                aria-required="true"
+                aria-describedby="signup-policy-note"
+                className="mt-0.5 w-4 h-4 rounded border-[#30363D] light:border-slate-300 text-cyan-500 accent-cyan-500 shrink-0"
+              />
+              <span>
+                I have read and accept the{' '}
+                <Link to="/terms" className="text-cyan-400 light:text-cyan-700 hover:underline font-medium">
+                  Terms of Use (Draft)
+                </Link>{' '}
+                and acknowledge the{' '}
+                <Link to="/privacy" className="text-cyan-400 light:text-cyan-700 hover:underline font-medium">
+                  Privacy Notice
+                </Link>
+                . <span className="text-[#8B949E] light:text-slate-600">(Required)</span>
+              </span>
+            </label>
+
+            <label
+              htmlFor="signup-optional-cloud-sync"
+              className="flex items-start gap-2.5 text-[11px] text-[#8B949E] light:text-slate-600 cursor-pointer leading-relaxed pt-1 border-t border-[#2B313A]/70 light:border-slate-200"
+            >
+              <input
+                id="signup-optional-cloud-sync"
+                type="checkbox"
+                checked={optionalCloudSync}
+                onChange={(e) => setOptionalCloudSync(e.target.checked)}
+                disabled={!configured || loading}
+                aria-describedby="signup-policy-note"
+                className="mt-0.5 w-4 h-4 rounded border-[#30363D] light:border-slate-300 text-cyan-500 accent-cyan-500 shrink-0"
+              />
+              <span>
+                <strong className="font-medium text-[#E6EDF3] light:text-slate-800">Optional:</strong>{' '}
+                Enable cross-device cloud synchronization for learning progress, bookmarks, and workspace preferences.
+              </span>
+            </label>
+
+            <p id="signup-policy-note" className="text-[11px] text-[#8B949E] light:text-slate-600 leading-relaxed">
+              Creating an account requires email verification and accepting the Terms. Optional profile details and cloud sync are not required and can be changed anytime in Account Settings.
+            </p>
+          </fieldset>
 
           <AuthFeedback type="error" message={error} />
 
