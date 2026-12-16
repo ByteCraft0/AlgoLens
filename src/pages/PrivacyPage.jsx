@@ -61,7 +61,7 @@ export function PrivacyPage() {
               to="/terms"
               className="text-xs font-medium text-[#8B949E] light:text-slate-600 hover:text-[#E6EDF3] light:hover:text-slate-900 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded"
             >
-              Terms of Use (Draft)
+              Terms of Use
             </Link>
           </div>
           <div className="flex items-center gap-2">
@@ -287,7 +287,7 @@ export function PrivacyPage() {
         <footer className="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs text-[#8B949E] light:text-slate-600">
           <div className="flex flex-wrap items-center gap-4">
             <Link to="/terms" className="text-cyan-400 light:text-cyan-700 hover:underline">
-              Terms of Use (Draft)
+              Terms of Use
             </Link>
             <Link to="/login" className="text-cyan-400 light:text-cyan-700 hover:underline">
               Sign in

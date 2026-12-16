@@ -121,7 +121,7 @@ describe('v5.0.1 Public Launch Readiness — Terms, Privacy, Navigation & Isolat
 
     window.location.hash = '#/terms';
     const rTerms = render(<App />);
-    expect(await screen.findByRole('heading', { name: /Terms of Use \(Draft\)/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /^Terms of Use$/i })).toBeInTheDocument();
     expect(screen.getByText(/Draft — Pending Owner & Advisor Approval/i)).toBeInTheDocument();
     expect(screen.queryByTestId('continue-learning-card')).not.toBeInTheDocument();
     rTerms.unmount();
@@ -308,7 +308,7 @@ describe('v5.0.1 Public Launch Readiness — Terms, Privacy, Navigation & Isolat
     const termsView = renderWithProviders(<TermsPage />, ['/terms']);
     expect(document.documentElement.classList.contains('light')).toBe(true);
     expect(termsView.container.innerHTML).not.toMatch(/sb_secret_|service_role|BEGIN PRIVATE KEY/i);
-    expect(screen.getByRole('heading', { name: /Terms of Use \(Draft\)/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /^Terms of Use$/i })).toBeInTheDocument();
     expect(screen.getAllByText(/MIT License/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/algolens\.5\.0@gmail\.com/i)).toBeInTheDocument();
     // No fabricated jurisdiction, legal approval, or unilateral instant-apply policy clause; 18+ self-attestation clearly explained

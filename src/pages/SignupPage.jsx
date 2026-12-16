@@ -462,7 +462,7 @@ export function SignupPage() {
               <span>
                 I have read and accept the{' '}
                 <Link to="/terms" className="text-cyan-400 light:text-cyan-700 hover:underline font-medium">
-                  Terms of Use (Draft)
+                  Terms of Use
                 </Link>
                 . <span className="text-[#8B949E] light:text-slate-600">(Required)</span>
               </span>
