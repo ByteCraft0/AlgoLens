@@ -288,14 +288,22 @@ describe('v5.0.1 Public Launch Readiness — Terms, Privacy, Navigation & Isolat
     expect(screen.getByRole('heading', { name: /Terms of Use \(Draft\)/i })).toBeInTheDocument();
     expect(screen.getAllByText(/MIT License/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/algolens\.5\.0@gmail\.com/i)).toBeInTheDocument();
-    // No unapproved age/jurisdiction fabrication
-    expect(termsView.container.textContent).not.toMatch(/minimum age of \d+|governed by the laws of/i);
+    // No unapproved age/jurisdiction fabrication or unilateral instant-apply policy clause
+    expect(termsView.container.textContent).not.toMatch(/minimum age of \d+|governed by the laws of|updated terms apply once published/i);
+    expect(termsView.container.textContent).toMatch(/material policy changes.*advance notice.*renewed acceptance where required/i);
+    expect(termsView.container.textContent).toMatch(/no.*managed.*recovery guarantees/i);
     termsView.unmount();
 
     saveStoredSettings({ theme: 'dark' });
     const privacyView = renderWithProviders(<PrivacyPage />, ['/privacy']);
     expect(document.documentElement.classList.contains('dark')).toBe(true);
     expect(privacyView.container.innerHTML).not.toMatch(/sb_secret_|service_role|BEGIN PRIVATE KEY/i);
+    expect(privacyView.container.textContent).toMatch(/does not include user-accessible scheduled database backups/i);
+    expect(privacyView.container.textContent).toMatch(/Point-in-Time Recovery \(PITR\) is unavailable/i);
+    expect(privacyView.container.textContent).toMatch(/no managed recovery guarantees/i);
+    expect(privacyView.container.textContent).toMatch(/24 hours.*distinct from provider-internal retention/i);
+    expect(privacyView.container.textContent).toMatch(/disabled Web Analytics does not prevent infrastructure or security metadata processing/i);
+    expect(privacyView.container.textContent).toMatch(/Supabase Assistant third-party AI data-sharing opt-in is disabled/i);
 
     // Official provider links are external with safe rel attributes
     const externalLinks = screen
@@ -339,6 +347,8 @@ describe('v5.0.1 Public Launch Readiness — Terms, Privacy, Navigation & Isolat
     const secView = renderWithProviders(<AccountSecurityPage />, ['/account/security']);
     expect(await screen.findByText(/within 15 minutes/i)).toBeInTheDocument();
     expect(screen.getByText(/single-use server authorization token/i)).toBeInTheDocument();
+    expect(screen.getByText(/does not include user-accessible scheduled database backups/i)).toBeInTheDocument();
+    expect(screen.getByText(/no managed recovery guarantees/i)).toBeInTheDocument();
     expect(screen.getByText(/local storage on other devices is not remotely erased/i)).toBeInTheDocument();
     secView.unmount();
 

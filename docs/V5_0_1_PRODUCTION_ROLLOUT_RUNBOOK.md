@@ -79,17 +79,17 @@ Using an **existing authorized test/owner account** (non-destructively):
 
 ### Gate 7 — Complete Policy, Privacy, Eligibility & Retention Reviews
 1. Complete all sign-off items in:
-   - [V5_0_1_POLICY_APPROVAL_CHECKLIST.md](file:///c:/Users/a2301/Desktop/AlgoLens-Daily/docs/V5_0_1_POLICY_APPROVAL_CHECKLIST.md) (Draft Terms of Use `/terms`, Privacy Notice `/privacy`, active monitoring of `algolens.5.0@gmail.com`, moderation/suspension procedure, server-side policy-acceptance recording decision).
-   - [V5_0_1_ELIGIBILITY_AND_PROVIDER_TERMS_DECISION_RECORD.md](file:///c:/Users/a2301/Desktop/AlgoLens-Daily/docs/V5_0_1_ELIGIBILITY_AND_PROVIDER_TERMS_DECISION_RECORD.md) (Owner + Trusted-Adult/Advisor review of age eligibility, parental consent rules, operator capacity, and provider terms).
-   - [V5_0_1_DATA_RETENTION_VERIFICATION_CHECKLIST.md](file:///c:/Users/a2301/Desktop/AlgoLens-Daily/docs/V5_0_1_DATA_RETENTION_VERIFICATION_CHECKLIST.md).
+   - [V5_0_1_POLICY_APPROVAL_CHECKLIST.md](V5_0_1_POLICY_APPROVAL_CHECKLIST.md) (Draft Terms of Use `/terms` including material-change notice/renewed acceptance, Privacy Notice `/privacy`, active monitoring/retention rules for `algolens.5.0@gmail.com`, moderation/suspension procedure, server-side policy-acceptance recording decision).
+   - [V5_0_1_ELIGIBILITY_AND_PROVIDER_TERMS_DECISION_RECORD.md](V5_0_1_ELIGIBILITY_AND_PROVIDER_TERMS_DECISION_RECORD.md) (Owner + Trusted-Adult/Advisor review of age eligibility, parental consent rules, operator capacity, and provider terms).
+   - [V5_0_1_DATA_RETENTION_VERIFICATION_CHECKLIST.md](V5_0_1_DATA_RETENTION_VERIFICATION_CHECKLIST.md) (including unresolved internal provider retention periods across Supabase, Cloudflare, and Google/Gmail).
 2. Verify Supabase **Authentication → URL Configuration**:
    - Site URL: `https://algolens-ezc.pages.dev`
    - Redirect URLs: `https://algolens-ezc.pages.dev/#/auth/callback`, `https://algolens-ezc.pages.dev/#/reset-password` (remove localhost origins from production project if no longer needed).
    - Edge Function `delete-account` `ALLOWED_ORIGINS`: `https://algolens-ezc.pages.dev`, and confirm deployed Edge Function code matches repository `supabase/functions/delete-account/`.
-3. Verify CAPTCHA enforcement on **all** applicable Supabase Auth endpoints (OTP, recovery, resend, signup in isolated test), not only the password endpoint.
+3. Verify CAPTCHA enforcement on **all** remaining applicable Supabase Auth endpoints (OTP, recovery, resend, and isolated signup; password login server-side `captcha_failed` already verified).
 
-### Gate 8 — Conduct Controlled Acceptance Testing (Isolated Environment for New Accounts)
-1. Execute [V5_0_1_FINAL_MANUAL_ACCEPTANCE_CHECKLIST.md](file:///c:/Users/a2301/Desktop/AlgoLens-Daily/docs/V5_0_1_FINAL_MANUAL_ACCEPTANCE_CHECKLIST.md) and [V5_0_1_EMAIL_ACCEPTANCE_CHECKLIST.md](file:///c:/Users/a2301/Desktop/AlgoLens-Daily/docs/V5_0_1_EMAIL_ACCEPTANCE_CHECKLIST.md).
+### Gate 8 — Conduct Consolidated Acceptance Testing (Isolated Environment for New Accounts)
+1. Execute the consolidated procedure in [V5_0_1_FINAL_MANUAL_ACCEPTANCE_CHECKLIST.md](V5_0_1_FINAL_MANUAL_ACCEPTANCE_CHECKLIST.md) (with SMTP baseline/risk context in [V5_0_1_EMAIL_ACCEPTANCE_CHECKLIST.md](V5_0_1_EMAIL_ACCEPTANCE_CHECKLIST.md)).
 2. Run new-account signup, email delivery, RLS isolation, JSON export, and disposable-account deletion **only** in an authorized isolated test environment—never temporarily open public production signup for testing.
 3. Confirm `/#/terms`, `/#/privacy`, `/#/support`, and policy links work publicly without authentication on desktop and mobile (`320px`/`390px`) in Dark and Light themes, and confirm zero regressions in existing user sessions, saved projects, or RLS isolation.
 
@@ -105,11 +105,13 @@ Using an **existing authorized test/owner account** (non-destructively):
 3. Smoke-test `/#/signup` immediately after deploy.
 
 ### Gate 10 — Post-Launch Monitoring
-Monitor Supabase Auth logs (`captcha_failed`, `429`), Gmail SMTP sender mailbox (bounces/blocks/quotas), Cloudflare Turnstile analytics (`AlgoLens-Production`), and Supabase Free DB/Storage quotas.
+Monitor Supabase Auth logs (accessible for the **last 24 hours** on the Free tier—triage promptly before the 24h window rolls over; look for `captcha_failed`, `429`), Gmail SMTP sender mailbox (`algolens.5.0@gmail.com` bounces/blocks/quotas), Cloudflare Turnstile security signals (`AlgoLens-Production`; note Web Analytics remains disabled), and Supabase Free DB/Storage quotas.
 
 ---
 
-## 3. Immediate Rollback & Incident-Response Procedure
+## 3. Immediate Rollback, Minimal Recovery & Incident-Response Procedure
+
+For the full minimal recovery and incident-response recommendation (including **no automated export of production personal data**, absence of Supabase Free scheduled backups/PITR, and 24-hour log triage), see [V5_0_1_DATA_RECOVERY_AND_INCIDENT_RESPONSE.md](V5_0_1_DATA_RECOVERY_AND_INCIDENT_RESPONSE.md).
 
 ### Scenario A — Close Public Registration Immediately (Preserve Existing Users)
 1. **Authoritative Backend Closure (Immediate, <30 seconds):**

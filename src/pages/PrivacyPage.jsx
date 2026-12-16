@@ -100,7 +100,7 @@ export function PrivacyPage() {
               <span>Authentication &amp; Session Data</span>
             </h2>
             <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
-              AlgoLens supports email-only authentication (password or 6-digit email OTP; phone/SMS and anonymous sign-in are disabled). Email addresses, salted one-way password hashes, and session records (<code className="font-mono">auth.sessions</code>) are managed exclusively by Supabase Auth—passwords and OTPs are never stored in AlgoLens application tables. Browser session tokens are stored in <code className="font-mono">sessionStorage</code> by default (or <code className="font-mono">localStorage</code> when &ldquo;Stay signed in&rdquo; is enabled) rather than HttpOnly cookies.
+              AlgoLens supports email-only authentication with email confirmation enabled (password or 6-digit email OTP; public registration, phone/SMS, and anonymous sign-in are disabled). Email addresses, salted one-way password hashes, and session records (<code className="font-mono">auth.sessions</code>) are managed exclusively by Supabase Auth—passwords and OTPs are never stored in AlgoLens application tables. Browser session tokens are stored in <code className="font-mono">sessionStorage</code> by default (or <code className="font-mono">localStorage</code> when &ldquo;Stay signed in&rdquo; is enabled) rather than HttpOnly cookies.
             </p>
           </section>
 
@@ -116,7 +116,7 @@ export function PrivacyPage() {
               <span>Profile, Progress &amp; Cloud Sync</span>
             </h2>
             <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
-              When signed in, you may optionally set a display name (max 80 characters; no legal name required) and upload a private avatar image (PNG, JPEG, or WebP up to 2 MB; SVG/HTML blocked; EXIF/camera metadata stripped client-side when supported and served via signed URLs). Algorithm progress, saved bookmarks, activity timestamps, and UI preferences are isolated per user in Supabase PostgreSQL with Row Level Security (<code className="font-mono">auth.uid()</code>) and sync only when cloud synchronization is enabled. Merging prior guest browser progress requires explicit user consent.
+              When signed in, you may optionally set a display name (max 80 characters; no legal name required) and upload a private avatar image (PNG, JPEG, or WebP up to 2 MB; SVG/HTML blocked; EXIF/camera metadata stripped client-side when supported and served via signed URLs). Algorithm progress, saved bookmarks, activity timestamps, and UI preferences are isolated per user in Supabase PostgreSQL with Row Level Security (<code className="font-mono">auth.uid()</code>) and sync only when cloud synchronization is enabled. Merging prior guest browser progress requires explicit user consent. Supabase Assistant third-party AI data-sharing opt-in is disabled.
             </p>
           </section>
 
@@ -148,7 +148,7 @@ export function PrivacyPage() {
               <span>Bot Protection (Cloudflare Turnstile)</span>
             </h2>
             <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
-              When bot protection is enabled, Cloudflare Turnstile loads lazily only on authentication and re-verification screens—never inside learning workspaces or code sandboxes. Turnstile evaluates browser, TLS, IP, and challenge signals to verify human requests and issue single-use verification tokens that help protect sign-in, OTP, password recovery, and registration endpoints against automated abuse.
+              Cloudflare Web Analytics is disabled and Cloudflare Pages Functions metrics show no recorded data for the inspected range; however, disabled Web Analytics does not prevent infrastructure or security metadata processing. When bot protection is enabled, Cloudflare Turnstile loads lazily only on authentication and re-verification screens—never inside learning workspaces or code sandboxes. Turnstile evaluates browser, TLS, IP, and challenge signals to verify human requests and issue single-use verification tokens that help protect sign-in, OTP, password recovery, and registration endpoints against automated abuse.
             </p>
           </section>
         </div>
@@ -195,8 +195,8 @@ export function PrivacyPage() {
             . Account deletion requires an active session, recent authentication within 15 minutes, typing <code className="font-mono">DELETE_MY_ACCOUNT</code>, and a short-lived single-use server challenge token; it deletes your Auth user (cascading to your profile, preferences, progress, saved algorithms, and activity tables) and removes stored files in your <code className="font-mono">avatars</code> folder, then clears this browser&apos;s account cache and session.
           </p>
           <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
-            <strong className="text-[#E6EDF3] light:text-slate-900">Control &amp; Retention Limitations:</strong>{' '}
-            AlgoLens controls application database rows, private avatar objects, and account-scoped storage in the active browser. Third-party infrastructure providers (Cloudflare Pages, Supabase, Google/Gmail, and jsDelivr) independently control their own edge/network logs, mail Sent/bounce logs, and encrypted database backup lifecycles. Encrypted database backups expire according to Supabase&apos;s backup schedule rather than instantaneously, and deleting your hosted account does not remotely erase local browser storage on other devices you previously signed into.
+            <strong className="text-[#E6EDF3] light:text-slate-900">Control, Backup &amp; Retention Limitations:</strong>{' '}
+            AlgoLens runs on free-tier infrastructure and controls application database rows, private avatar objects, and account-scoped storage in the active browser. The current Supabase Free plan does not include user-accessible scheduled database backups, and Point-in-Time Recovery (PITR) is unavailable, so AlgoLens provides no managed recovery guarantees for deleted or corrupted hosted records. Supabase Dashboard log access is limited to the last 24 hours (longer preset ranges are locked), which is distinct from provider-internal retention periods: third-party infrastructure providers (Cloudflare, Supabase, Google/Gmail, and jsDelivr) independently control their own internal edge/security logs, mail Sent/Archive/bounce records, and infrastructure retention under unverified internal lifecycles. Deleting your hosted account is irreversible once executed and does not remotely erase local browser storage on other devices you previously signed into.
           </p>
         </section>
 
@@ -212,7 +212,7 @@ export function PrivacyPage() {
             <span>Infrastructure &amp; Service Provider Privacy Policies</span>
           </h2>
           <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
-            Cloudflare Pages (static asset hosting), Supabase (authentication, PostgreSQL, storage, and edge functions), Cloudflare Turnstile (bot protection), Gmail SMTP (transactional email), and jsDelivr (default runtime CDN) process ordinary network or service metadata under their own policies:
+            Cloudflare Pages (static asset hosting), Supabase (authentication, PostgreSQL, storage, and edge functions), Cloudflare Turnstile (bot protection), Gmail SMTP (transactional email), and jsDelivr (default runtime CDN) process ordinary network, security, or service metadata under their own policies—even with Cloudflare Web Analytics disabled and Supabase Assistant third-party AI data-sharing opt-in turned off:
           </p>
           <ul className="space-y-1.5 text-xs">
             {PROVIDER_PRIVACY_LINKS.map((provider) => (
@@ -260,7 +260,7 @@ export function PrivacyPage() {
                 >
                   {privacyContact}
                 </a>
-                . This address must be actively monitored by the project owner prior to opening public registration.
+                . Privacy mailbox access and monitoring have been confirmed by the project owner, while formal retention schedules, eligibility/consent reviews, and final policy approval remain pending before opening public registration.
               </>
             ) : (
               'A privacy contact has not been configured for this deployment.'
