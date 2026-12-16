@@ -1,5 +1,35 @@
 # Changelog
 
+## [5.0.1] - Proposed Maintenance Update (Public Registration, Auth Security & Turnstile Integration)
+
+### Added
+- **Cloudflare Turnstile Integration (`src/auth/captchaConfig.js`, `src/auth/turnstileLoader.js`, `src/components/auth/TurnstileWidget.jsx`):**
+  - Zero-dependency lazy explicit-rendering integration (`https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit`) supporting Developer Dark and Clean Light themes, responsive sizing with reserved container height (zero CLS), accessible status/alert announcements, expiration/error retry handling, and clean widget teardown on unmount or route transitions.
+  - Public configuration via `VITE_TURNSTILE_SITE_KEY` and controlled rollout flag `VITE_AUTH_CAPTCHA_ENABLED` (default `false`), validated in `scripts/public-build-config.mjs` to block secrets or malformed keys at build time and fail closed at runtime.
+- **Documentation & Operational Runbooks (`docs/V5_0_1_*.md`):**
+  - Public registration & Turnstile implementation report, privacy/eligibility gap analysis, controlled email acceptance checklist, and 10-gate production rollout & immediate rollback runbook.
+- **Automated Tests (`src/tests/v501TurnstileServiceAndCsp.test.js`, `src/tests/v501RegistrationAndTurnstileUi.test.jsx`):**
+  - Deterministic coverage for Turnstile configuration, script loader recovery, widget lifecycle, SDK `captchaToken` parameters, fail-closed missing/invalid config, duplicate-submit prevention, 60s resend cooldown, OTP anti-enumeration, CSP headers, and route/redirect safety.
+
+### Changed & Hardened
+- **Authentication Service & Forms (`src/auth/authService.js`, `LoginPage`, `SignupPage`, `ForgotPasswordPage`, `VerifyPage`, `OTPInput`, `AccountSecurityPage`):**
+  - Enforced fresh single-use `captchaToken` verification across all supported Supabase Auth SDK operations (`signUp`, `signInWithPassword`, `signInWithOtp`, `resend`, `resetPasswordForEmail`, and session re-authentication) when CAPTCHA is enabled, with automatic token reset after each attempt and synchronous duplicate-submission guards.
+  - Aligned `OTPInput` resend cooldown from `30s` to `60s` (matching Supabase's 60-second resend interval) with 10-minute code expiration guidance and Turnstile-gated resend after cooldown.
+  - Prevented OTP login account enumeration when Supabase rejects unregistered `shouldCreateUser: false` sign-in attempts and added safe CAPTCHA error normalization without exposing backend diagnostics.
+  - Added baseline password requirement hints, explicit `/privacy` notice link on registration, and removed stale SMS recovery copy in `ResetPasswordPage` and placeholder wording in `AccountSettingsPage`.
+- **Content Security Policy (`public/_headers`) & Service Worker (`public/sw.js`, `src/offline/swPolicy.js`, `ConnectivityStatusBar`, `AuthLayout`):**
+  - Narrowly permitted `https://challenges.cloudflare.com` strictly in root `script-src` and `frame-src` while keeping Python/Java sandbox CSPs (`default-src 'none'`, `connect-src 'none'`) and all existing security headers intact.
+  - Updated service worker shell cache identifier to `algolens-shell-v5.0.1`, switched HTML shell navigations to network-first (with offline cache fallback), added `controllerchange`-synchronized reload (`activateServiceWorkerUpdateAndReload`), and surfaced update-ready reload prompts on `AuthLayout` as well as `ConnectivityStatusBar`.
+- **Application Maintenance Versioning (`package.json`, `package-lock.json`, `AboutPage.jsx`, `experimentExport.js`):**
+  - Aligned application version metadata to `5.0.1` while preserving all 5 standalone libraries at `5.0.0`.
+- **Privacy Disclosures (`src/pages/PrivacyPage.jsx`):**
+  - Documented Cloudflare Turnstile bot protection, Gmail SMTP email delivery, Cloudflare Pages hosting, Supabase Auth/DB/Storage, local browser storage, deletion limits, and pending owner eligibility/terms review.
+
+### Pending Owner Gates
+- Public registration (`VITE_AUTH_SIGNUP_ENABLED=false`) and CAPTCHA enforcement (`VITE_AUTH_CAPTCHA_ENABLED=false`) remain closed by default pending owner privacy/eligibility review, Gmail SMTP acceptance verification, and staged Cloudflare/Supabase configuration.
+
+---
+
 ## [Unreleased] — v5.0.0 candidate
 
 ### Added

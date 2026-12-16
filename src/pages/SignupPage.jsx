@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { KeyRound, ShieldCheck, Loader2, ArrowRight } from 'lucide-react';
 import { AuthLayout } from '../components/auth/AuthLayout.jsx';
@@ -7,7 +7,9 @@ import { PasswordField } from '../components/auth/PasswordField.jsx';
 import { StaySignedInCheckbox } from '../components/auth/StaySignedInCheckbox.jsx';
 import { AuthFeedback } from '../components/auth/AuthFeedback.jsx';
 import { OTPInput } from '../components/auth/OTPInput.jsx';
+import { TurnstileWidget } from '../components/auth/TurnstileWidget.jsx';
 import { useOptionalAuth } from '../hooks/useAuth.js';
+import { getCaptchaConfig } from '../auth/captchaConfig.js';
 import {
   resendVerificationCode,
   signUpWithEmailOtp,
@@ -36,6 +38,7 @@ export function SignupPage() {
     hydrateAuthenticatedUser,
   } = useOptionalAuth();
 
+  const captchaConfig = useMemo(() => getCaptchaConfig(), []);
   const [authPreference, setAuthPreference] = useState('password'); // 'password' | 'otp'
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
@@ -46,6 +49,9 @@ export function SignupPage() {
   const [error, setError] = useState(null);
   const [statusMsg, setStatusMsg] = useState(null);
   const [pendingOtp, setPendingOtp] = useState(null);
+  const [captchaToken, setCaptchaToken] = useState(null);
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
+  const submittingRef = useRef(false);
 
   useEffect(() => {
     return () => {
@@ -53,6 +59,11 @@ export function SignupPage() {
       setConfirmPassword('');
     };
   }, []);
+
+  const resetCaptcha = () => {
+    setCaptchaToken(null);
+    setCaptchaResetKey((k) => k + 1);
+  };
 
   const isChannelAvailable = methodConfig.emailEnabled;
 
@@ -68,6 +79,7 @@ export function SignupPage() {
     e.preventDefault();
     if (
       loading ||
+      submittingRef.current ||
       !configured ||
       !isChannelAvailable ||
       !methodConfig.signupEnabled
@@ -75,6 +87,11 @@ export function SignupPage() {
     setError(null);
     setStatusMsg(null);
     updateStaySignedIn(keepSignedIn);
+
+    if (captchaConfig.enabled && captchaConfig.misconfigured) {
+      setError(captchaConfig.error);
+      return;
+    }
 
     const nameCheck = validateDisplayName(displayName, { required: false });
     if (!nameCheck.valid) {
@@ -101,6 +118,12 @@ export function SignupPage() {
       }
     }
 
+    if (captchaConfig.enabled && !captchaToken) {
+      setError('Complete the security verification check before creating your account.');
+      return;
+    }
+
+    submittingRef.current = true;
     setLoading(true);
     try {
       await ensureClientAndListener();
@@ -111,11 +134,13 @@ export function SignupPage() {
               password,
               displayName: nameCheck.name,
               staySignedIn: keepSignedIn,
+              captchaToken,
             })
           : await signUpWithEmailOtp({
               email: normalizedContact,
               displayName: nameCheck.name,
               staySignedIn: keepSignedIn,
+              captchaToken,
             });
 
       setPassword('');
@@ -133,11 +158,17 @@ export function SignupPage() {
         contact: res.contact,
         type: res.verifyType,
       });
-      setStatusMsg('Account pending verification. Enter the 6-digit verification code sent to you.');
+      setStatusMsg(
+        'Account pending verification. Enter the 6-digit code sent to your email (check inbox and spam folder) or open the confirmation link.'
+      );
     } catch (err) {
       setError(err?.message || 'Unable to create account.');
     } finally {
+      submittingRef.current = false;
       setLoading(false);
+      if (captchaConfig.enabled) {
+        resetCaptcha();
+      }
     }
   };
 
@@ -164,19 +195,16 @@ export function SignupPage() {
     }
   };
 
-  const handleResendOtp = async () => {
+  const handleResendOtp = async (resendCaptchaToken) => {
     if (!pendingOtp || loading) return;
     setError(null);
-    try {
-      await resendVerificationCode({
-        channel: pendingOtp.channel,
-        contact: pendingOtp.contact,
-        type: pendingOtp.type,
-      });
-      setStatusMsg('A fresh verification code has been requested.');
-    } catch (err) {
-      setError(err?.message || 'Unable to resend verification code right now.');
-    }
+    await resendVerificationCode({
+      channel: pendingOtp.channel,
+      contact: pendingOtp.contact,
+      type: pendingOtp.type,
+      captchaToken: resendCaptchaToken,
+    });
+    setStatusMsg('A fresh verification code has been requested. Check your inbox and spam folder.');
   };
 
   return (
@@ -281,6 +309,7 @@ export function SignupPage() {
             onChange={(next) => {
               setAuthPreference(next);
               setError(null);
+              if (captchaConfig.enabled) resetCaptcha();
             }}
             options={[
               { id: 'password', label: 'Create a password', icon: KeyRound },
@@ -297,6 +326,7 @@ export function SignupPage() {
                 onChange={setPassword}
                 autoComplete="new-password"
                 placeholder="At least 8 characters (passphrases welcome)"
+                hint="Minimum 8 characters (12+ recommended). Avoid common passwords."
                 showStrength
                 disabled={!configured || loading}
               />
@@ -326,11 +356,37 @@ export function SignupPage() {
             disabled={loading}
           />
 
+          {captchaConfig.enabled &&
+            (captchaConfig.misconfigured ? (
+              <AuthFeedback type="error" message={captchaConfig.error} />
+            ) : (
+              <TurnstileWidget
+                siteKey={captchaConfig.siteKey}
+                action={authPreference === 'otp' ? 'signup_otp' : 'signup_password'}
+                onTokenChange={setCaptchaToken}
+                resetSignal={captchaResetKey}
+                disabled={loading}
+              />
+            ))}
+
+          <p className="text-[11px] text-[#8B949E] light:text-slate-600 leading-relaxed">
+            Creating an account requires email verification. Review the{' '}
+            <Link to="/privacy" className="text-cyan-400 light:text-cyan-700 hover:underline">
+              Privacy Notice, data handling &amp; eligibility information
+            </Link>
+            .
+          </p>
+
           <AuthFeedback type="error" message={error} />
 
           <button
             type="submit"
-            disabled={!configured || !isChannelAvailable || loading}
+            disabled={
+              !configured ||
+              !isChannelAvailable ||
+              loading ||
+              (captchaConfig.enabled && (captchaConfig.misconfigured || !captchaToken))
+            }
             className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed text-[#0D1117] text-xs font-bold transition-colors algolens-press"
           >
             {loading ? (

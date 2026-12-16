@@ -235,7 +235,7 @@ describe('P06 Race & Stress-Test Arena', () => {
         results: [],
       })
     );
-    expect(json.algolensVersion).toBe('5.0.0');
+    expect(json.algolensVersion).toBe('5.0.1');
     expect(JSON.stringify(json)).not.toContain('email');
   });
 

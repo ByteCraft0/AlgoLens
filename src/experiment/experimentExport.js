@@ -24,7 +24,7 @@ export function sanitizeCsvCell(value) {
  */
 export function buildExperimentJsonExport({
   kind,
-  algolensVersion = '5.0.0',
+  algolensVersion = '5.0.1',
   algorithmIds = [],
   distribution,
   seed,

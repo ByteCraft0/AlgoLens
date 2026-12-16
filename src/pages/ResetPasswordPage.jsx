@@ -102,7 +102,7 @@ export function ResetPasswordPage() {
               <div className="font-semibold">Verified recovery session required</div>
               <p className="leading-relaxed">
                 {authError ||
-                  'Open the password recovery link sent to your email, or complete SMS verification on the Forgot Password page before setting a new password.'}
+                  'Open the password recovery link sent to your email, or request a new recovery email on the Forgot Password page before setting a new password.'}
               </p>
             </div>
           </div>
@@ -122,6 +122,7 @@ export function ResetPasswordPage() {
             onChange={setNewPassword}
             autoComplete="new-password"
             placeholder="At least 8 characters (12+ recommended)"
+            hint="Minimum 8 characters (12+ recommended). Avoid common passwords."
             showStrength
             disabled={loading}
           />

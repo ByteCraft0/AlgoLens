@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Loader2, RefreshCw, ArrowLeft, ShieldCheck } from 'lucide-react';
 import { maskEmail, normalizeOtpToken } from '../../auth/authValidation.js';
+import { getCaptchaConfig } from '../../auth/captchaConfig.js';
+import { TurnstileWidget } from './TurnstileWidget.jsx';
+import { AuthFeedback } from './AuthFeedback.jsx';
 
 /**
  * Accessible OTP verification component using a single logical numeric input
@@ -15,14 +18,18 @@ export function OTPInput({
   isVerifying = false,
   error = null,
   statusMessage = null,
-  resendCooldownSeconds = 30,
+  resendCooldownSeconds = 60,
 }) {
+  const captchaConfig = useMemo(() => getCaptchaConfig(), []);
   const [code, setCode] = useState('');
   const [secondsLeft, setSecondsLeft] = useState(resendCooldownSeconds);
   const [resending, setResending] = useState(false);
   const [localError, setLocalError] = useState(null);
+  const [resendCaptchaToken, setResendCaptchaToken] = useState(null);
+  const [resendResetKey, setResendResetKey] = useState(0);
   const inputRef = useRef(null);
   const submittingRef = useRef(false);
+  const resendingRef = useRef(false);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -60,23 +67,44 @@ export function OTPInput({
   };
 
   const handleResendClick = async () => {
-    if (secondsLeft > 0 || resending || !onResend) return;
+    if (secondsLeft > 0 || resending || resendingRef.current || isVerifying || !onResend) return;
+    if (captchaConfig.enabled) {
+      if (captchaConfig.misconfigured) {
+        setLocalError(captchaConfig.error);
+        return;
+      }
+      if (!resendCaptchaToken) {
+        setLocalError('Complete the security verification check before requesting a new code.');
+        return;
+      }
+    }
+
+    resendingRef.current = true;
     setResending(true);
     setLocalError(null);
+    const tokenForRequest = resendCaptchaToken;
     try {
-      await onResend();
+      await onResend(tokenForRequest);
       setSecondsLeft(resendCooldownSeconds);
       setCode('');
       inputRef.current?.focus();
     } catch (err) {
       setLocalError(err?.message || 'Unable to resend verification code.');
     } finally {
+      resendingRef.current = false;
       setResending(false);
+      if (captchaConfig.enabled) {
+        setResendCaptchaToken(null);
+        setResendResetKey((k) => k + 1);
+      }
     }
   };
 
   const displayError = localError || error;
   const digits = Array.from({ length: 6 }, (_, i) => code[i] || '');
+  const showResendCaptcha = Boolean(onResend && secondsLeft === 0 && captchaConfig.enabled);
+  const resendBlockedByCaptcha =
+    showResendCaptcha && (captchaConfig.misconfigured || !resendCaptchaToken);
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -90,7 +118,7 @@ export function OTPInput({
           <strong className="font-mono text-[#E6EDF3] light:text-slate-900">
             {maskedContact || 'your contact'}
           </strong>
-          . Never share this code with anyone.
+          . Codes expire in 10 minutes — check your inbox and spam folder, and never share this code with anyone.
         </p>
       </div>
 
@@ -179,11 +207,28 @@ export function OTPInput({
         <span>{isVerifying ? 'Verifying code...' : 'Verify and continue'}</span>
       </button>
 
+      {showResendCaptcha && (
+        <div className="pt-1">
+          {captchaConfig.misconfigured ? (
+            <AuthFeedback type="error" message={captchaConfig.error} />
+          ) : (
+            <TurnstileWidget
+              siteKey={captchaConfig.siteKey}
+              action="resend"
+              onTokenChange={setResendCaptchaToken}
+              resetSignal={resendResetKey}
+              disabled={resending || isVerifying}
+              compact
+            />
+          )}
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
         <button
           type="button"
           onClick={handleResendClick}
-          disabled={secondsLeft > 0 || resending}
+          disabled={secondsLeft > 0 || resending || isVerifying || resendBlockedByCaptcha}
           className="inline-flex items-center gap-1.5 text-cyan-400 light:text-cyan-700 disabled:text-[#8B949E] light:disabled:text-slate-500 hover:underline disabled:no-underline"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${resending ? 'animate-spin' : ''}`} />

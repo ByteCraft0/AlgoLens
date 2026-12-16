@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { KeyRound, ShieldCheck, Loader2, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { AuthLayout } from '../components/auth/AuthLayout.jsx';
@@ -7,7 +7,9 @@ import { PasswordField } from '../components/auth/PasswordField.jsx';
 import { StaySignedInCheckbox } from '../components/auth/StaySignedInCheckbox.jsx';
 import { AuthFeedback } from '../components/auth/AuthFeedback.jsx';
 import { OTPInput } from '../components/auth/OTPInput.jsx';
+import { TurnstileWidget } from '../components/auth/TurnstileWidget.jsx';
 import { useOptionalAuth } from '../hooks/useAuth.js';
+import { getCaptchaConfig } from '../auth/captchaConfig.js';
 import {
   requestEmailOtp,
   resendVerificationCode,
@@ -34,6 +36,7 @@ export function LoginPage() {
     hydrateAuthenticatedUser,
   } = useOptionalAuth();
 
+  const captchaConfig = useMemo(() => getCaptchaConfig(), []);
   const [authMode, setAuthMode] = useState('password'); // 'password' | 'otp'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -43,9 +46,17 @@ export function LoginPage() {
   const [statusMsg, setStatusMsg] = useState(null);
   const [pendingOtp, setPendingOtp] = useState(null);
   const [loginSuccess, setLoginSuccess] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState(null);
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
+  const submittingRef = useRef(false);
 
   // Clear sensitive password on unmount
   useEffect(() => () => setPassword(''), []);
+
+  const resetCaptcha = () => {
+    setCaptchaToken(null);
+    setCaptchaResetKey((k) => k + 1);
+  };
 
   const isEmailAvailable = methodConfig.emailEnabled;
 
@@ -69,11 +80,16 @@ export function LoginPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (loading || !configured || !isEmailAvailable) return;
+    if (loading || submittingRef.current || !configured || !isEmailAvailable) return;
 
     setError(null);
     setStatusMsg(null);
     updateStaySignedIn(keepSignedIn);
+
+    if (captchaConfig.enabled && captchaConfig.misconfigured) {
+      setError(captchaConfig.error);
+      return;
+    }
 
     const check = validateEmail(email);
     if (!check.valid) {
@@ -86,6 +102,12 @@ export function LoginPage() {
       return;
     }
 
+    if (captchaConfig.enabled && !captchaToken) {
+      setError('Complete the security verification check before signing in.');
+      return;
+    }
+
+    submittingRef.current = true;
     setLoading(true);
     try {
       await ensureClientAndListener();
@@ -95,6 +117,7 @@ export function LoginPage() {
           email: check.email,
           password,
           staySignedIn: keepSignedIn,
+          captchaToken,
         });
 
         if (res.needsVerification) {
@@ -112,18 +135,23 @@ export function LoginPage() {
           email: check.email,
           shouldCreateUser: false,
           staySignedIn: keepSignedIn,
+          captchaToken,
         });
 
         setPendingOtp({
           contact: res.contact,
           type: res.verifyType,
         });
-        setStatusMsg('Verification code sent. Enter the 6-digit code below.');
+        setStatusMsg('Verification code sent. Enter the 6-digit code below (check inbox and spam folder).');
       }
     } catch (err) {
       setError(err?.message || 'Unable to sign in.');
     } finally {
+      submittingRef.current = false;
       setLoading(false);
+      if (captchaConfig.enabled) {
+        resetCaptcha();
+      }
     }
   };
 
@@ -145,18 +173,15 @@ export function LoginPage() {
     }
   };
 
-  const handleResendOtp = async () => {
+  const handleResendOtp = async (resendCaptchaToken) => {
     if (!pendingOtp || loading) return;
     setError(null);
-    try {
-      await resendVerificationCode({
-        contact: pendingOtp.contact,
-        type: pendingOtp.type,
-      });
-      setStatusMsg('A fresh verification code has been requested.');
-    } catch (err) {
-      setError(err?.message || 'Unable to resend verification code right now.');
-    }
+    await resendVerificationCode({
+      contact: pendingOtp.contact,
+      type: pendingOtp.type,
+      captchaToken: resendCaptchaToken,
+    });
+    setStatusMsg('A fresh verification code has been requested. Check your inbox and spam folder.');
   };
 
   if (isAuthenticated && !loginSuccess) {
@@ -249,6 +274,7 @@ export function LoginPage() {
             onChange={(next) => {
               setAuthMode(next);
               setError(null);
+              if (captchaConfig.enabled) resetCaptcha();
             }}
             options={[
               { id: 'password', label: 'Password', icon: KeyRound },
@@ -298,11 +324,29 @@ export function LoginPage() {
             />
           </div>
 
+          {captchaConfig.enabled &&
+            (captchaConfig.misconfigured ? (
+              <AuthFeedback type="error" message={captchaConfig.error} />
+            ) : (
+              <TurnstileWidget
+                siteKey={captchaConfig.siteKey}
+                action={authMode === 'otp' ? 'login_otp' : 'login_password'}
+                onTokenChange={setCaptchaToken}
+                resetSignal={captchaResetKey}
+                disabled={loading}
+              />
+            ))}
+
           <AuthFeedback type="error" message={error} />
 
           <button
             type="submit"
-            disabled={!configured || !isEmailAvailable || loading}
+            disabled={
+              !configured ||
+              !isEmailAvailable ||
+              loading ||
+              (captchaConfig.enabled && (captchaConfig.misconfigured || !captchaToken))
+            }
             className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed text-[#0D1117] text-xs font-bold transition-colors algolens-press"
           >
             {loading ? (

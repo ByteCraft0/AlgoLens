@@ -45,7 +45,7 @@ export function AboutPage() {
         <div className="space-y-2">
           <div className="flex items-center space-x-2 text-cyan-400 light:text-cyan-700 text-xs font-mono">
             <Info className="w-4 h-4" />
-            <span>About AlgoLens • v5.0.0</span>
+            <span>About AlgoLens • v5.0.1</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#E6EDF3] light:text-slate-900">
             Visualize. Understand. Implement.
@@ -167,7 +167,7 @@ export function AboutPage() {
       <div className="p-5 rounded-xl bg-[#141920] light:bg-white border border-[#2B313A] light:border-slate-200 text-xs text-[#8B949E] light:text-slate-600 space-y-3">
         <div className="font-semibold text-[#E6EDF3] light:text-slate-900 flex items-center space-x-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 light:text-emerald-700" />
-          <span>Curriculum, Standalone Libraries &amp; WebAssembly Pilot (v5.0.0)</span>
+          <span>Curriculum, Standalone Libraries (v5.0.0) &amp; WebAssembly Pilot</span>
         </div>
         <p className="leading-relaxed">
           All {summary.totalCurriculumEntries} curriculum entries span 10 hubs: Sorting (25), Searching (20), Two Pointers (14), Sliding Window (15), Strings (15), Linked Structures (25), Trees (21), Hashing (4), Graphs (20), and Advanced Algorithms (25: 3 Recursion, 6 Backtracking, 6 Greedy, 10 DP), backed by {summary.totalNativeSources} standalone native source files under <code className="text-[#E6EDF3] light:text-slate-800">implementations/</code> and {summary.laboratories.length} Comparison Laboratories.

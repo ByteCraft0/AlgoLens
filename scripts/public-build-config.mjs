@@ -3,6 +3,7 @@ const publicNames = new Set([
   'VITE_BASE_PATH', 'VITE_RUNTIME_ASSETS_BASE_URL', 'VITE_SUPABASE_URL',
   'VITE_SUPABASE_PUBLISHABLE_KEY', 'VITE_SUPABASE_ANON_KEY', 'VITE_AUTH_EMAIL_ENABLED',
   'VITE_AUTH_SIGNUP_ENABLED', 'VITE_PRIVACY_CONTACT', 'VITE_AUTH_REDIRECT_URL',
+  'VITE_TURNSTILE_SITE_KEY', 'VITE_AUTH_CAPTCHA_ENABLED',
   'VITE_AUTH_PHONE_ENABLED', // accepted for older configs; no SMS implementation
 ]);
 
@@ -26,6 +27,12 @@ export function validatePublicBuildConfig(env) {
     if (value && ['VITE_SUPABASE_ANON_KEY', 'VITE_SUPABASE_PUBLISHABLE_KEY'].includes(name) &&
         !/^sb_publishable_[\w-]+$/.test(value) && !(tokens.includes(value) && jwtRole(value) === 'anon')) {
       throw new Error('The frontend Supabase key must be a publishable key or legacy anon JWT.');
+    }
+    if (name === 'VITE_AUTH_CAPTCHA_ENABLED' && value && !['true', 'false'].includes(value)) {
+      throw new Error('VITE_AUTH_CAPTCHA_ENABLED must be "true" or "false" when specified.');
+    }
+    if (name === 'VITE_TURNSTILE_SITE_KEY' && value && !/^[0-9A-Za-z_-]{10,128}$/.test(value)) {
+      throw new Error('VITE_TURNSTILE_SITE_KEY must be a valid public Turnstile site key.');
     }
   }
 }

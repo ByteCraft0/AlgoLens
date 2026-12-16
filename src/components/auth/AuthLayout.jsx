@@ -1,10 +1,14 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, AlertTriangle, RefreshCw } from 'lucide-react';
 import { AnimatedLogo } from '../ui/MotionPrimitives.jsx';
 import { getCurriculumSummary } from '../../data/curriculumSummary.js';
 import { useOptionalAuth } from '../../hooks/useAuth.js';
 import { useMotionPreference } from '../../hooks/useMotionPreference.js';
+import {
+  activateServiceWorkerUpdateAndReload,
+  registerAppServiceWorker,
+} from '../../offline/swPolicy.js';
 
 function AuthBenchIllustration() {
   const { shouldAnimate } = useMotionPreference();
@@ -74,6 +78,28 @@ export function AuthLayout({
   const { configured, authStatus, authError, retrySessionInit } = useOptionalAuth();
   const summary = useMemo(() => getCurriculumSummary(), []);
   const serviceUnavailable = !configured || authStatus === 'unavailable';
+  const [swRegistration, setSwRegistration] = useState(null);
+  const [updateReady, setUpdateReady] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    registerAppServiceWorker({
+      onUpdateAvailable: (reg) => {
+        if (!active) return;
+        setSwRegistration(reg);
+        setUpdateReady(true);
+      },
+    }).catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleApplySwUpdate = () => {
+    if (activateServiceWorkerUpdateAndReload(swRegistration)) {
+      setUpdateReady(false);
+    }
+  };
 
   return (
     <div className="min-h-dvh min-h-screen bg-[#0D1117] light:bg-[#F3F5F8] text-[#E6EDF3] light:text-slate-900">
@@ -175,6 +201,23 @@ export function AuthLayout({
                 </p>
               )}
             </header>
+
+            {updateReady && (
+              <div
+                role="status"
+                className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-xs text-cyan-200 light:text-cyan-900"
+              >
+                <span>A newer version of AlgoLens is ready. Reload to apply security updates.</span>
+                <button
+                  type="button"
+                  onClick={handleApplySwUpdate}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-cyan-500 text-[#0D1117] font-bold text-[11px]"
+                >
+                  <RefreshCw className="w-3 h-3" />
+                  <span>Reload</span>
+                </button>
+              </div>
+            )}
 
             {serviceUnavailable && (
               <div
