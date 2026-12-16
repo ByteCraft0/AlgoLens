@@ -1,94 +1,97 @@
 # AlgoLens v5.0.1 — Final Privacy, Terms & Public Launch Readiness Report
 
-**Branch:** `feature/v5.0.1-public-launch-readiness`
-**Approved Starting Commit:** `245c1da0b15d64590a124e10b2b58ae5fdfe442c`
+**Branch:** `feature/v5.0.1-final-privacy-audit`
+
+**Baseline Commit:** `3c5cd67071ef8af287ad2a521ac39ae77f606862`
+
 **Application Version:** `5.0.1` (tags untouched; existing release tag `v5.0.0`)
-**External Backup:** `C:\Users\a2301\Desktop\AlgoLens-backups\AlgoLens-Daily_v5.0.1_245c1da_20261216.bundle`
+
 **Public Registration Status:** **CLOSED** (`VITE_AUTH_SIGNUP_ENABLED=false`; Supabase **"Allow new users to sign up"** remains **OFF**)
 
 ---
 
 ## 1. Executive Summary
 
-This maintenance update completes the local technical privacy, Terms of Use, registration policy-control, public navigation, account-deletion accuracy, automated test, and governance documentation requirements for AlgoLens v5.0.1's controlled public launch preparation.
+This strictly scoped privacy documentation and accuracy audit updates AlgoLens v5.0.1's privacy notice, retention verification checklist, data-flow documentation, Draft Terms of Use, account-security disclosures, minimal data-recovery/incident-response recommendation, consolidated acceptance procedures, and launch-readiness matrix to match verified dashboard findings from **December 16, 2026**.
 
-All 184 canonical algorithms, 185 workspaces, 920 educational implementations/APIs, 5 standalone native libraries (`v5.0.0`), 18 interactive laboratories, 1,004 learning challenges, 36 hardware instrumentation capabilities, 10 WebAssembly pilots, Developer Studio, existing browser runtime restrictions, Cloudflare Turnstile enforcement, Content Security Policy (`public/_headers`), and Service Worker (`algolens-shell-v5.0.1`) remain preserved without adding any npm dependencies, modifying canonical curriculum/libraries, or changing production infrastructure.
-
----
-
-## 2. Implemented Technical Changes
-
-### 2.1 Dedicated Public `/terms` Route (`src/pages/TermsPage.jsx`, `src/App.jsx`, `src/components/companions/CompanionHost.jsx`, `src/components/layout/Header.jsx`)
-- Added public `/terms` route accessible without authentication (`TermsPage.jsx`), marked explicitly as **Draft — Pending Owner & Advisor Approval**.
-- Covers educational purpose, account responsibilities, appropriate use of auth/email services, prohibitions on automated abuse/spam/unauthorized access/interference, acceptable use of browser-based code execution, MIT source-code vs. hosted-service distinction, third-party open-source licenses, free-tier availability limits, suspension/termination subject to approved procedures, JSON export & account deletion options, `VITE_PRIVACY_CONTACT` support/privacy contact, and policy changes.
-- Deliberately omits unapproved legal entity names, governing jurisdiction, minimum age thresholds, liability waivers, or regulatory certifications.
-- Suppressed companion overlays on `/terms` and `/support` in `CompanionHost.jsx` (matching `/privacy`).
-
-### 2.2 Enhanced Privacy & Data-Flow Disclosures (`src/pages/PrivacyPage.jsx`, `src/pages/AccountSecurityPage.jsx`, `src/pages/AccountSettingsPage.jsx`)
-- Updated `PrivacyPage.jsx` to accurately document:
-  - Email-only Supabase Auth, `sessionStorage` vs. `localStorage` token storage (client-managed, not HttpOnly cookies), and password/OTP separation from `public.*` tables.
-  - Optional display name (max 80 chars), private `avatars` bucket (max 2 MB PNG/JPEG/WebP, SVG/HTML blocked, client EXIF stripping, signed URLs), and RLS-enforced cloud sync tables.
-  - Local-only `localStorage` stores (Developer Studio projects/drafts, coding analytics, benchmark/experiment histories, recent workspaces, UI layout) and `IndexedDB` (`algolens-runtime-cache`), plus `algolens-shell-v5.0.1` Service Worker cache boundaries.
-  - Browser-side code execution and on-demand runtime package downloads (`cdn.jsdelivr.net` or `VITE_RUNTIME_ASSETS_BASE_URL` receiving standard HTTP request metadata).
-  - Direct verified official privacy links for **Supabase**, **Cloudflare**, **Cloudflare Turnstile Privacy Addendum**, **Google (Gmail SMTP)**, and **jsDelivr**.
-  - Clear control boundaries and limitations: encrypted database backups, provider/SMTP logs, and local browser storage on other devices.
-  - Preserved `getPrivacyContact()` (`VITE_PRIVACY_CONTACT`, intended `algolens.5.0@gmail.com`) without hardcoding a fallback when unconfigured, covering privacy questions, data access/correction, JSON export assistance, account deletion support, and security concerns, with no fabricated response-time promise.
-- Updated `AccountSecurityPage.jsx` and `AccountSettingsPage.jsx` so account deletion and JSON export descriptions explicitly align with `delete-account` (`15-minute` recent auth, `DELETE_MY_ACCOUNT`, single-use challenge, active-browser cleanup vs. multi-device/backup/provider-log limitations) and `buildAccountExportPayload`.
-
-### 2.3 Registration Interface & Consistent Policy Navigation (`src/pages/SignupPage.jsx`, `src/components/auth/AuthLayout.jsx`, `src/components/auth/ProtectedRoute.jsx`)
-- Added consistent links to **Privacy & Data Notice** (`/privacy`), **Terms of Use** (`/terms`), and **Support** (`/support`) in `AuthLayout.jsx` (shared across `/login`, `/signup`, `/verify`, `/forgot-password`, `/reset-password`, and `/auth/callback`), `ProtectedRoute.jsx` auth-unavailable fallback, `SignupPage.jsx` closed notice, `PrivacyPage.jsx`, `TermsPage.jsx`, and `AccountSettingsPage.jsx`.
-- On `SignupPage.jsx` (when `VITE_AUTH_SIGNUP_ENABLED=true`):
-  - Added unpreselected **Required** Terms/Privacy acknowledgment checkbox (`aria-required="true"`) validated on submission with accessible `role="alert"` feedback and direct links to `/terms` and `/privacy`.
-  - Added separate unpreselected **Optional** cloud synchronization preference checkbox, clearly distinguished from required Terms acceptance.
-  - Documented proposed versioned server-side acceptance schema (`public.user_policy_acceptances`) and implications in [V5_0_1_ELIGIBILITY_AND_PROVIDER_TERMS_DECISION_RECORD.md](file:///c:/Users/a2301/Desktop/AlgoLens-Daily/docs/V5_0_1_ELIGIBILITY_AND_PROVIDER_TERMS_DECISION_RECORD.md) without deploying schema changes or treating frontend state as authoritative legal consent.
-  - Kept `VITE_AUTH_SIGNUP_ENABLED=false` by default in `.env.example` and `authConfig.js`.
-
-### 2.4 Known Repository vs. Deployed Backend Differences
-- `supabase/functions/delete-account/security.ts` lists `DEFAULT_ALLOWED_ORIGINS` as `['https://bytecraft0.github.io', 'http://localhost:5173', 'http://localhost:4173']` (omitting `https://algolens-ezc.pages.dev`). Production Cloudflare Pages CORS relies on `ALLOWED_ORIGINS` being set in deployed Supabase Edge Function secrets, and live deployed function equivalence has not yet been verified post-Cloudflare deployment.
+No new features, dependencies, database migrations, curriculum/native modifications, paid services, production configuration changes, registration enablement, or CAPTCHA disabling were performed.
 
 ---
 
-## 3. Requirement Classification Matrix
+## 2. Verified Dashboard Findings (December 16, 2026)
+
+1. **Supabase Free Plan Backups & Recovery:** User-accessible scheduled database backups are **not included**, and **Point-in-Time Recovery (PITR) is unavailable**.
+2. **Supabase Dashboard Log Access:** Dashboard log access is available for the **last 24 hours**; longer preset ranges are locked.
+3. **Supabase AI Opt-In:** Supabase Assistant third-party AI data-sharing opt-in is **disabled**.
+4. **Supabase Auth Configuration:** Email authentication and email confirmation are **enabled**; public registration, anonymous authentication, and phone authentication remain **disabled**.
+5. **Cloudflare Analytics & Pages Metrics:** Cloudflare Web Analytics is **disabled**, and Cloudflare Pages Functions metrics show **no data** for the inspected range.
+6. **Cloudflare Turnstile & Server-Side CAPTCHA:** Turnstile remains **enabled**, and server-side CAPTCHA enforcement has been **verified for password login**.
+7. **Gmail Configuration & Privacy Mailbox:** Gmail shows no configured forwarding address, **POP is disabled**, **IMAP deletion behavior is configured to archive messages**, and privacy mailbox (`algolens.5.0@gmail.com`) access and monitoring are **user-confirmed**.
+8. **Infrastructure Tier:** All infrastructure remains on **free tiers**.
+
+---
+
+## 3. Applied Corrections (December 16, 2026 Privacy Audit)
+
+1. **Removed Unsupported Backup Claims & Documented Absence of Managed Recovery Guarantees:**
+   - Removed all suggestions in `docs/PRIVACY_NOTICE_DRAFT.md`, `src/pages/PrivacyPage.jsx`, `src/pages/AccountSecurityPage.jsx`, `docs/V5_0_1_PRIVACY_AND_DATA_FLOW_DOCUMENTATION.md`, `docs/V5_0_1_DRAFT_TERMS_OF_USE.md`, `docs/V5_0_1_PRIVACY_AND_ELIGIBILITY_GAP_ANALYSIS.md`, and `docs/ROLLBACK_AND_RECOVERY_GUIDE.md` that the current Supabase Free plan provides scheduled project backups.
+   - Explicitly documented the absence of PITR and managed database recovery guarantees, and advised users to retain personal JSON exports (`Account Settings`).
+2. **Distinguished Dashboard Log Accessibility from Provider-Internal Retention:**
+   - Clarified across `V5_0_1_DATA_RETENTION_VERIFICATION_CHECKLIST.md`, `V5_0_1_PRIVACY_AND_DATA_FLOW_DOCUMENTATION.md`, `PRIVACY_NOTICE_DRAFT.md`, and `PrivacyPage.jsx` that 24-hour Supabase Dashboard visibility does **not** establish Supabase's (or Cloudflare's / Google's) internal log retention periods, which remain unresolved.
+3. **Documented Disabled Web Analytics vs. Infrastructure & Security Metadata Processing:**
+   - Updated `PrivacyPage.jsx`, `PRIVACY_NOTICE_DRAFT.md`, `V5_0_1_PRIVACY_AND_DATA_FLOW_DOCUMENTATION.md`, `V5_0_1_DATA_RETENTION_VERIFICATION_CHECKLIST.md`, and `V5_0_1_PRIVACY_AND_ELIGIBILITY_GAP_ANALYSIS.md` to note Cloudflare Web Analytics is disabled and Pages Functions metrics show no data, while explicitly explaining that this does **not** prevent Cloudflare Pages edge HTTP/TLS/IP processing or Cloudflare Turnstile security/bot telemetry (and recorded Supabase Assistant third-party AI opt-in as disabled).
+4. **Added Gmail Configuration Caveats:**
+   - Recorded no configured forwarding address, POP disabled, IMAP deletion set to archive, and user-confirmed monitoring of `algolens.5.0@gmail.com`, while explicitly warning against interpreting those settings as proof of Google/Gmail email retention periods or absence of all forwarding rules (e.g., filter-based forwarding, delegates, or OAuth apps).
+5. **Corrected Draft Terms Material Policy-Change Clause:**
+   - Updated `src/pages/TermsPage.jsx` and `docs/V5_0_1_DRAFT_TERMS_OF_USE.md` to replace unilateral "updated terms apply once published" wording with a commitment to provide appropriate advance notice for material policy changes and obtain renewed acceptance where required before material changes take effect.
+6. **Added Minimal Data Recovery & Incident-Response Recommendation (Without Automatic PII Export):**
+   - Created `docs/V5_0_1_DATA_RECOVERY_AND_INCIDENT_RESPONSE.md` and aligned `docs/ROLLBACK_AND_RECOVERY_GUIDE.md` and `docs/V5_0_1_PRODUCTION_ROLLOUT_RUNBOOK.md` — explicitly prohibiting automated bulk exports of production personal data, relying on zero-PII Git/bundle/migration recovery, and detailing immediate registration closure + 24-hour dashboard log triage.
+7. **Consolidated Remaining Acceptance Procedures:**
+   - Consolidated remaining isolated registration, OTP, recovery, resend, multi-provider email delivery, email change, RLS, JSON export, live `delete-account` equivalence, and CAPTCHA endpoint checks into `docs/V5_0_1_FINAL_MANUAL_ACCEPTANCE_CHECKLIST.md` (with `docs/V5_0_1_EMAIL_ACCEPTANCE_CHECKLIST.md` retaining SMTP baseline/risk context and pointing to the consolidated checklist).
+
+---
+
+## 4. Requirement Classification Matrix
 
 | Requirement / Area | Classification | Notes & References |
 |---|---|---|
-| Baseline verification (`245c1da`), clean working tree, external git bundle backup | **Implemented and tested** | Backup at `C:\Users\a2301\Desktop\AlgoLens-backups\AlgoLens-Daily_v5.0.1_245c1da_20261216.bundle` |
-| Dedicated public `/terms` route & Draft Terms of Use | **Implemented and tested** | `src/pages/TermsPage.jsx`, `docs/V5_0_1_DRAFT_TERMS_OF_USE.md`; legal approval pending below |
-| Enhanced `/privacy` disclosures, official provider links & `VITE_PRIVACY_CONTACT` mechanism | **Implemented and tested** | `src/pages/PrivacyPage.jsx`, `docs/V5_0_1_PRIVACY_AND_DATA_FLOW_DOCUMENTATION.md` |
-| Public navigation links (`/privacy`, `/terms`, `/support`) & protected route isolation | **Implemented and tested** | `App.jsx`, `AuthLayout.jsx`, `ProtectedRoute.jsx`, `CompanionHost.jsx`, `v501PrivacyTermsReadiness.test.jsx` |
-| Signup policy acknowledgment & optional cloud-sync separation (default signup closed) | **Implemented and tested** | `src/pages/SignupPage.jsx`; `VITE_AUTH_SIGNUP_ENABLED=false` retained |
-| Account deletion & JSON export UI accuracy (`AccountSecurityPage`, `AccountSettingsPage`) | **Implemented and tested** | Matches `handler.ts` / `security.ts` / `cloudSyncService.js` |
-| Focused readiness tests + full suite + lint + build + budgets + curriculum + audit | **Implemented and tested** | 200/200 suites, 4,120/4,120 tests passed; 0 lint warnings; 0 vulnerabilities |
-| Live `/#/terms`, `/#/privacy`, `/#/support` & updated auth UI on Cloudflare Pages after merge/deploy | **Implemented but awaiting live verification** | Deployment intentionally prohibited during this local task |
-| Live CAPTCHA enforcement on OTP, recovery, resend & isolated signup endpoints (beyond password endpoint) | **Implemented but awaiting live verification** | Only password endpoint `400 captcha_failed` verified in prior production check |
-| Live controlled email acceptance, isolated new-account RLS, export, disposable deletion & `delete-account` deployed equivalence | **Implemented but awaiting live verification** | `docs/V5_0_1_FINAL_MANUAL_ACCEPTANCE_CHECKLIST.md` & `docs/V5_0_1_EMAIL_ACCEPTANCE_CHECKLIST.md` |
-| Active monitoring confirmation of `algolens.5.0@gmail.com` & response expectations | **Requires owner approval** | `docs/V5_0_1_POLICY_APPROVAL_CHECKLIST.md` |
-| Approval of Draft Terms of Use, Privacy Notice, moderation/suspension procedure & server-side policy-acceptance decision | **Requires owner approval** | `docs/V5_0_1_POLICY_APPROVAL_CHECKLIST.md` |
-| Age eligibility, youth/parental consent model, operator capacity, jurisdiction & provider-terms review | **Requires trusted-adult or professional review** | `docs/V5_0_1_ELIGIBILITY_AND_PROVIDER_TERMS_DECISION_RECORD.md` |
-| Exact Supabase Free backup/log retention windows, Cloudflare log retention & Gmail Sent/bounce retention | **Blocked by unavailable evidence** | `docs/V5_0_1_DATA_RETENTION_VERIFICATION_CHECKLIST.md` (requires live dashboard inspection) |
+| Public `/terms`, `/privacy`, `/support` routes, navigation, and updated disclosures | **Implemented and tested** | `src/pages/PrivacyPage.jsx`, `src/pages/TermsPage.jsx`, `src/pages/AccountSecurityPage.jsx`, `src/tests/v501PrivacyTermsReadiness.test.jsx` |
+| Updated Privacy Notice draft, Draft Terms (material-change notice & renewed acceptance), Data-Flow doc, Retention Checklist & Gap Analysis | **Implemented** | `docs/PRIVACY_NOTICE_DRAFT.md`, `docs/V5_0_1_DRAFT_TERMS_OF_USE.md`, `docs/V5_0_1_PRIVACY_AND_DATA_FLOW_DOCUMENTATION.md`, `docs/V5_0_1_DATA_RETENTION_VERIFICATION_CHECKLIST.md`, `docs/V5_0_1_PRIVACY_AND_ELIGIBILITY_GAP_ANALYSIS.md` |
+| Minimal data recovery & incident-response recommendation (no automatic PII export) | **Implemented** | `docs/V5_0_1_DATA_RECOVERY_AND_INCIDENT_RESPONSE.md`, `docs/ROLLBACK_AND_RECOVERY_GUIDE.md`, `docs/V5_0_1_PRODUCTION_ROLLOUT_RUNBOOK.md` |
+| Consolidated acceptance procedures (auth, OTP, recovery, resend, email delivery, isolated signup, CAPTCHA) | **Implemented (execution pending)** | `docs/V5_0_1_FINAL_MANUAL_ACCEPTANCE_CHECKLIST.md`, `docs/V5_0_1_EMAIL_ACCEPTANCE_CHECKLIST.md` |
+| Privacy mailbox (`algolens.5.0@gmail.com`) access & monitoring | **User-confirmed (Dec 16, 2026)** | Retention/purge rules & response expectations remain part of policy approval |
+| Server-side CAPTCHA enforcement on password login | **Verified (Dec 16, 2026)** | `HTTP 400` / `captcha_failed` on password endpoint; OTP/recovery/resend/isolated signup checks remain open |
+| **Internal provider retention periods** | **UNRESOLVED** | Supabase, Cloudflare, and Google/Gmail internal retention unverified by dashboard UI (`docs/V5_0_1_DATA_RETENTION_VERIFICATION_CHECKLIST.md`) |
+| **Provider terms and operator eligibility** | **UNRESOLVED** | Owner + Trusted-Adult / Advisor review required (`docs/V5_0_1_ELIGIBILITY_AND_PROVIDER_TERMS_DECISION_RECORD.md`) |
+| **Applicable youth and parental consent requirements** | **UNRESOLVED** | Owner + Trusted-Adult / Legal Advisor review required (`docs/V5_0_1_ELIGIBILITY_AND_PROVIDER_TERMS_DECISION_RECORD.md`) |
+| **Final policy approval** | **UNRESOLVED** | Draft Terms, Privacy Notice, moderation procedure & mailbox retention (`docs/V5_0_1_POLICY_APPROVAL_CHECKLIST.md`) |
+| **Server-side policy acceptance decision** | **UNRESOLVED** | Proposed `public.user_policy_acceptances` table not deployed (`docs/V5_0_1_ELIGIBILITY_AND_PROVIDER_TERMS_DECISION_RECORD.md`, `docs/V5_0_1_POLICY_APPROVAL_CHECKLIST.md`) |
+| **Live deletion function equivalence** | **UNRESOLVED** | Deployed `delete-account` vs. repo `handler.ts`/`security.ts` + `ALLOWED_ORIGINS` (`docs/V5_0_1_PRIVACY_AND_DATA_FLOW_DOCUMENTATION.md`) |
+| **Isolated registration and email delivery acceptance** | **UNRESOLVED** | Consolidated in `docs/V5_0_1_FINAL_MANUAL_ACCEPTANCE_CHECKLIST.md` (plus OTP, recovery, resend & remaining CAPTCHA endpoint checks) |
 
 ---
 
-## 4. Automated Verification Results (Observed After Final Code Edits)
+## 5. Automated Verification Results (Observed After Code Edits)
 
-- **Baseline Suite (Pre-Edit):** 199/199 test files, 4,114/4,114 tests passed (`npm test`, 294.11s).
-- **Post-Edit Full Automated Test Suite (`npm test`):** **200/200 test files passed, 4,120/4,120 tests passed** (0 failed, 0 skipped; 305.14s) — includes all 6 new tests in `src/tests/v501PrivacyTermsReadiness.test.jsx`.
+- **Relevant Policy & Authentication Tests (`npx vitest run` on 15 targeted files):** **15/15 test files passed, 197/197 tests passed** (`23.27s`, 0 failed, 0 skipped) — includes updated assertions in `src/tests/v501PrivacyTermsReadiness.test.jsx`, `src/tests/v501RegistrationAndTurnstileUi.test.jsx`, `src/tests/v501TurnstileServiceAndCsp.test.js`, and 12 existing auth/security/lifecycle test suites.
 - **ESLint (`npm run lint`):** Passed with 0 errors and 0 warnings (`--max-warnings 0`).
-- **Production Build (`npm run build`):** Passed (3,646 modules transformed in 24.07s).
-- **Bundle Budgets (`npm run check:budgets`):** Passed (`mainEntryJs`: 138.67 kB / 220 kB; `initialJsTotal`: 319.39 kB raw / 400 kB, 96.52 kB gzip / 110 kB; `mainCss`: 116.51 kB / 125 kB; `forbiddenInitialChunks`: `[]`).
-- **Protected Curriculum & Native Libraries (`npm run verify:native`):** Passed — 184/184 contracts & fixtures; C99 (1096/1096), C++17 (1096/1096), JS (1096/1096), Python (1096/1096), Java 17 (1097/1097); all 5 standalone native libraries (`libalgolens.a`, `libalgolens_cpp.a`, `algolens` Python, `@algolens/native-js`, `org.algolens` JAR) passed.
-- **Dependency Audits (`npm audit --omit=dev` & `npm audit`):** `found 0 vulnerabilities` in both.
-- **Git Whitespace Check (`git diff --check`):** Exit code 0 (zero whitespace issues).
-- **Secret Scan (`src/`, `docs/`, `public/`, `scripts/`, `supabase/`, `dist/assets/*.js`):** Zero leaked credentials or secret keys.
+- **Production Build (`npm run build`):** Passed (3,646 modules transformed in 25.75s).
+- **Bundle Budgets (`npm run check:budgets`):** Passed (`mainEntryJs`: 138.67 kB raw / 220 kB, 36.95 kB gzip; `initialJsTotal`: 319.39 kB raw / 400 kB, 96.52 kB gzip / 110 kB; `mainCss`: 116.51 kB / 125 kB; `forbiddenInitialChunks`: `[]`; `totalAssetFiles`: 1029).
+- **Git Whitespace Check (`git diff --check`):** Verified after final edit.
 
 ---
 
-## 5. Companion Readiness Artifacts Created / Updated
+## 6. Companion Readiness Artifacts
 
-- [V5_0_1_DRAFT_TERMS_OF_USE.md](file:///c:/Users/a2301/Desktop/AlgoLens-Daily/docs/V5_0_1_DRAFT_TERMS_OF_USE.md)
-- [V5_0_1_PRIVACY_AND_DATA_FLOW_DOCUMENTATION.md](file:///c:/Users/a2301/Desktop/AlgoLens-Daily/docs/V5_0_1_PRIVACY_AND_DATA_FLOW_DOCUMENTATION.md)
-- [V5_0_1_ELIGIBILITY_AND_PROVIDER_TERMS_DECISION_RECORD.md](file:///c:/Users/a2301/Desktop/AlgoLens-Daily/docs/V5_0_1_ELIGIBILITY_AND_PROVIDER_TERMS_DECISION_RECORD.md)
-- [V5_0_1_DATA_RETENTION_VERIFICATION_CHECKLIST.md](file:///c:/Users/a2301/Desktop/AlgoLens-Daily/docs/V5_0_1_DATA_RETENTION_VERIFICATION_CHECKLIST.md)
-- [V5_0_1_POLICY_APPROVAL_CHECKLIST.md](file:///c:/Users/a2301/Desktop/AlgoLens-Daily/docs/V5_0_1_POLICY_APPROVAL_CHECKLIST.md)
-- [V5_0_1_FINAL_MANUAL_ACCEPTANCE_CHECKLIST.md](file:///c:/Users/a2301/Desktop/AlgoLens-Daily/docs/V5_0_1_FINAL_MANUAL_ACCEPTANCE_CHECKLIST.md)
-- [V5_0_1_PRODUCTION_ROLLOUT_RUNBOOK.md](file:///c:/Users/a2301/Desktop/AlgoLens-Daily/docs/V5_0_1_PRODUCTION_ROLLOUT_RUNBOOK.md)
+- [PRIVACY_NOTICE_DRAFT.md](PRIVACY_NOTICE_DRAFT.md)
+- [V5_0_1_DRAFT_TERMS_OF_USE.md](V5_0_1_DRAFT_TERMS_OF_USE.md)
+- [V5_0_1_PRIVACY_AND_DATA_FLOW_DOCUMENTATION.md](V5_0_1_PRIVACY_AND_DATA_FLOW_DOCUMENTATION.md)
+- [V5_0_1_DATA_RETENTION_VERIFICATION_CHECKLIST.md](V5_0_1_DATA_RETENTION_VERIFICATION_CHECKLIST.md)
+- [V5_0_1_PRIVACY_AND_ELIGIBILITY_GAP_ANALYSIS.md](V5_0_1_PRIVACY_AND_ELIGIBILITY_GAP_ANALYSIS.md)
+- [V5_0_1_ELIGIBILITY_AND_PROVIDER_TERMS_DECISION_RECORD.md](V5_0_1_ELIGIBILITY_AND_PROVIDER_TERMS_DECISION_RECORD.md)
+- [V5_0_1_POLICY_APPROVAL_CHECKLIST.md](V5_0_1_POLICY_APPROVAL_CHECKLIST.md)
+- [V5_0_1_FINAL_MANUAL_ACCEPTANCE_CHECKLIST.md](V5_0_1_FINAL_MANUAL_ACCEPTANCE_CHECKLIST.md)
+- [V5_0_1_EMAIL_ACCEPTANCE_CHECKLIST.md](V5_0_1_EMAIL_ACCEPTANCE_CHECKLIST.md)
+- [V5_0_1_DATA_RECOVERY_AND_INCIDENT_RESPONSE.md](V5_0_1_DATA_RECOVERY_AND_INCIDENT_RESPONSE.md)
+- [V5_0_1_PRODUCTION_ROLLOUT_RUNBOOK.md](V5_0_1_PRODUCTION_ROLLOUT_RUNBOOK.md)
+- [ROLLBACK_AND_RECOVERY_GUIDE.md](ROLLBACK_AND_RECOVERY_GUIDE.md)

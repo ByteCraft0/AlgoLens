@@ -170,7 +170,7 @@ export function TermsPage() {
               <span>6. Service Availability &amp; Free-Tier Limits</span>
             </h2>
             <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
-              The hosted AlgoLens service operates on free-tier infrastructure (Cloudflare Pages, Supabase Free, and Gmail SMTP) with provider-enforced email, bandwidth, database, and storage quotas. The service is provided on an educational, best-effort basis without an uptime guarantee; features, registration availability, or request limits may be adjusted or paused if infrastructure limits or security concerns arise.
+              The hosted AlgoLens service operates on free-tier infrastructure (Cloudflare Pages, Supabase Free, and Gmail SMTP) with provider-enforced email, bandwidth, database, and storage quotas. The service is provided on an educational, best-effort basis without an uptime guarantee or managed data recovery guarantees (the current Supabase Free plan does not include user-accessible scheduled database backups or Point-in-Time Recovery); features, registration availability, or request limits may be adjusted or paused if infrastructure limits or security concerns arise.
             </p>
           </section>
 
@@ -207,7 +207,7 @@ export function TermsPage() {
             <Link to="/privacy" className="text-cyan-400 light:text-cyan-700 hover:underline">
               Privacy &amp; Support Notice
             </Link>{' '}
-            for details on data flows, backups, and local browser storage limits. The project owner may revise these draft Terms or the hosted service as AlgoLens evolves; updated terms apply once published.
+            for details on data flows, absence of managed backups/recovery guarantees, and local browser storage limits. The project owner may revise these draft Terms, the Privacy Notice, or the hosted service as AlgoLens evolves; for material policy changes, the project owner will provide appropriate advance notice (such as an in-app notice and/or email notice to registered accounts where feasible) and obtain renewed acceptance where required before those material changes take effect (with the option to export your data and delete your account beforehand).
           </p>
         </section>
 
@@ -232,7 +232,7 @@ export function TermsPage() {
                 >
                   {privacyContact}
                 </a>
-                . This address must be actively monitored by the project owner prior to opening public registration.
+                . Privacy mailbox access and monitoring have been confirmed by the project owner, while final policy approval and response expectations remain pending before opening public registration.
               </>
             ) : (
               'A support and privacy contact email has not been configured for this deployment.'

@@ -44,7 +44,7 @@ You may not:
 
 ## 7. Service Availability & Free-Tier Infrastructure Limitations
 
-The hosted AlgoLens service runs on free-tier infrastructure (Cloudflare Pages Free, Supabase Free, and Gmail custom SMTP) with provider-enforced bandwidth, database, storage, and email quotas (including Supabase Auth's 30 emails/hour ceiling and undisclosed Gmail SMTP limits). Access is provided on a best-effort educational basis without an uptime guarantee or service-level agreement; features, quotas, or public registration may be throttled or paused if limits or security incidents occur.
+The hosted AlgoLens service runs on free-tier infrastructure (Cloudflare Pages Free, Cloudflare Turnstile, Supabase Free, and Gmail custom SMTP) with provider-enforced bandwidth, database, storage, and email quotas (including Supabase Auth's 30 emails/hour ceiling and undisclosed Gmail SMTP limits). Access is provided on a best-effort educational basis without an uptime guarantee or service-level agreement; features, quotas, or public registration may be throttled or paused if limits or security incidents occur. **Absence of Managed Recovery Guarantees:** On the current Supabase Free plan, user-accessible scheduled database backups and Point-in-Time Recovery (PITR) are unavailable, and AlgoLens cannot guarantee managed database rollback or recovery for deleted or corrupted hosted records.
 
 ## 8. Account Suspension or Termination for Misuse
 
@@ -52,23 +52,26 @@ To protect learners and shared infrastructure, accounts involved in automated ab
 
 ## 9. User Data Export & Account Deletion
 
-- Signed-in users can export sanitized learning records as JSON in **Account Settings** (`/account/settings`).
+- Signed-in users can export sanitized learning records as JSON in **Account Settings** (`/account/settings`) and are encouraged to keep personal copies if desired.
 - Signed-in users can permanently delete their hosted account records in **Security & Sessions** (`/account/security`), subject to active session verification, recent authentication within 15 minutes, typed confirmation (`DELETE_MY_ACCOUNT`), and single-use challenge authorization.
-- Encrypted database backups, third-party provider logs, and local browser storage on other devices remain subject to the limitations documented in the [Privacy & Data Flow Documentation](V5_0_1_PRIVACY_AND_DATA_FLOW_DOCUMENTATION.md).
+- Because the current Supabase Free plan does not provide user-accessible scheduled backups or Point-in-Time Recovery (PITR), permanent account deletion is irreversible once executed, while third-party provider logs, unresolved provider-internal retention, and local browser storage on other devices remain subject to the limitations documented in the [Privacy & Data Flow Documentation](V5_0_1_PRIVACY_AND_DATA_FLOW_DOCUMENTATION.md).
 
 ## 10. Support & Privacy Contact
 
-- Configured deployment contact (`VITE_PRIVACY_CONTACT`): `algolens.5.0@gmail.com` (once owner confirms active monitoring).
+- Configured deployment contact (`VITE_PRIVACY_CONTACT`): `algolens.5.0@gmail.com` (mailbox access and monitoring user-confirmed December 16, 2026).
 - Use this contact for privacy questions, data access or correction requests, JSON export assistance, account deletion support, and security or abuse reports.
 - No specific response-time SLA is promised unless separately approved by the owner.
 
 ## 11. Changes to the Service and Policies
 
-The project owner may update the hosted service, runtime restrictions, these Terms of Use, or the Privacy Notice as AlgoLens evolves. Updated terms apply once published on `/#/terms`.
+- The project owner may update the hosted service, runtime restrictions, these Terms of Use, or the Privacy Notice as AlgoLens evolves, with an updated revision/effective date published on `/#/terms` and `/#/privacy`.
+- **Material Policy Changes:** For material changes to these Terms of Use or the Privacy Notice (such as changes affecting user rights, eligibility, acceptable-use obligations, or how personal data is collected, shared, or retained), the project owner will provide appropriate advance notice before the changes take effect (for example, via prominent in-app notice and/or email notice to registered accounts where feasible) and obtain **renewed affirmative acceptance** where required before the updated terms apply to existing accounts.
+- Users who do not accept material changes may export their learning records as JSON and permanently delete their hosted account before the effective date.
+- Exact advance-notice timelines and the server-side re-acceptance workflow remain part of the pending policy approval and server-side policy-acceptance decision before public registration opens.
 
 ## 12. Open Items Requiring Owner & Advisor Sign-Off
 
-- Final review and approval of these draft Terms before public signup is enabled.
+- Final review and approval of these draft Terms (including the material-change notice and renewed-acceptance procedure) before public signup is enabled.
 - Determination of governing jurisdiction, operator/controller identification, and any required liability/warranty disclaimers.
 - Determination of minimum eligible age and any required parental/guardian consent workflow (see [Eligibility & Provider-Terms Decision Record](V5_0_1_ELIGIBILITY_AND_PROVIDER_TERMS_DECISION_RECORD.md)).
-- Approval of account suspension/moderation procedure and contact-mailbox monitoring cadence.
+- Approval of account suspension/moderation procedure, mailbox retention schedule, and server-side policy-acceptance recording decision.

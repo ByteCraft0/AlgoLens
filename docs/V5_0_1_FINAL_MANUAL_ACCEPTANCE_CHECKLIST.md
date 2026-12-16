@@ -1,15 +1,17 @@
-# AlgoLens v5.0.1 — Final Manual & Controlled Registration Acceptance Checklist
+# AlgoLens v5.0.1 — Consolidated Acceptance Checklist (Auth, Email, CAPTCHA & Isolated Registration)
+
+**Purpose:** Single consolidated manual acceptance procedure covering public policy routes, existing non-destructive authentication/CAPTCHA verification, email delivery, and isolated new-account registration, OTP, recovery, resend, RLS, export, and deletion acceptance.
 
 **Critical Safety Guardrails:**
 - Do **not** perform mass email sending, quota exhaustion tests, or destructive operations against existing production accounts.
-- Do **not** temporarily toggle public production registration (`Allow new users to sign up`) ON just to test new-account flows on the live public site. Perform new-account signup, RLS isolation, export, and disposable deletion tests in an **authorized isolated Supabase test environment** (or staging branch).
+- Do **not** temporarily toggle public production registration (`Allow new users to sign up`) ON just to test new-account flows on the live public site. Perform new-account signup, RLS isolation, export, and disposable deletion tests **only** in an **authorized isolated Supabase test environment** (or staging branch).
 - Only test non-destructive existing-account flows on `https://algolens-ezc.pages.dev` using an **existing authorized owner/test account**.
 
 ---
 
 ## 1. Public Policy, Navigation & Accessibility Verification (Live Preview / Production Frontend)
 
-| # | Scenario | Expected Outcome | Pass/Fail & Notes |
+| # | Scenario | Expected Outcome | Status & Notes |
 |---|---|---|---|
 | 1 | **Public Access to `/#/terms`, `/#/privacy`, `/#/support`** | Accessible without signing in; direct URL load, browser refresh, and Back/Forward navigation work cleanly without mounting `AppShell` or exposing dashboard/user data. | [ ] |
 | 2 | **Protected Route Isolation** | Visiting `/#/dashboard`, `/#/profile`, `/#/account/security`, or `/#/workspace/sorting/bubble-sort` while signed out redirects cleanly to `/#/login?returnTo=...` with zero protected-content flash. | [ ] |
@@ -20,28 +22,35 @@
 
 ---
 
-## 2. Existing Authentication & Live CAPTCHA Verification (Non-Destructive Owner Account)
+## 2. Existing Authentication, Email & Live CAPTCHA Verification (Non-Destructive Owner Account)
 
-| # | Scenario | Expected Outcome | Pass/Fail & Notes |
+*Verified baseline as of December 16, 2026:* Turnstile remains enabled and **server-side CAPTCHA enforcement has been verified for password login** (`HTTP 400` / `captcha_failed` when `captcha_token` is missing or invalid). All remaining endpoint, OTP, recovery, resend, and delivery checks stay open below until executed and recorded.
+
+| # | Scenario | Expected Outcome | Status & Notes |
 |---|---|---|---|
-| 7 | **Existing Password Login** | Turnstile renders cleanly, password login succeeds, session restores across reload (`sessionStorage` default; `localStorage` when "Stay signed in" checked), and user lands on `/#/dashboard`. | [ ] |
-| 8 | **Email OTP Login (`shouldCreateUser: false`)** | Existing account receives 6-digit code and signs in; unregistered address does **not** create an account and returns neutral error (`Sign-in failed. Check your details and try again.`). | [ ] |
-| 9 | **Password Recovery (`/#/forgot-password` → `/#/reset-password`)** | Turnstile token is required and resets after submit; neutral message displayed; recovery link opens `/#/reset-password`; password updates cleanly. | [ ] |
-| 10 | **Verification Email Resend & 60s Cooldown** | `OTPInput` displays `Resend code in 60s` countdown, prevents premature clicks, requires fresh Turnstile check after cooldown, and delivers fresh code. | [ ] |
-| 11 | **CAPTCHA Enforcement Across Applicable Auth Endpoints** | Verify server-side Supabase `captcha_failed` (HTTP 400) rejection for missing/invalid `captcha_token` not only on `/auth/v1/token?grant_type=password`, but also on OTP (`signInWithOtp`), recovery (`recover`), resend, and isolated signup endpoints. | [ ] |
-| 12 | **Cached-Client Migration (`v5.0.0` → `v5.0.1`)** | Existing `v5.0.0` client receives `algolens-shell-v5.0.1` via network-first HTML navigation or `Update Ready` / `Reload` banner in `AuthLayout` (`controllerchange` reload), preserving local projects/preferences. | [ ] |
+| 7 | **Password Login Server-Side CAPTCHA Enforcement** | Attempting `/auth/v1/token?grant_type=password` without a valid `captcha_token` is rejected server-side (`HTTP 400` / `captcha_failed`). | [x] Verified prior to / as of Dec 16, 2026 |
+| 8 | **Existing Password Login UI & Persistence** | Turnstile renders cleanly, password login succeeds, session restores across reload (`sessionStorage` default; `localStorage` when "Stay signed in" checked), and user lands on `/#/dashboard`. | [ ] |
+| 9 | **Email OTP Login (`shouldCreateUser: false`) & CAPTCHA** | Existing account receives 6-digit code (`{{ .Token }}`, 600s expiry) and signs in; unregistered address does **not** create an account and returns neutral error (`Sign-in failed. Check your details and try again.`). Server rejects missing/invalid `captcha_token` on `signInWithOtp`. | [ ] |
+| 10 | **Password Recovery (`/#/forgot-password` → `/#/reset-password`) & CAPTCHA** | Turnstile token is required and resets after submit; server rejects missing/invalid `captcha_token` on `recover`; neutral message displayed; recovery email opens `/#/reset-password`; password updates cleanly (with optional sign-out of other sessions). | [ ] |
+| 11 | **Verification / OTP Resend & 60s Cooldown & CAPTCHA** | `OTPInput` displays `Resend code in 60s` countdown, prevents premature clicks, requires fresh Turnstile check after cooldown reaches 0, server rejects missing/invalid `captcha_token` on resend, and delivers fresh 6-digit code. | [ ] |
+| 12 | **Rate-Limit (`429`) & SMTP Failure Error Handling** | On rate-limit/resend-interval rejection, UI displays `"Too many verification attempts. Please wait a moment before trying again."` and resets Turnstile token cleanly; SMTP errors never leak host, port, credentials, or stack traces (`normalizeAuthError`). | [ ] |
+| 13 | **Email Template Rendering & Spam-Folder Guidance** | `confirm-signup.html`, `magic-link-otp.html`, `reset-password.html`, and `email-change.html` render cleanly in light/dark mail clients, and UI prompts users to check spam/junk folders. | [ ] |
+| 14 | **Cached-Client Migration (`v5.0.0` → `v5.0.1`)** | Existing `v5.0.0` client receives `algolens-shell-v5.0.1` via network-first HTML navigation or `Update Ready` / `Reload` banner in `AuthLayout` (`controllerchange` reload), preserving local projects/preferences. | [ ] |
 
 ---
 
-## 3. Controlled New-Account Acceptance Plan (Authorized Isolated Environment Only)
+## 3. Isolated Registration, Email Delivery, RLS & Deletion Acceptance (Authorized Isolated Environment Only)
 
-Run **only** in an isolated staging/test project where signup is enabled for authorized disposable test accounts (after policy/eligibility approvals):
+Run **only** in an isolated staging/test Supabase project where signup is enabled for authorized disposable test accounts (after owner/advisor policy and eligibility approvals):
 
-| # | Scenario | Expected Outcome | Pass/Fail & Notes |
+| # | Scenario | Expected Outcome | Status & Notes |
 |---|---|---|---|
-| 13 | **Signup Policy Acknowledgment Controls** | Terms acceptance and optional cloud sync checkboxes start **unchecked**; submitting without accepting Terms shows accessible error and makes zero API calls; account creation succeeds with optional cloud sync unchecked. | [ ] |
-| 14 | **Email Verification Before Activation** | Both password signup and OTP signup require 6-digit code / confirmation link before establishing an active session (`needsVerification: true`). | [ ] |
-| 15 | **External Email Delivery Across Providers** | Test delivery to at least 2 independent external mailboxes (e.g., Gmail + Outlook/Proton/university address); record arrival latency and Inbox vs. Spam placement. | [ ] |
-| 16 | **New-Account Data Isolation (RLS)** | Verify two disposable accounts (`User A`, `User B`) cannot read/modify each other's `profiles`, `user_preferences`, `user_algorithm_progress`, `user_saved_algorithms`, `user_learning_activity`, or `avatars` storage objects. | [ ] |
-| 17 | **JSON Data Export (`AccountSettingsPage`)** | Exported JSON contains masked email, profile metadata, progress, bookmarks, activity, recent workspaces, and preferences—and contains **no** passwords, OTPs, or session tokens. | [ ] |
-| 18 | **Disposable Account Deletion (`AccountSecurityPage`)** | Verify 15-min recent-auth check (`reauth_required` if stale), password/OTP re-verification with Turnstile, `DELETE_MY_ACCOUNT` confirmation, single-use challenge execution, `auth.users` + 5 table cascade + `avatars` cleanup, and active browser cache clearing. | [ ] |
+| 15 | **Signup Policy Acknowledgment Controls** | Terms acceptance and optional cloud sync checkboxes start **unchecked**; submitting without accepting Terms shows accessible error and makes zero API calls; account creation succeeds with optional cloud sync unchecked (`syncConsent === 'disabled'`). | [ ] |
+| 16 | **Isolated Signup CAPTCHA Enforcement** | Server rejects `/auth/v1/signup` and `signInWithOtp` (`shouldCreateUser: true`) when `captcha_token` is missing or invalid (`HTTP 400` / `captcha_failed`). | [ ] |
+| 17 | **Registration Confirmation (Password Signup)** | Signup succeeds (`needsVerification: true`), confirmation email arrives within 60s, both 6-digit `{{ .Token }}` and `{{ .ConfirmationURL }}` establish an active verified session only after confirmation. | [ ] |
+| 18 | **Registration Confirmation (OTP Without Password)** | `signInWithOtp` (`shouldCreateUser: true`) sends 6-digit code; entering code verifies and activates the new account. | [ ] |
+| 19 | **Multi-Provider External Email Delivery** | Test delivery to at least 2 independent external mailboxes (e.g., Gmail + Outlook/Proton/university address); record arrival latency and Inbox vs. Spam placement (see Gmail SMTP risks in `V5_0_1_EMAIL_ACCEPTANCE_CHECKLIST.md`). | [ ] |
+| 20 | **Email Change Flow (`AccountSettingsPage`)** | Updating email sends verification to the new address; account email remains unchanged until verified. | [ ] |
+| 21 | **New-Account Data Isolation (RLS)** | Verify two disposable accounts (`User A`, `User B`) cannot read/modify each other's `profiles`, `user_preferences`, `user_algorithm_progress`, `user_saved_algorithms`, `user_learning_activity`, or `avatars` storage objects. | [ ] |
+| 22 | **JSON Data Export (`AccountSettingsPage`)** | Exported JSON contains masked email, profile metadata, progress, bookmarks, activity, recent workspaces, and preferences—and contains **no** raw email, passwords, OTPs, or session tokens. | [ ] |
+| 23 | **Live `delete-account` Equivalence & Disposable Account Deletion** | Confirm deployed `delete-account` Edge Function matches repo `handler.ts`/`security.ts` and `ALLOWED_ORIGINS` includes `https://algolens-ezc.pages.dev`; then verify 15-min recent-auth check (`reauth_required`), password/OTP re-verification with Turnstile, `DELETE_MY_ACCOUNT` confirmation, single-use challenge execution, `auth.users` + 5-table cascade + `avatars` cleanup, and active browser cache clearing. | [ ] |

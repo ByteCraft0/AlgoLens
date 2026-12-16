@@ -34,7 +34,7 @@ Public registration (`VITE_AUTH_SIGNUP_ENABLED=false`) remains **closed** by def
 | **2. Applicable Privacy & Youth Laws** | Which jurisdictions apply based on operator location and target learners (e.g., India DPDP Act, US COPPA, EU/UK GDPR-K, etc.)? What minimum age without parental consent applies under those laws? | Owner + Trusted Adult / Legal Advisor | **BLOCKED — Pending Review** |
 | **3. Youth / Parental Consent Model** | If minors may register, is registration restricted above an approved threshold, restricted to educator/school-provisioned accounts, or subject to a verifiable parental/guardian consent workflow? | Owner + Trusted Adult / Legal Advisor | **BLOCKED — Pending Review** |
 | **4. Provider Terms Eligibility** | Confirm that **Cloudflare Free**, **Cloudflare Turnstile**, **Supabase Free**, **Gmail Custom SMTP** (personal `@gmail.com`), and **jsDelivr** terms permit the intended public educational launch and user base without violating personal-account or acceptable-use terms. | Owner + Trusted Adult / Advisor | **BLOCKED — Pending Review** |
-| **5. Authoritative Policy Acceptance Storage** | Determine whether versioned server-side acceptance records (`policy_version`, `accepted_at`, `user_id`) are required in PostgreSQL when registration opens (see Section 4 below). | Owner + Advisor | **Pending Owner Decision** |
+| **5. Authoritative Policy Acceptance Storage** | Determine whether versioned server-side acceptance records (`policy_version`, `accepted_at`, `user_id`) are required in PostgreSQL when registration opens and for renewed acceptance of future material policy changes (see Section 4 below). | Owner + Advisor | **Unresolved — Pending Owner Decision** |
 
 ---
 
