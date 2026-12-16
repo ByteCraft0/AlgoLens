@@ -236,9 +236,22 @@ describe('v5.0.1 Auth Service CAPTCHA Enforcement & SDK Parameters', () => {
   it('refuses to call Supabase without a Turnstile token when CAPTCHA is enabled', async () => {
     const user = { id: 'u1', email: 'learner@example.com' };
     await expect(
-      signUpWithEmailPassword({ email: user.email, password: 'correct horse battery' })
+      signUpWithEmailPassword({
+        email: user.email,
+        password: 'correct horse battery',
+        eligibilityConfirmed: true,
+        termsAccepted: true,
+        privacyAcknowledged: true,
+      })
     ).rejects.toThrow(/security verification/i);
-    await expect(signUpWithEmailOtp({ email: user.email })).rejects.toThrow(/security verification/i);
+    await expect(
+      signUpWithEmailOtp({
+        email: user.email,
+        eligibilityConfirmed: true,
+        termsAccepted: true,
+        privacyAcknowledged: true,
+      })
+    ).rejects.toThrow(/security verification/i);
     await expect(
       signInWithEmailPassword({ email: user.email, password: 'correct horse battery' })
     ).rejects.toThrow(/security verification/i);
@@ -282,6 +295,9 @@ describe('v5.0.1 Auth Service CAPTCHA Enforcement & SDK Parameters', () => {
       password: 'correct horse battery',
       displayName: 'Learner',
       captchaToken: token,
+      eligibilityConfirmed: true,
+      termsAccepted: true,
+      privacyAcknowledged: true,
     });
     expect(mockAuth.signUp).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -294,6 +310,9 @@ describe('v5.0.1 Auth Service CAPTCHA Enforcement & SDK Parameters', () => {
       email: user.email,
       displayName: 'Learner',
       captchaToken: token,
+      eligibilityConfirmed: true,
+      termsAccepted: true,
+      privacyAcknowledged: true,
     });
     expect(mockAuth.signInWithOtp).toHaveBeenLastCalledWith(
       expect.objectContaining({

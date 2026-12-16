@@ -92,7 +92,7 @@ async function stripImageMetadataIfSupported(file) {
 /**
  * Idempotently retrieve or initialize the authenticated user's profile row.
  */
-export async function fetchOrCreateProfile(user, { signal } = {}) {
+export async function fetchOrCreateProfile(user, { signal, createIfMissing = true } = {}) {
   if (!user?.id) return null;
   if (!isSupabaseConfigured()) {
     return {
@@ -119,6 +119,15 @@ export async function fetchOrCreateProfile(user, { signal } = {}) {
   if (existing) return existing;
 
   const fallbackName = sanitizeDisplayName(user.user_metadata?.display_name || '');
+  if (!createIfMissing) {
+    return {
+      id: user.id,
+      display_name: fallbackName,
+      avatar_path: null,
+      created_at: user.created_at || null,
+      updated_at: null,
+    };
+  }
   const { data: created, error: insertError } = await client
     .from('profiles')
     .upsert(

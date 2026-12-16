@@ -47,11 +47,18 @@ export function AuthProvider({ children }) {
   const [syncError, setSyncError] = useState(null);
   const [lastSyncedAt, setLastSyncedAt] = useState(null);
   const [migrationPromptNeeded, setMigrationPromptNeeded] = useState(false);
+  const [policyAcceptanceStatus, setPolicyAcceptanceStatus] = useState('unknown');
+  const [policyEligibilityRequired, setPolicyEligibilityRequired] = useState(false);
+  const [existingAccountEligibilityPending, setExistingAccountEligibilityPending] = useState(false);
+  const [policyAcceptances, setPolicyAcceptances] = useState([]);
+  const [policyAcceptanceError, setPolicyAcceptanceError] = useState(null);
 
   const activeRequestAbortRef = useRef(null);
   const activeSyncRef = useRef(null);
   const activeUserIdRef = useRef(null);
   const hydratedSessionKeyRef = useRef(null);
+  const policyAcceptanceStatusRef = useRef('unknown');
+  const clientRef = useRef(null);
   const listenerBoundRef = useRef(false);
   const authSubscriptionRef = useRef(null);
   const mountedRef = useRef(true);
@@ -77,12 +84,18 @@ export function AuthProvider({ children }) {
       }
       activeUserIdRef.current = null;
       hydratedSessionKeyRef.current = null;
+      policyAcceptanceStatusRef.current = 'unknown';
       setActiveAccountScope(null);
       setSession(null);
       setUser(null);
       setProfile(null);
       setAvatarUrl(null);
       setMigrationPromptNeeded(false);
+      setPolicyAcceptanceStatus('unknown');
+      setPolicyEligibilityRequired(false);
+      setExistingAccountEligibilityPending(false);
+      setPolicyAcceptances([]);
+      setPolicyAcceptanceError(null);
       setSyncStatus('local_only');
       setSyncError(null);
       setLastSyncedAt(null);
@@ -101,6 +114,13 @@ export function AuthProvider({ children }) {
     const controller = activeRequestAbortRef.current;
 
     if (!uid) return { status: 'local_only' };
+    if (
+      policyAcceptanceStatusRef.current === 'required' ||
+      policyAcceptanceStatusRef.current === 'error' ||
+      policyAcceptanceStatusRef.current === 'checking'
+    ) {
+      return { status: 'policy_acceptance_required' };
+    }
     if (!controller || controller.signal.aborted) {
       return { status: 'cancelled' };
     }
@@ -229,24 +249,55 @@ export function AuthProvider({ children }) {
       setUser(nextUser);
       setAuthStatus('authenticated');
       setAuthError(null);
+      policyAcceptanceStatusRef.current = 'checking';
+      setPolicyAcceptanceStatus('checking');
+      setPolicyAcceptanceError(null);
 
       try {
-        const [profileMod, syncMod] = await Promise.all([
+        const [profileMod, syncMod, authSvcMod] = await Promise.all([
           import('../services/profileService.js'),
           import('../services/cloudSyncService.js'),
+          import('./authService.js'),
         ]);
+        const client = clientRef.current;
         if (controller.signal.aborted || activeUserIdRef.current !== nextUser.id) return;
 
         if (prevUserId && prevUserId !== nextUser.id) {
           profileMod.clearProfileCaches();
         }
 
+        let policySatisfied = true;
+        try {
+          const policyStatus = await authSvcMod.fetchPolicyAcceptanceStatus(client);
+          if (controller.signal.aborted || activeUserIdRef.current !== nextUser.id) return;
+          setPolicyAcceptances(policyStatus.acceptances || []);
+          setPolicyEligibilityRequired(policyStatus.eligibilityRequired === true);
+          setExistingAccountEligibilityPending(
+            policyStatus.existingAccountEligibilityPending === true
+          );
+          policySatisfied = policyStatus.satisfied === true;
+          const nextPolicyState = policySatisfied ? 'satisfied' : 'required';
+          policyAcceptanceStatusRef.current = nextPolicyState;
+          setPolicyAcceptanceStatus(nextPolicyState);
+        } catch (policyErr) {
+          if (controller.signal.aborted || activeUserIdRef.current !== nextUser.id) return;
+          policyAcceptanceStatusRef.current = 'error';
+          setPolicyAcceptanceStatus('error');
+          setPolicyEligibilityRequired(false);
+          setExistingAccountEligibilityPending(false);
+          setPolicyAcceptanceError(
+            policyErr?.message || 'Unable to verify current policy acceptance status.'
+          );
+          policySatisfied = false;
+        }
+
         const consent = syncMod.getSyncConsentState(nextUser.id);
         const guestHasData = hasGuestLearningData();
-        setMigrationPromptNeeded(consent === 'pending' && guestHasData);
+        setMigrationPromptNeeded(policySatisfied && consent === 'pending' && guestHasData);
 
         const loadedProfile = await profileMod.fetchOrCreateProfile(nextUser, {
           signal: controller.signal,
+          createIfMissing: policySatisfied,
         });
         if (controller.signal.aborted || activeUserIdRef.current !== nextUser.id) return;
 
@@ -262,6 +313,7 @@ export function AuthProvider({ children }) {
         }
 
         if (
+          !policySatisfied ||
           controller.signal.aborted ||
           activeRequestAbortRef.current !== controller ||
           activeUserIdRef.current !== nextUser.id
@@ -290,6 +342,7 @@ export function AuthProvider({ children }) {
     ) {
       return null;
     }
+    clientRef.current = client;
 
     if (!listenerBoundRef.current) {
       listenerBoundRef.current = true;
@@ -604,7 +657,7 @@ export function AuthProvider({ children }) {
         cancelPendingAccountWork();
       }
 
-      if (scope !== 'others' && prevId) {
+      if (scope !== 'others' && prevId && policyAcceptanceStatusRef.current === 'satisfied') {
         try {
           const syncMod = await import('../services/cloudSyncService.js');
           if (stillSigningOutCurrentSession()) {
@@ -636,6 +689,87 @@ export function AuthProvider({ children }) {
     if (fromProfile) return fromProfile;
     return sanitizeDisplayName(user?.user_metadata?.display_name || '');
   }, [profile?.display_name, user?.user_metadata?.display_name]);
+
+  const refreshPolicyAcceptanceStatus = useCallback(async () => {
+    const uid = activeUserIdRef.current;
+    if (!uid || !mountedRef.current) return null;
+    policyAcceptanceStatusRef.current = 'checking';
+    setPolicyAcceptanceStatus('checking');
+    setPolicyAcceptanceError(null);
+    try {
+      const authSvcMod = await import('./authService.js');
+      const client = clientRef.current || (await getSupabaseClient());
+      const status = await authSvcMod.fetchPolicyAcceptanceStatus(client);
+      if (!mountedRef.current || activeUserIdRef.current !== uid) return null;
+      setPolicyAcceptances(status.acceptances || []);
+      setPolicyEligibilityRequired(status.eligibilityRequired === true);
+      setExistingAccountEligibilityPending(
+        status.existingAccountEligibilityPending === true
+      );
+      const nextState = status.satisfied ? 'satisfied' : 'required';
+      policyAcceptanceStatusRef.current = nextState;
+      setPolicyAcceptanceStatus(nextState);
+      if (status.satisfied) {
+        const syncMod = await import('../services/cloudSyncService.js');
+        if (mountedRef.current && activeUserIdRef.current === uid) {
+          setMigrationPromptNeeded(
+            syncMod.getSyncConsentState(uid) === 'pending' && hasGuestLearningData()
+          );
+        }
+        await triggerSync();
+      }
+      return status;
+    } catch (err) {
+      if (!mountedRef.current || activeUserIdRef.current !== uid) return null;
+      policyAcceptanceStatusRef.current = 'error';
+      setPolicyAcceptanceStatus('error');
+      setPolicyAcceptanceError(err?.message || 'Unable to verify policy acceptance status.');
+      return null;
+    }
+  }, [triggerSync]);
+
+  const completePolicyAcceptance = useCallback(
+    async ({ eligibilityConfirmed = false, termsAccepted, privacyAcknowledged }) => {
+      const uid = activeUserIdRef.current;
+      if (!uid) throw new Error('Authentication required.');
+      const authSvcMod = await import('./authService.js');
+      const res = await authSvcMod.recordPolicyAcceptances({
+        eligibilityRequired: policyEligibilityRequired,
+        eligibilityConfirmed: policyEligibilityRequired ? eligibilityConfirmed : false,
+        termsAccepted,
+        privacyAcknowledged,
+      });
+      if (!mountedRef.current || activeUserIdRef.current !== uid) return res;
+      setPolicyAcceptances(res.acceptances || []);
+      setPolicyEligibilityRequired(res.eligibilityRequired === true);
+      setExistingAccountEligibilityPending(
+        res.existingAccountEligibilityPending === true
+      );
+      const nextState = res.satisfied ? 'satisfied' : 'required';
+      policyAcceptanceStatusRef.current = nextState;
+      setPolicyAcceptanceStatus(nextState);
+      setPolicyAcceptanceError(null);
+      if (res.satisfied) {
+        const [profileMod, syncMod] = await Promise.all([
+          import('../services/profileService.js'),
+          import('../services/cloudSyncService.js'),
+        ]);
+        if (!mountedRef.current || activeUserIdRef.current !== uid) return res;
+        setMigrationPromptNeeded(
+          syncMod.getSyncConsentState(uid) === 'pending' && hasGuestLearningData()
+        );
+        if (user && activeUserIdRef.current === uid) {
+          const loaded = await profileMod.fetchOrCreateProfile(user, { createIfMissing: true });
+          if (mountedRef.current && activeUserIdRef.current === uid) {
+            setProfile(loaded);
+          }
+        }
+        await triggerSync();
+      }
+      return res;
+    },
+    [policyEligibilityRequired, triggerSync, user]
+  );
 
   const retrySessionInit = useCallback(() => {
     setAuthError(configured ? null : 'Authentication service is not configured for this build.');
@@ -677,6 +811,14 @@ export function AuthProvider({ children }) {
       migrationPromptNeeded,
       resolveGuestMigration,
       triggerSync,
+      policyAcceptanceStatus,
+      policyAcceptanceRequired: policyAcceptanceStatus === 'required',
+      policyEligibilityRequired,
+      existingAccountEligibilityPending,
+      policyAcceptances,
+      policyAcceptanceError,
+      refreshPolicyAcceptanceStatus,
+      completePolicyAcceptance,
       signOut,
     }),
     [
@@ -702,6 +844,13 @@ export function AuthProvider({ children }) {
       migrationPromptNeeded,
       resolveGuestMigration,
       triggerSync,
+      policyAcceptanceStatus,
+      policyEligibilityRequired,
+      existingAccountEligibilityPending,
+      policyAcceptances,
+      policyAcceptanceError,
+      refreshPolicyAcceptanceStatus,
+      completePolicyAcceptance,
       signOut,
     ]
   );

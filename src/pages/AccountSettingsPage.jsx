@@ -25,7 +25,14 @@ import { getPrivacyContact } from '../auth/authConfig.js';
 import { hasGuestLearningData } from '../services/storageService.js';
 
 export function AccountSettingsPage() {
-  const { configured, isAuthenticated, user, profile } = useOptionalAuth();
+  const {
+    configured,
+    isAuthenticated,
+    user,
+    profile,
+    policyAcceptanceRequired,
+    policyAcceptances,
+  } = useOptionalAuth();
   const {
     syncEnabled,
     syncStatus,
@@ -66,7 +73,7 @@ export function AccountSettingsPage() {
   };
 
   const handleExportJson = () => {
-    const payload = buildAccountExportPayload({ user, profile });
+    const payload = buildAccountExportPayload({ user, profile, policyAcceptances });
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -245,11 +252,22 @@ export function AccountSettingsPage() {
           </label>
 
           {syncError && <AuthFeedback type="error" message={syncError} />}
+          {policyAcceptanceRequired && (
+            <AuthFeedback
+              type="info"
+              message="Cloud synchronization is paused until you review and confirm the current registration eligibility and policy acceptance requirements."
+              action={
+                <Link to="/dashboard" className="text-cyan-400 light:text-cyan-700 font-semibold hover:underline">
+                  Review &amp; confirm →
+                </Link>
+              }
+            />
+          )}
 
           <div className="flex flex-wrap gap-2 text-xs">
             <button
               type="button"
-              disabled={!syncEnabled || syncStatus === 'syncing'}
+              disabled={!syncEnabled || syncStatus === 'syncing' || policyAcceptanceRequired}
               onClick={() => triggerSync()}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#30363D] light:border-slate-300 bg-[#10151B] light:bg-slate-50 text-[#E6EDF3] light:text-slate-800 disabled:opacity-50"
             >

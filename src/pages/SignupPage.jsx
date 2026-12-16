@@ -11,6 +11,11 @@ import { TurnstileWidget } from '../components/auth/TurnstileWidget.jsx';
 import { useOptionalAuth } from '../hooks/useAuth.js';
 import { getCaptchaConfig } from '../auth/captchaConfig.js';
 import {
+  REGISTRATION_ELIGIBILITY_ATTESTATION_LABEL,
+  REGISTRATION_ELIGIBILITY_STATEMENT,
+  validateRegistrationRequirements,
+} from '../auth/policyConfig.js';
+import {
   resendVerificationCode,
   signUpWithEmailOtp,
   signUpWithEmailPassword,
@@ -50,7 +55,9 @@ export function SignupPage() {
   const [error, setError] = useState(null);
   const [statusMsg, setStatusMsg] = useState(null);
   const [pendingOtp, setPendingOtp] = useState(null);
-  const [policyAccepted, setPolicyAccepted] = useState(false);
+  const [eligibilityConfirmed, setEligibilityConfirmed] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [privacyAcknowledged, setPrivacyAcknowledged] = useState(false);
   const [optionalCloudSync, setOptionalCloudSync] = useState(false);
   const [captchaToken, setCaptchaToken] = useState(null);
   const [captchaResetKey, setCaptchaResetKey] = useState(0);
@@ -121,10 +128,13 @@ export function SignupPage() {
       }
     }
 
-    if (!policyAccepted) {
-      setError(
-        'Please accept the Terms of Use and acknowledge the Privacy Notice before creating an account.'
-      );
+    const registrationCheck = validateRegistrationRequirements({
+      eligibilityConfirmed,
+      termsAccepted,
+      privacyAcknowledged,
+    });
+    if (!registrationCheck.valid) {
+      setError(registrationCheck.error);
       return;
     }
 
@@ -145,12 +155,18 @@ export function SignupPage() {
               displayName: nameCheck.name,
               staySignedIn: keepSignedIn,
               captchaToken,
+              eligibilityConfirmed,
+              termsAccepted,
+              privacyAcknowledged,
             })
           : await signUpWithEmailOtp({
               email: normalizedContact,
               displayName: nameCheck.name,
               staySignedIn: keepSignedIn,
               captchaToken,
+              eligibilityConfirmed,
+              termsAccepted,
+              privacyAcknowledged,
             });
 
       setPassword('');
@@ -399,18 +415,45 @@ export function SignupPage() {
 
           <fieldset className="space-y-2.5 rounded-lg border border-[#2B313A] light:border-slate-200 bg-[#0D1117] light:bg-slate-50 p-3">
             <legend className="px-1 text-[11px] font-semibold text-[#E6EDF3] light:text-slate-800">
-              Policy Acknowledgment &amp; Optional Sync
+              Registration Eligibility, Policy Acceptance &amp; Optional Sync
             </legend>
 
+            <p
+              id="signup-eligibility-statement"
+              className="rounded-md border border-cyan-500/25 bg-cyan-500/10 px-2.5 py-2 text-[11px] text-[#E6EDF3] light:text-slate-800 leading-relaxed"
+            >
+              {REGISTRATION_ELIGIBILITY_STATEMENT}
+            </p>
+
             <label
-              htmlFor="signup-policy-accepted"
+              htmlFor="signup-eligibility-confirmed"
               className="flex items-start gap-2.5 text-[11px] text-[#E6EDF3] light:text-slate-800 cursor-pointer leading-relaxed"
             >
               <input
-                id="signup-policy-accepted"
+                id="signup-eligibility-confirmed"
                 type="checkbox"
-                checked={policyAccepted}
-                onChange={(e) => setPolicyAccepted(e.target.checked)}
+                checked={eligibilityConfirmed}
+                onChange={(e) => setEligibilityConfirmed(e.target.checked)}
+                disabled={!configured || loading}
+                aria-required="true"
+                aria-describedby="signup-eligibility-statement signup-policy-note"
+                className="mt-0.5 w-4 h-4 rounded border-[#30363D] light:border-slate-300 text-cyan-500 accent-cyan-500 shrink-0"
+              />
+              <span>
+                {REGISTRATION_ELIGIBILITY_ATTESTATION_LABEL}{' '}
+                <span className="text-[#8B949E] light:text-slate-600">(Required)</span>
+              </span>
+            </label>
+
+            <label
+              htmlFor="signup-terms-accepted"
+              className="flex items-start gap-2.5 text-[11px] text-[#E6EDF3] light:text-slate-800 cursor-pointer leading-relaxed pt-1 border-t border-[#2B313A]/70 light:border-slate-200"
+            >
+              <input
+                id="signup-terms-accepted"
+                type="checkbox"
+                checked={termsAccepted}
+                onChange={(e) => setTermsAccepted(e.target.checked)}
                 disabled={!configured || loading}
                 aria-required="true"
                 aria-describedby="signup-policy-note"
@@ -420,8 +463,27 @@ export function SignupPage() {
                 I have read and accept the{' '}
                 <Link to="/terms" className="text-cyan-400 light:text-cyan-700 hover:underline font-medium">
                   Terms of Use (Draft)
-                </Link>{' '}
-                and acknowledge the{' '}
+                </Link>
+                . <span className="text-[#8B949E] light:text-slate-600">(Required)</span>
+              </span>
+            </label>
+
+            <label
+              htmlFor="signup-privacy-acknowledged"
+              className="flex items-start gap-2.5 text-[11px] text-[#E6EDF3] light:text-slate-800 cursor-pointer leading-relaxed pt-1 border-t border-[#2B313A]/70 light:border-slate-200"
+            >
+              <input
+                id="signup-privacy-acknowledged"
+                type="checkbox"
+                checked={privacyAcknowledged}
+                onChange={(e) => setPrivacyAcknowledged(e.target.checked)}
+                disabled={!configured || loading}
+                aria-required="true"
+                aria-describedby="signup-policy-note"
+                className="mt-0.5 w-4 h-4 rounded border-[#30363D] light:border-slate-300 text-cyan-500 accent-cyan-500 shrink-0"
+              />
+              <span>
+                I acknowledge the{' '}
                 <Link to="/privacy" className="text-cyan-400 light:text-cyan-700 hover:underline font-medium">
                   Privacy Notice
                 </Link>
@@ -449,7 +511,7 @@ export function SignupPage() {
             </label>
 
             <p id="signup-policy-note" className="text-[11px] text-[#8B949E] light:text-slate-600 leading-relaxed">
-              Creating an account requires email verification and accepting the Terms. Optional profile details and cloud sync are not required and can be changed anytime in Account Settings.
+              Creating an account requires confirming 18+ eligibility (self-attestation, not verified age identification), email verification, accepting the Terms of Use, and acknowledging the Privacy Notice. Optional profile details and cloud sync are not required and can be changed anytime in Account Settings.
             </p>
           </fieldset>
 

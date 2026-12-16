@@ -806,7 +806,7 @@ export function cancelPendingPreferenceSync(
  * Export authenticated user's application records as sanitized JSON.
  * Never exports credentials, password hashes, OTPs, or session secrets.
  */
-export function buildAccountExportPayload({ user, profile }) {
+export function buildAccountExportPayload({ user, profile, policyAcceptances = null }) {
   const userId = user?.id || null;
   const progress = getStoredProgress(userId);
   const savedAlgorithmIds = getSavedAlgorithmIds(userId);
@@ -814,6 +814,17 @@ export function buildAccountExportPayload({ user, profile }) {
   const dailyActivity = getDailyActivityMap(userId);
   const recentWorkspaces = getRecentWorkspaces(userId);
   const settings = getStoredSettings();
+
+  const sanitizedAcceptances = Array.isArray(policyAcceptances)
+    ? policyAcceptances
+        .filter((item) => item && typeof item === 'object')
+        .map((item) => ({
+          policyType: item.policyType || item.policy_type || null,
+          policyVersion: item.policyVersion || item.policy_version || null,
+          acceptedAt: item.acceptedAt || item.accepted_at || null,
+          source: item.source || null,
+        }))
+    : null;
 
   return {
     schemaVersion: 1,
@@ -834,6 +845,7 @@ export function buildAccountExportPayload({ user, profile }) {
           updatedAt: profile.updated_at || null,
         }
       : null,
+    ...(sanitizedAcceptances !== null ? { policyAcceptances: sanitizedAcceptances } : {}),
     learningProgress: progress,
     savedAlgorithmIds,
     recentActivity: activity,

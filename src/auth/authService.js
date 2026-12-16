@@ -14,6 +14,13 @@ import {
   parseAuthCallbackFromUrl,
 } from './authConfig.js';
 import { getCaptchaConfig } from './captchaConfig.js';
+import {
+  POLICY_TYPES,
+  POLICY_VERSIONS,
+  buildRegistrationAttestationMetadata,
+  validatePolicyAcknowledgment,
+  validateRegistrationRequirements,
+} from './policyConfig.js';
 import { clearAllAuthStorage, setPersistenceMode } from './sessionStorageAdapter.js';
 import { normalizeEmail, sanitizeDisplayName } from './authValidation.js';
 
@@ -96,6 +103,17 @@ export function normalizeAuthError(err) {
   if (msg.includes('sms') || msg.includes('twilio') || msg.includes('phone provider')) {
     return 'This authentication method is unavailable. Please use email authentication.';
   }
+  if (
+    msg.includes('18+ eligibility') ||
+    msg.includes('eligibility confirmation') ||
+    msg.includes('terms of use acceptance') ||
+    msg.includes('privacy notice acknowledgment')
+  ) {
+    return 'Registration requires 18+ eligibility confirmation, current Terms of Use acceptance, and Privacy Notice acknowledgment.';
+  }
+  if (msg.includes('policy version')) {
+    return 'Policy version is outdated or unsupported. Reload the page and review the current policies.';
+  }
 
   // Never expose unrecognized backend diagnostics to the UI.
   return 'Authentication request failed. Please try again.';
@@ -152,20 +170,39 @@ export async function signUpWithEmailPassword({
   displayName = '',
   staySignedIn = false,
   captchaToken,
+  eligibilityConfirmed = false,
+  termsAccepted = false,
+  privacyAcknowledged = false,
 }) {
   requireRegistration();
+  const reqCheck = validateRegistrationRequirements({
+    eligibilityConfirmed,
+    termsAccepted,
+    privacyAcknowledged,
+  });
+  if (!reqCheck.valid) {
+    throw new Error(reqCheck.error);
+  }
   setPersistenceMode(staySignedIn ? 'local' : 'session');
   const client = await requireClient();
   const token = requireCaptchaToken(captchaToken);
   const cleanEmail = normalizeEmail(email);
   const cleanName = sanitizeDisplayName(displayName);
+  const attestationMeta = buildRegistrationAttestationMetadata({
+    eligibilityConfirmed,
+    termsAccepted,
+    privacyAcknowledged,
+  });
 
   const { data, error } = await client.auth.signUp({
     email: cleanEmail,
     password,
     options: {
       emailRedirectTo: buildHashAuthRedirect('/auth/callback'),
-      data: cleanName ? { display_name: cleanName } : {},
+      data: {
+        ...(cleanName ? { display_name: cleanName } : {}),
+        ...attestationMeta,
+      },
       ...(token ? { captchaToken: token } : {}),
     },
   });
@@ -189,20 +226,39 @@ export async function signUpWithEmailOtp({
   displayName = '',
   staySignedIn = false,
   captchaToken,
+  eligibilityConfirmed = false,
+  termsAccepted = false,
+  privacyAcknowledged = false,
 }) {
   requireRegistration();
+  const reqCheck = validateRegistrationRequirements({
+    eligibilityConfirmed,
+    termsAccepted,
+    privacyAcknowledged,
+  });
+  if (!reqCheck.valid) {
+    throw new Error(reqCheck.error);
+  }
   setPersistenceMode(staySignedIn ? 'local' : 'session');
   const client = await requireClient();
   const token = requireCaptchaToken(captchaToken);
   const cleanEmail = normalizeEmail(email);
   const cleanName = sanitizeDisplayName(displayName);
+  const attestationMeta = buildRegistrationAttestationMetadata({
+    eligibilityConfirmed,
+    termsAccepted,
+    privacyAcknowledged,
+  });
 
   const { error } = await client.auth.signInWithOtp({
     email: cleanEmail,
     options: {
       shouldCreateUser: true,
       emailRedirectTo: buildHashAuthRedirect('/auth/callback'),
-      data: cleanName ? { display_name: cleanName } : {},
+      data: {
+        ...(cleanName ? { display_name: cleanName } : {}),
+        ...attestationMeta,
+      },
       ...(token ? { captchaToken: token } : {}),
     },
   });
@@ -509,4 +565,105 @@ function stripCallbackParamsFromUrl(targetHashRoute) {
   } catch {
     // Ignore history restrictions
   }
+}
+
+export async function fetchPolicyAcceptanceStatus(clientOverride = null) {
+  if (!isSupabaseConfigured()) {
+    return {
+      supported: false,
+      satisfied: true,
+      eligibilityRequired: false,
+      existingAccountEligibilityPending: false,
+      currentVersions: POLICY_VERSIONS,
+      acceptances: [],
+    };
+  }
+
+  const client = clientOverride || (await getSupabaseClient());
+  if (!client || typeof client.rpc !== 'function') {
+    return {
+      supported: false,
+      satisfied: true,
+      eligibilityRequired: false,
+      existingAccountEligibilityPending: false,
+      currentVersions: POLICY_VERSIONS,
+      acceptances: [],
+    };
+  }
+
+  const { data, error } = await client.rpc('algolens_get_policy_acceptance_status');
+  if (error) {
+    throw new Error('Unable to verify policy acceptance status.');
+  }
+
+  if (!data || typeof data !== 'object') {
+    return {
+      supported: false,
+      satisfied: true,
+      eligibilityRequired: false,
+      existingAccountEligibilityPending: false,
+      currentVersions: POLICY_VERSIONS,
+      acceptances: [],
+    };
+  }
+
+  return {
+    supported: true,
+    satisfied: data.satisfied === true,
+    eligibilityRequired: data.eligibilityRequired === true,
+    existingAccountEligibilityPending: data.existingAccountEligibilityPending === true,
+    currentVersions: data.currentVersions || POLICY_VERSIONS,
+    acceptances: Array.isArray(data.acceptances) ? data.acceptances : [],
+  };
+}
+
+export async function recordPolicyAcceptances({
+  eligibilityRequired = false,
+  eligibilityConfirmed = false,
+  termsAccepted = false,
+  privacyAcknowledged = false,
+  eligibilityVersion = POLICY_VERSIONS[POLICY_TYPES.ELIGIBILITY_18_PLUS],
+  termsVersion = POLICY_VERSIONS[POLICY_TYPES.TERMS],
+  privacyVersion = POLICY_VERSIONS[POLICY_TYPES.PRIVACY],
+}) {
+  const reqCheck = validatePolicyAcknowledgment({
+    eligibilityRequired,
+    eligibilityConfirmed,
+    termsAccepted,
+    privacyAcknowledged,
+  });
+  if (!reqCheck.valid) {
+    throw new Error(reqCheck.error);
+  }
+
+  const client = await requireClient();
+  if (typeof client.rpc !== 'function') {
+    throw new Error('Policy acceptance service is unavailable.');
+  }
+
+  const { data, error } = await client.rpc('algolens_record_policy_acceptances', {
+    p_terms_accepted: true,
+    p_terms_version: termsVersion,
+    p_privacy_acknowledged: true,
+    p_privacy_version: privacyVersion,
+    p_eligibility_confirmed: eligibilityRequired ? true : null,
+    p_eligibility_version: eligibilityRequired ? eligibilityVersion : null,
+  });
+
+  if (error) {
+    const msg = String(error.message || '').toLowerCase();
+    if (msg.includes('outdated') || msg.includes('unsupported')) {
+      throw new Error('Policy version is outdated or unsupported. Reload and review the current policies.');
+    }
+    throw new Error('Unable to record policy acceptance. Please try again.');
+  }
+
+  return {
+    supported: true,
+    satisfied: data?.satisfied === true,
+    eligibilityRequired: data?.eligibilityRequired === true,
+    existingAccountEligibilityPending: data?.existingAccountEligibilityPending === true,
+    currentVersions: data?.currentVersions || POLICY_VERSIONS,
+    acceptances: Array.isArray(data?.acceptances) ? data.acceptances : [],
+  };
 }

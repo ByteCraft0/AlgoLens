@@ -13,6 +13,7 @@ export const TABLE_OWNERSHIP_COLUMNS = Object.freeze({
   user_algorithm_progress: 'user_id',
   user_saved_algorithms: 'user_id',
   user_learning_activity: 'user_id',
+  user_policy_acceptances: 'user_id',
   account_deletion_challenges: 'user_id',
 });
 

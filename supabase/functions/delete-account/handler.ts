@@ -605,7 +605,7 @@ export function createDeleteAccountHandler(deps: DeleteAccountHandlerDeps) {
       );
     }
 
-    // 7. Delete auth user (ON DELETE CASCADE removes profiles, preferences, progress, bookmarks, activity, challenges)
+    // 7. Delete auth user (ON DELETE CASCADE removes profiles, preferences, progress, bookmarks, activity, policy acceptances, challenges)
     const { error: deleteError } = await adminClient.auth.admin.deleteUser(user.id);
     const alreadyDeleted =
       Boolean(deleteError) &&

@@ -25,6 +25,11 @@
 import assert from 'node:assert/strict';
 import { createClient } from '@supabase/supabase-js';
 import {
+  POLICY_ACCEPTANCE_SOURCES,
+  POLICY_TYPES,
+  POLICY_VERSIONS,
+} from '../src/auth/policyConfig.js';
+import {
   TABLE_OWNERSHIP_COLUMNS,
   assertAuthOrRlsRejection,
   assertRlsFilteredEmpty,
@@ -133,11 +138,20 @@ let allChecksPassed = false;
 
 try {
   // 1. Create two disposable test users via Admin API with distinct random credentials
+  const registrationMetadata = {
+    eligibility_confirmed: true,
+    eligibility_version: POLICY_VERSIONS[POLICY_TYPES.ELIGIBILITY_18_PLUS],
+    terms_accepted: true,
+    terms_version: POLICY_VERSIONS[POLICY_TYPES.TERMS],
+    privacy_acknowledged: true,
+    privacy_version: POLICY_VERSIONS[POLICY_TYPES.PRIVACY],
+  };
+
   const { data: createdA, error: errA } = await admin.auth.admin.createUser({
     email: fixtures.emailA,
     password: fixtures.passwordA,
     email_confirm: true,
-    user_metadata: { display_name: 'RLS User A' },
+    user_metadata: { display_name: 'RLS User A', ...registrationMetadata },
   });
   assert.equal(errA, null, `Failed creating User A: ${errA?.message}`);
   const userAId = createdA.user.id;
@@ -147,7 +161,7 @@ try {
     email: fixtures.emailB,
     password: fixtures.passwordB,
     email_confirm: true,
-    user_metadata: { display_name: 'RLS User B' },
+    user_metadata: { display_name: 'RLS User B', ...registrationMetadata },
   });
   assert.equal(errB, null, `Failed creating User B: ${errB?.message}`);
   const userBId = createdB.user.id;
@@ -265,6 +279,26 @@ try {
           .eq('event_id', fixtures.anonProbeEventId),
     },
     {
+      table: 'user_policy_acceptances',
+      col: TABLE_OWNERSHIP_COLUMNS.user_policy_acceptances,
+      selectQuery: () =>
+        anon.from('user_policy_acceptances').select('id').eq('user_id', userAId),
+      insertQuery: () =>
+        anon.from('user_policy_acceptances').insert({
+          user_id: userAId,
+          policy_type: POLICY_TYPES.TERMS,
+          policy_version: POLICY_VERSIONS[POLICY_TYPES.TERMS],
+          source: POLICY_ACCEPTANCE_SOURCES.SIGNUP,
+        }),
+      updateQuery: () =>
+        anon
+          .from('user_policy_acceptances')
+          .update({ policy_version: 'forged-version' })
+          .eq('user_id', userAId),
+      deleteQuery: () =>
+        anon.from('user_policy_acceptances').delete().eq('user_id', userAId),
+    },
+    {
       table: 'account_deletion_challenges',
       col: TABLE_OWNERSHIP_COLUMNS.account_deletion_challenges,
       selectQuery: () =>
@@ -327,6 +361,62 @@ try {
       .eq('user_id', userAId)
       .eq('session_id', fixtures.anonProbeSessionId),
     'Auth DELETE account_deletion_challenges'
+  );
+
+  // 2b. Authoritative user_policy_acceptances RLS, RPC validation, forged timestamp/version & cross-account checks
+  const policyStatusA = await clientA.rpc('algolens_get_policy_acceptance_status');
+  assert.equal(policyStatusA.error, null, policyStatusA.error?.message);
+  assert.equal(policyStatusA.data?.satisfied, true);
+  assert.equal(policyStatusA.data?.acceptances?.length, 3);
+
+  assertRlsFilteredEmpty(
+    await clientB.from('user_policy_acceptances').select('id').eq('user_id', userAId),
+    'Cross-account SELECT user_policy_acceptances'
+  );
+  assertAuthOrRlsRejection(
+    await clientA.from('user_policy_acceptances').insert({
+      user_id: userAId,
+      policy_type: POLICY_TYPES.TERMS,
+      policy_version: 'forged',
+      accepted_at: '2020-01-01T00:00:00Z',
+      source: POLICY_ACCEPTANCE_SOURCES.SIGNUP,
+    }),
+    'Direct Auth INSERT user_policy_acceptances'
+  );
+  assertAuthOrRlsRejection(
+    await clientA
+      .from('user_policy_acceptances')
+      .update({ accepted_at: '2020-01-01T00:00:00Z' })
+      .eq('user_id', userAId),
+    'Direct Auth UPDATE user_policy_acceptances'
+  );
+  assertAuthOrRlsRejection(
+    await clientA.from('user_policy_acceptances').delete().eq('user_id', userAId),
+    'Direct Auth DELETE user_policy_acceptances'
+  );
+  const outdatedRpcRes = await clientA.rpc('algolens_record_policy_acceptances', {
+    p_terms_accepted: true,
+    p_terms_version: POLICY_VERSIONS[POLICY_TYPES.TERMS],
+    p_privacy_acknowledged: true,
+    p_privacy_version: POLICY_VERSIONS[POLICY_TYPES.PRIVACY],
+    p_eligibility_confirmed: true,
+    p_eligibility_version: 'outdated-version',
+  });
+  assert.ok(outdatedRpcRes.error, 'Outdated policy version RPC must be rejected');
+
+  const idempotentRpcRes = await clientA.rpc('algolens_record_policy_acceptances', {
+    p_terms_accepted: true,
+    p_terms_version: POLICY_VERSIONS[POLICY_TYPES.TERMS],
+    p_privacy_acknowledged: true,
+    p_privacy_version: POLICY_VERSIONS[POLICY_TYPES.PRIVACY],
+    p_eligibility_confirmed: true,
+    p_eligibility_version: POLICY_VERSIONS[POLICY_TYPES.ELIGIBILITY_18_PLUS],
+  });
+  assert.equal(idempotentRpcRes.error, null, idempotentRpcRes.error?.message);
+  assert.equal(idempotentRpcRes.data?.acceptances?.length, 3);
+  assert.ok(
+    idempotentRpcRes.data.acceptances.every((a) => a.source === POLICY_ACCEPTANCE_SOURCES.SIGNUP),
+    'Idempotent RPC call must preserve server-recorded signup source'
   );
 
   // 3. Authorized SELECT, INSERT, UPDATE, DELETE + Cross-Account + Forged Ownership on ALL 5 tables

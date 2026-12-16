@@ -2,9 +2,16 @@
 
 > **Status:** Draft — **Requires Owner and Trusted-Adult / Advisor Approval** before enabling public registration (`VITE_AUTH_SIGNUP_ENABLED=false` and Supabase **"Allow new users to sign up"** remain **OFF**).
 >
-> **Important Notice:** This draft is intentionally written without fabricating a legal entity, governing jurisdiction, minimum eligible user age, liability waiver, or regulatory compliance certification. Those items must be determined and approved separately by the project owner and an appropriate trusted adult or legal advisor.
+> **Important Notice:** This draft reflects the project owner's proposed initial 18+ public registration model and technical implementation (`20261216000001_algolens_policy_acceptances_and_registration_gate.sql`), and intentionally does **not** fabricate a legal entity, governing jurisdiction, liability waiver, or regulatory compliance certification. Independent trusted-adult/advisor review and formal sign-off remain required before opening public registration.
 
-## 1. Educational Purpose
+## 1. Registration Eligibility, Free Educational Access & Verification
+
+- **18+ Registration Eligibility:** AlgoLens registration is currently available to individuals aged 18 years or older.
+- **Self-Attestation Notice:** The registration eligibility checkbox (`"I confirm that I am 18 years of age or older."`) is a user self-attestation, not independently verified age identification, government ID verification, or parental/guardian consent. Users must not misrepresent their eligibility when registering.
+- **Free Educational Access:** AlgoLens is provided free of charge for educational use, with no advertisements, subscriptions, or payments.
+- **Email-Only Account Creation & Verification:** Account creation is email-only and requires mandatory email verification before full account activation.
+
+## 2. Educational Purpose
 
 AlgoLens is an interactive computer science education platform ("The Instrument Bench") designed to help learners visualize algorithms and data structures, study multi-language reference implementations, complete practice challenges, and experiment in browser-based laboratories and Developer Studio.
 
@@ -73,5 +80,5 @@ To protect learners and shared infrastructure, accounts involved in automated ab
 
 - Final review and approval of these draft Terms (including the material-change notice and renewed-acceptance procedure) before public signup is enabled.
 - Determination of governing jurisdiction, operator/controller identification, and any required liability/warranty disclaimers.
-- Determination of minimum eligible age and any required parental/guardian consent workflow (see [Eligibility & Provider-Terms Decision Record](V5_0_1_ELIGIBILITY_AND_PROVIDER_TERMS_DECISION_RECORD.md)).
-- Approval of account suspension/moderation procedure, mailbox retention schedule, and server-side policy-acceptance recording decision.
+- Independent trusted-adult / legal advisor verification of the owner-selected 18+ registration model, provider terms eligibility, and any additional youth/consent safeguards required by applicable law (see [Eligibility & Provider-Terms Decision Record](V5_0_1_ELIGIBILITY_AND_PROVIDER_TERMS_DECISION_RECORD.md)).
+- Approval and deployment of the local database migration (`supabase/migrations/20261216000001_algolens_policy_acceptances_and_registration_gate.sql`), Before User Created Auth Hook configuration, account suspension/moderation procedure, and mailbox retention schedule.

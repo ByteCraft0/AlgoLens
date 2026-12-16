@@ -175,6 +175,9 @@ describe('P01.1 Auth Service Integration (Mocked Supabase Client)', () => {
       password: 'correct horse battery',
       displayName: 'Aditya',
       staySignedIn: false,
+      eligibilityConfirmed: true,
+      termsAccepted: true,
+      privacyAcknowledged: true,
     });
 
     expect(res.needsVerification).toBe(true);
@@ -183,7 +186,12 @@ describe('P01.1 Auth Service Integration (Mocked Supabase Client)', () => {
       expect.objectContaining({
         email: 'aditya@example.com',
         options: expect.objectContaining({
-          data: { display_name: 'Aditya' },
+          data: expect.objectContaining({
+            display_name: 'Aditya',
+            eligibility_confirmed: true,
+            terms_accepted: true,
+            privacy_acknowledged: true,
+          }),
         }),
       })
     );
@@ -280,6 +288,9 @@ describe('P01.1 Auth Service Integration (Mocked Supabase Client)', () => {
       email: 'aditya@example.com',
       password: secretPass,
       displayName: 'Aditya',
+      eligibilityConfirmed: true,
+      termsAccepted: true,
+      privacyAcknowledged: true,
     });
     await signInWithEmailPassword({
       email: 'aditya@example.com',
