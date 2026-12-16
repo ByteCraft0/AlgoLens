@@ -116,7 +116,23 @@ export function PrivacyPage() {
               <span>Profile, Progress &amp; Cloud Sync</span>
             </h2>
             <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
-              When signed in, you may optionally set a display name (max 80 characters; no legal name required) and upload a private avatar image (PNG, JPEG, or WebP up to 2 MB; SVG/HTML blocked; EXIF/camera metadata stripped client-side when supported and served via signed URLs). Algorithm progress, saved bookmarks, activity timestamps, and UI preferences are isolated per user in Supabase PostgreSQL with Row Level Security (<code className="font-mono">auth.uid()</code>) and sync only when cloud synchronization is enabled. Merging prior guest browser progress requires explicit user consent. Supabase Assistant third-party AI data-sharing opt-in is disabled.
+              When signed in, you may optionally set a display name (max 80 characters; no legal name required) and upload a private avatar image (PNG, JPEG, or WebP up to 2 MB; SVG/HTML blocked; EXIF/camera metadata stripped client-side when supported and served via signed URLs). Algorithm progress, saved bookmarks, activity timestamps, and UI preferences are isolated per user in Supabase PostgreSQL with Row Level Security (<code className="font-mono">auth.uid()</code>) and sync only when optional cloud synchronization is enabled. Merging prior guest browser progress requires explicit user consent. Supabase Assistant third-party AI data-sharing opt-in is disabled.
+            </p>
+          </section>
+
+          <section
+            aria-labelledby="privacy-policy-records"
+            className="rounded-xl border border-[#30363D] light:border-slate-200 bg-[#161B22] light:bg-white p-5 space-y-2 md:col-span-2"
+          >
+            <h2
+              id="privacy-policy-records"
+              className="flex items-center gap-2 text-xs font-semibold text-cyan-400 light:text-cyan-700"
+            >
+              <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+              <span>Eligibility Confirmation &amp; Versioned Policy Acceptance Records</span>
+            </h2>
+            <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
+              When public registration or policy acknowledgment is completed, AlgoLens stores minimal versioned acceptance records in <code className="font-mono">public.user_policy_acceptances</code> containing your user identifier (<code className="font-mono">user_id</code>), policy type (<code className="font-mono">terms</code>, <code className="font-mono">privacy</code>, and <code className="font-mono">eligibility_18_plus</code>), policy version, server-generated acceptance timestamp (<code className="font-mono">accepted_at</code>), and source (<code className="font-mono">signup</code>, <code className="font-mono">policy_update</code>, or <code className="font-mono">existing_account_acknowledgment</code>). These records exist strictly to maintain an authoritative record of accepted policy versions and 18+ eligibility self-attestation (not verified proof of age; full dates of birth and identity documents are not collected) and to prompt renewed acceptance when material policy updates occur. Optional cloud synchronization consent is stored separately and never alters your policy acceptance records.
             </p>
           </section>
 
@@ -192,7 +208,7 @@ export function PrivacyPage() {
             <Link to="/account/security" className="text-cyan-400 light:text-cyan-700 hover:underline">
               Security &amp; Sessions
             </Link>
-            . Account deletion requires an active session, recent authentication within 15 minutes, typing <code className="font-mono">DELETE_MY_ACCOUNT</code>, and a short-lived single-use server challenge token; it deletes your Auth user (cascading to your profile, preferences, progress, saved algorithms, and activity tables) and removes stored files in your <code className="font-mono">avatars</code> folder, then clears this browser&apos;s account cache and session.
+            . Account deletion requires an active session, recent authentication within 15 minutes, typing <code className="font-mono">DELETE_MY_ACCOUNT</code>, and a short-lived single-use server challenge token; it deletes your Auth user (cascading to your profile, preferences, progress, saved algorithms, activity, and policy acceptance tables) and removes stored files in your <code className="font-mono">avatars</code> folder, then clears this browser&apos;s account cache and session.
           </p>
           <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
             <strong className="text-[#E6EDF3] light:text-slate-900">Control, Backup &amp; Retention Limitations:</strong>{' '}
@@ -244,7 +260,7 @@ export function PrivacyPage() {
             <span>Eligibility, Terms &amp; Privacy Contact</span>
           </h2>
           <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
-            Public registration remains closed until the project owner and appropriate trusted adult or advisor complete review of age eligibility, parental/guardian consent obligations, provider terms, retention documentation, and the{' '}
+            Public registration remains closed until the project owner and appropriate trusted adult or advisor complete review of age eligibility, provider terms, retention documentation, live acceptance testing, and final approval of the{' '}
             <Link to="/terms" className="text-cyan-400 light:text-cyan-700 hover:underline">
               Draft Terms of Use
             </Link>

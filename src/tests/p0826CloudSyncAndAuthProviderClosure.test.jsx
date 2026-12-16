@@ -278,8 +278,21 @@ describe('P08.26 Batch 10: cloudSyncService & AuthProvider/authService Closure',
     };
     setSupabaseClientForTests({ auth: authApi });
 
-    await signUpWithEmailPassword({ email: 'new@algolens.app', password: 'Password123!', displayName: 'New' });
-    await signUpWithEmailOtp({ email: 'new@algolens.app', displayName: 'New' });
+    await signUpWithEmailPassword({
+      email: 'new@algolens.app',
+      password: 'Password123!',
+      displayName: 'New',
+      eligibilityConfirmed: true,
+      termsAccepted: true,
+      privacyAcknowledged: true,
+    });
+    await signUpWithEmailOtp({
+      email: 'new@algolens.app',
+      displayName: 'New',
+      eligibilityConfirmed: true,
+      termsAccepted: true,
+      privacyAcknowledged: true,
+    });
     await signInWithEmailPassword({ email: 'new@algolens.app', password: 'Password123!', staySignedIn: true });
     await verifyOtpCode({ contact: 'new@algolens.app', token: '123456', type: 'signup' });
     await resendVerificationCode({ contact: 'new@algolens.app', type: 'signup' });

@@ -6,7 +6,7 @@ vi.mock('../auth/authConfig.js',()=>({isSupabaseConfigured:m.configured,getAuthM
 vi.mock('../auth/sessionStorageAdapter.js',()=>({setPersistenceMode:m.persistence,clearAllAuthStorage:m.clear}));
 const user={id:'local-test-user',email:'student@example.test'};
 const session={user,access_token:'synthetic-test-token'};
-const credentials={email:' Student@Example.Test ',password:'example-password-only'};
+const credentials={email:' Student@Example.Test ',password:'example-password-only',eligibilityConfirmed:true,termsAccepted:true,privacyAcknowledged:true};
 const methods=['signUp','signInWithOtp','signInWithPassword','verifyOtp','resend','resetPasswordForEmail','updateUser','signOut','exchangeCodeForSession','setSession'];
 let api;
 beforeEach(()=>{
@@ -41,11 +41,11 @@ describe('Final email-only auth facade service paths (mock backend)',()=>{
     api.signUp.mockResolvedValue({data:{user,session:null},error:null});
     expect(await auth.signUpWithEmailPassword({...credentials,staySignedIn})).toMatchObject({user,session:null,needsVerification:true,verifyType:'signup'});
     expect(m.persistence).toHaveBeenCalledWith(staySignedIn?'local':'session');
-    expect(api.signUp).toHaveBeenCalledWith(expect.objectContaining({email:user.email,options:expect.objectContaining({data:{}})}));
+    expect(api.signUp).toHaveBeenCalledWith(expect.objectContaining({email:user.email,options:expect.objectContaining({data:expect.objectContaining({eligibility_confirmed:true,terms_accepted:true,privacy_acknowledged:true})})}));
   });
   it('passes sanitized display name for email OTP registration',async()=>{
     expect(await auth.signUpWithEmailOtp({...credentials,displayName:'  Student  ',staySignedIn:true})).toMatchObject({needsVerification:true});
-    expect(api.signInWithOtp).toHaveBeenCalledWith(expect.objectContaining({email:user.email,options:expect.objectContaining({shouldCreateUser:true,data:{display_name:'Student'}})}));
+    expect(api.signInWithOtp).toHaveBeenCalledWith(expect.objectContaining({email:user.email,options:expect.objectContaining({shouldCreateUser:true,data:expect.objectContaining({display_name:'Student',eligibility_confirmed:true,terms_accepted:true,privacy_acknowledged:true})})}));
     expect(m.persistence).toHaveBeenCalledWith('local');
   });
   it('requests verification rather than treating an unconfirmed email as signed in',async()=>{

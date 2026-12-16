@@ -224,11 +224,18 @@ describe('v5.0.1 Public Launch Readiness — Terms, Privacy, Navigation & Isolat
 
     await waitFor(() => expect(turnstileApi.render).toHaveBeenCalledTimes(1));
 
-    const policyCheckbox = screen.getByLabelText(/I have read and accept the/i);
+    const eligibilityCheckbox = screen.getByLabelText(/I confirm that I am 18 years of age or older/i);
+    const termsCheckbox = screen.getByLabelText(/I have read and accept the/i);
+    const privacyCheckbox = screen.getByLabelText(/I acknowledge the/i);
     const syncCheckbox = screen.getByLabelText(/Enable cross-device cloud synchronization/i);
-    expect(policyCheckbox).not.toBeChecked();
+    expect(eligibilityCheckbox).not.toBeChecked();
+    expect(termsCheckbox).not.toBeChecked();
+    expect(privacyCheckbox).not.toBeChecked();
     expect(syncCheckbox).not.toBeChecked();
-    expect(policyCheckbox).toHaveAttribute('aria-required', 'true');
+    expect(eligibilityCheckbox).toHaveAttribute('aria-required', 'true');
+    expect(termsCheckbox).toHaveAttribute('aria-required', 'true');
+    expect(privacyCheckbox).toHaveAttribute('aria-required', 'true');
+    expect(screen.getByText(/AlgoLens registration is currently available to individuals aged 18 years or older/i)).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /Terms of Use/i })[0]).toHaveAttribute('href', '/terms');
     expect(screen.getAllByRole('link', { name: /Privacy Notice/i })[0]).toHaveAttribute('href', '/privacy');
 
@@ -237,16 +244,32 @@ describe('v5.0.1 Public Launch Readiness — Terms, Privacy, Navigation & Isolat
     await user.type(screen.getByLabelText('Confirm password'), 'correct horse battery');
     act(() => turnstileApi.emitToken('tok-ready-1'));
 
-    // Submitting without Terms acceptance fails accessibly
+    // Submitting without 18+ eligibility confirmation fails accessibly
+    await user.click(screen.getByRole('button', { name: /Create account & verify/i }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/18 years of age or older/i);
+    expect(supabaseMock.auth.signUp).not.toHaveBeenCalled();
+
+    // Keyboard toggle (Space) on eligibility, Terms, and Privacy checkboxes while leaving optional sync unchecked
+    eligibilityCheckbox.focus();
+    expect(eligibilityCheckbox).toHaveFocus();
+    await user.keyboard(' ');
+    expect(eligibilityCheckbox).toBeChecked();
+
     await user.click(screen.getByRole('button', { name: /Create account & verify/i }));
     expect(screen.getByRole('alert')).toHaveTextContent(/accept the Terms of Use/i);
     expect(supabaseMock.auth.signUp).not.toHaveBeenCalled();
 
-    // Keyboard toggle (Space) on Terms checkbox works while optional cloud sync remains unchecked
-    policyCheckbox.focus();
-    expect(policyCheckbox).toHaveFocus();
+    termsCheckbox.focus();
     await user.keyboard(' ');
-    expect(policyCheckbox).toBeChecked();
+    expect(termsCheckbox).toBeChecked();
+
+    await user.click(screen.getByRole('button', { name: /Create account & verify/i }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/acknowledge the Privacy Notice/i);
+    expect(supabaseMock.auth.signUp).not.toHaveBeenCalled();
+
+    privacyCheckbox.focus();
+    await user.keyboard(' ');
+    expect(privacyCheckbox).toBeChecked();
     expect(syncCheckbox).not.toBeChecked();
 
     act(() => turnstileApi.emitToken('tok-ready-2'));
@@ -288,8 +311,10 @@ describe('v5.0.1 Public Launch Readiness — Terms, Privacy, Navigation & Isolat
     expect(screen.getByRole('heading', { name: /Terms of Use \(Draft\)/i })).toBeInTheDocument();
     expect(screen.getAllByText(/MIT License/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/algolens\.5\.0@gmail\.com/i)).toBeInTheDocument();
-    // No unapproved age/jurisdiction fabrication or unilateral instant-apply policy clause
-    expect(termsView.container.textContent).not.toMatch(/minimum age of \d+|governed by the laws of|updated terms apply once published/i);
+    // No fabricated jurisdiction, legal approval, or unilateral instant-apply policy clause; 18+ self-attestation clearly explained
+    expect(termsView.container.textContent).not.toMatch(/governed by the laws of|updated terms apply once published/i);
+    expect(termsView.container.textContent).toMatch(/aged 18 years or older/i);
+    expect(termsView.container.textContent).toMatch(/self-attestation, not independently verified age identification/i);
     expect(termsView.container.textContent).toMatch(/material policy changes.*advance notice.*renewed acceptance where required/i);
     expect(termsView.container.textContent).toMatch(/no.*managed.*recovery guarantees/i);
     termsView.unmount();

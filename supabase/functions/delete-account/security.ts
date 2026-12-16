@@ -20,6 +20,7 @@ export const VERIFIED_AUTH_METHODS = new Set([
 ]);
 
 export const DEFAULT_ALLOWED_ORIGINS = [
+  'https://algolens-ezc.pages.dev',
   'https://bytecraft0.github.io',
   'http://localhost:5173',
   'http://localhost:4173',

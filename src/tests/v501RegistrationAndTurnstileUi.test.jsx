@@ -270,9 +270,13 @@ describe('v5.0.1 Registration, Auth Flows & Turnstile Integration', () => {
     expect(screen.getByText(/Minimum 8 characters/i)).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /Terms of Use/i })[0]).toHaveAttribute('href', '/terms');
     expect(screen.getByRole('link', { name: /Privacy Notice/i })).toHaveAttribute('href', '/privacy');
+    const eligibilityCheckbox = screen.getByLabelText(/I confirm that I am 18 years of age or older/i);
     const policyCheckbox = screen.getByLabelText(/I have read and accept the/i);
+    const privacyCheckbox = screen.getByLabelText(/I acknowledge the/i);
     const optionalSyncCheckbox = screen.getByLabelText(/Enable cross-device cloud synchronization/i);
+    expect(eligibilityCheckbox).not.toBeChecked();
     expect(policyCheckbox).not.toBeChecked();
+    expect(privacyCheckbox).not.toBeChecked();
     expect(optionalSyncCheckbox).not.toBeChecked();
 
     const submitBtn = screen.getByRole('button', { name: /Create account & verify/i });
@@ -294,14 +298,24 @@ describe('v5.0.1 Registration, Auth Flows & Turnstile Integration', () => {
     act(() => turnstileApi.emitToken('signup-token-1'));
     expect(submitBtn).not.toBeDisabled();
 
+    // Submitting without 18+ eligibility confirmation shows accessible alert and does not call signUp
+    fireEvent.click(submitBtn);
+    expect(screen.getByRole('alert')).toHaveTextContent(/18 years of age or older/i);
+    expect(supabaseMock.auth.signUp).not.toHaveBeenCalled();
+
+    fireEvent.click(eligibilityCheckbox);
+    expect(eligibilityCheckbox).toBeChecked();
+
     // Submitting without accepting required Terms shows accessible alert and does not call signUp
     fireEvent.click(submitBtn);
     expect(screen.getByRole('alert')).toHaveTextContent(/accept the Terms of Use/i);
     expect(supabaseMock.auth.signUp).not.toHaveBeenCalled();
 
-    // Accepting required Terms (while leaving optional cloud sync unchecked) permits submission
+    // Accepting required Terms and Privacy Notice (while leaving optional cloud sync unchecked) permits submission
     fireEvent.click(policyCheckbox);
+    fireEvent.click(privacyCheckbox);
     expect(policyCheckbox).toBeChecked();
+    expect(privacyCheckbox).toBeChecked();
     expect(optionalSyncCheckbox).not.toBeChecked();
 
     // Slow signUp to test duplicate submission guard

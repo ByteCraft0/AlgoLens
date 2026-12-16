@@ -1,10 +1,10 @@
 # AlgoLens v5.0.1 — Final Privacy, Terms & Public Launch Readiness Report
 
-**Branch:** `feature/v5.0.1-final-privacy-audit`
+**Branch:** `feature/registration-launch`
 
-**Baseline Commit:** `3c5cd67071ef8af287ad2a521ac39ae77f606862`
+**Baseline Commit:** `78bd428b182f1e862e80793e9b78eb7c01a6d5a2`
 
-**Application Version:** `5.0.1` (tags untouched; existing release tag `v5.0.0`)
+**Application Version:** `5.0.1` (tags untouched; existing release tags `v1.0.0`, `v5.0.0`, `v5.0.1`)
 
 **Public Registration Status:** **CLOSED** (`VITE_AUTH_SIGNUP_ENABLED=false`; Supabase **"Allow new users to sign up"** remains **OFF**)
 
@@ -62,22 +62,23 @@ No new features, dependencies, database migrations, curriculum/native modificati
 | Privacy mailbox (`algolens.5.0@gmail.com`) access & monitoring | **User-confirmed (Dec 16, 2026)** | Retention/purge rules & response expectations remain part of policy approval |
 | Server-side CAPTCHA enforcement on password login | **Verified (Dec 16, 2026)** | `HTTP 400` / `captcha_failed` on password endpoint; OTP/recovery/resend/isolated signup checks remain open |
 | **Internal provider retention periods** | **UNRESOLVED** | Supabase, Cloudflare, and Google/Gmail internal retention unverified by dashboard UI (`docs/V5_0_1_DATA_RETENTION_VERIFICATION_CHECKLIST.md`) |
-| **Provider terms and operator eligibility** | **UNRESOLVED** | Owner + Trusted-Adult / Advisor review required (`docs/V5_0_1_ELIGIBILITY_AND_PROVIDER_TERMS_DECISION_RECORD.md`) |
-| **Applicable youth and parental consent requirements** | **UNRESOLVED** | Owner + Trusted-Adult / Legal Advisor review required (`docs/V5_0_1_ELIGIBILITY_AND_PROVIDER_TERMS_DECISION_RECORD.md`) |
-| **Final policy approval** | **UNRESOLVED** | Draft Terms, Privacy Notice, moderation procedure & mailbox retention (`docs/V5_0_1_POLICY_APPROVAL_CHECKLIST.md`) |
-| **Server-side policy acceptance decision** | **UNRESOLVED** | Proposed `public.user_policy_acceptances` table not deployed (`docs/V5_0_1_ELIGIBILITY_AND_PROVIDER_TERMS_DECISION_RECORD.md`, `docs/V5_0_1_POLICY_APPROVAL_CHECKLIST.md`) |
-| **Live deletion function equivalence** | **UNRESOLVED** | Deployed `delete-account` vs. repo `handler.ts`/`security.ts` + `ALLOWED_ORIGINS` (`docs/V5_0_1_PRIVACY_AND_DATA_FLOW_DOCUMENTATION.md`) |
-| **Isolated registration and email delivery acceptance** | **UNRESOLVED** | Consolidated in `docs/V5_0_1_FINAL_MANUAL_ACCEPTANCE_CHECKLIST.md` (plus OTP, recovery, resend & remaining CAPTCHA endpoint checks) |
+| **Provider terms and operator eligibility** | **Requires Advisor / Independent Verification** | Owner reported completing operating-arrangement review, which is not independent legal verification (`docs/V5_0_1_ELIGIBILITY_AND_PROVIDER_TERMS_DECISION_RECORD.md`) |
+| **Applicable youth, parental consent & existing-account transition** | **Requires Advisor / Policy Decision** | Owner selected initial 18+ self-attestation model for new registration; legal sufficiency and existing-account 18+ transition policy remain pending owner/advisor sign-off (`docs/V5_0_1_ELIGIBILITY_AND_PROVIDER_TERMS_DECISION_RECORD.md`) |
+| **Final policy approval** | **Requires Approval** | Draft Terms (`/terms`, including 18+ self-attestation & free educational access), Privacy Notice (`/privacy`, including `user_policy_acceptances`), moderation procedure & mailbox retention (`docs/V5_0_1_POLICY_APPROVAL_CHECKLIST.md`) |
+| **Server-side registration enforcement & policy acceptance** | **Implemented locally (DB integration & Free-plan hook live verification blocked/pending)** | Local migration `supabase/migrations/20261216000001_algolens_policy_acceptances_and_registration_gate.sql` (`public.policy_versions`, `public.user_policy_acceptances`, NULL-safe `algolens_before_user_created`, server-determined `source` RPCs, `AS RESTRICTIVE` sync gates, and `PolicyAcceptanceGate` preserving export, deletion, and existing-account non-coercion) — not deployed to production |
+| **Live deletion function equivalence** | **Implemented locally / awaiting live verification** | `DEFAULT_ALLOWED_ORIGINS` updated to include `https://algolens-ezc.pages.dev` and `ON DELETE CASCADE` verified in schema for `user_policy_acceptances`; live deployed function equivalence & `ALLOWED_ORIGINS` verification remain pending (`docs/V5_0_1_PRIVACY_AND_DATA_FLOW_DOCUMENTATION.md`) |
+| **Isolated registration and email delivery acceptance** | **Awaiting live verification** | Consolidated in `docs/V5_0_1_FINAL_MANUAL_ACCEPTANCE_CHECKLIST.md` (`scripts/verify-supabase-rls.mjs` updated for `user_policy_acceptances`; no live test credentials configured locally) |
 
 ---
 
 ## 5. Automated Verification Results (Observed After Code Edits)
 
-- **Relevant Policy & Authentication Tests (`npx vitest run` on 15 targeted files):** **15/15 test files passed, 197/197 tests passed** (`23.27s`, 0 failed, 0 skipped) — includes updated assertions in `src/tests/v501PrivacyTermsReadiness.test.jsx`, `src/tests/v501RegistrationAndTurnstileUi.test.jsx`, `src/tests/v501TurnstileServiceAndCsp.test.js`, and 12 existing auth/security/lifecycle test suites.
+- **Relevant Policy & Authentication Tests (`npx vitest run` on 19 targeted files):** **19/19 test files passed, 242/242 tests passed** (`52.56s`, 0 failed, 0 skipped) — includes new `src/tests/v501PublicRegistrationReadiness.test.jsx` plus updated `v501PrivacyTermsReadiness.test.jsx`, `v501RegistrationAndTurnstileUi.test.jsx`, `v501TurnstileServiceAndCsp.test.js`, and 15 existing auth/security/lifecycle test suites.
 - **ESLint (`npm run lint`):** Passed with 0 errors and 0 warnings (`--max-warnings 0`).
-- **Production Build (`npm run build`):** Passed (3,646 modules transformed in 25.75s).
-- **Bundle Budgets (`npm run check:budgets`):** Passed (`mainEntryJs`: 138.67 kB raw / 220 kB, 36.95 kB gzip; `initialJsTotal`: 319.39 kB raw / 400 kB, 96.52 kB gzip / 110 kB; `mainCss`: 116.51 kB / 125 kB; `forbiddenInitialChunks`: `[]`; `totalAssetFiles`: 1029).
-- **Git Whitespace Check (`git diff --check`):** Verified after final edit.
+- **Production Build (`npm run build`):** Passed (3,648 modules transformed in 46.62s).
+- **Bundle Budgets (`npm run check:budgets -- --strict-css`):** Passed (`mainEntryJs`: 141.78 KiB raw / 220 KiB, 37.82 KiB gzip; `initialJsTotal`: 322.50 KiB raw / 400 KiB, 97.39 KiB gzip / 110 KiB; `mainCss`: 116.51 KiB / 125 KiB; `forbiddenInitialChunks`: `[]`; `totalAssetFiles`: 1031).
+- **Dependency Audit (`npm audit --audit-level=low`):** Passed (0 vulnerabilities).
+- **Git Whitespace & Curriculum Integrity (`git diff --check`, `git diff --name-only -- src/algorithms/ libraries/ native/`):** Passed (0 whitespace issues; 0 curriculum/native files modified).
 
 ---
 

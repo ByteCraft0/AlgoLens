@@ -67,6 +67,37 @@ export function TermsPage() {
         </header>
 
         <section
+          aria-labelledby="terms-eligibility"
+          className="rounded-xl border border-[#30363D] light:border-slate-200 bg-[#161B22] light:bg-white p-5 space-y-2"
+        >
+          <h2
+            id="terms-eligibility"
+            className="flex items-center gap-2 text-sm font-semibold text-[#E6EDF3] light:text-slate-900"
+          >
+            <UserCheck className="w-4 h-4 text-cyan-400 light:text-cyan-700" aria-hidden="true" />
+            <span>1. Registration Eligibility, Free Educational Access &amp; Verification</span>
+          </h2>
+          <ul className="list-disc pl-4 space-y-1.5 text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
+            <li>
+              <strong className="text-[#E6EDF3] light:text-slate-900">18+ Registration Eligibility:</strong>{' '}
+              AlgoLens registration is currently available to individuals aged 18 years or older.
+            </li>
+            <li>
+              <strong className="text-[#E6EDF3] light:text-slate-900">Self-Attestation Notice:</strong>{' '}
+              The registration eligibility checkbox is a user self-attestation, not independently verified age identification, government ID verification, or parental/guardian consent. Do not misrepresent your eligibility when registering.
+            </li>
+            <li>
+              <strong className="text-[#E6EDF3] light:text-slate-900">Free Educational Access:</strong>{' '}
+              AlgoLens is offered free of charge for educational use with no advertisements, subscriptions, or payments.
+            </li>
+            <li>
+              <strong className="text-[#E6EDF3] light:text-slate-900">Email Verification:</strong>{' '}
+              Account creation is email-only and requires completing mandatory email verification before full account activation.
+            </li>
+          </ul>
+        </section>
+
+        <section
           aria-labelledby="terms-purpose"
           className="rounded-xl border border-[#30363D] light:border-slate-200 bg-[#161B22] light:bg-white p-5 space-y-2"
         >
@@ -75,7 +106,7 @@ export function TermsPage() {
             className="flex items-center gap-2 text-sm font-semibold text-[#E6EDF3] light:text-slate-900"
           >
             <BookOpen className="w-4 h-4 text-cyan-400 light:text-cyan-700" aria-hidden="true" />
-            <span>1. Educational Purpose</span>
+            <span>2. Educational Purpose</span>
           </h2>
           <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
             AlgoLens is an interactive computer science education platform designed to help learners visualize algorithms and data structures, inspect multi-language reference implementations, complete practice challenges, and experiment in browser-based laboratories and Developer Studio.
@@ -92,7 +123,7 @@ export function TermsPage() {
               className="flex items-center gap-2 text-sm font-semibold text-[#E6EDF3] light:text-slate-900"
             >
               <UserCheck className="w-4 h-4 text-emerald-400 light:text-emerald-700" aria-hidden="true" />
-              <span>2. Account Responsibilities</span>
+              <span>3. Account Responsibilities</span>
             </h2>
             <ul className="list-disc pl-4 space-y-1.5 text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
               <li>Use an email address that you own or are authorized to access for verification and recovery.</li>
@@ -111,7 +142,7 @@ export function TermsPage() {
               className="flex items-center gap-2 text-sm font-semibold text-[#E6EDF3] light:text-slate-900"
             >
               <ShieldAlert className="w-4 h-4 text-amber-400 light:text-amber-700" aria-hidden="true" />
-              <span>3. Appropriate Use of Auth, Email &amp; Platform</span>
+              <span>4. Appropriate Use of Auth, Email &amp; Platform</span>
             </h2>
             <ul className="list-disc pl-4 space-y-1.5 text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
               <li>Use sign-in, OTP, verification resend, and password recovery features only for genuine access to your own account.</li>
@@ -131,7 +162,7 @@ export function TermsPage() {
             className="flex items-center gap-2 text-sm font-semibold text-[#E6EDF3] light:text-slate-900"
           >
             <Code2 className="w-4 h-4 text-cyan-400 light:text-cyan-700" aria-hidden="true" />
-            <span>4. Acceptable Use of Browser-Based Code Execution</span>
+            <span>5. Acceptable Use of Browser-Based Code Execution</span>
           </h2>
           <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
             Code Studio and algorithm sandboxes execute supported code locally in your browser using isolated Web Workers and sandboxed frames subject to instruction, memory, and timeout limits. You agree to use these execution tools only for legitimate educational exercises, never to attempt sandbox escapes or intentional browser/resource exhaustion attacks, and never to enter passwords, API keys, or sensitive personal data into sample code or program inputs.
@@ -147,7 +178,7 @@ export function TermsPage() {
             className="flex items-center gap-2 text-sm font-semibold text-[#E6EDF3] light:text-slate-900"
           >
             <Scale className="w-4 h-4 text-indigo-400 light:text-indigo-700" aria-hidden="true" />
-            <span>5. Open-Source License, Third-Party Software &amp; Hosted Service Distinction</span>
+            <span>6. Open-Source License, Third-Party Software &amp; Hosted Service Distinction</span>
           </h2>
           <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
             The AlgoLens source code repository is distributed under the <strong className="text-[#E6EDF3] light:text-slate-900">MIT License</strong>. Permissions granted by the MIT License apply to copying, modifying, and running the software code in accordance with that license, but do <strong className="text-[#E6EDF3] light:text-slate-900">not</strong> grant unrestricted rights to use the hosted deployment, its backend databases, email-sending quotas, or other users&apos; accounts.
@@ -167,7 +198,7 @@ export function TermsPage() {
               className="flex items-center gap-2 text-sm font-semibold text-[#E6EDF3] light:text-slate-900"
             >
               <Server className="w-4 h-4 text-sky-400 light:text-sky-700" aria-hidden="true" />
-              <span>6. Service Availability &amp; Free-Tier Limits</span>
+              <span>7. Service Availability &amp; Free-Tier Limits</span>
             </h2>
             <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
               The hosted AlgoLens service operates on free-tier infrastructure (Cloudflare Pages, Supabase Free, and Gmail SMTP) with provider-enforced email, bandwidth, database, and storage quotas. The service is provided on an educational, best-effort basis without an uptime guarantee or managed data recovery guarantees (the current Supabase Free plan does not include user-accessible scheduled database backups or Point-in-Time Recovery); features, registration availability, or request limits may be adjusted or paused if infrastructure limits or security concerns arise.
@@ -183,7 +214,7 @@ export function TermsPage() {
               className="flex items-center gap-2 text-sm font-semibold text-[#E6EDF3] light:text-slate-900"
             >
               <ShieldCheck className="w-4 h-4 text-rose-400 light:text-rose-700" aria-hidden="true" />
-              <span>7. Account Suspension &amp; Termination</span>
+              <span>8. Account Moderation, Abuse Prevention &amp; Termination</span>
             </h2>
             <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
               To protect learners and shared infrastructure, accounts used for automated abuse, spam, unauthorized access attempts, or other material violations of these Terms may be suspended, restricted, or terminated subject to owner-approved moderation and incident-response procedures.
@@ -200,14 +231,14 @@ export function TermsPage() {
             className="flex items-center gap-2 text-sm font-semibold text-[#E6EDF3] light:text-slate-900"
           >
             <Trash2 className="w-4 h-4 text-emerald-400 light:text-emerald-700" aria-hidden="true" />
-            <span>8. Data Export, Account Deletion &amp; Policy Changes</span>
+            <span>9. Data Export, Account Deletion &amp; Policy Changes</span>
           </h2>
           <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
             Signed-in users may export sanitized learning records as JSON in Account Settings and may permanently delete their hosted account records in Security &amp; Sessions (subject to recent authentication within 15 minutes and single-use challenge verification). See the{' '}
             <Link to="/privacy" className="text-cyan-400 light:text-cyan-700 hover:underline">
               Privacy &amp; Support Notice
             </Link>{' '}
-            for details on data flows, absence of managed backups/recovery guarantees, and local browser storage limits. The project owner may revise these draft Terms, the Privacy Notice, or the hosted service as AlgoLens evolves; for material policy changes, the project owner will provide appropriate advance notice (such as an in-app notice and/or email notice to registered accounts where feasible) and obtain renewed acceptance where required before those material changes take effect (with the option to export your data and delete your account beforehand).
+            for details on data flows, policy acceptance records, absence of managed backups/recovery guarantees, and local browser storage limits. The project owner may revise these draft Terms, the Privacy Notice, or the hosted service as AlgoLens evolves; for material policy changes, the project owner will provide appropriate advance notice (such as an in-app notice and/or email notice to registered accounts where feasible) and obtain renewed acceptance where required before those material changes take effect (with the option to export your data and delete your account beforehand).
           </p>
         </section>
 
@@ -220,7 +251,7 @@ export function TermsPage() {
             className="flex items-center gap-2 text-sm font-semibold text-[#E6EDF3] light:text-slate-900"
           >
             <Mail className="w-4 h-4 text-cyan-400 light:text-cyan-700" aria-hidden="true" />
-            <span>9. Support &amp; Privacy Contact</span>
+            <span>10. Support &amp; Privacy Contact</span>
           </h2>
           <p className="text-xs text-[#8B949E] light:text-slate-600 leading-relaxed">
             {privacyContact ? (

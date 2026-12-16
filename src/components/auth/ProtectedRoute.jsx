@@ -1,7 +1,18 @@
+import { Suspense, lazy } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { AlertTriangle, RefreshCw, LogIn } from 'lucide-react';
 import { useOptionalAuth } from '../../hooks/useAuth.js';
 import { AppInitializationLoader } from '../loading/AlgorithmLoadingAnimation.jsx';
+
+const LazyPolicyAcceptanceGate = lazy(() =>
+  import('./PolicyAcceptanceGate.jsx').then((m) => ({ default: m.PolicyAcceptanceGate }))
+);
+
+const POLICY_GATE_EXEMPT_PATHS = new Set([
+  '/account/settings',
+  '/settings',
+  '/account/security',
+]);
 
 /**
  * Mandatory route guard for all authenticated AlgoLens workspaces and learning pages.
@@ -18,6 +29,7 @@ export function ProtectedRoute({ children }) {
     authError,
     configured,
     retrySessionInit,
+    policyAcceptanceStatus,
   } = useOptionalAuth();
 
   if (isInitializing) {
@@ -100,6 +112,42 @@ export function ProtectedRoute({ children }) {
       ? `?returnTo=${encodeURIComponent(safeReturnTo)}`
       : '';
     return <Navigate to={`/login${query}`} replace />;
+  }
+
+  const normalizedPath = (location.pathname || '').replace(/\/+$/, '') || '/';
+  const isExemptAccountAction = POLICY_GATE_EXEMPT_PATHS.has(normalizedPath);
+
+  if (
+    !isExemptAccountAction &&
+    (policyAcceptanceStatus === 'checking' || policyAcceptanceStatus === 'unknown')
+  ) {
+    // Only wait if AuthProvider is actively checking policy status
+    if (policyAcceptanceStatus === 'checking') {
+      return (
+        <AppInitializationLoader
+          status="Verifying Account Policies"
+          detail="Checking current eligibility and policy acceptance status..."
+        />
+      );
+    }
+  }
+
+  if (
+    !isExemptAccountAction &&
+    (policyAcceptanceStatus === 'required' || policyAcceptanceStatus === 'error')
+  ) {
+    return (
+      <Suspense
+        fallback={
+          <AppInitializationLoader
+            status="Loading Policy Review"
+            detail="Preparing eligibility and policy acknowledgment..."
+          />
+        }
+      >
+        <LazyPolicyAcceptanceGate />
+      </Suspense>
+    );
   }
 
   return children;
