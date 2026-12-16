@@ -4,6 +4,14 @@
  * Never place secret/service_role keys or provider credentials in VITE_* variables.
  */
 
+export {
+  TURNSTILE_TEST_SITE_KEYS,
+  getCaptchaConfig,
+  getTurnstileSiteKey,
+  isTurnstileTestSiteKey,
+  isValidTurnstileSiteKey,
+} from './captchaConfig.js';
+
 export function getSupabaseUrl() {
   const raw = import.meta.env?.VITE_SUPABASE_URL;
   return typeof raw === 'string' ? raw.trim().replace(/\/+$/, '') : '';

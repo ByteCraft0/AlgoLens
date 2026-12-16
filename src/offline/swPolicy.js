@@ -3,7 +3,7 @@
  * Service Worker cache policy & safe update lifecycle helper (P07.11).
  */
 
-export const SW_CACHE_NAME = 'algolens-shell-v5.0.0-p0821';
+export const SW_CACHE_NAME = 'algolens-shell-v5.0.1';
 
 export function isCacheableRequestPolicy({
   url,
@@ -85,4 +85,36 @@ export function applyServiceWorkerUpdate(registration) {
     return true;
   }
   return false;
+}
+
+/**
+ * Activates a waiting service worker and reloads only after `controllerchange` fires
+ * (with a bounded timeout fallback) so the reloaded page uses the new worker and bundle.
+ */
+export function activateServiceWorkerUpdateAndReload(registration, { fallbackMs = 1500 } = {}) {
+  if (typeof window === 'undefined') return false;
+  if (!registration?.waiting) return false;
+
+  let reloaded = false;
+  const triggerReload = () => {
+    if (reloaded) return;
+    reloaded = true;
+    window.location.reload();
+  };
+
+  if (typeof navigator !== 'undefined' && navigator.serviceWorker?.addEventListener) {
+    const onControllerChange = () => {
+      navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+      triggerReload();
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
+    setTimeout(() => {
+      navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+      triggerReload();
+    }, fallbackMs);
+  } else {
+    setTimeout(triggerReload, 100);
+  }
+
+  return applyServiceWorkerUpdate(registration);
 }

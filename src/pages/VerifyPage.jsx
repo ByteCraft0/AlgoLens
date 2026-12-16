@@ -47,10 +47,11 @@ export function VerifyPage() {
     }
   };
 
-  const handleResend = async () => {
+  const handleResend = async (captchaToken) => {
     if (!contact) return;
-    await resendVerificationCode({ contact, type });
-    setStatusMsg('A new verification code has been requested.');
+    setError(null);
+    await resendVerificationCode({ contact, type, captchaToken });
+    setStatusMsg('A new verification code has been requested. Check your inbox and spam folder.');
   };
 
   return (

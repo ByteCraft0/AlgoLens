@@ -316,8 +316,19 @@ export function AccountSettingsPage() {
           Privacy &amp; Data Export
         </h2>
         <p className="text-[#8B949E] light:text-slate-600 leading-relaxed">
-          AlgoLens stores only minimal profile metadata, learning progress, saved algorithms, activity timestamps, and preferences. No advertising trackers or behavioral telemetry are used. Privacy contact placeholder:{' '}
-          <code className="font-mono">{getPrivacyContact()}</code>.
+          AlgoLens stores only minimal profile metadata, learning progress, saved algorithms, activity timestamps, and preferences. No advertising trackers or behavioral telemetry are used.{' '}
+          {getPrivacyContact() ? (
+            <>
+              Privacy &amp; support contact:{' '}
+              <code className="font-mono text-[#E6EDF3] light:text-slate-900">{getPrivacyContact()}</code>.{' '}
+            </>
+          ) : (
+            'A privacy contact has not been configured for this deployment. '
+          )}
+          <Link to="/privacy" className="text-cyan-400 light:text-cyan-700 hover:underline">
+            Review full Privacy &amp; Data Notice
+          </Link>
+          .
         </p>
         <div className="flex flex-wrap gap-2 pt-1">
           <button

@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Shield, KeyRound, LogOut, Trash2, Loader2, AlertTriangle, ShieldCheck } from 'lucide-react';
 import { useOptionalAuth } from '../hooks/useAuth.js';
+import { getCaptchaConfig } from '../auth/captchaConfig.js';
 import { BentoCard } from '../components/ui/SurfacePrimitives.jsx';
 import { PasswordField } from '../components/auth/PasswordField.jsx';
 import { StaySignedInCheckbox } from '../components/auth/StaySignedInCheckbox.jsx';
 import { AuthFeedback } from '../components/auth/AuthFeedback.jsx';
 import { OTPInput } from '../components/auth/OTPInput.jsx';
+import { TurnstileWidget } from '../components/auth/TurnstileWidget.jsx';
 import {
   reauthenticateSessionWithPassword,
   requestSessionReauthOtp,
@@ -28,6 +30,7 @@ export function AccountSecurityPage() {
     signOut,
   } = useOptionalAuth();
 
+  const captchaConfig = useMemo(() => getCaptchaConfig(), []);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [pwdLoading, setPwdLoading] = useState(false);
@@ -37,7 +40,14 @@ export function AccountSecurityPage() {
   const [reauthPassword, setReauthPassword] = useState('');
   const [reauthPendingOtp, setReauthPendingOtp] = useState(null);
   const [reauthBusy, setReauthBusy] = useState(false);
+  const [reauthCaptchaToken, setReauthCaptchaToken] = useState(null);
+  const [reauthCaptchaResetKey, setReauthCaptchaResetKey] = useState(0);
   const [feedback, setFeedback] = useState(null);
+
+  const resetReauthCaptcha = () => {
+    setReauthCaptchaToken(null);
+    setReauthCaptchaResetKey((k) => k + 1);
+  };
 
   useEffect(() => {
     return () => {
@@ -146,12 +156,24 @@ export function AccountSecurityPage() {
   const handleReauthWithPassword = async (e) => {
     e.preventDefault();
     if (reauthBusy || !reauthPassword) return;
+    if (captchaConfig.enabled && captchaConfig.misconfigured) {
+      setFeedback({ type: 'error', message: captchaConfig.error });
+      return;
+    }
+    if (captchaConfig.enabled && !reauthCaptchaToken) {
+      setFeedback({
+        type: 'error',
+        message: 'Complete the security verification check before verifying your password.',
+      });
+      return;
+    }
     setReauthBusy(true);
     setFeedback(null);
     try {
       const nextSession = await reauthenticateSessionWithPassword({
         user,
         password: reauthPassword,
+        captchaToken: reauthCaptchaToken,
       });
       setReauthPassword('');
       if (nextSession) {
@@ -166,16 +188,31 @@ export function AccountSecurityPage() {
       setFeedback({ type: 'error', message: err?.message || 'Unable to verify password.' });
     } finally {
       setReauthBusy(false);
+      if (captchaConfig.enabled) resetReauthCaptcha();
     }
   };
 
-  const handleRequestReauthOtp = async () => {
+  const handleRequestReauthOtp = async (overrideCaptchaToken) => {
     if (reauthBusy) return;
+    const isOtpResend = typeof overrideCaptchaToken === 'string';
+    const tokenToUse = isOtpResend ? overrideCaptchaToken : reauthCaptchaToken;
+    if (captchaConfig.enabled && captchaConfig.misconfigured) {
+      if (isOtpResend) throw new Error(captchaConfig.error);
+      setFeedback({ type: 'error', message: captchaConfig.error });
+      return;
+    }
+    if (captchaConfig.enabled && !tokenToUse) {
+      const msg = 'Complete the security verification check before requesting a verification code.';
+      if (isOtpResend) throw new Error(msg);
+      setFeedback({ type: 'error', message: msg });
+      return;
+    }
     setReauthBusy(true);
     setFeedback(null);
     try {
       const res = await requestSessionReauthOtp({
         user,
+        captchaToken: tokenToUse,
       });
       setReauthPendingOtp({
         channel: res.channel,
@@ -183,9 +220,11 @@ export function AccountSecurityPage() {
         type: res.verifyType,
       });
     } catch (err) {
+      if (isOtpResend) throw err;
       setFeedback({ type: 'error', message: err?.message || 'Unable to send verification code.' });
     } finally {
       setReauthBusy(false);
+      if (captchaConfig.enabled) resetReauthCaptcha();
     }
   };
 
@@ -349,7 +388,10 @@ export function AccountSecurityPage() {
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <button
             type="button"
-            onClick={() => setShowReauthPanel((prev) => !prev)}
+            onClick={() => {
+              setReauthCaptchaToken(null);
+              setShowReauthPanel((prev) => !prev);
+            }}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#30363D] light:border-slate-300 text-[#E6EDF3] light:text-slate-800 hover:bg-[#1C2128] light:hover:bg-slate-100"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-cyan-400 light:text-cyan-700" />
@@ -371,16 +413,34 @@ export function AccountSecurityPage() {
                 channel={reauthPendingOtp.channel}
                 contact={reauthPendingOtp.contact}
                 onVerify={handleVerifyReauthOtp}
-                onResend={handleRequestReauthOtp}
+                onResend={(token) => handleRequestReauthOtp(token)}
                 onChangeContact={() => setReauthPendingOtp(null)}
                 isVerifying={reauthBusy}
               />
             ) : (
               <div className="space-y-3">
+                {captchaConfig.enabled &&
+                  (captchaConfig.misconfigured ? (
+                    <AuthFeedback type="error" message={captchaConfig.error} />
+                  ) : (
+                    <TurnstileWidget
+                      siteKey={captchaConfig.siteKey}
+                      action="reauth"
+                      onTokenChange={setReauthCaptchaToken}
+                      resetSignal={reauthCaptchaResetKey}
+                      disabled={reauthBusy}
+                      compact
+                    />
+                  ))}
+
                 <button
                   type="button"
-                  disabled={reauthBusy || !user?.email}
-                  onClick={handleRequestReauthOtp}
+                  disabled={
+                    reauthBusy ||
+                    !user?.email ||
+                    (captchaConfig.enabled && (captchaConfig.misconfigured || !reauthCaptchaToken))
+                  }
+                  onClick={() => handleRequestReauthOtp()}
                   className="w-full px-3.5 py-2 rounded-lg border border-cyan-500/40 text-cyan-300 light:text-cyan-800 hover:bg-cyan-500/10 font-semibold disabled:opacity-50"
                 >
                   {reauthBusy ? 'Sending code...' : 'Send 6-digit verification code (passwordless / OTP)'}
@@ -398,7 +458,11 @@ export function AccountSecurityPage() {
                   />
                   <button
                     type="submit"
-                    disabled={reauthBusy || !reauthPassword}
+                    disabled={
+                      reauthBusy ||
+                      !reauthPassword ||
+                      (captchaConfig.enabled && (captchaConfig.misconfigured || !reauthCaptchaToken))
+                    }
                     className="px-3.5 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-[#0D1117] font-bold disabled:opacity-50"
                   >
                     {reauthBusy ? 'Verifying...' : 'Verify current password'}

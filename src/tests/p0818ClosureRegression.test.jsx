@@ -83,7 +83,10 @@ describe('P08.18 Final Targeted Security Closure Regressions', () => {
       .split(';')
       .map((s) => s.trim())
       .find((s) => s.startsWith('script-src'));
-    expect(scriptSrcDirective).toBe("script-src 'self' 'wasm-unsafe-eval' blob:");
+    expect(scriptSrcDirective).toBe(
+      "script-src 'self' 'wasm-unsafe-eval' blob: https://challenges.cloudflare.com"
+    );
+    expect(scriptSrcDirective).not.toContain("'unsafe-inline'");
     expect(mainCspLine).not.toContain("'unsafe-eval'");
 
     const pySandboxHtml = fs.readFileSync(

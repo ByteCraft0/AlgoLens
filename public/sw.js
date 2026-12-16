@@ -2,7 +2,7 @@
  * Strictly allowlists same-origin static application shell & worker chunks.
  * NEVER caches Supabase auth/API requests, tokens, OTP responses, or private account data.
  */
-const CACHE_NAME = 'algolens-shell-v5.0.0-p0821';
+const CACHE_NAME = 'algolens-shell-v5.0.1';
 const SHELL_URLS = ['./', './index.html', './manifest.webmanifest', './algolens-icon.svg'];
 
 function isSafeStaticAssetRequest(request) {
@@ -60,8 +60,35 @@ self.addEventListener('message', (event) => {
   }
 });
 
+function isHtmlNavigationRequest(request, url) {
+  return (
+    request.mode === 'navigate' ||
+    url.pathname === '/' ||
+    url.pathname.endsWith('/index.html') ||
+    url.pathname.endsWith('/')
+  );
+}
+
 self.addEventListener('fetch', (event) => {
   if (!isSafeStaticAssetRequest(event.request)) return;
+  const url = new URL(event.request.url);
+
+  // Network-first for HTML shell navigations so updated security/auth bundles take effect
+  // immediately when online, while preserving offline fallback from cache.
+  if (isHtmlNavigationRequest(event.request, url)) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response && response.ok && response.type === 'basic') {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(event.request).then((cached) => {

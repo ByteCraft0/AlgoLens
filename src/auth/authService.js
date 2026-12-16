@@ -13,6 +13,7 @@ import {
   isSupabaseConfigured,
   parseAuthCallbackFromUrl,
 } from './authConfig.js';
+import { getCaptchaConfig } from './captchaConfig.js';
 import { clearAllAuthStorage, setPersistenceMode } from './sessionStorageAdapter.js';
 import { normalizeEmail, sanitizeDisplayName } from './authValidation.js';
 
@@ -38,6 +39,13 @@ export function normalizeAuthError(err) {
 
   if (status === 429 || msg.includes('rate limit') || msg.includes('too many requests')) {
     return 'Too many verification attempts. Please wait a moment before trying again.';
+  }
+  if (
+    code === 'captcha_failed' ||
+    msg.includes('captcha') ||
+    msg.includes('turnstile')
+  ) {
+    return 'Security verification failed or expired. Complete the security check and try again.';
   }
   if (msg.includes('invalid login credentials') || msg.includes('invalid credentials')) {
     return 'Incorrect email address or password. Please check your details and try again.';
@@ -108,15 +116,47 @@ function requireRegistration() {
   if (!getAuthMethodConfig().signupEnabled) throw new Error('New account registration is currently closed.');
 }
 
+function requireCaptchaToken(captchaToken) {
+  const captcha = getCaptchaConfig();
+  if (!captcha.enabled) return undefined;
+  if (!captcha.configured || captcha.misconfigured) {
+    throw new Error(
+      captcha.error || 'Security verification (Turnstile) is enabled but not properly configured.'
+    );
+  }
+  const cleanToken = typeof captchaToken === 'string' ? captchaToken.trim() : '';
+  if (!cleanToken) {
+    throw new Error('Complete the security verification check before continuing.');
+  }
+  return cleanToken;
+}
+
+function normalizeOtpLoginError(error, allowCreate) {
+  if (!allowCreate && error) {
+    const rawMsg = typeof error === 'string'
+      ? error
+      : typeof error.message === 'string'
+        ? error.message
+        : '';
+    const msg = rawMsg.trim().toLowerCase();
+    if (msg.includes('signups not allowed') || msg.includes('user not found')) {
+      return 'Sign-in failed. Check your details and try again.';
+    }
+  }
+  return normalizeAuthError(error);
+}
+
 export async function signUpWithEmailPassword({
   email,
   password,
   displayName = '',
   staySignedIn = false,
+  captchaToken,
 }) {
   requireRegistration();
   setPersistenceMode(staySignedIn ? 'local' : 'session');
   const client = await requireClient();
+  const token = requireCaptchaToken(captchaToken);
   const cleanEmail = normalizeEmail(email);
   const cleanName = sanitizeDisplayName(displayName);
 
@@ -126,6 +166,7 @@ export async function signUpWithEmailPassword({
     options: {
       emailRedirectTo: buildHashAuthRedirect('/auth/callback'),
       data: cleanName ? { display_name: cleanName } : {},
+      ...(token ? { captchaToken: token } : {}),
     },
   });
 
@@ -143,10 +184,16 @@ export async function signUpWithEmailPassword({
   };
 }
 
-export async function signUpWithEmailOtp({ email, displayName = '', staySignedIn = false }) {
+export async function signUpWithEmailOtp({
+  email,
+  displayName = '',
+  staySignedIn = false,
+  captchaToken,
+}) {
   requireRegistration();
   setPersistenceMode(staySignedIn ? 'local' : 'session');
   const client = await requireClient();
+  const token = requireCaptchaToken(captchaToken);
   const cleanEmail = normalizeEmail(email);
   const cleanName = sanitizeDisplayName(displayName);
 
@@ -156,6 +203,7 @@ export async function signUpWithEmailOtp({ email, displayName = '', staySignedIn
       shouldCreateUser: true,
       emailRedirectTo: buildHashAuthRedirect('/auth/callback'),
       data: cleanName ? { display_name: cleanName } : {},
+      ...(token ? { captchaToken: token } : {}),
     },
   });
 
@@ -169,14 +217,21 @@ export async function signUpWithEmailOtp({ email, displayName = '', staySignedIn
   };
 }
 
-export async function signInWithEmailPassword({ email, password, staySignedIn = false }) {
+export async function signInWithEmailPassword({
+  email,
+  password,
+  staySignedIn = false,
+  captchaToken,
+}) {
   setPersistenceMode(staySignedIn ? 'local' : 'session');
   const client = await requireClient();
+  const token = requireCaptchaToken(captchaToken);
   const cleanEmail = normalizeEmail(email);
 
   const { data, error } = await client.auth.signInWithPassword({
     email: cleanEmail,
     password,
+    ...(token ? { options: { captchaToken: token } } : {}),
   });
 
   if (error) {
@@ -202,21 +257,29 @@ export async function signInWithEmailPassword({ email, password, staySignedIn = 
   };
 }
 
-export async function requestEmailOtp({ email, shouldCreateUser = false, staySignedIn = false }) {
-  if (shouldCreateUser) requireRegistration();
+export async function requestEmailOtp({
+  email,
+  shouldCreateUser = false,
+  staySignedIn = false,
+  captchaToken,
+}) {
+  const allowCreate = shouldCreateUser === true;
+  if (allowCreate) requireRegistration();
   setPersistenceMode(staySignedIn ? 'local' : 'session');
   const client = await requireClient();
+  const token = requireCaptchaToken(captchaToken);
   const cleanEmail = normalizeEmail(email);
 
   const { error } = await client.auth.signInWithOtp({
     email: cleanEmail,
     options: {
-      shouldCreateUser,
+      shouldCreateUser: allowCreate,
       emailRedirectTo: buildHashAuthRedirect('/auth/callback'),
+      ...(token ? { captchaToken: token } : {}),
     },
   });
 
-  if (error) throw new Error(normalizeAuthError(error));
+  if (error) throw new Error(normalizeOtpLoginError(error, allowCreate));
 
   return {
     needsVerification: true,
@@ -247,14 +310,18 @@ export async function verifyOtpCode({ contact, token, type }) {
   };
 }
 
-export async function resendVerificationCode({ contact, type }) {
+export async function resendVerificationCode({ contact, type, captchaToken }) {
   const client = await requireClient();
+  const token = requireCaptchaToken(captchaToken);
   const cleanEmail = normalizeEmail(contact);
   if (type === 'signup' || type === 'email_change') {
     const { error } = await client.auth.resend({
       type,
       email: cleanEmail,
-      options: { emailRedirectTo: buildHashAuthRedirect('/auth/callback') },
+      options: {
+        emailRedirectTo: buildHashAuthRedirect('/auth/callback'),
+        ...(token ? { captchaToken: token } : {}),
+      },
     });
     if (error) throw new Error(normalizeAuthError(error));
   } else {
@@ -263,19 +330,22 @@ export async function resendVerificationCode({ contact, type }) {
       options: {
         shouldCreateUser: false,
         emailRedirectTo: buildHashAuthRedirect('/auth/callback'),
+        ...(token ? { captchaToken: token } : {}),
       },
     });
-    if (error) throw new Error(normalizeAuthError(error));
+    if (error) throw new Error(normalizeOtpLoginError(error, false));
   }
   return true;
 }
 
-export async function requestPasswordResetEmail({ email }) {
+export async function requestPasswordResetEmail({ email, captchaToken }) {
   const client = await requireClient();
+  const token = requireCaptchaToken(captchaToken);
   const cleanEmail = normalizeEmail(email);
 
   const { error } = await client.auth.resetPasswordForEmail(cleanEmail, {
     redirectTo: buildHashAuthRedirect('/reset-password'),
+    ...(token ? { captchaToken: token } : {}),
   });
 
   if (error) throw new Error(normalizeAuthError(error));
@@ -302,15 +372,20 @@ export async function updateAccountEmail({ newEmail }) {
   return data?.user || null;
 }
 
-export async function reauthenticateSessionWithPassword({ user, password }) {
+export async function reauthenticateSessionWithPassword({ user, password, captchaToken }) {
   const client = await requireClient();
   if (!user?.id) throw new Error('You must be signed in to verify your identity.');
   if (!password) throw new Error('Enter your current password to continue.');
   if (!user.email) {
     throw new Error('No verified email address is associated with this account.');
   }
+  const token = requireCaptchaToken(captchaToken);
 
-  const result = await client.auth.signInWithPassword({ email: user.email, password });
+  const result = await client.auth.signInWithPassword({
+    email: user.email,
+    password,
+    ...(token ? { options: { captchaToken: token } } : {}),
+  });
 
   if (result.error) throw new Error(normalizeAuthError(result.error));
   if (result.data?.user?.id && result.data.user.id !== user.id) {
@@ -319,7 +394,7 @@ export async function reauthenticateSessionWithPassword({ user, password }) {
   return result.data?.session || null;
 }
 
-export async function requestSessionReauthOtp({ user }) {
+export async function requestSessionReauthOtp({ user, captchaToken }) {
   if (!user?.id) throw new Error('You must be signed in to verify your identity.');
   if (!user.email) {
     throw new Error('No verified email address is associated with this account.');
@@ -328,6 +403,7 @@ export async function requestSessionReauthOtp({ user }) {
     email: user.email,
     shouldCreateUser: false,
     staySignedIn: false,
+    captchaToken,
   });
 }
 

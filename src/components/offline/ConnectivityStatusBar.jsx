@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { RefreshCw, Wifi, WifiOff } from 'lucide-react';
-import { applyServiceWorkerUpdate, registerAppServiceWorker } from '../../offline/swPolicy.js';
+import {
+  activateServiceWorkerUpdateAndReload,
+  registerAppServiceWorker,
+} from '../../offline/swPolicy.js';
 
 export function ConnectivityStatusBar() {
   const [isOnline, setIsOnline] = useState(() =>
@@ -29,9 +32,8 @@ export function ConnectivityStatusBar() {
   }, []);
 
   const handleApplyUpdate = () => {
-    if (applyServiceWorkerUpdate(swRegistration)) {
+    if (activateServiceWorkerUpdateAndReload(swRegistration)) {
       setUpdateReady(false);
-      window.location.reload();
     }
   };
 
