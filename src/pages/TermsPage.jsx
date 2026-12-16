@@ -60,7 +60,7 @@ export function TermsPage() {
               Draft — Pending Owner &amp; Advisor Approval
             </span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Terms of Use (Draft)</h1>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Terms of Use</h1>
           <p className="text-xs sm:text-sm text-[#8B949E] light:text-slate-600 leading-relaxed">
             These draft Terms of Use govern access to and use of the hosted AlgoLens educational platform. They require review and approval by the project owner and an appropriate trusted adult or advisor before public account registration is opened.
           </p>
