@@ -164,8 +164,9 @@ describe('Batch 14A: Auth Pages, RaceArena, CrossLanguageBenchmark, and Pathfind
     fireEvent.click(screen.getByRole('button', { name: /Create account/i }));
     expect(screen.getAllByText(/Passwords do not match/i).length).toBeGreaterThan(0);
 
-    // Switch to OTP without password & submit
+    // Switch to OTP without password & submit after acknowledging policies
     fireEvent.click(screen.getByText(/OTP without password/i));
+    fireEvent.click(screen.getByLabelText(/I have read and accept the/i));
     fireEvent.click(screen.getByRole('button', { name: /Create account/i }));
     await waitFor(() => {
       expect(screen.getByText(/Account pending verification/i)).toBeInTheDocument();

@@ -1,8 +1,13 @@
 # AlgoLens v5.0.1 — Controlled Production Rollout Runbook & Rollback Procedure
 
 **Production Target:** `https://algolens-ezc.pages.dev` (Cloudflare Pages)
-**Backend:** Supabase Free
-**Rule:** Every numbered gate requires explicit **Owner Verification & Approval** before advancing. Never treat frontend `VITE_*` flags as server-side security boundaries, and **never** disable Supabase CAPTCHA enforcement while public registration (`Allow new users to sign up`) remains enabled.
+**Backend:** Supabase Free + Gmail Custom SMTP + Cloudflare Turnstile (`Managed`)
+**Current Verified Production Baseline (Commit `245c1da`):**
+- Cloudflare Pages production deployment from commit `245c1da` live at `https://algolens-ezc.pages.dev`.
+- Turnstile `Managed` widget verified on frontend; Supabase server-side CAPTCHA enforcement enabled and verified on the password endpoint (`HTTP 400` / `captcha_failed` on missing or invalid tokens).
+- Existing authentication generally user-confirmed.
+- **Public registration remains CLOSED** (`VITE_AUTH_SIGNUP_ENABLED=false` and Supabase `"Allow new users to sign up"` **OFF**).
+**Rule:** Every numbered gate requires explicit **Owner Verification & Approval** (and Trusted-Adult/Advisor approval where noted) before advancing. Never treat frontend `VITE_*` flags as server-side security boundaries, and **never** disable Supabase CAPTCHA enforcement while public registration (`Allow new users to sign up`) remains enabled.
 
 ---
 
@@ -72,16 +77,21 @@ Using an **existing authorized test/owner account** (non-destructively):
 5. Verify **server-side enforcement** (attempting `/auth/v1/token?grant_type=password` without `captcha_token` against an isolated test account) → confirm Supabase rejects the request server-side.
 6. Test **Account Security re-verification** (without deleting any real user account).
 
-### Gate 7 — Complete Privacy, Eligibility & Email Capacity Review
-1. Complete all items in [V5_0_1_PRIVACY_AND_ELIGIBILITY_GAP_ANALYSIS.md](file:///c:/Users/a2301/Desktop/AlgoLens-Daily/docs/V5_0_1_PRIVACY_AND_ELIGIBILITY_GAP_ANALYSIS.md).
+### Gate 7 — Complete Policy, Privacy, Eligibility & Retention Reviews
+1. Complete all sign-off items in:
+   - [V5_0_1_POLICY_APPROVAL_CHECKLIST.md](file:///c:/Users/a2301/Desktop/AlgoLens-Daily/docs/V5_0_1_POLICY_APPROVAL_CHECKLIST.md) (Draft Terms of Use `/terms`, Privacy Notice `/privacy`, active monitoring of `algolens.5.0@gmail.com`, moderation/suspension procedure, server-side policy-acceptance recording decision).
+   - [V5_0_1_ELIGIBILITY_AND_PROVIDER_TERMS_DECISION_RECORD.md](file:///c:/Users/a2301/Desktop/AlgoLens-Daily/docs/V5_0_1_ELIGIBILITY_AND_PROVIDER_TERMS_DECISION_RECORD.md) (Owner + Trusted-Adult/Advisor review of age eligibility, parental consent rules, operator capacity, and provider terms).
+   - [V5_0_1_DATA_RETENTION_VERIFICATION_CHECKLIST.md](file:///c:/Users/a2301/Desktop/AlgoLens-Daily/docs/V5_0_1_DATA_RETENTION_VERIFICATION_CHECKLIST.md).
 2. Verify Supabase **Authentication → URL Configuration**:
    - Site URL: `https://algolens-ezc.pages.dev`
    - Redirect URLs: `https://algolens-ezc.pages.dev/#/auth/callback`, `https://algolens-ezc.pages.dev/#/reset-password` (remove localhost origins from production project if no longer needed).
-   - Edge Function `delete-account` `ALLOWED_ORIGINS`: `https://algolens-ezc.pages.dev`.
+   - Edge Function `delete-account` `ALLOWED_ORIGINS`: `https://algolens-ezc.pages.dev`, and confirm deployed Edge Function code matches repository `supabase/functions/delete-account/`.
+3. Verify CAPTCHA enforcement on **all** applicable Supabase Auth endpoints (OTP, recovery, resend, signup in isolated test), not only the password endpoint.
 
-### Gate 8 — Conduct Controlled New-Account Acceptance Testing
-1. Execute [V5_0_1_EMAIL_ACCEPTANCE_CHECKLIST.md](file:///c:/Users/a2301/Desktop/AlgoLens-Daily/docs/V5_0_1_EMAIL_ACCEPTANCE_CHECKLIST.md) end-to-end with controlled disposable test addresses only.
-2. Confirm zero regressions in existing user sessions, saved projects, or RLS isolation.
+### Gate 8 — Conduct Controlled Acceptance Testing (Isolated Environment for New Accounts)
+1. Execute [V5_0_1_FINAL_MANUAL_ACCEPTANCE_CHECKLIST.md](file:///c:/Users/a2301/Desktop/AlgoLens-Daily/docs/V5_0_1_FINAL_MANUAL_ACCEPTANCE_CHECKLIST.md) and [V5_0_1_EMAIL_ACCEPTANCE_CHECKLIST.md](file:///c:/Users/a2301/Desktop/AlgoLens-Daily/docs/V5_0_1_EMAIL_ACCEPTANCE_CHECKLIST.md).
+2. Run new-account signup, email delivery, RLS isolation, JSON export, and disposable-account deletion **only** in an authorized isolated test environment—never temporarily open public production signup for testing.
+3. Confirm `/#/terms`, `/#/privacy`, `/#/support`, and policy links work publicly without authentication on desktop and mobile (`320px`/`390px`) in Dark and Light themes, and confirm zero regressions in existing user sessions, saved projects, or RLS isolation.
 
 ### Gate 9 — Coordinate Frontend & Backend Public Registration Controls
 **Critical Invariant:** Never leave Supabase backend signup enabled while the frontend registration UI is disabled, and never enable public signup without Supabase CAPTCHA and rate limits active.

@@ -70,12 +70,20 @@ export function ProtectedRoute({ children }) {
               <LogIn className="w-3.5 h-3.5" />
               <span>Sign In Page</span>
             </Link>
-            <Link
-              to="/privacy"
-              className="ml-auto text-xs text-cyan-400 light:text-cyan-700 hover:underline"
-            >
-              Privacy &amp; Support
-            </Link>
+            <div className="ml-auto flex flex-wrap items-center gap-3 text-xs">
+              <Link
+                to="/terms"
+                className="text-cyan-400 light:text-cyan-700 hover:underline"
+              >
+                Terms of Use
+              </Link>
+              <Link
+                to="/privacy"
+                className="text-cyan-400 light:text-cyan-700 hover:underline"
+              >
+                Privacy &amp; Support
+              </Link>
+            </div>
           </div>
         </div>
       </div>

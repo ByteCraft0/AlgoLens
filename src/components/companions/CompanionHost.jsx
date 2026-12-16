@@ -17,6 +17,8 @@ const EXCLUDED_AUTH_PREFIXES = [
   '/reset-password',
   '/auth',
   '/privacy',
+  '/terms',
+  '/support',
 ];
 
 const LEARNING_ROUTE_PREFIXES = [

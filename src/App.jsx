@@ -178,6 +178,9 @@ const AuthCallbackPage = lazy(() =>
 const PrivacyPage = lazy(() =>
   import('./pages/PrivacyPage.jsx').then((m) => ({ default: m.PrivacyPage }))
 );
+const TermsPage = lazy(() =>
+  import('./pages/TermsPage.jsx').then((m) => ({ default: m.TermsPage }))
+);
 const ProfilePage = lazy(() =>
   import('./pages/ProfilePage.jsx').then((m) => ({ default: m.ProfilePage }))
 );
@@ -331,6 +334,14 @@ export function App() {
                           element={
                             <Suspense fallback={<ContextualRouteLoader variant="content" />}>
                               <PrivacyPage />
+                            </Suspense>
+                          }
+                        />
+                        <Route
+                          path="/terms"
+                          element={
+                            <Suspense fallback={<ContextualRouteLoader variant="content" />}>
+                              <TermsPage />
                             </Suspense>
                           }
                         />

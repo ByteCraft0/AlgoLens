@@ -266,9 +266,14 @@ describe('v5.0.1 Registration, Auth Flows & Turnstile Integration', () => {
 
     await waitFor(() => expect(turnstileApi.render).toHaveBeenCalledTimes(1));
 
-    // Password requirements and privacy link visible
+    // Password requirements, Terms link, and privacy link visible; checkboxes start unchecked
     expect(screen.getByText(/Minimum 8 characters/i)).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /Terms of Use/i })[0]).toHaveAttribute('href', '/terms');
     expect(screen.getByRole('link', { name: /Privacy Notice/i })).toHaveAttribute('href', '/privacy');
+    const policyCheckbox = screen.getByLabelText(/I have read and accept the/i);
+    const optionalSyncCheckbox = screen.getByLabelText(/Enable cross-device cloud synchronization/i);
+    expect(policyCheckbox).not.toBeChecked();
+    expect(optionalSyncCheckbox).not.toBeChecked();
 
     const submitBtn = screen.getByRole('button', { name: /Create account & verify/i });
     expect(submitBtn).toBeDisabled();
@@ -288,6 +293,16 @@ describe('v5.0.1 Registration, Auth Flows & Turnstile Integration', () => {
 
     act(() => turnstileApi.emitToken('signup-token-1'));
     expect(submitBtn).not.toBeDisabled();
+
+    // Submitting without accepting required Terms shows accessible alert and does not call signUp
+    fireEvent.click(submitBtn);
+    expect(screen.getByRole('alert')).toHaveTextContent(/accept the Terms of Use/i);
+    expect(supabaseMock.auth.signUp).not.toHaveBeenCalled();
+
+    // Accepting required Terms (while leaving optional cloud sync unchecked) permits submission
+    fireEvent.click(policyCheckbox);
+    expect(policyCheckbox).toBeChecked();
+    expect(optionalSyncCheckbox).not.toBeChecked();
 
     // Slow signUp to test duplicate submission guard
     let resolveSignUp;
@@ -539,7 +554,7 @@ describe('v5.0.1 Registration, Auth Flows & Turnstile Integration', () => {
     );
 
     expect(screen.getByText(/Bot Protection \(Cloudflare Turnstile\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/Transactional Emails & Account Deletion/i)).toBeInTheDocument();
+    expect(screen.getByText(/Transactional Emails, Data Export & Account Deletion/i)).toBeInTheDocument();
     expect(screen.getByText(/algolens\.5\.0@gmail\.com/i)).toBeInTheDocument();
   });
 
